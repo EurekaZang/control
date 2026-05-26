@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import type { ChaptersIndex, Language } from '@underactuated/shared';
+import type { Language } from '@underactuated/shared';
 import { useAppContext } from '../App';
+import { useChaptersIndex } from '../hooks/useContent';
+import Header from '../components/Header';
+import Sidebar from '../components/Sidebar';
 
 export default function HomePage() {
   const { lang } = useParams<{ lang?: string }>();
-  const { language, setLanguage } = useAppContext();
-  const [index, setIndex] = useState<ChaptersIndex | null>(null);
+  const { setLanguage } = useAppContext();
+  const { index, loading } = useChaptersIndex();
 
   useEffect(() => {
     if (lang === 'en' || lang === 'zh') {
@@ -14,18 +17,11 @@ export default function HomePage() {
     }
   }, [lang, setLanguage]);
 
-  useEffect(() => {
-    const dataLang = language === 'zh' ? 'ch' : language;
-    fetch(`/${dataLang}/chapters.json`)
-      .then((res) => res.json())
-      .then((data: ChaptersIndex) => setIndex(data))
-      .catch(console.error);
-  }, [language]);
-
-  const currentLang = lang || language;
+  const currentLang = lang || 'en';
+  const langField = currentLang === 'zh' ? 'zh' : 'en';
   const langPrefix = currentLang === 'zh' ? 'ch' : currentLang;
 
-  const groupedChapters: Record<string, typeof index extends null ? never : ChaptersIndex['chapters']> = {};
+  const groupedChapters: Record<string, NonNullable<typeof index>['chapters']> = {};
   if (index) {
     for (const chapter of index.chapters) {
       const part = index.parts[chapter.id] || 'Other';
@@ -36,27 +32,8 @@ export default function HomePage() {
 
   return (
     <div>
-      <header className="header">
-        <div className="header__title">
-          <Link to={`/${currentLang}`}>Underactuated Robotics</Link>
-        </div>
-        <nav className="header__nav">
-          <div className="lang-toggle">
-            <button
-              className={`lang-toggle__btn ${currentLang === 'en' ? 'lang-toggle__btn--active' : ''}`}
-              onClick={() => setLanguage('en')}
-            >
-              EN
-            </button>
-            <button
-              className={`lang-toggle__btn ${currentLang === 'zh' ? 'lang-toggle__btn--active' : ''}`}
-              onClick={() => setLanguage('zh')}
-            >
-              ZH
-            </button>
-          </div>
-        </nav>
-      </header>
+      <Header />
+      <Sidebar chaptersIndex={index} />
       <main className="main">
         <div className="main__content">
           <h1 className="chapter-title">
@@ -67,6 +44,7 @@ export default function HomePage() {
               ? '作者：Russ Tedrake（MIT 6.821/6.832）'
               : 'By Russ Tedrake (MIT 6.821/6.832)'}
           </p>
+          {loading && <p>Loading...</p>}
           {index &&
             Object.entries(groupedChapters).map(([part, chapters]) => (
               <div key={part}>
@@ -75,7 +53,7 @@ export default function HomePage() {
                   {chapters.map((ch) => (
                     <li key={ch.id}>
                       <Link to={`/${langPrefix}/${ch.id}`}>
-                        {ch.title[currentLang === 'zh' ? 'zh' : 'en']}
+                        {ch.title[langField]}
                       </Link>
                     </li>
                   ))}

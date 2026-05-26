@@ -1,12 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import type { Chapter, Language } from '@underactuated/shared';
+import type { Language } from '@underactuated/shared';
 import { useAppContext } from '../App';
+import { useChaptersIndex, useChapter } from '../hooks/useContent';
+import { useLanguage } from '../hooks/useLanguage';
+import Header from '../components/Header';
+import Sidebar from '../components/Sidebar';
 
 export default function ChapterPage() {
   const { lang, chapterId } = useParams<{ lang: string; chapterId: string }>();
-  const { language, setLanguage } = useAppContext();
-  const [chapter, setChapter] = useState<Chapter | null>(null);
+  const { setLanguage } = useAppContext();
+  const { langField, langPrefix } = useLanguage();
+  const { index } = useChaptersIndex();
+  const { chapter, loading } = useChapter(chapterId);
 
   useEffect(() => {
     if (lang === 'en' || lang === 'zh') {
@@ -14,44 +20,17 @@ export default function ChapterPage() {
     }
   }, [lang, setLanguage]);
 
-  useEffect(() => {
-    if (!chapterId) return;
-    const dataLang = language === 'zh' ? 'ch' : language;
-    fetch(`/${dataLang}/${chapterId}.json`)
-      .then((res) => res.json())
-      .then((data: Chapter) => setChapter(data))
-      .catch(console.error);
-  }, [chapterId, language]);
-
-  const langField = language === 'zh' ? 'zh' : 'en';
-  const langPrefix = language === 'zh' ? 'ch' : language;
-
   return (
     <div>
-      <header className="header">
-        <div className="header__title">
-          <Link to={`/${langPrefix}`}>Underactuated Robotics</Link>
-        </div>
-        <nav className="header__nav">
-          <div className="lang-toggle">
-            <button
-              className={`lang-toggle__btn ${language === 'en' ? 'lang-toggle__btn--active' : ''}`}
-              onClick={() => setLanguage('en')}
-            >
-              EN
-            </button>
-            <button
-              className={`lang-toggle__btn ${language === 'zh' ? 'lang-toggle__btn--active' : ''}`}
-              onClick={() => setLanguage('zh')}
-            >
-              ZH
-            </button>
-          </div>
-        </nav>
-      </header>
+      <Header />
+      <Sidebar
+        chaptersIndex={index}
+        activeChapterId={chapterId}
+      />
       <main className="main">
         <div className="main__content">
-          {chapter ? (
+          {loading && <p>Loading...</p>}
+          {chapter && (
             <>
               <h1 className="chapter-title">{chapter.title[langField]}</h1>
               {chapter.sections.map((section) => (
@@ -62,8 +41,6 @@ export default function ChapterPage() {
                 </div>
               ))}
             </>
-          ) : (
-            <p>Loading...</p>
           )}
         </div>
       </main>
