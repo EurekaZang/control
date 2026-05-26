@@ -78,7 +78,11 @@ async function callLLM(prompt: string, config: LLMConfig): Promise<string> {
   }
 
   const data = await response.json();
-  return data.choices[0].message.content.trim();
+  const content = data.choices?.[0]?.message?.content;
+  if (!content) {
+    throw new Error(`Unexpected LLM response shape: ${JSON.stringify(data).slice(0, 200)}`);
+  }
+  return content.trim();
 }
 
 async function translateText(
@@ -166,16 +170,24 @@ export async function translateChapter(
 ): Promise<void> {
   let cache: TranslationCache = {};
   if (existsSync(cachePath)) {
-    cache = JSON.parse(readFileSync(cachePath, 'utf-8'));
+    try {
+      cache = JSON.parse(readFileSync(cachePath, 'utf-8'));
+    } catch (e) {
+      console.warn(`Warning: cache file ${cachePath} has invalid JSON, starting with empty cache`, e);
+      cache = {};
+    }
   }
 
   for (const section of chapter.sections) {
     await translateSection(section, glossary, chapter.title.en, config, cache);
+    writeFileSync(cachePath, JSON.stringify(cache, null, 2));
   }
-
-  writeFileSync(cachePath, JSON.stringify(cache, null, 2));
 }
 
 export function loadGlossary(path: string): Record<string, string> {
-  return JSON.parse(readFileSync(path, 'utf-8'));
+  try {
+    return JSON.parse(readFileSync(path, 'utf-8'));
+  } catch (e) {
+    throw new Error(`Failed to load glossary from ${path}: ${e instanceof Error ? e.message : e}`);
+  }
 }
