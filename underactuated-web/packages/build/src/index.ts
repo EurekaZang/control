@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, resolve } from 'path';
-import { parseChapterHtml, parseChaptersIndex } from './parse-html.js';
+import { parseChapterHtml } from './parse-html.js';
 import { translateChapter, loadGlossary } from './translate.js';
 import { buildSearchIndex } from './build-search.js';
 import { copyAssets } from './copy-assets.js';
@@ -8,6 +8,23 @@ import type { Chapter, ChaptersIndex } from '@underactuated/shared';
 
 function getDataDir(): string {
   return resolve(process.cwd(), 'data');
+}
+
+function loadParsedChapters(dataDir: string): Chapter[] {
+  const enDir = join(dataDir, 'en');
+  if (!existsSync(enDir)) {
+    throw new Error('No parsed chapters found. Run "parse" first.');
+  }
+  const indexJson = readFileSync(join(enDir, 'chapters.json'), 'utf-8');
+  const index: ChaptersIndex = JSON.parse(indexJson);
+  const chapters: Chapter[] = [];
+  for (const meta of index.chapters) {
+    const path = join(enDir, `${meta.id}.json`);
+    if (existsSync(path)) {
+      chapters.push(JSON.parse(readFileSync(path, 'utf-8')));
+    }
+  }
+  return chapters;
 }
 
 function getSourceDir(): string {
@@ -24,11 +41,9 @@ async function parseAllChapters(): Promise<Chapter[]> {
     throw new Error(`chapters.json not found at ${chaptersJsonPath}`);
   }
 
-  const { chapterIds } = parseChaptersIndex(
-    readFileSync(chaptersJsonPath, 'utf-8'),
-  );
-
-  const chaptersJson = JSON.parse(readFileSync(chaptersJsonPath, 'utf-8'));
+  const chaptersJsonRaw = readFileSync(chaptersJsonPath, 'utf-8');
+  const chaptersJson = JSON.parse(chaptersJsonRaw);
+  const chapterIds: string[] = chaptersJson.chapter_ids || [];
   const draftIds = new Set(chaptersJson.draft_chapter_ids || []);
   const activeChapterIds = chapterIds.filter((id) => !draftIds.has(id));
 
@@ -129,39 +144,13 @@ async function main() {
       break;
     }
     case 'translate': {
-      const enDir = join(dataDir, 'en');
-      if (!existsSync(enDir)) {
-        console.error('No parsed chapters found. Run "parse" first.');
-        process.exit(1);
-      }
-      const indexJson = readFileSync(join(enDir, 'chapters.json'), 'utf-8');
-      const index: ChaptersIndex = JSON.parse(indexJson);
-      const chapters: Chapter[] = [];
-      for (const meta of index.chapters) {
-        const path = join(enDir, `${meta.id}.json`);
-        if (existsSync(path)) {
-          chapters.push(JSON.parse(readFileSync(path, 'utf-8')));
-        }
-      }
+      const chapters = loadParsedChapters(dataDir);
       await translateAllChapters(chapters);
       writeChapterFiles(chapters);
       break;
     }
     case 'search': {
-      const enDir = join(dataDir, 'en');
-      if (!existsSync(enDir)) {
-        console.error('No parsed chapters found. Run "parse" first.');
-        process.exit(1);
-      }
-      const indexJson = readFileSync(join(enDir, 'chapters.json'), 'utf-8');
-      const index: ChaptersIndex = JSON.parse(indexJson);
-      const chapters: Chapter[] = [];
-      for (const meta of index.chapters) {
-        const path = join(enDir, `${meta.id}.json`);
-        if (existsSync(path)) {
-          chapters.push(JSON.parse(readFileSync(path, 'utf-8')));
-        }
-      }
+      const chapters = loadParsedChapters(dataDir);
       await buildSearchIndex(chapters, dataDir);
       break;
     }
