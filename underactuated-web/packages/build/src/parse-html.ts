@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import type { Element } from 'domhandler';
 import type {
   Chapter,
   Section,
@@ -18,7 +19,7 @@ function extractYouTubeId(src: string): string {
   return match ? match[1] : '';
 }
 
-function parseSection($: cheerio.CheerioAPI, el: cheerio.Element): Section {
+function parseSection($: cheerio.CheerioAPI, el: Element): Section {
   const $el = $(el);
   const title = $el.children('h1').first().text().trim();
   const id = slugify(title);
