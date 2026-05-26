@@ -1,4 +1,4 @@
-import { writeFileSync } from 'fs';
+import { mkdirSync, writeFileSync } from 'fs';
 import type {
   Chapter,
   Section,
@@ -68,24 +68,9 @@ export async function buildSearchIndex(
     zhDocs.push(...flattenSections(chapter.sections, chapter.id, 'zh'));
   }
 
-  const enIndex = enDocs.map((doc) => ({
-    id: doc.id,
-    chapterId: doc.chapterId,
-    sectionId: doc.sectionId,
-    title: doc.title,
-    content: doc.content,
-  }));
-
-  const zhIndex = zhDocs.map((doc) => ({
-    id: doc.id,
-    chapterId: doc.chapterId,
-    sectionId: doc.sectionId,
-    title: doc.title,
-    content: doc.content,
-  }));
-
-  writeFileSync(`${outputDir}/search-index-en.json`, JSON.stringify(enIndex));
-  writeFileSync(`${outputDir}/search-index-zh.json`, JSON.stringify(zhIndex));
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(`${outputDir}/search-index-en.json`, JSON.stringify(enDocs));
+  writeFileSync(`${outputDir}/search-index-zh.json`, JSON.stringify(zhDocs));
 
   console.log(
     `Search index built: ${enDocs.length} EN docs, ${zhDocs.length} ZH docs`,
