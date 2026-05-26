@@ -1,0 +1,25 @@
+{
+  "name": "@underactuated/build",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "parse": "tsx src/index.ts parse",
+    "translate": "tsx src/index.ts translate",
+    "all": "tsx src/index.ts all"
+  },
+  "dependencies": {
+    "@underactuated/shared": "*",
+    "cheerio": "^1.0.0",
+    "flexsearch": "^0.7.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "tsx": "^4.0.0",
+    "vitest": "^1.0.0",
+    "@types/node": "^20.0.0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "underactuated-web",
+  "private": true,
+  "packageManager": "npm@11.12.0",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "parse": "npm run build --workspace=packages/build && node packages/build/dist/index.js parse",
+    "translate": "npm run build --workspace=packages/build && node packages/build/dist/index.js translate",
+    "build-content": "npm run build --workspace=packages/build && node packages/build/dist/index.js all"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.0"
+  }
+}
