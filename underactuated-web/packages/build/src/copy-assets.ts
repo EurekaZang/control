@@ -17,6 +17,12 @@ export function copyFigures(sourceDir: string, outputDir: string): void {
 
 export function copyNotebooks(sourceDir: string, outputDir: string): void {
   const bookDir = join(sourceDir, 'book');
+
+  if (!existsSync(bookDir)) {
+    console.warn(`Book directory not found: ${bookDir}`);
+    return;
+  }
+
   const dest = join(outputDir, 'notebooks');
   mkdirSync(dest, { recursive: true });
 
