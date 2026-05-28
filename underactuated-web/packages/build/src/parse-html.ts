@@ -19,6 +19,100 @@ function extractYouTubeId(src: string): string {
   return match ? match[1] : '';
 }
 
+function parseInnerContent(
+  $: cheerio.CheerioAPI,
+  $el: cheerio.Cheerio<Element>,
+): ContentBlock[] {
+  const content: ContentBlock[] = [];
+  let inlineHtmlBuffer = '';
+
+  const flushInlineBuffer = () => {
+    if (inlineHtmlBuffer.trim()) {
+      content.push({
+        type: 'paragraph',
+        en: inlineHtmlBuffer.trim(),
+        zh: '',
+      });
+      inlineHtmlBuffer = '';
+    }
+  };
+
+  $el.contents().each((_, node: any) => {
+    const $node = $(node);
+    const tagName = node.type === 'tag' ? (node as any).tagName : '';
+
+    if (tagName === 'h1') {
+      return;
+    }
+
+    if (tagName === 'p') {
+      flushInlineBuffer();
+      const html = $node.html() || '';
+      if (html.trim()) {
+        content.push({ type: 'paragraph', en: html, zh: '' });
+      }
+      return;
+    }
+
+    if (tagName === 'figure') {
+      flushInlineBuffer();
+      const iframe = $node.find('iframe[src*="youtube.com/embed"]');
+      if (iframe.length > 0) {
+        const src = iframe.first().attr('src') || '';
+        const videoId = extractYouTubeId(src);
+        const caption = $node.find('figcaption').text().trim();
+        content.push({
+          type: 'youtube',
+          videoId,
+          caption: caption ? { en: caption, zh: '' } : undefined,
+        });
+        return;
+      }
+
+      const img = $node.find('img');
+      if (img.length > 0) {
+        const src = img.attr('src') || '';
+        const width = img.attr('width') || undefined;
+        const caption = $node.find('figcaption').text().trim();
+        const figId = $node.attr('id') || undefined;
+        content.push({
+          type: 'image',
+          src,
+          width,
+          caption: caption ? { en: caption, zh: '' } : undefined,
+          id: figId,
+        });
+      }
+      return;
+    }
+
+    if (tagName === 'pre' || tagName === 'code') {
+      flushInlineBuffer();
+      const source = $node.text();
+      content.push({ type: 'code', language: 'unknown', source });
+      return;
+    }
+
+    // Accumulate other elements (text nodes, inline elements)
+    if (tagName === 'sidenote') {
+      const html = $node.html() || '';
+      if (html.trim()) {
+        inlineHtmlBuffer += `<aside class="sidenote">${html}</aside>`;
+      }
+    } else {
+      inlineHtmlBuffer += $.html(node);
+    }
+  });
+
+  flushInlineBuffer();
+
+  // References and drake elements are pre-processed and transformed inline
+
+  return content;
+}
+
+const CUSTOM_BLOCK_TAGS = ['definition', 'example', 'exercise', 'theorem'];
+
 function parseSection($: cheerio.CheerioAPI, el: Element): Section {
   const $el = $(el);
   const title = $el.children('h1').first().text().trim();
@@ -37,6 +131,30 @@ function parseSection($: cheerio.CheerioAPI, el: Element): Section {
       subsections.push(parseSection($, child));
       return;
     }
+
+    if (CUSTOM_BLOCK_TAGS.includes(tagName)) {
+      const blockTitle = $child.children('h1').first().text().trim();
+      const blockId = $child.attr('id') || (blockTitle ? slugify(blockTitle) : undefined);
+      const innerContent = parseInnerContent($, $child);
+      content.push({
+        type: 'custom',
+        label: tagName,
+        title: { en: blockTitle, zh: '' },
+        content: innerContent,
+        id: blockId,
+      });
+      return;
+    }
+
+    if (tagName === 'sidenote') {
+      const html = $child.html() || '';
+      if (html.trim()) {
+        content.push({ type: 'paragraph', en: `<aside class="sidenote">${html}</aside>`, zh: '' });
+      }
+      return;
+    }
+
+    if (tagName === 'todo') return;
 
     if (tagName === 'p') {
       const html = $child.html() || '';
@@ -84,18 +202,7 @@ function parseSection($: cheerio.CheerioAPI, el: Element): Section {
     }
   });
 
-  // Extract elib references
-  const sectionHtml = $el.html() || '';
-  const elibRegex = /<elib>([^<]+)<\/elib>/g;
-  let elibMatch;
-  while ((elibMatch = elibRegex.exec(sectionHtml)) !== null) {
-    content.push({ type: 'reference', key: elibMatch[1] });
-  }
-
-  // Extract drake references
-  if (sectionHtml.includes('<drake></drake>')) {
-    content.push({ type: 'drake' });
-  }
+  // References and drake elements are pre-processed and transformed inline
 
   const result: Section = {
     id,
@@ -130,7 +237,51 @@ function parseReferences($: cheerio.CheerioAPI): ReferenceEntry[] {
 }
 
 export function parseChapterHtml(chapterId: string, html: string): Chapter {
+  // Pre-process raw html to replace notebook_link script tags
+  const notebookLinkRegex = /<script>\s*document\.write\(\s*notebook_link\(([^)]+)\)\s*\)\s*<\/script>/g;
+  html = html.replace(notebookLinkRegex, (match, argsStr) => {
+    const matches = [...argsStr.matchAll(/['"]([^'"]+)['"]/g)];
+    const args = matches.map(m => m[1]);
+    let chapter = args[0] || '';
+    let notebook = '';
+    let linkText = '';
+    if (argsStr.includes('notebook=')) {
+      const nbMatch = argsStr.match(/notebook\s*=\s*['"]([^'"]+)['"]/);
+      if (nbMatch) notebook = nbMatch[1];
+    }
+    if (argsStr.includes('link_text=')) {
+      const ltMatch = argsStr.match(/link_text\s*=\s*['"]([^'"]+)['"]/);
+      if (ltMatch) linkText = ltMatch[1];
+    }
+    if (!notebook) {
+      notebook = args[1] && !argsStr.includes('link_text=') && !argsStr.includes('notebook=') ? args[1] : '';
+    }
+    if (!linkText) {
+      if (args.length >= 3) {
+        linkText = args[2];
+      }
+    }
+    const nb = notebook || chapter;
+    const text = linkText || `${nb} notebook`;
+    const colabUrl = `https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/${chapter}/${nb}.ipynb`;
+    return `<a href="${colabUrl}" target="_blank" rel="noopener noreferrer" class="notebook-link">${text}</a>`;
+  });
+
   const $ = cheerio.load(html);
+
+  // Transform <elib> tags to <a> links
+  $('elib').each((_, elib) => {
+    const $elib = $(elib);
+    const key = $elib.text().trim();
+    const part = $elib.attr('part');
+    const linkText = part ? `[${key}, ${part}]` : `[${key}]`;
+    $elib.replaceWith(`<a href="#ref-${key}" class="citation">${linkText}</a>`);
+  });
+
+  // Transform <drake> tags to <a> links
+  $('drake').each((_, drake) => {
+    $(drake).replaceWith('<a style="font-variant:small-caps; text-decoration:none;" href="http://drake.mit.edu" target="_blank" rel="noopener noreferrer">Drake</a>');
+  });
 
   const chapterTitle = $('chapter h1').first().text().trim();
 

@@ -1,0 +1,75 @@
+<h2>系统架构总览</h2>
+<p class="subtitle">构建时预处理 + 客户端搜索方案</p>
+
+<div class="mockup">
+  <div class="mockup-header">Architecture Overview</div>
+  <div class="mockup-body" style="font-family: monospace; font-size: 13px; line-height: 1.6; padding: 24px; background: #1a1a2e; color: #e0e0e0;">
+    <pre style="margin:0; white-space: pre; overflow-x: auto;">
+┌─────────────────────────────────────────────────────────────────┐
+│                        Build Pipeline                           │
+│                                                                 │
+│  ┌──────────┐    ┌──────────────┐    ┌───────────────┐          │
+│  │ book/    │───▶│ HTML Parser  │───▶│ JSON Content  │          │
+│  │ *.html   │    │ (Node.js)    │    │ (structured)  │          │
+│  └──────────┘    └──────────────┘    └───────┬───────┘          │
+│                                              │                  │
+│  ┌──────────┐    ┌──────────────┐    ┌───────▼───────┐          │
+│  │ figures/ │───▶│ LLM          │───▶│ JSON Content  │          │
+│  │ *.svg    │    │ Translator   │    │ (zh-CN)       │          │
+│  └──────────┘    └──────────────┘    └───────┬───────┘          │
+│                                              │                  │
+│                      ┌──────────────┐    ┌───▼───────────┐      │
+│                      │ FlexSearch   │◀───│ Search Index  │      │
+│                      │ Index Builder│    │ Builder       │      │
+│                      └──────┬───────┘    └───────────────┘      │
+│                             │                                   │
+└─────────────────────────────┼───────────────────────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      dist/ (Build Output)                       │
+│                                                                 │
+│  /en/  ── English content JSON + pages                         │
+│  /ch/  ── Chinese content JSON + pages                         │
+│  /search-index.json  ── FlexSearch index                       │
+│  /assets/ ── figures, images, static files                     │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      Node.js Server                             │
+│                                                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐         │
+│  │ Express     │  │ Static File │  │ React SPA       │         │
+│  │ API Routes  │  │ Serving     │  │ (SSR optional)  │         │
+│  └─────────────┘  └─────────────┘  └─────────────────┘         │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      React Frontend                             │
+│                                                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐         │
+│  │ Chapter     │  │ Search      │  │ MathJax         │         │
+│  │ Navigation  │  │ (FlexSearch)│  │ Renderer        │         │
+│  ├─────────────┤  ├─────────────┤  ├─────────────────┤         │
+│  │ YouTube     │  │ Image       │  │ Language        │         │
+│  │ Embed       │  │ Gallery     │  │ Switcher        │         │
+│  └─────────────┘  └─────────────┘  └─────────────────┘         │
+└─────────────────────────────────────────────────────────────────┘
+    </pre>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>数据流</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+    <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px;">
+      <div class="label">构建时 (Build)</div>
+      <p style="margin-top: 8px;">HTML 源文件 → 解析为结构化 JSON → LLM 翻译 → 生成搜索索引 → 输出到 dist/</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px;">
+      <div class="label">运行时 (Runtime)</div>
+      <p style="margin-top: 8px;">React 加载 JSON → 渲染章节内容 → FlexSearch 提供搜索 → MathJax 渲染公式</p>
+    </div>
+  </div>
+</div>

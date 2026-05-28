@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { ChaptersIndex, ChapterMeta } from '@underactuated/shared';
 import { useLanguage } from '../hooks/useLanguage';
+import { useNotesContext } from '../NotesContext';
 
 interface SidebarProps {
   chaptersIndex: ChaptersIndex | null;
@@ -16,21 +17,29 @@ export default function Sidebar({
   sections,
 }: SidebarProps) {
   const { langField, langPrefix } = useLanguage();
+  const { sidebarOpen } = useNotesContext();
 
   if (!chaptersIndex) return null;
 
-  const grouped: Record<string, ChapterMeta[]> = {};
+  const grouped: Record<string, { label: string; chapters: ChapterMeta[] }> = {};
   for (const ch of chaptersIndex.chapters) {
-    const part = chaptersIndex.parts[ch.id] || 'Other';
-    if (!grouped[part]) grouped[part] = [];
-    grouped[part].push(ch);
+    const partKey = Object.keys(chaptersIndex.parts).find((k) => {
+      const idx = chaptersIndex.chapterIds.indexOf(k);
+      const chIdx = chaptersIndex.chapterIds.indexOf(ch.id);
+      return chIdx >= idx;
+    }) || '__other';
+    const partLabel = partKey !== '__other'
+      ? chaptersIndex.parts[partKey][langField]
+      : langField === 'zh' ? '其他' : 'Other';
+    if (!grouped[partKey]) grouped[partKey] = { label: partLabel, chapters: [] };
+    grouped[partKey].chapters.push(ch);
   }
 
   return (
-    <nav className="sidebar">
-      {Object.entries(grouped).map(([part, chapters]) => (
-        <div key={part}>
-          <div className="sidebar__section">{part}</div>
+    <nav className={`sidebar ${!sidebarOpen ? 'sidebar--closed' : ''}`}>
+      {Object.entries(grouped).map(([partKey, { label, chapters }]) => (
+        <div key={partKey}>
+          <div className="sidebar__section">{label}</div>
           {chapters.map((ch) => (
             <div key={ch.id}>
               <Link

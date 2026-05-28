@@ -1,10 +1,13 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, resolve } from 'path';
+import { config as loadEnv } from 'dotenv';
 import { parseChapterHtml } from './parse-html.js';
 import { translateChapter, loadGlossary } from './translate.js';
 import { buildSearchIndex } from './build-search.js';
 import { copyAssets } from './copy-assets.js';
 import type { Chapter, ChaptersIndex } from '@underactuated/shared';
+
+loadEnv({ path: resolve(process.cwd(), '.env') });
 
 function getDataDir(): string {
   return resolve(process.cwd(), 'data');
@@ -62,23 +65,8 @@ async function parseAllChapters(): Promise<Chapter[]> {
     console.log(`Parsed: ${chapterId} — ${chapter.title.en}`);
   }
 
-  const chaptersIndex: ChaptersIndex = {
-    chapterIds: activeChapterIds,
-    parts: chaptersJson.parts || {},
-    chapters: chapters.map((c) => ({ id: c.id, title: c.title })),
-  };
-
   mkdirSync(join(dataDir, 'en'), { recursive: true });
   mkdirSync(join(dataDir, 'ch'), { recursive: true });
-
-  writeFileSync(
-    join(dataDir, 'en', 'chapters.json'),
-    JSON.stringify(chaptersIndex, null, 2),
-  );
-  writeFileSync(
-    join(dataDir, 'ch', 'chapters.json'),
-    JSON.stringify(chaptersIndex, null, 2),
-  );
 
   return chapters;
 }
@@ -92,8 +80,9 @@ async function translateAllChapters(chapters: Chapter[]): Promise<void> {
 
   const glossary = loadGlossary(glossaryPath);
   const apiKey = process.env.LLM_API_KEY;
-  const baseUrl = process.env.LLM_BASE_URL || 'https://api.openai.com/v1';
-  const model = process.env.LLM_MODEL || 'gpt-4o';
+  const baseUrl = process.env.LLM_BASE_URL || 'https://api.deepseek.com';
+  const model = process.env.LLM_MODEL || 'deepseek-v4-pro';
+  const concurrency = parseInt(process.env.TRANSLATE_CONCURRENCY || '5', 10);
 
   if (!apiKey) {
     console.warn('LLM_API_KEY not set, skipping translation');
@@ -107,11 +96,50 @@ async function translateAllChapters(chapters: Chapter[]): Promise<void> {
     await translateChapter(
       chapter,
       glossary,
-      { apiKey, baseUrl, model },
+      { apiKey, baseUrl, model, concurrency },
       cachePath,
     );
     console.log(`Translated: ${chapter.id}`);
   }
+}
+
+const PARTS_ZH: Record<string, string> = {
+  'Model Systems': '模型系统',
+  'Nonlinear Planning and Control': '非线性规划与控制',
+  'Estimation and Learning': '估计与学习',
+  'Appendix': '附录',
+};
+
+function writeChaptersIndex(chapters: Chapter[]): void {
+  const dataDir = getDataDir();
+  const sourceDir = getSourceDir();
+  const chaptersJsonPath = join(sourceDir, 'book', 'chapters.json');
+  const chaptersJson = JSON.parse(readFileSync(chaptersJsonPath, 'utf-8'));
+  const chapterIds: string[] = chaptersJson.chapter_ids || [];
+  const draftIds = new Set(chaptersJson.draft_chapter_ids || []);
+  const activeChapterIds = chapterIds.filter((id) => !draftIds.has(id));
+  const rawParts: Record<string, string> = chaptersJson.parts || {};
+
+  const parts: Record<string, { en: string; zh: string }> = {};
+  for (const [firstId, enName] of Object.entries(rawParts)) {
+    parts[firstId] = { en: enName, zh: PARTS_ZH[enName] || enName };
+  }
+
+  const chaptersIndex: ChaptersIndex = {
+    chapterIds: activeChapterIds,
+    parts,
+    chapters: chapters.map((c) => ({ id: c.id, title: c.title })),
+  };
+
+  writeFileSync(
+    join(dataDir, 'en', 'chapters.json'),
+    JSON.stringify(chaptersIndex, null, 2),
+  );
+  writeFileSync(
+    join(dataDir, 'ch', 'chapters.json'),
+    JSON.stringify(chaptersIndex, null, 2),
+  );
+  console.log('Wrote chapters.json index');
 }
 
 function writeChapterFiles(chapters: Chapter[]): void {
@@ -140,6 +168,7 @@ async function main() {
     case 'parse': {
       const chapters = await parseAllChapters();
       writeChapterFiles(chapters);
+      writeChaptersIndex(chapters);
       copyAssets(getSourceDir(), dataDir);
       break;
     }
@@ -147,6 +176,7 @@ async function main() {
       const chapters = loadParsedChapters(dataDir);
       await translateAllChapters(chapters);
       writeChapterFiles(chapters);
+      writeChaptersIndex(chapters);
       break;
     }
     case 'search': {
@@ -159,6 +189,7 @@ async function main() {
       copyAssets(getSourceDir(), dataDir);
       await translateAllChapters(chapters);
       writeChapterFiles(chapters);
+      writeChaptersIndex(chapters);
       await buildSearchIndex(chapters, dataDir);
       break;
     }

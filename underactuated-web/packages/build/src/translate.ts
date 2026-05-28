@@ -23,6 +23,12 @@ export function needsTranslation(block: ContentBlock): boolean {
   if (block.type === 'reference') {
     return !!block.title && !block.title.zh;
   }
+  if (block.type === 'custom') {
+    if (block.title && !block.title.zh) {
+      return true;
+    }
+    return block.content.some(needsTranslation);
+  }
   return false;
 }
 
@@ -57,6 +63,27 @@ interface LLMConfig {
   apiKey: string;
   baseUrl: string;
   model: string;
+  concurrency?: number;
+}
+
+async function parallelMap<T, R>(
+  items: T[],
+  fn: (item: T) => Promise<R>,
+  concurrency: number,
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let index = 0;
+
+  async function worker() {
+    while (index < items.length) {
+      const i = index++;
+      results[i] = await fn(items[i]);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, () => worker());
+  await Promise.all(workers);
+  return results;
 }
 
 async function callLLM(prompt: string, config: LLMConfig): Promise<string> {
@@ -104,6 +131,34 @@ async function translateText(
   return translated;
 }
 
+async function translateBlock(
+  block: ContentBlock,
+  glossary: Record<string, string>,
+  chapterTitle: string,
+  sectionTitle: string,
+  config: LLMConfig,
+  cache: TranslationCache
+): Promise<void> {
+  if (block.type === 'paragraph') {
+    block.zh = await translateText(block.en, glossary, chapterTitle, sectionTitle, config, cache);
+  } else if ((block.type === 'image' || block.type === 'youtube') && block.caption) {
+    block.caption.zh = await translateText(block.caption.en, glossary, chapterTitle, sectionTitle, config, cache);
+  } else if (block.type === 'reference' && block.title) {
+    block.title.zh = await translateText(block.title.en, glossary, chapterTitle, sectionTitle, config, cache);
+  } else if (block.type === 'custom') {
+    if (block.title && !block.title.zh) {
+      block.title.zh = await translateText(block.title.en, glossary, chapterTitle, sectionTitle, config, cache);
+    }
+    const concurrency = config.concurrency ?? 5;
+    const translatableInner = block.content.filter(needsTranslation);
+    await parallelMap(
+      translatableInner,
+      (inner) => translateBlock(inner, glossary, chapterTitle, sectionTitle, config, cache),
+      concurrency
+    );
+  }
+}
+
 async function translateSection(
   section: Section,
   glossary: Record<string, string>,
@@ -122,43 +177,20 @@ async function translateSection(
     );
   }
 
-  for (const block of section.content) {
-    if (!needsTranslation(block)) continue;
-
-    if (block.type === 'paragraph') {
-      block.zh = await translateText(
-        block.en,
-        glossary,
-        chapterTitle,
-        section.title.en,
-        config,
-        cache
-      );
-    } else if ((block.type === 'image' || block.type === 'youtube') && block.caption) {
-      block.caption.zh = await translateText(
-        block.caption.en,
-        glossary,
-        chapterTitle,
-        section.title.en,
-        config,
-        cache
-      );
-    } else if (block.type === 'reference' && block.title) {
-      block.title.zh = await translateText(
-        block.title.en,
-        glossary,
-        chapterTitle,
-        section.title.en,
-        config,
-        cache
-      );
-    }
-  }
+  const translatable = section.content.filter(needsTranslation);
+  const concurrency = config.concurrency ?? 5;
+  await parallelMap(
+    translatable,
+    (block) => translateBlock(block, glossary, chapterTitle, section.title.en, config, cache),
+    concurrency
+  );
 
   if (section.subsections) {
-    for (const sub of section.subsections) {
-      await translateSection(sub, glossary, chapterTitle, config, cache);
-    }
+    await parallelMap(
+      section.subsections,
+      (sub) => translateSection(sub, glossary, chapterTitle, config, cache),
+      concurrency,
+    );
   }
 }
 
@@ -176,6 +208,17 @@ export async function translateChapter(
       console.warn(`Warning: cache file ${cachePath} has invalid JSON, starting with empty cache`, e);
       cache = {};
     }
+  }
+
+  if (!chapter.title.zh) {
+    chapter.title.zh = await translateText(
+      chapter.title.en,
+      glossary,
+      chapter.title.en,
+      '',
+      config,
+      cache
+    );
   }
 
   for (const section of chapter.sections) {

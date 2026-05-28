@@ -44,6 +44,14 @@ export interface DrakeBlock {
   type: 'drake';
 }
 
+export interface CustomBlock {
+  type: 'custom';
+  label: string; // "definition", "example", "exercise", "theorem"
+  title: LocalizedText;
+  content: ContentBlock[];
+  id?: string;
+}
+
 export type ContentBlock =
   | ParagraphBlock
   | MathBlock
@@ -51,7 +59,8 @@ export type ContentBlock =
   | YouTubeBlock
   | CodeBlock
   | ReferenceBlock
-  | DrakeBlock;
+  | DrakeBlock
+  | CustomBlock;
 
 export interface Section {
   id: string;
@@ -82,7 +91,7 @@ export interface ChapterMeta {
 
 export interface ChaptersIndex {
   chapterIds: string[];
-  parts: Record<string, string>;
+  parts: Record<string, LocalizedText>;
   chapters: ChapterMeta[];
 }
 
@@ -102,3 +111,15 @@ export interface SearchResult {
 }
 
 export type Language = 'en' | 'zh';
+
+export interface BlockNote {
+  content: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+// Notes keyed by block index within a section
+export type SectionNotes = Record<number, BlockNote>;
+
+// Nested: chapterId -> sectionId -> blockIndex -> BlockNote
+export type NotesStore = Record<string, Record<string, SectionNotes>>;

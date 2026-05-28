@@ -4,12 +4,65 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Underactuated Robotics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
     <script>
       window.MathJax = {
         tex: {
-          inlineMath: [['$', '$']],
-          displayMath: [['$$', '$$']],
-          processEscapes: true,
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: false,
+          tags: 'ams',
+          macros: {
+            pd: ["\\frac{\\partial #1}{\\partial #2}", 2],
+            Re: '{\\mathbb{R}}',
+            bc: '{\\bf c}',
+            bg: '{\\bf g}',
+            bh: '{\\bf h}',
+            bp: '{\\bf p}',
+            bq: '{\\bf q}',
+            bv: '{\\bf v}',
+            bx: '{\\bf x}',
+            by: '{\\bf y}',
+            bu: '{\\bf u}',
+            bw: '{\\bf w}',
+            bz: '{\\bf z}',
+            bA: '{\\bf A}',
+            bB: '{\\bf B}',
+            bC: '{\\bf C}',
+            bD: '{\\bf D}',
+            bH: '{\\bf H}',
+            bI: '{\\bf I}',
+            bJ: '{\\bf J}',
+            bK: '{\\bf K}',
+            bM: '{\\bf M}',
+            bQ: '{\\bf Q}',
+            bR: '{\\bf R}',
+            bT: '{\\bf T}',
+            balpha: '{\\bf \\alpha}',
+            bbeta: '{\\bf \\beta}',
+            blambda: '{\\bf \\lambda}',
+            btau: '{\\bf \\tau}',
+            bphi: '{\\bf \\phi}',
+            bPhi: '{\\bf \\Phi}',
+            bpi: '{\\bf \\pi}',
+            bpsi: '{\\bf \\psi}',
+            bPsi: '{\\bf \\Psi}',
+            avg: ["E\\left[ #1 \\right]", 1],
+            subjto: '\\textrm{subject to}',
+            find: '\\textrm{find}',
+            minimize: '\\textrm{minimize}',
+            maximize: '\\textrm{maximize}',
+            rank: '\\textrm{rank}',
+            tr: '\\textrm{tr}',
+            argmax: '\\textrm{argmax}',
+            argmin: '\\textrm{argmin}',
+            atantwo: '\\textrm{atan2}',
+            sgn: '\\textrm{sgn}',
+            trace: '\\textrm{tr}',
+            sos: '\\text{ is SOS}'
+          }
         },
         options: {
           skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'code'],

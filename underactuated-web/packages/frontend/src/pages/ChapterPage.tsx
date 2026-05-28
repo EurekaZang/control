@@ -4,6 +4,7 @@ import type { Language } from '@underactuated/shared';
 import { useAppContext } from '../App';
 import { useChaptersIndex, useChapter } from '../hooks/useContent';
 import { useLanguage } from '../hooks/useLanguage';
+import { useNotesContext } from '../NotesContext';
 import Header from '../components/Header';
 import Sidebar from '../components/Sidebar';
 
@@ -13,10 +14,13 @@ export default function ChapterPage() {
   const { langField, langPrefix } = useLanguage();
   const { index } = useChaptersIndex();
   const { chapter, loading } = useChapter(chapterId);
+  const { sidebarOpen } = useNotesContext();
 
   useEffect(() => {
-    if (lang === 'en' || lang === 'zh') {
-      setLanguage(lang as Language);
+    if (lang === 'en') {
+      setLanguage('en');
+    } else if (lang === 'zh' || lang === 'ch') {
+      setLanguage('zh');
     }
   }, [lang, setLanguage]);
 
@@ -27,7 +31,7 @@ export default function ChapterPage() {
         chaptersIndex={index}
         activeChapterId={chapterId}
       />
-      <main className="main">
+      <main className={`main ${!sidebarOpen ? 'main--sidebar-closed' : ''}`}>
         <div className="main__content">
           {loading && <p>Loading...</p>}
           {chapter && (

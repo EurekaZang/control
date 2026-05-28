@@ -6,7 +6,13 @@ export function useLanguage() {
   const { lang } = useParams<{ lang?: string }>();
   const { language, setLanguage } = useAppContext();
 
-  const effectiveLang: Language = (lang === 'en' || lang === 'zh') ? lang : language;
+  // Normalize URL prefix 'ch' or 'zh' to the internal language code 'zh'
+  const urlLang: Language | null = 
+    lang === 'en' ? 'en' :
+    (lang === 'zh' || lang === 'ch') ? 'zh' :
+    null;
+
+  const effectiveLang: Language = urlLang || language;
   const langField: 'en' | 'zh' = effectiveLang === 'zh' ? 'zh' : 'en';
   const dataLang = effectiveLang === 'zh' ? 'ch' : effectiveLang;
   const langPrefix = effectiveLang === 'zh' ? 'ch' : effectiveLang;

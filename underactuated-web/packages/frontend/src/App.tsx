@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useState, createContext, useContext } from 'react';
 import type { Language } from '@underactuated/shared';
+import { NotesProvider } from './NotesContext';
 import ChapterPage from './pages/ChapterPage';
 import HomePage from './pages/HomePage';
 import SectionPage from './pages/SectionPage';
@@ -24,6 +25,7 @@ export default function App() {
 
   return (
     <AppContext.Provider value={{ language, setLanguage }}>
+      <NotesProvider>
       <div className="app">
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -33,6 +35,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
+      </NotesProvider>
     </AppContext.Provider>
   );
 }
