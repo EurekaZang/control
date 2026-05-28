@@ -4,6 +4,10 @@ WORKDIR /app
 
 FROM base AS deps
 COPY package.json package-lock.json ./
+COPY packages/build/package.json ./packages/build/
+COPY packages/frontend/package.json ./packages/frontend/
+COPY packages/server/package.json ./packages/server/
+COPY packages/shared/package.json ./packages/shared/
 RUN npm ci
 
 FROM base AS build
