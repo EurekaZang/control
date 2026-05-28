@@ -1,0 +1,22 @@
+{
+  "2ea5ef228a2cbb89": "双线性矩阵不等式（Bilinear Matrix Inequalities，BMIs）",
+  "4e32e81a4e20f838": "几何（Geometry）（SE(3)、穿透（Penetration）与接触（Contact））",
+  "5cb0b42660589925": "杂项（Miscellaneous）",
+  "d724f97ca7a08011": "如何引用本讲义（How to cite these notes）",
+  "6a1976ec46736aef": "感谢您在您的工作中引用本讲义。请使用以下引用格式：",
+  "9834a5f15ed7b1e4": "Russ Tedrake. <em>欠驱动（Underactuated）机器人学：行走、跑步、游泳、飞行和操纵算法（MIT 6.832 课程讲义）。</em>于 [date] 下载自 https://underactuated.csail.mit.edu/",
+  "e4ebddcb4c605043": "批注工具礼仪（Annotation tool etiquette）",
+  "00efa8e1348ffe0a": "我开发批注工具（annotation tool）的主要目的是就本讲义的知识内容进行完全开放的对话。然而，事实证明它还有另一个用途：方便大家指出我各种各样的拼写错误和语法瑕疵。唯一的问题是，如果您高亮显示了一个拼写错误，而我在 10 分钟后将其修复了，您的高亮显示将永远保留下去。这最终会污染批注内容。",
+  "fd162616c8ffaddd": "\n  我非常珍视这些讨论和指正。请继续提出，谢谢！\n  ",
+  "f9516938a648ea40": "一些优秀的期末项目（final projects）",
+  "38c393d39f50829d": "每个学期，学生们都会使用本课程的工具来完成一个期末项目（final project）。其中许多项目都非常棒！这里是一小部分示例。",
+  "991a4dfe730c9732": "<b>2024 年春季杰出项目奖：</b>\n    ",
+  "b8478c31a185f3bd": "<b>2023 年春季：</b>\n    ",
+  "6ebfafba596be630": "<b>2022 年春季：</b>\n    ",
+  "a14467441e506fe0": "<b>2021 年春季：</b>\n    ",
+  "bc5e7e69846a882f": "<b>2020 年春季：</b>\n    ",
+  "4830399eb77009e7": "甚至在我们开始在 YouTube 上发布项目展示（project presentations）之前，课程中一些优秀的期末项目（projects）就已经转化为了正式发表的学术论文。以下是几个例子：\n    ",
+  "f0f2cf1d52891aa8": "请给我反馈！",
+  "58463f1d149f549a": "我对您的反馈非常感兴趣。批注工具（annotation tool）是一种反馈机制，但您也可以直接在 YouTube 讲座视频下发表评论，甚至在托管这些课程讲义的 <a href=\"https://github.com/RussTedrake/underactuated\">GitHub 仓库</a> 中提交 issue。",
+  "be16d9ef0568c40d": "我还创建了 <a target=\"_blank\" href=\"https://docs.google.com/forms/d/e/1FAIpQLSesAhROfLRfexrRFebHWLtRpjhqtb8k_iEagWMkvc7xau08iQ/viewform?usp=sf_link\">\n    这个简单的调查问卷</a> 来收集您的总体意见/反馈。"
+}

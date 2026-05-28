@@ -1,0 +1,1465 @@
+{
+  "id": "trajopt",
+  "title": {
+    "en": "Trajectory\n  Optimization",
+    "zh": "轨迹优化（Trajectory Optimization）"
+  },
+  "sections": [
+    {
+      "id": "problem_formulation",
+      "title": {
+        "en": "Problem Formulation",
+        "zh": "问题描述"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Given a state-space model, $\\dot{\\bx} = f(\\bx,\\bu)$, an initial condition,\n    $\\bx_0$, and an input trajectory $\\bu(t)$ defined over a finite interval,\n    $t\\in[t_0,t_f],$ we can simulate the dynamics forward to obtain $\\bx(t)$ over the\n    same interval. We will define the long-term (finite-horizon) cost of executing that\n    trajectory using the standard additive-cost optimal control objective, \\[\n    J_{\\bu(\\cdot)}(\\bx_0) = \\ell_f (\\bx(t_f)) + \\int_{t_0}^{t_f} \\ell(\\bx(t),\\bu(t)) dt.\n    \\] $\\ell_f$ is a <i>terminal cost</i>, evaluated at the end of the trajectory, which\n    we did not have in the infinite-horizon formulations we've focused on so far. We\n    will write the trajectory optimization problem as \\begin{align*} \\min_{\\bu(\\cdot)}\n    \\quad &amp; \\ell_f (\\bx(t_f)) + \\int_{t_0}^{t_f} \\ell(\\bx(t),\\bu(t)) dt \\\\ \\subjto \\quad\n    &amp; \\dot{\\bx}(t) = f(\\bx(t),\\bu(t)), \\quad \\forall t\\in[t_0, t_f] \\\\ &amp; \\bx(t_0) =\n    \\bx_0. \\\\ \\end{align*} Many trajectory optimization problems will also include\n    additional constraints, such as collision avoidance (e.g., where the constraint is\n    that the signed distance between the robot's geometry and the obstacles stays\n    positive) or input limits (e.g. $\\bu_{min} \\le \\bu \\le \\bu_{max}$ ). Constraints can\n    be defined for all time or some subset of the trajectory.",
+          "zh": "给定一个状态空间模型，$\\dot{\\bx} = f(\\bx,\\bu)$，一个初始条件，$\\bx_0$，以及一个在有限区间 $t\\in[t_0,t_f]$ 上定义的输入轨迹 $\\bu(t)$，我们可以正向仿真动力学系统以获得同一区间上的 $\\bx(t)$ 。我们将使用标准的加性代价（additive-cost）最优控制目标来定义执行该轨迹的长期（有限时域（finite-horizon））代价， \\[\nJ_{\\bu(\\cdot)}(\\bx_0) = \\ell_f (\\bx(t_f)) + \\int_{t_0}^{t_f} \\ell(\\bx(t),\\bu(t)) dt.\n\\] $\\ell_f$ 是一个<i>终端代价（terminal cost）</i>，在轨迹结束时评估，在我们迄今为止关注的无限时域（infinite-horizon）问题表述中并没有这一项。我们将轨迹优化（trajectory optimization）问题写为 \\begin{align*} \\min_{\\bu(\\cdot)}\n\\quad &amp; \\ell_f (\\bx(t_f)) + \\int_{t_0}^{t_f} \\ell(\\bx(t),\\bu(t)) dt \\\\ \\subjto \\quad\n&amp; \\dot{\\bx}(t) = f(\\bx(t),\\bu(t)), \\quad \\forall t\\in[t_0, t_f] \\\\ &amp; \\bx(t_0) =\n\\bx_0. \\\\ \\end{align*} 许多轨迹优化问题还会包含额外的约束条件，如碰撞避免约束（例如，要求机器人几何体与障碍物之间的有符号距离保持为正）或输入限制（例如 $\\bu_{min} \\le \\bu \\le \\bu_{max}$ ）。约束可以针对所有时间或轨迹的某个子集定义。"
+        },
+        {
+          "type": "paragraph",
+          "en": " As written, the optimization above is an optimization over continuous\n    trajectories.  In order to formulate this as a numerical optimization, we\n    must parameterize it with a finite set of numbers.  Perhaps not\n    surprisingly, there are many different ways to write down this\n    parameterization, with a variety of different properties in terms of speed,\n    robustness, and accuracy of the results. We will outline just a few of the\n    most popular below; I would recommend <a href=\"#ref-Betts98+Betts01\" class=\"citation\">[Betts98+Betts01]</a> for\n    additional details.",
+          "zh": " 正如所写，上述优化是对连续轨迹的优化。为了将其表述为数值优化，我们必须用有限的数字集合对其进行参数化。也许并不令人意外，有许多不同的方法来写出这种参数化，它们在速度、鲁棒性（robustness）和结果精度方面具有各种不同的特性。我们将在下面简要介绍其中最流行的几种；我推荐参考 <a href=\"#ref-Betts98+Betts01\" class=\"citation\">[Betts98+Betts01]</a> 以获取更多细节。"
+        },
+        {
+          "type": "paragraph",
+          "en": "It is worth contrasting this parameterization problem with the one that\n    we faced in our continuous-dynamic programming algorithms.  For trajectory\n    optimization, we need a finite-dimensional parameterization in only one\n    dimension (time), whereas in the mesh-based value iteration algorithms we\n    had to work in the dimension of the state space.  Our mesh-based\n    discretizations scaled badly with this state dimension, and led to\n    numerical errors that were difficult to deal with.  Discreting over just\n    one dimension (time), is fundamentally different.  There is relatively much\n    more known about discretizing solutions to differential equations over\n    time, including work on error-controlled integration.  And the number of\n    parameters required for trajectory parameterizations scales linearly with\n    the state dimension, instead of exponentially in mesh-based value\n    iteration.",
+          "zh": "值得将此参数化问题与我们之前在连续动态规划（continuous-dynamic programming）算法中所面临的问题进行对比。对于轨迹优化（trajectory optimization），我们仅需在一个维度（时间）上进行有限维参数化，而在基于网格的值迭代（value iteration）算法中，我们不得不在状态空间的维度上工作。我们基于网格的离散化随该状态维度严重恶化，并导致了难以处理的数值误差。仅在时间这一个维度上进行离散化则有着根本的不同。关于随时间离散化微分方程解的方法，已知的内容要丰富得多，包括在误差控制积分方面的工作。此外，轨迹参数化所需的参数数量随状态维度线性增长，而不是像基于网格的值迭代那样呈指数增长。"
+        }
+      ]
+    },
+    {
+      "id": "convex_formulations_for_linear_systems",
+      "title": {
+        "en": "Convex Formulations for Linear Systems",
+        "zh": "线性系统的凸公式化方法"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Let us first consider the case of linear systems.  In fact, if we start in\n    discrete time with a state space model of the form $\\bx[n+1] = {\\bf A}\\bx[n] + {\\bf\n    B}\\bu[n]$, we can even defer the question of how to best discretize the\n    continuous-time problem. There are a few different ways that we might \"transcribe\"\n    this optimization problem into a concrete mathematical program.",
+          "zh": "让我们首先考虑线性系统（linear systems）的情况。事实上，如果我们从离散时间（discrete time）的状态空间模型（state space model）$\\bx[n+1] = {\\bf A}\\bx[n] + {\\bf B}\\bu[n]$ 入手，甚至可以将如何最好地离散化连续时间（continuous-time）问题这件事暂时搁置。有几种不同的方法，可以将这个优化问题（optimization problem）“转录”（transcribe）成一个具体的数学规划（mathematical program）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "So is direct shooting uniformly better than the direct transcription approach?\n      I think it is not.  There are a few potential reason that one might prefer the\n      direct transcription: ",
+          "zh": "那么，直接打靶法就一定比直接转录法更好吗？我认为并非如此。人们可能更倾向于直接转录法，有以下几个潜在原因："
+        },
+        {
+          "type": "paragraph",
+          "en": "For linear convex problems, the solvers are mature enough that these\n      differences often don't amount to much.  For nonlinear optimization\n      problems, the differences can be substantial.  If you look at trajectory\n      optimization papers in mainstream robotics, you will see that both direct\n      transcription and direct shooting approaches are used. (It used to be\n      that you could guess which research lab wrote a paper simply by the\n      transcription they use!)",
+          "zh": "对于线性凸问题，求解器已经足够成熟，这些差异通常影响不大。对于非线性优化问题，差异可能会非常显著。如果你浏览主流机器人学领域的轨迹优化（trajectory optimization）论文，会发现直接转录法（direct transcription）和直接打靶法（direct shooting）这两种方法都在使用。（过去，你甚至仅凭一篇论文采用的转录方法，就能猜出它出自哪个研究实验室！）"
+        },
+        {
+          "type": "paragraph",
+          "en": "It is also worth noting that the problems generated by the direct\n      transcription have an important and exploitable \"banded\" sparsity pattern\n      -- most of the constraints touch only a small number of variables.  This\n      is actually the same pattern that we exploit in the Riccati equations.\n      Thanks to the importance of these methods in real applications, numerous\n      specialized solvers have been written to explicitly exploit this sparsity\n      (e.g. <a href=\"#ref-Wang09a+Dellaert12\" class=\"citation\">[Wang09a+Dellaert12]</a>).",
+          "zh": "还值得注意的是，直接转录法（direct transcription）所产生的问题具有一个重要且可利用的“带状”稀疏模式——大多数约束仅涉及少量的变量。这实际上与我们在 Riccati 方程（Riccati equation）中利用的模式相同。由于这些方法在实际应用中的重要性，已经开发了许多专门的求解器来显式地利用这种稀疏性（例如 <a href=\"#ref-Wang09a+Dellaert12\" class=\"citation\">[Wang09a+Dellaert12]</a>）。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "direct_transcription",
+          "title": {
+            "en": "Direct Transcription",
+            "zh": "直接转录法（Direct Transcription）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "For instance, let us start by writing both $\\bu[\\cdot]$ and\n      $\\bx[\\cdot]$ as decision variables. Then we can write: \\begin{align*}\n      \\min_{\\bx[\\cdot],\\bu[\\cdot]} \\quad &amp; \\ell_f(\\bx[N]) + \\sum_{n=0}^{N-1}\n      \\ell(\\bx[n],\\bu[n]) \\\\ \\subjto \\quad &amp; \\bx[n+1] = {\\bf A}\\bx[n] + {\\bf\n      B}\\bu[n], \\quad \\forall n\\in[0, N-1] \\\\ &amp; \\bx[0] = \\bx_0 \\\\ &amp; +\n      \\text{additional constraints}. \\end{align*}  We call this modeling choice\n      -- adding $\\bx[\\cdot]$ as decision variables and modeling the discrete\n      dynamics as explicit constraints -- the \"<i>direct transcription</i>\".\n      Importantly, for linear systems, the dynamics constraints are linear\n      constraints in these decision variables.  As a result, if we can restrict\n      our additional constraints to linear inequality constraints and our\n      objective function to being linear/quadratic in $\\bx$ and $\\bu$, then the\n      resulting trajectory optimization is a convex optimization (specifically\n      a linear program or quadratic program depending on the objective).  We\n      can reliably solve these problems to global optimality at quite large\n      scale; these days it is common to solve these optimization online inside\n      a high-rate feedback controller.",
+              "zh": "例如，让我们先将 $\\bu[\\cdot]$ 和 $\\bx[\\cdot]$ 都作为决策变量（decision variables）。然后可以写出：\n\\begin{align*}\n\\min_{\\bx[\\cdot],\\bu[\\cdot]} \\quad & \\ell_f(\\bx[N]) + \\sum_{n=0}^{N-1} \\ell(\\bx[n],\\bu[n]) \\\\ \\subjto \\quad & \\bx[n+1] = {\\bf A}\\bx[n] + {\\bf B}\\bu[n], \\quad \\forall n\\in[0, N-1] \\\\ & \\bx[0] = \\bx_0 \\\\ & + \\text{additional constraints}.\n\\end{align*}\n我们将这种建模选择——将 $\\bx[\\cdot]$ 添加为决策变量并将离散动力学显式地建模为约束条件——称为“<i>直接转录法（direct transcription）</i>”。重要的是，对于线性系统，动力学约束是这些决策变量的线性约束。因此，如果我们能将附加约束限制为线性不等式约束，并将目标函数限制为关于 $\\bx$ 和 $\\bu$ 的线性/二次函数，则所得轨迹优化是一个凸优化问题（具体取决于目标是线性规划还是二次规划）。我们可以在相当大规模的问题上可靠地求解这些全局最优解；如今，在高频反馈控制器内部在线求解这类优化问题已很常见。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Trajectory optimization for the Double Integrator",
+                "zh": "双积分器（double integrator）的轨迹优化（trajectory optimization）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "We've looked at a few optimal control problems for the double\n        integrator using value iteration. For one of them -- the quadratic\n        objective with no constraints on $\\bu$ -- we know now that we could have\n        solved the problem \"exactly\" using LQR. But we have not yet given\n        satisfying numerical solutions for the minimum-time problem, nor for the\n        constrained LQR problem.",
+                  "zh": "我们已经研究了几个使用值迭代（value iteration）的双积分器（double integrator）的最优控制（optimal control）问题。对于其中一个——对 $\\bu$ 没有约束的二次型目标——我们现在知道我们本可以使用 LQR（线性二次调节器）“精确地”求解该问题。但我们还没有针对最短时间问题或受约束的 LQR 问题给出令人满意的数值解。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "In the trajectory formulation, we can solve these problems exactly\n        for the discrete-time double integrator, and with better accuracy for\n        the continuous-time double integrator.  Take a moment to appreciate\n        that!  The bang-bang policy and cost-to-go functions are fairly\n        nontrivial functions of state; it's quite satisfying that we can\n        evaluate them using convex optimization!  The limitation, of course, is\n        that we are only solving them for one initial condition at a time.",
+                  "zh": "在轨迹表述（trajectory formulation）中，我们可以精确地求解离散时间双积分器（double integrator）的这些问题，并能以更高的精度求解连续时间双积分器的问题。让我们静下心来欣赏这一点！砰-砰策略（bang-bang policy）和剩余成本（cost-to-go）函数是相当复杂的系统状态函数；非常令人满意的是，我们可以使用凸优化（convex optimization）来计算它们！当然，局限性在于我们一次只能针对一个初始条件来求解它们。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/double_integrator.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">double_integrator notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/double_integrator.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">double_integrator 笔记本</a>"
+                }
+              ],
+              "id": "double_integrator"
+            },
+            {
+              "type": "paragraph",
+              "en": "If you have not studied convex optimization before, you might be\n      surprised by the modeling power of even of this framework.  Consider, for\n      instance, an objective of the form $$\\ell(\\bx,\\bu) = |\\bx| + |\\bu|.$$\n      This can be formulated as a linear program.  To do it, add additional\n      decision variables ${\\bf s}_x[\\cdot]$ and ${\\bf s}_u[\\cdot]$ -- these are\n      commonly referred to as <i>slack variables</i>\n      -- and write $$\\min_{\\bx,\\bu,{\\bf s}_x,{\\bf s}_u} \\sum_n^{N-1} {\\bf\n      s}_x[n] + {\\bf s}_u[n], \\quad \\text{s.t.} \\quad {\\bf s}_x[n] \\ge \\bx[n],\n      \\quad {\\bf s}_x[n] \\ge -\\bx[n], \\quad ...$$  The field of convex\n      optimization is replete with tricks like this.  Knowing and recognizing\n      them are skills of the (optimization) trade.  But there are also many\n      relevant constraints which cannot be recast into convex constraints (in\n      the original coordinates) with any amount of skill.  An important example\n      is obstacle avoidance.  Imagine a vehicle that must decide if it should\n      go left or right around an obstacle.  This represents a fundamentally\n      non-convex constraint in $\\bx$; we'll discuss the implications of using\n      non-convex optimization for trajectory optimization below.",
+              "zh": "如果您之前没有学习过凸优化（convex optimization），您可能会对即使是这个框架的建模能力感到惊讶。例如，考虑一个形式为 $$\\ell(\\bx,\\bu) = |\\bx| + |\\bu|$$ 的目标函数。这可以被表述为一个线性规划（linear program）。为此，需要添加额外的决策变量（decision variables）${\\bf s}_x[\\cdot]$ 和 ${\\bf s}_u[\\cdot]$ —— 这些通常被称为 <i>松弛变量（slack variables）</i> —— 并写出 $$\\min_{\\bx,\\bu,{\\bf s}_x,{\\bf s}_u} \\sum_n^{N-1} {\\bf\ns}_x[n] + {\\bf s}_u[n], \\quad \\text{s.t.} \\quad {\\bf s}_x[n] \\ge \\bx[n],\n\\quad {\\bf s}_x[n] \\ge -\\bx[n], \\quad ...$$ 凸优化领域充满了这样的技巧。了解和识别它们是（优化）行业的一项技能。但也有很多相关的约束条件，无论技巧多么高超，都无法（在原始坐标中）转化为凸约束（convex constraints）。一个重要的例子是避障（obstacle avoidance）。设想一个车辆必须决定是从障碍物的左侧还是右侧绕行。这在 $\\bx$ 中本质上是一个非凸约束（non-convex constraint）；我们将在下文讨论在轨迹优化（trajectory optimization）中使用非凸优化的影响。"
+            }
+          ]
+        },
+        {
+          "id": "direct_shooting",
+          "title": {
+            "en": "Direct Shooting",
+            "zh": "直接打靶法（Direct Shooting）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The savvy reader might have noticed that adding $\\bx[\\cdot]$ as\n      decision variables was not strictly necessary.  If we know $\\bx[0]$ and\n      we know $\\bu[\\cdot]$, then we should be able to solve for $\\bx[n]$ using\n      forward simulation.  For our discrete-time linear systems, this is\n      particularly nice: \\begin{align*} \\bx[1] =&amp; \\bA\\bx[0] + \\bB\\bu[0] \\\\\n      \\bx[2] =&amp; \\bA(\\bA\\bx[0] + \\bB\\bu[0]) + \\bB\\bu[1] \\\\ \\bx[n] =&amp; \\bA^n\\bx[0]\n      + \\sum_{k=0}^{n-1} \\bA^{n-1-k}\\bB\\bu[k]. \\end{align*}  What's more, the\n      solution is still linear in $\\bu[\\cdot]$.  This is amazing... we can get\n      rid of a bunch of decision variables, and turn a constrained optimization\n      problem into an unconstrained optimization problem (assuming we don't\n      have any other constraints).  This approach -- using $\\bu[\\cdot]$ but\n      <i>not</i> $\\bx[\\cdot]$ as decision variables and using forward\n      simulation to obtain $\\bx[n]$ -- is called the <i>direct shooting</i>\n      transcription.  For linear systems with linear/quadratic objectives in\n      $\\bx$, and $\\bu$, it is still a convex optimization, and has less\n      decision variables and constraints than the direct transcription.",
+              "zh": "细心的读者可能已注意到，将 $\\bx[\\cdot]$ 添加为决策变量并非严格必要。如果我们知道 $\\bx[0]$ 和 $\\bu[\\cdot]$，就能够通过前向仿真解得 $\\bx[n]$。对于离散时间线性系统，这一点尤为出色：\n\\begin{align*} \\bx[1] =& \\bA\\bx[0] + \\bB\\bu[0] \\\\ \\bx[2] =& \\bA(\\bA\\bx[0] + \\bB\\bu[0]) + \\bB\\bu[1] \\\\ \\bx[n] =& \\bA^n\\bx[0] + \\sum_{k=0}^{n-1} \\bA^{n-1-k}\\bB\\bu[k]. \\end{align*}\n而且，该解关于 $\\bu[\\cdot]$ 依然是线性的。这太棒了……我们可以省去大量决策变量，并将一个有约束优化问题转化为无约束优化问题（假设没有其他约束）。这种方法——仅使用 $\\bu[\\cdot]$ 而<i>不</i>使用 $\\bx[\\cdot]$ 作为决策变量，并通过前向仿真得到 $\\bx[n]$——被称为<i>直接打靶法（direct shooting）</i>。对于具有关于 $\\bx$ 和 $\\bu$ 的线性/二次型目标的线性系统，它仍然是一个凸优化问题，且比直接转录法具有更少的决策变量和约束条件。"
+            }
+          ]
+        },
+        {
+          "id": "computational_considerations",
+          "title": {
+            "en": "Computational\n    Considerations",
+            "zh": "计算考量"
+          },
+          "content": []
+        },
+        {
+          "id": "continuous_time",
+          "title": {
+            "en": "Continuous Time",
+            "zh": "连续时间"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "If we wish to solve the continuous-time version of the problem, then we can\n      discretize time and use the formulations above.  The most important decision is\n      the discretization / numerical integration scheme. For linear systems, if we\n      assume that the control inputs are held constant for each time step (aka <a href=\"https://en.wikipedia.org/wiki/Zero-order_hold\">zero-order hold</a>), then we\n      can integrate the dynamics perfectly: $$\\bx[n+1] = \\bx[n] + \\int_{t_n}^{t_n + h}\n      \\left[ {\\bf A} \\bx(t) + {\\bf B}\\bu[n] \\right]dt = e^{{\\bf A}h}\\bx[n] + {\\bf\n      A}^{-1}(e^{{\\bf A}h} - {\\bf I}){\\bf B}\\bu[n],$$ is the simple case (when ${\\bf A}$\n      is invertible). Section 2.1 of these <a href=\"https://web.mit.edu/2.14/www/Handouts/StateSpaceResponse.pdf\">MIT 2.14\n      notes</a> has a nice presentation of the derivation.",
+              "zh": "如果我们希望求解该问题的连续时间（continuous-time）版本，那么我们可以将时间离散化（discretize），并使用上述公式。最重要的决策是离散化/数值积分方案（discretization / numerical integration scheme）。对于线性系统（linear systems），如果我们假设在每个时间步长内控制输入保持恒定（即零阶保持器（zero-order hold）），那么我们可以对动力学进行精确积分：$$\\bx[n+1] = \\bx[n] + \\int_{t_n}^{t_n + h} \\left[ {\\bf A} \\bx(t) + {\\bf B}\\bu[n] \\right]dt = e^{{\\bf A}h}\\bx[n] + {\\bf A}^{-1}(e^{{\\bf A}h} - {\\bf I}){\\bf B}\\bu[n],$$ 这是简单的情况（当 ${\\bf A}$ 可逆时）。这些 <a href=\"https://web.mit.edu/2.14/www/Handouts/StateSpaceResponse.pdf\">MIT 2.14 笔记</a>的第 2.1 节对推导过程做了精彩的展示。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nonconvex_trajectory_optimization",
+      "title": {
+        "en": "Nonconvex Trajectory Optimization",
+        "zh": "非凸轨迹优化"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "I strongly recommend that you study the convex trajectory optimization case; it\n    can lead you to mental clarity and sense of purpose.  But in practice trajectory\n    optimization is often used to solve nonconvex problems. Our formulation can become\n    nonconvex for a number of reasons.  For example, if the dynamics are nonlinear, then\n    the dynamic constraints become nonconvex.  You may also wish to have a nonconvex\n    objective or additional nonconvex constraints (e.g. collision avoidance). Typically\n    we formulate these problems using tools from <a href=\"optimization.html#nonlinear\">nonlinear programming</a>.",
+          "zh": "我强烈建议你学习凸轨迹优化（convex trajectory optimization）的案例；它能让你思路清晰且目标明确。但在实践中，轨迹优化常被用于解决非凸问题（nonconvex problems）。我们的形式可能由于多种原因而变得非凸。例如，如果动力学（dynamics）是非线性的（nonlinear），那么动力学约束（dynamic constraints）就会变成非凸的。你可能还希望有一个非凸的目标（objective）或额外的非凸约束（例如碰撞避免（collision avoidance））。通常，我们使用来自<a href=\"optimization.html#nonlinear\">非线性规划（nonlinear programming）</a>的工具来形式化这些问题。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "direct_transcription_and_direct_shooting",
+          "title": {
+            "en": "Direct Transcription and Direct Shooting",
+            "zh": "直接转录法与直接打靶法"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The formulations that we wrote for direct transcription and direct\n      shooting above are still valid when the dynamics are nonlinear, it's just\n      that the resulting problem is nonconvex.  For instance, the direct\n      transcription for discrete-time systems becomes the more general:\n      \\begin{align*} \\min_{\\bx[\\cdot],\\bu[\\cdot]} \\quad &amp; \\ell_f(\\bx[N]) +\n      \\sum_{n=0}^{N-1} \\ell(\\bx[n],\\bu[n]) \\\\ \\subjto \\quad &amp; \\bx[n+1] = {\\bf\n      f}(\\bx[n], \\bu[n]), \\quad \\forall n\\in[0, N-1] \\\\ &amp; \\bx[0] = \\bx_0 \\\\ &amp; +\n      \\text{additional constraints}. \\end{align*}  Direct shooting still works,\n      too, since on each iteration of the algorithm we can compute $\\bx[n]$\n      given $\\bx[0]$ and $\\bu[\\cdot]$ by forward simulation.  But things get a\n      bit more interesting when we consider continuous-time systems.",
+              "zh": "我们之前为直接转录法（Direct Transcription）和直接打靶法（Direct Shooting）所写的公式在动力学为非线性时仍然有效，只是由此产生的问题是非凸的。例如，离散时间系统的直接转录法变成了更一般的形式：\n\\begin{align*} \\min_{\\bx[\\cdot],\\bu[\\cdot]} \\quad &amp; \\ell_f(\\bx[N]) +\n      \\sum_{n=0}^{N-1} \\ell(\\bx[n],\\bu[n]) \\\\ \\subjto \\quad &amp; \\bx[n+1] = {\\bf\n      f}(\\bx[n], \\bu[n]), \\quad \\forall n\\in[0, N-1] \\\\ &amp; \\bx[0] = \\bx_0 \\\\ &amp; +\n      \\text{additional constraints}. \\end{align*}\n直接打靶法也仍然有效，因为在算法的每次迭代中，我们都可以通过前向仿真，给定 $\\bx[0]$ 和 $\\bu[\\cdot]$ 来计算 $\\bx[n]$。但当我们考虑连续时间系统时，情况会变得更加有趣。"
+            },
+            {
+              "type": "paragraph",
+              "en": "For nonlinear dynamics, we have many choices for how to approximate\n      the discrete dynamics $$\\bx[n+1] = \\bx[n] + \\int_{t[n]}^{t[n+1]}\n      f(\\bx(t), \\bu(t)) dt, \\quad \\bx(t[n]) = \\bx[n].$$  For instance, in\n      <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> we have an entire <a href=\"https://drake.mit.edu/doxygen_cxx/group__integrators.html\">suite of\n      numerical integrators</a> that achieve different levels of simulation\n      speed and/or accuracy, both of which can be highly dependent on the\n      details of ${\\bf f}(\\bx,\\bu)$.",
+              "zh": "对于非线性动力学（nonlinear dynamics），关于如何近似离散动力学 $$\\bx[n+1] = \\bx[n] + \\int_{t[n]}^{t[n+1]} f(\\bx(t), \\bu(t)) dt, \\quad \\bx(t[n]) = \\bx[n],$$ 我们有许多选择。例如，在 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 中，我们有一个完整的<a href=\"https://drake.mit.edu/doxygen_cxx/group__integrators.html\">数值积分器套件</a>，可以实现不同水平的仿真速度 and/or 精度，而这两者都高度依赖于 ${\\bf f}(\\bx,\\bu)$ 的细节。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One very important idea in numerical integration of differential\n      equations is the use of variable-step integration as a means for\n      controlling integration error.  <a href=\"https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods#Adaptive_Runge%E2%80%93Kutta_methods\">Runge-Kutta-Fehlberg</a>,\n      also known as \"RK45\", is one of the most famous variable-step\n      integrators.  We typically avoid using variable steps inside a constraint\n      (it can lead to discontinuous gradients), but it is possible to\n      accomplish something similar in trajectory optimization by allowing the\n      sample times, $t[\\cdot]$, themselves to be decision variables.  This\n      allows the optimizer to stretch or shrink the time intervals in order to\n      solve the problem, and is particularly useful if you do not know apriori\n      what the total duration of the trajectory should be.  Adding some\n      constraints to these time variables is essential in order to avoid\n      trivial solutions (like collapsing to a trajectory of zero duration). One\n      could potentially even add constraints to bound the integration\n      error.",
+              "zh": "在微分方程数值积分中，一个非常重要的思想是使用变步长积分作为控制积分误差的手段。<a href=\"https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods#Adaptive_Runge%E2%80%93Kutta_methods\">Runge-Kutta-Fehlberg</a>，也称为“RK45”，是最著名的变步长积分器之一。我们通常避免在约束内部使用变步长（这可能导致梯度不连续），但在轨迹优化（trajectory optimization）中，通过允许采样时刻 $t[\\cdot]$ 本身成为决策变量，也可以实现类似的效果。这使得优化器能够拉伸或缩短时间区间来解决问题，并且当你事先不知道轨迹的总时长应该是多少时尤其有用。对这些时间变量施加一些约束是必要的，以避免平凡解（例如退化为零时长的轨迹）。甚至有可能添加约束来限制积分误差。"
+            }
+          ]
+        },
+        {
+          "id": "direct_collocation",
+          "title": {
+            "en": "Direct Collocation",
+            "zh": "直接配点法"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "It is very satisfying to have a suite of numerical integration routines\n      available for our direct transcription.  But numerical integrators are\n      designed to solve forward in time, and this represents a design constraint\n      that we don't actually have in our direct transcription formulation.  If\n      our goal is to obtain an accurate solution to the differential equation\n      with a small number of function evaluations / decision variables /\n      constraints, then some new formulations are possible that take advantage\n      of the constrained optimization formulation.  These include the\n      so-called <em>collocation methods</em>.",
+              "zh": "拥有一套可直接用于直接转录法（direct transcription）的数值积分程序，是件非常令人满意的事。但数值积分器是为沿时间正向求解而设计的，这代表了一项我们在直接转录法表述中实际上并不存在的设计约束。如果我们的目标是以较少的函数求值/决策变量/约束条件来获得微分方程的精确解，那么就可以利用约束优化表述的优势，采用一些新的表述形式。这其中就包括所谓的<em>配点法（collocation methods）</em>。"
+            },
+            {
+              "type": "paragraph",
+              "en": " In direct collocation (c.f., <a href=\"#ref-Hargraves87\" class=\"citation\">[Hargraves87]</a>), both the\n      input trajectory and the state trajectory are represented explicitly as\n      piecewise-polynomial functions.  In particular, the sweet spot for this\n      algorithm is taking $\\bu(t)$ to be a first-order polynomial and $\\bx(t)$\n      to be a cubic polynomial.",
+              "zh": "在直接配点法（direct collocation）（参见 <a href=\"#ref-Hargraves87\" class=\"citation\">[Hargraves87]</a>）中，输入轨迹和状态轨迹都被显式地表示为分段多项式函数。特别地，该算法的最佳平衡点（sweet spot）是将 $\\bu(t)$ 取为一阶多项式，并将 $\\bx(t)$ 取为三次多项式。"
+            },
+            {
+              "type": "paragraph",
+              "en": "It turns out that in this sweet spot, the only decision variables we\n      need in our optimization are the sample values $\\bu(t)$ and $\\bx(t)$ at\n      the so called \"break\" points of the spline.  You might think that you\n      would need the coefficients of the cubic spline parameters, but you do\n      not.  For the first-order interpolation on $\\bu(t)$, given $\\bu(t_k)$ and\n      $\\bu(t_{k+1})$, we can solve for every value $\\bu(t)$ over the interval\n      $t \\in [t_k, t_{k+1}]$.  But we also have everything that we need for the cubic\n      spline: given $\\bx(t_k)$ and $\\bu(t_k),$ we can compute $\\dot\\bx(t_k) = f\n      (\\bx(t_k), \\bu(t_k))$; and the four values $\\bx(t_k), \\bx(t_{k+1}),\n      \\dot\\bx (t_k), \\dot\\bx(t_{k+1})$ completely define all of the parameters\n      of the cubic spline over the interval $t\\in[t_k, t_{k+1}]$.  This is very\n      convenient, because it is very natural to write constraints on \n      $\\bu$ and $\\bx$ at the sample points (and would have been relatively\n      harder to have to convert every constraint into constraints on the spline\n      coefficients).",
+              "zh": "事实证明，在这个理想情形下，优化中唯一需要的决策变量（decision variables）就是样条曲线所谓“断点”处的样本值 $\\bu(t)$ 和 $\\bx(t)$。你可能会认为需要三次样条参数的系数，但其实并不需要。对于 $\\bu(t)$ 的一阶插值（first-order interpolation），只要给定 $\\bu(t_k)$ 和 $\\bu(t_{k+1})$，就可以解出区间 $t \\in [t_k, t_{k+1}]$ 上任意 $\\bu(t)$ 的值。而对于三次样条（cubic spline），我们同样具备所有必要条件：给定 $\\bx(t_k)$ 和 $\\bu(t_k)$，就能计算出 $\\dot\\bx(t_k) = f(\\bx(t_k), \\bu(t_k))$；而 $\\bx(t_k)$、$\\bx(t_{k+1})$、$\\dot\\bx(t_k)$、$\\dot\\bx(t_{k+1})$ 这四个值完全决定了区间 $t\\in[t_k, t_{k+1}]$ 上三次样条的全部参数。这样非常方便，因为在采样点处对 $\\bu$ 和 $\\bx$ 施加约束（constraints）十分自然（如果要把每条约束都转换成对样条系数的约束，就会相对困难得多）。"
+            },
+            {
+              "type": "image",
+              "src": "data/collocation.svg",
+              "width": "80%",
+              "caption": {
+                "en": "Cubic spline parameters used in the direct collocation method.",
+                "zh": "直接配点法（direct collocation）中使用的三次样条（cubic spline）参数。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "Given the dynamics and the values of the decision variables ($\\bu(t_k)$ and\n      $\\bx(t_k)$ at the break points), the spline is fully specified, but we need\n      dim$(\\bx)$ additional constraints to constrain that $\\bx(t_{k+1})$ is\n      (approximately) $\\bx(t_k) + \\int_{t_k}^{t_{k+1}} f(\\bx(t),\\bu(t)) dt.$ In direct\n      collocation, we impose this with derivative constraints at the so-called\n      <i>collocation points</i>.  In particular, if we choose the collocation times to\n      be the midpoints of the spline, then we have that \\begin{gather*} t_{c,k} =\n      \\frac{1}{2}\\left(t_k + t_{k+1}\\right), \\qquad h_k = t_{k+1} - t_k, \\\\ \\bu(t_{c,k})\n      = \\frac{1}{2}\\left(\\bu(t_k) + \\bu(t_{k+1})\\right), \\\\ \\bx(t_{c,k}) =\n      \\frac{1}{2}\\left(\\bx(t_k) + \\bx(t_{k+1})\\right) + \\frac{h}{8} \\left(\\dot\\bx(t_k) -\n      \\dot\\bx(t_{k+1})\\right), \\\\ \\dot\\bx(t_{c,k}) = -\\frac{3}{2h}\\left(\\bx(t_k) -\n      \\bx(t_{k+1})\\right) - \\frac{1}{4} \\left(\\dot\\bx(t_k) + \\dot\\bx(t_{k+1})\\right).\n      \\end{gather*} These equations come directly from the equations that fit the cubic\n      spline to the end points/derivatives then interpolate them at the midpoint.  They\n      give us precisely what we need to add the dynamics constraint to our optimization\n      at the collocation times:\\begin{align*} \\min_{\\bx[\\cdot],\\bu[\\cdot]} \\quad &amp;\n      \\ell_f(\\bx[N]) + \\sum_{n=0}^{N-1} h_n \\ell(\\bx[n],\\bu[n]) \\\\ \\subjto \\quad &amp;\n      \\dot\\bx(t_{c,n}) = f(\\bx(t_{c,n}), \\bu(t_{c,n})), &amp; \\forall n \\in [0,N-1]  \\\\ &amp;\n      \\bx[0] = \\bx_0 \\\\ &amp; + \\text{additional constraints}. \\end{align*}  I hope this\n      notation is clear -- I'm using $\\bx[k] = \\bx(t_k)$ as the decision variables, and\n      the collocation constraint at $t_{c,k}$ depends on the decision variables:\n      $\\bx[k], \\bx[k+1], \\bu[k], \\bu[k+1]$. The actual equations of motion get evaluated\n      at both the break points, $t_k$, and the collocation times, $t_{c,k}$, because we\n      need to evaluate the dynamics at the break points in order to write\n      $\\dot{\\bx}(t_{c,k}).$",
+              "zh": "给定动力学和分段点处决策变量（$\\bu(t_k)$ 和 $\\bx(t_k)$）的值后，样条（spline）就完全确定了，但我们还需要 $\\dim(\\bx)$ 个额外的约束，使 $\\bx(t_{k+1})$（近似地）等于 $\\bx(t_k) + \\int_{t_k}^{t_{k+1}} f(\\bx(t),\\bu(t)) dt$。在直接配点法（direct collocation）中，我们在所谓的<i>配点（collocation points）</i>处通过导数约束来施加这一条件。特别地，如果我们选择样条的中点作为配点时刻，则有 \\begin{gather*} t_{c,k} = \\frac{1}{2}\\left(t_k + t_{k+1}\\right), \\qquad h_k = t_{k+1} - t_k, \\\\ \\bu(t_{c,k}) = \\frac{1}{2}\\left(\\bu(t_k) + \\bu(t_{k+1})\\right), \\\\ \\bx(t_{c,k}) = \\frac{1}{2}\\left(\\bx(t_k) + \\bx(t_{k+1})\\right) + \\frac{h}{8} \\left(\\dot\\bx(t_k) - \\dot\\bx(t_{k+1})\\right), \\\\ \\dot\\bx(t_{c,k}) = -\\frac{3}{2h}\\left(\\bx(t_k) - \\bx(t_{k+1})\\right) - \\frac{1}{4} \\left(\\dot\\bx(t_k) + \\dot\\bx(t_{k+1})\\right). \\end{gather*} 这些方程直接来自于用三次样条拟合端点/导数并在中点插值的公式。它们恰好为我们在配点时刻向优化问题中添加动力学约束提供了所需的条件：\\begin{align*} \\min_{\\bx[\\cdot],\\bu[\\cdot]} \\quad &amp; \\ell_f(\\bx[N]) + \\sum_{n=0}^{N-1} h_n \\ell(\\bx[n],\\bu[n]) \\\\ \\subjto \\quad &amp; \\dot\\bx(t_{c,n}) = f(\\bx(t_{c,n}), \\bu(t_{c,n})), &amp; \\forall n \\in [0,N-1]  \\\\ &amp; \\bx[0] = \\bx_0 \\\\ &amp; + \\text{其他约束}. \\end{align*} 我希望这个记法足够清晰——我使用 $\\bx[k] = \\bx(t_k)$ 作为决策变量，而 $t_{c,k}$ 处的配点约束依赖于决策变量：$\\bx[k], \\bx[k+1], \\bu[k], \\bu[k+1]$。实际的运动方程需要在分段点 $t_k$ 和配点时刻 $t_{c,k}$ 同时进行计算，因为我们需要在分段点计算动力学，才能写出 $\\dot{\\bx}(t_{c,k})$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Once again, direct collocation effectively integrates the equations of\n      motion by satisfying the constraints of the optimization -- this time\n      producing an integration of the dynamics that is accurate to third order\n      with effectively two evaluations of the plant dynamics per segment (since\n      we use $\\dot\\bx(t_k)$ for two intervals). <a href=\"#ref-Hargraves87\" class=\"citation\">[Hargraves87]</a>\n      claims, without proof, that as the break points are brought closer\n      together, the trajectory will converge to a true solution of the\n      differential equation. Once again it is very natural to add additional\n      terms to the cost function or additional input/state constraints, and\n      very easy to calculate the gradients of the objective and constraints.\n      I personally find it very nice to explicitly account for the parametric\n      encoding of the trajectory in the solution technique.",
+              "zh": "再一次，直接配点法（direct collocation）通过满足优化约束，有效地对运动方程进行了积分——这一次，通过在每个段上实际仅评估两次被控对象动力学（因为我们将 $\\dot\\bx(t_k)$ 用于两个区间），产生了一个具有三阶精度的动力学积分。<a href=\"#ref-Hargraves87\" class=\"citation\">[Hargraves87]</a> 在未加证明的情况下声称，随着分界点（break points）靠得越来越近，轨迹将收敛到微分方程的真实解。同样地，在代价函数中添加额外项或添加额外的输入/状态约束是非常自然的，而且计算目标函数和约束的梯度也非常容易。我个人觉得，在求解技术中显式地考虑轨迹的参数化编码是非常棒的。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Direct Collocation for the Pendulum, Acrobot,\n      and Cart-Pole",
+                "zh": "摆（pendulum）、Acrobot（欠驱动双摆）与 Cart-Pole（车摆系统）的直接配点法（direct collocation）"
+              },
+              "content": [
+                {
+                  "type": "image",
+                  "src": "data/pend_trajopt_swingup.svg",
+                  "width": "80%",
+                  "caption": {
+                    "en": "A swing-up trajectory for the simple pendulum (with\n          severe torque limits) optimized using direct\n          collocation.",
+                    "zh": "使用直接配点法（direct collocation）优化的简单摆（simple pendulum）（具有严苛力矩限制）的起摆轨迹。"
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Direct collocation also easily solves the swing-up problem for\n        the pendulum, Acrobot, and cart-pole system.  Try it for\n        yourself:",
+                  "zh": "直接配点法（direct collocation）也能轻松解决摆（pendulum）、Acrobot（欠驱动双摆）和 Cart-Pole（车摆系统）的起摆问题。亲自尝试一下："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/dircol.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">dircol notebook</a>\n\n        As always, make sure you take a look at the code!",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/dircol.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">dircol 笔记本</a>\n\n        和往常一样，请务必看一看代码！"
+                }
+              ],
+              "id": "swingup"
+            }
+          ]
+        },
+        {
+          "id": "pseudo_spectral_methods",
+          "title": {
+            "en": "Pseudo-spectral Methods",
+            "zh": "伪谱方法"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The direct collocation method of <a href=\"#ref-Hargraves87\" class=\"citation\">[Hargraves87]</a> was our first example\n      of explicitly representing the solution of the optimal control problem as a\n      parameterized trajectory, and adding constraints to the derivatives at a series of\n      collocation times.  In the algorithm above, the representation of choice was\n      <i>piecewise-polynomials</i>, e.g. cubic spines, and the trajectory values at the\n      break points were the decision variables. A closely related approach, often\n      called \"pseudo-spectral\" optimal control, uses the same collocation idea, but\n      represents the trajectories instead using a linear combination of <i>global,\n      polynomial</i> basis functions. These methods use typically much higher-degree\n      polynomials, but can leverage clever parameterizations to write sparse collocation\n      objectives and to select the collocation times <a href=\"#ref-Garg11+Ross12a\" class=\"citation\">[Garg11+Ross12a]</a>.\n      Interestingly, the continuously-differentiable nature of the representation of\n      these methods has led to comparatively more theorems and analysis than we have\n      seen for other direct trajectory optimization methods <a href=\"#ref-Ross12a\" class=\"citation\">[Ross12a]</a> -- but\n      despite some of the language used in these articles please remember they are still\n      local optimization methods trying to solve a nonconvex optimization problem.\n      While the direct collocation method above might be expected to converge to the\n      true optimal solution by adding more segments to the piecewise polynomial (and\n      having each segment represent a smaller interval of time), here we expect\n      convergence to happen as we increase the degree of the polynomials.",
+              "zh": "<a href=\"#ref-Hargraves87\" class=\"citation\">[Hargraves87]</a> 的直接配点法（direct collocation）是我们显式地将最优控制问题的解表示为参数化轨迹，并在系列配点时间（collocation times）处对导数添加约束的第一个例子。在上述算法中，首选的表示是<i>分段多项式（piecewise-polynomials）</i>（例如三次样条），并且分界点（break points）处的轨迹值是决策变量。一种密切相关的方法通常被称为“伪谱（pseudo-spectral）”最优控制，它使用相同的配点思想，但改用<i>全局多项式</i>基函数的线性组合来表示轨迹。这些方法通常使用次数高得多的多项式，但可以利用巧妙的参数化来写出稀疏的配点目标并选择配点时间 <a href=\"#ref-Garg11+Ross12a\" class=\"citation\">[Garg11+Ross12a]</a>。有趣的是，这些方法表示的连续可微性质，与我们见过的其他直接轨迹优化（trajectory optimization）方法相比，带来了更多的定理和分析 <a href=\"#ref-Ross12a\" class=\"citation\">[Ross12a]</a>——但尽管这些文章中使用了某些措辞，请记住它们仍然是试图求解非凸优化问题的局部优化方法。虽然上述直接配点法可以通过在分段多项式中添加更多段（并使每个段代表更小的时间区间）来期望收敛到真正的最优解，但在这里，我们期望随着多项式次数的增加而实现收敛。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The pseudo-spectral methods are also sometimes knowns as \"orthogonal\n      collocation\" because the $N$ basis polynomials, $\\phi_j(t)$, are chosen\n      so that at the $j$th collocation time $t_j$, we have $$\\phi_i(t_j) =\n      \\begin{cases} 1 &amp; i=j, \\\\ 0 &amp; \\text{otherwise.}\\end{cases}$$  This can be\n      accomplished by using the Lagrange polynomials, $$\\phi_i(t) = \\prod_{j=0,\n      j\\ne i}^{N} \\frac{t-t_j}{t_i - t_j}.$$  Note that for both numerical\n      reasons and for analysis, time is traditionally rescaled from the\n      interval $[t_0, t_f]$ to $[-1, 1]$.  Collocation times are chosen based\n      on small variations of\n      <a href=\"https://en.wikipedia.org/wiki/Gaussian_quadrature\"></a>Gaussian\n      quadrature, known as the \"Gauss-Lobatto\" which includes collocation\n      times at $t=-1$ and $t=1$.",
+              "zh": "伪谱法（pseudo-spectral methods）有时也被称为“正交配点法（orthogonal collocation）”，因为选取的 $N$ 个基多项式 $\\phi_j(t)$ 使得在第 $j$ 个配点时间 $t_j$ 处，有 $$\\phi_i(t_j) = \\begin{cases} 1 & i=j, \\\\ 0 & \\text{否则.}\\end{cases}$$ 这可通过使用拉格朗日多项式（Lagrange polynomials）来实现，即 $$\\phi_i(t) = \\prod_{j=0, j\\ne i}^{N} \\frac{t-t_j}{t_i - t_j}.$$ 需要注意的是，出于数值计算和分析的考虑，时间通常被重新缩放到区间 $[-1, 1]$ 上，而不是原来的 $[t_0, t_f]$。配点时间的选择基于 <a href=\"https://en.wikipedia.org/wiki/Gaussian_quadrature\"></a>高斯求积（Gaussian quadrature） 的微小变体，即所谓的“Gauss-Lobatto（高斯-洛巴托求积）”，其包含 $t=-1$ 和 $t=1$ 处的配点。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Interestingly, a number of papers have also considered\n      infinite-horizon pseudo-spectral optimization by the nonlinear rescaling\n      of the time interval $t\\in[0, \\infty)$ to the half-open interval\n      $\\tau\\in[-1, 1)$ via $\\tau = \\frac{t-1}{t+1}$\n      <a href=\"#ref-Garg11+Ross12a\" class=\"citation\">[Garg11+Ross12a]</a>.  In this case, one chooses the collocation\n      times so that they include $\\tau = -1$ but do not include $\\tau=1$, using\n      the so-called \"Gauss-Radau\" points\n      <a href=\"#ref-Garg11\" class=\"citation\">[Garg11]</a>.",
+              "zh": "有趣的是，许多论文还考虑了无限时域伪谱（pseudo-spectral）优化，方法是通过 $\\tau = \\frac{t-1}{t+1}$ 将时间区间 $t\\in[0, \\infty)$ 非线性重缩放为半开区间 $\\tau\\in[-1, 1)$ <a href=\"#ref-Garg11+Ross12a\" class=\"citation\">[Garg11+Ross12a]</a>。在这种情况下，人们选择配点时间（collocation times），使其包含 $\\tau = -1$ 但不包含 $\\tau=1$，即使用所谓的“Gauss-Radau”点 <a href=\"#ref-Garg11\" class=\"citation\">[Garg11]</a>。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solution_techniques",
+      "title": {
+        "en": "Solution techniques",
+        "zh": "求解技术"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "The different transcriptions presented above represent different ways to\n    map the (potentially continuous-time) optimal control problem into a finite\n    set of decision variables, objectives, and constraints.  But even once that\n    choice is made, there are numerous approaches to solving this optimization\n    problem.  Any general approach to <a href=\"optimization.html#nonlinear\">nonlinear programming</a>\n    can be applied here; in the python examples we've included so far, the\n    problems are handed directly to the sequential-quadratic programming (SQP)\n    solver SNOPT, or to the interior-point solver IPOPT.",
+          "zh": "上面介绍的不同转录方法（transcriptions）代表了将（潜在的连续时间）最优控制问题映射为有限决策变量、目标和约束集合的不同方法。但即使做出了这一选择，求解该优化问题的方法也有很多。任何通用的<a href=\"optimization.html#nonlinear\">非线性规划（nonlinear programming）</a>方法都适用于此；在目前我们提供的 Python 示例中，问题被直接交给了序列二次规划（sequential-quadratic programming, SQP）求解器 SNOPT，或者内点法求解器 IPOPT。"
+        },
+        {
+          "type": "paragraph",
+          "en": "There is also quite a bit of exploitable problem-specific structure in\n    these trajectory optimization problems due to the sequential nature of the\n    problem. As a result, there are some ideas that are fairly specific to the\n    trajectory optimization formulation of optimal control, and customized\n    solvers can often (and sometimes dramatically) outperform general purpose\n    solvers.",
+          "zh": "由于问题的序列特性，在这些轨迹优化（trajectory optimization）问题中也存在相当多可利用的特定问题结构。因此，有一些想法相当针对最优控制的轨迹优化表述，而定制求解器通常可以（有时甚至是显著地）超越通用求解器。"
+        },
+        {
+          "type": "paragraph",
+          "en": "This trajectory-optimization structure is easiest to discuss, and\n    implement, in unconstrained formulations, so we will start there.",
+          "zh": "这种轨迹优化（trajectory-optimization）结构在无约束表述中最容易讨论和实现，因此我们将从那里开始。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "efficiently_computing_gradients",
+          "title": {
+            "en": "Efficiently computing gradients",
+            "zh": "高效计算梯度"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Providing gradients of the objectives and constraints to the solver is\n      not strictly required -- most solvers will obtain them from finite\n      differences if they are not provided -- but I feel strongly that for\n      smooth problems the solvers are faster and more robust when exact\n      gradients are provided (systems that make and break contact might be a\n      different story<a href=\"#ref-Suh22b\" class=\"citation\">[Suh22b]</a>). Providing the gradients for the\n      direct transcription methods is very straight-forward -- we simply\n      provide the gradients for each constraint individually.  But in the\n      direct shooting approach, where we have removed the $\\bx$ decision\n      variables from the program but still write objectives and constraints in\n      terms of $\\bx$, it would become very inefficient to compute the gradients\n      of each objective/constraint independently.  We need to leverage the\n      chain rule.",
+              "zh": "向求解器提供目标和约束的梯度并不是严格要求的——如果未提供，大多数求解器将通过有限差分（finite differences）获得它们——但我强烈认为，对于平滑问题，当提供精确梯度时，求解器会更快且更鲁棒（robust）（建立和断开接触的系统可能是另一回事<a href=\"#ref-Suh22b\" class=\"citation\">[Suh22b]</a>）。为直接转录法（direct transcription）方法提供梯度非常直接——我们只需单独提供每个约束的梯度。但在直接打靶法（direct shooting）方法中，虽然我们已经从规划中移除了 $\\bx$ 决策变量，但仍然写出了关于 $\\bx$ 的目标和约束，这使得独立计算每个目标/约束的梯度将变得非常低效。我们需要利用链式法则。"
+            },
+            {
+              "type": "paragraph",
+              "en": "To be concise (and slightly more general),   let us define\n      $\\bx[n+1]=f_d(\\bx[n],\\bu[n])$ as the discrete-time approximation of the\n      continuous dynamics; for example, the forward Euler integration scheme\n      used above would give $f_d(\\bx[n],\\bu[n]) = \\bx[n]+f(\\bx[n],\\bu[n])dt.$\n      Then we have \\[\\pd{J}{\\bu_k} = \\pd{\\ell_f(\\bx[N])}{\\bu_k} +\n      \\sum_{n=0}^{N-1} \\left(\\pd{\\ell(\\bx[n],\\bu[n])}{\\bx[n]}\n      \\pd{\\bx[n]}{\\bu_k} + \\pd{\\ell(\\bx[n],\\bu[n])}{\\bu_k} \\right), \\]   where\n      the gradient of the state with respect to the inputs can be computed\n      during the \"forward simulation\",   \\[ \\pd{\\bx[n+1]}{\\bu_k} =\n      \\pd{f_d(\\bx[n],\\bu[n])}{\\bx[n]} \\pd{\\bx[n]}{\\bu_k} +\n      \\pd{f_d(\\bx[n],\\bu[n])}{\\bu_k}.  \\]   These simulation gradients can also\n      be used in the chain rule to provide the gradients of any constraints.\n      Note that there are a lot of terms to keep around here, on the order of\n      (state dim) $\\times$ (control dim) $\\times$ (number of time steps).\n      Ouch.  Note also that many of these terms are zero; for instance with the\n      Euler integration scheme above $\\pd{\\bu[n]}{\\bu_k} = 0$ if $k\\ne n$.  (If\n      this looks like I'm mixing two notations here, recall that I'm using\n      $\\bu_k$ to represent the decision variable and $\\bu[n]$ to represent the\n      input used in the $n$th step of the simulation.)",
+              "zh": "为了简明起见（并且略微更具一般性），让我们定义 $\\bx[n+1]=f_d(\\bx[n],\\bu[n])$ 作为连续动力学的离散时间近似；例如，上面使用的前向欧拉积分格式（forward Euler integration scheme）将给出 $f_d(\\bx[n],\\bu[n]) = \\bx[n]+f(\\bx[n],\\bu[n])dt.$ 那么我们有 \\[\\pd{J}{\\bu_k} = \\pd{\\ell_f(\\bx[N])}{\\bu_k} + \\sum_{n=0}^{N-1} \\left(\\pd{\\ell(\\bx[n],\\bu[n])}{\\bx[n]} \\pd{\\bx[n]}{\\bu_k} + \\pd{\\ell(\\bx[n],\\bu[n])}{\\bu_k} \\right), \\] 其中状态对输入的梯度可以在“前向仿真”期间计算， \\[ \\pd{\\bx[n+1]}{\\bu_k} = \\pd{f_d(\\bx[n],\\bu[n])}{\\bx[n]} \\pd{\\bx[n]}{\\bu_k} + \\pd{f_d(\\bx[n],\\bu[n])}{\\bu_k}. \\] 这些仿真梯度也可以在链式法则中用于提供任何约束的梯度。请注意，这里有许多需要保留的项，其数量级为（状态维度）$\\times$（控制维度）$\\times$（时间步数）。哎哟。还要注意，这些项中有很多是零；例如在上面的欧拉积分格式中，如果 $k\\ne n$，则 $\\pd{\\bu[n]}{\\bu_k} = 0$。（如果这看起来像是我在这里混淆了两种符号，请回想一下，我用 $\\bu_k$ 代表决策变量，用 $\\bu[n]$ 代表仿真第 $n$ 步中使用的输入。）"
+            }
+          ]
+        },
+        {
+          "id": "the_special_case_of_direct_shooting_without_state_constraints",
+          "title": {
+            "en": "The special case of direct shooting without state constraints",
+            "zh": "无状态约束直接打靶法（direct shooting）的特殊情况"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "By solving for $\\bx(\\cdot)$ ourselves, we've removed a large number of\n      constraints from the optimization.  If no additional state constraints\n      are present, and the only gradients we need to compute are the gradients\n      of the objective, then a surprisingly efficient algorithm emerges.  I'll\n      give the steps here without derivation, but will derive it in the\n      Pontryagin section below: ",
+              "zh": "通过自己求解 $\\bx(\\cdot)$，我们已经从优化中移除了大量的约束。如果不存在额外的状态约束，并且我们需要计算的唯一梯度是目标的梯度，那么就会出现一个令人惊讶的高效算法。我将在这里给出步骤而不做推导，但会在下面的 Pontryagin 章节中进行推导："
+            },
+            {
+              "type": "paragraph",
+              "en": "Here $\\lambda[n]$ is a\n      vector the same size as $\\bx[n]$ which has an interpretation as\n      $\\lambda[n]=\\pd{J}{\\bx[n+1]}^T$.  The equation governing $\\lambda$ is\n      known as the <em>adjoint equation</em>, and it represents a dramatic\n      efficiency improvement over calculating the huge number of simulation\n      gradients described above. In case you are interested, yes the adjoint\n      equation is exactly the <em>backpropagation algorithm</em> that is famous\n      in the neural networks literature, or more generally a bespoke version of\n      reverse-mode <a href=\"https://en.wikipedia.org/wiki/Automatic_differentiation\">automatic\n      differentiation</a>. (The previous section would correspond to\n      forward-mode automatic differentiation.)",
+              "zh": "这里 $\\lambda[n]$ 是一个与 $\\bx[n]$ 大小相同的向量，其可以被解释为 $\\lambda[n]=\\pd{J}{\\bx[n+1]}^T$。控制 $\\lambda$ 的方程被称为<em>伴随方程（adjoint equation）</em>，与计算上述大量仿真梯度相比，它代表了效率上的巨大提升。如果你有兴趣，是的，伴随方程正是神经网络文献中著名的<em>反向传播算法（backpropagation algorithm）</em>，或者更广泛地说，是反向模式<a href=\"https://en.wikipedia.org/wiki/Automatic_differentiation\">自动微分（automatic differentiation）</a>的定制版本。（上一节将对应于前向模式自动微分。）"
+            }
+          ]
+        },
+        {
+          "id": "penalty_methods_and_the_augmented_lagrangian",
+          "title": {
+            "en": "Penalty methods and the Augmented Lagrangian",
+            "zh": "罚函数法与增广拉格朗日（Augmented Lagrangian）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In fact, in recent years we have seen a surge in popularity in\n      robotics for doing trajectory optimization using (often special-purpose)\n      solvers for unconstrained trajectory optimization, where the constrained\n      problems are transformed into unconstrained problem via penalty\n      methods.",
+              "zh": "事实上，近年来我们看到在机器人学中，使用（通常是专用的）无约束轨迹优化求解器来进行轨迹优化（trajectory optimization）变得越来越流行，其中约束问题通过罚函数法（penalty methods）转化为无约束问题。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Manually adding penalty terms to the cost function with user-specified\n      cost weighting can be nasty business. Often this generates a significant\n      amount of effort in \"cost function tuning\"; setting the weights too large\n      can cause the problems to become numerically ill-conditioned, but setting\n      them too small can allow unwanted constraint violations. The <a href=\"https://en.wikipedia.org/wiki/Augmented_Lagrangian_method\"><i>augmented\n      Lagrangian</i></a> approach offers a principled solution to this problem,\n      by automatically scheduling the weights in order to achieve \"essentially\n      exact\" satisfaction of the constraints with finite penalties\n      <a href=\"#ref-Bertsekas82\" class=\"citation\">[Bertsekas82]</a>, <a href=\"#ref-Nocedal06\" class=\"citation\">[Nocedal06, Ch. 17]</a>.",
+              "zh": "使用用户指定的代价权重手动向代价函数中添加惩罚项可能是一件非常棘手的事情。通常这会在“代价函数微调”上消耗大量的精力；将权重设置得太大可能会导致问题在数值上变得病态，但设置得太小又可能导致不希望的违反约束情况。 <a href=\"https://en.wikipedia.org/wiki/Augmented_Lagrangian_method\"><i>增广拉格朗日（augmented Lagrangian）</i></a>方法为这个问题提供了一种有原则的解决方案，它通过自动调度权重，从而以有限的惩罚实现对约束的“本质上精确”的满足 <a href=\"#ref-Bertsekas82\" class=\"citation\">[Bertsekas82]</a>，<a href=\"#ref-Nocedal06\" class=\"citation\">[Nocedal06, Ch. 17]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Methods based on the augmented Lagrangian are particularly popular for\n      trajectory optimization these days <a href=\"#ref-Lin91+Toussaint14\" class=\"citation\">[Lin91+Toussaint14]</a>.",
+              "zh": "如今，基于增广拉格朗日（augmented Lagrangian）的方法在轨迹优化（trajectory optimization）中特别受欢迎 <a href=\"#ref-Lin91+Toussaint14\" class=\"citation\">[Lin91+Toussaint14]</a>。"
+            }
+          ]
+        },
+        {
+          "id": "zero_order_optimization",
+          "title": {
+            "en": "Zero-order optimization",
+            "zh": "零阶优化"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Cross-entropy method (CEM) <a href=\"#ref-Kobilarov12\" class=\"citation\">[Kobilarov12]</a> and\n      Model-predictive path-integral control (MPPI)\n      <a href=\"#ref-Williams17\" class=\"citation\">[Williams17]</a>.",
+              "zh": "交叉熵方法（Cross-entropy method, CEM）<a href=\"#ref-Kobilarov12\" class=\"citation\">[Kobilarov12]</a> 和模型预测路径积分控制（Model-predictive path-integral control, MPPI） <a href=\"#ref-Williams17\" class=\"citation\">[Williams17]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In the last few years, we've seen trajectory optimization playing a\n      major role in \"model-based reinforcement learning\", especially when the\n      model is represented using a deep neural network (e.g.\n      <a href=\"#ref-Li18+Li18a\" class=\"citation\">[Li18+Li18a]</a>). Despite the fact that neural network toolboxes\n      can provide efficient gradients, the gradient-free trajectory\n      optimization methods described here normally the tool of choice. There\n      are a few possible explanations for this. The trajectory optimization\n      problem has local minima, and the zero-order optimizers do provide some\n      aspect of \"global optimization\" (at least they tend to explore multiple\n      possible minima before converging). Neural network models fit with\n      limited data may even have more local minima than if one used the\n      original physics model -- the standard regression loss could be small\n      even if the neural representation of the function is locally\n      bumpy/non-smooth.  But I think the biggest reason for the popularity of\n      the zero-order methods is that they are trivially parallelizable, and\n      very nicely compatible with the existing GPU neural-network workflows.\n      When rolling out 10,000 samples in parallel costs approximately the same\n      as rolling out 1, then this certainly makes the zero-order methods more\n      appealing.",
+              "zh": "在过去的几年里，我们看到轨迹优化（trajectory optimization）在“基于模型的强化学习”中发挥着重要作用，特别是当模型使用深度神经网络表示时（例如 <a href=\"#ref-Li18+Li18a\" class=\"citation\">[Li18+Li18a]</a>）。尽管神经网络工具箱可以提供高效的梯度，但这里描述的无梯度轨迹优化方法通常是首选工具。对此有一些可能的解释。轨迹优化问题具有局部极小值，而零阶优化器确实提供了“全局优化”的某些方面（至少它们在收敛之前倾向于探索多个可能的极小值）。与使用原始物理模型相比，用有限数据拟合的神经网络模型甚至可能具有更多的局部极小值——即使函数的神经表示在局部是起伏/不光滑的，标准的回归损失也可能很小。但我认为零阶方法流行的最大原因在于它们极易并行化，并且与现有的 GPU 神经网络工作流非常契合。当并行展开 10,000 个样本的开销与展开 1 个样本大致相同时，这无疑使零阶方法更具吸引力。"
+            }
+          ]
+        },
+        {
+          "id": "getting_good_solutions_in_practice",
+          "title": {
+            "en": "Getting good solutions... in practice.",
+            "zh": "在实践中获得好的解……"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "As you begin to play with these algorithms on your own problems, you\n      might feel like you're on an emotional roller-coaster.  You will have\n      moments of incredible happiness -- the solver may find very impressive\n      solutions to highly nontrivial problems.  But you will also have moments\n      of frustration, where the solver returns an awful solution, or simply\n      refuses to return a solution (saying \"infeasible\").  The frustrating\n      thing is, you cannot distinguish between a problem that is actually\n      infeasible, vs. the case where the solver was simply stuck in a local\n      minima.",
+              "zh": "当你开始在自己的问题上尝试这些算法时，你可能会觉得自己像是在坐情感过山车。你会有无比快乐的时刻——求解器可能会为高度非平凡的问题找到非常惊艳的解。但你也会有沮丧的时刻，求解器返回一个极度糟糕的解，或者干脆拒绝返回解（提示“不可行（infeasible）”）。令人沮丧的是，你无法区分一个问题是实际上不可行，还是求解器只是卡在了局部极小值中。"
+            },
+            {
+              "type": "paragraph",
+              "en": "So the next phase of your journey is to start trying to \"help\" the\n      solver along.  There are two common approaches.",
+              "zh": "所以你旅程的下一阶段就是开始尝试去“帮”求解器一把。有两种常见的方法。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The first is tuning your cost function -- some people spend a lot of\n      time adding new elements to the objective or adjusting the relative\n      weight of the different components of the objective.  This is a slippery\n      slope, and I tend to try to avoid it (possibly to a fault; other groups\n      tend to put out more compelling videos!).",
+              "zh": "第一种方法是调整你的代价函数——有些人花很多时间向目标中添加新元素，或者调整目标不同组成部分的相对权重。这很容易让人深陷其中（slippery slope），而我倾向于尽量避免它（可能有点过头了；其他研究小组往往能放出更引人注目的视频！）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The second approach is to give a better initial guess to your solver\n      to put it in the vicinity of the \"right\" local minimal.  I find this\n      approach more satisfying, because for most problems I think there really\n      is a \"correct\" formulation for the objective and constraints, and we\n      should just aim to find the optimal solution.  Once again, we do see a\n      difference here between the direct shooting algorithms and the direct\n      transcription / collocation algorithms.  For shooting, we can only\n      provide the solver with an initial guess for $\\bu(\\cdot)$, whereas the\n      other methods allow us to also specify an initial guess for $\\bx(\\cdot)$\n      directly.  I find that this can help substantially, even with very simple\n      initializations.  In the direct collocation examples for the swing-up\n      problem of the Acrobot and cart-pole, simply providing the initial guess\n      for $\\bx(\\cdot)$ as a straight line trajectory between the start and the\n      goal was enough to help the solver find a good solution; in fact it was\n      necessary.",
+              "zh": "第二种方法是给你的求解器一个更好的初始猜测，使其处于“正确”局部极小值的邻域内。我发现这种方法更令人满意，因为对于大多数问题，我认为目标和约束确实存在一个“正确”的公式表述，我们应该以寻找最优解为目标。再一次，我们在这里确实看到了直接打靶算法与直接转录/配点（direct transcription / collocation）算法之间的区别。对于打靶法，我们只能为求解器提供 $\\bu(\\cdot)$ 的初始猜测，而其他方法允许我们直接指定 $\\bx(\\cdot)$ 的初始猜测。我发现即使使用非常简单的初始化，这也大有帮助。在 Acrobot（欠驱动双摆）和 Cart-Pole（车摆系统）起摆问题的直接配点法（direct collocation）例子中，简单地将 $\\bx(\\cdot)$ 的初始猜测提供为起点和终点之间的直线轨迹，就足以帮助求解器找到一个好的解；事实上，这甚至是必不可少的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "I'm old enough now, though, that I've tired of playing games with finicky\n      solvers that require hand-holding. In recent work, my group has been working on\n      more robust \"global\" solutions to the motion planning problem, based on an idea\n      call Graphs of Convex Sets (GCS) <a href=\"#ref-Marcucci21\" class=\"citation\">[Marcucci21]</a>. The initial\n      transcriptions of motion planning into GCS were focused on kinematic trajectory\n      optimization (as needed in robotic manipulation) <a href=\"#ref-Marcucci23a\" class=\"citation\">[Marcucci23a]</a>, but we\n      are growing the capability towards dynamic (underactuated) trajectory\n      optimization. <a href=\"https://manipulation.mit.edu/trajectories.html#gcs\">You can\n      read more about here</a>. ",
+              "zh": "不过，我现在年纪够大了，已经厌倦了与那些需要百般照顾的挑剔求解器玩游戏。在最近的工作中，我的课题组一直在基于一种称为凸集图（Graphs of Convex Sets, GCS）<a href=\"#ref-Marcucci21\" class=\"citation\">[Marcucci21]</a> 的想法，为运动规划问题寻找更鲁棒的“全局”解。将运动规划转录（transcriptions）到 GCS 的初始工作侧重于运动学轨迹优化（如机器人操作中所需） <a href=\"#ref-Marcucci23a\" class=\"citation\">[Marcucci23a]</a>，但我们正在将该能力扩展到动力学（欠驱动（underactuated））轨迹优化（trajectory optimization）。<a href=\"https://manipulation.mit.edu/trajectories.html#gcs\">你可以在这里阅读更多相关内容</a>。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local_trajectory_feedback_design",
+      "title": {
+        "en": "Local Trajectory Feedback Design",
+        "zh": "局部轨迹反馈设计"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Once we have obtained a locally optimal trajectory from trajectory\n    optimization, we have found an open-loop trajectory that (at least locally)\n    minimizes our optimal control cost.  Up to numerical tolerances, this pair\n    $\\bu_0(t), \\bx_0(t)$ represents a feasible solution trajectory of the\n    system.  But we haven't done anything, yet, to ensure that this trajectory\n    is locally stable.",
+          "zh": "一旦我们通过轨迹优化（trajectory optimization）获得了一条局部最优轨迹，我们就找到了一条（至少在局部）使我们最优控制代价最小化的开环轨迹。在数值容差范围内，这组对 $\\bu_0(t), \\bx_0(t)$ 代表了系统的一个可行解轨迹。但我们目前还没有采取任何措施来确保这条轨迹是局部稳定的。"
+        },
+        {
+          "type": "paragraph",
+          "en": "In fact, there are a few notable approximations that we've already made\n    to get to this point: the integration accuracy of our trajectory\n    optimization tends to be much less than the accuracy used during forward\n    simulation (we tend to take bigger time steps during optimization to avoid\n    adding too many decision variables), and the default convergence tolerance\n    from the optimization toolboxes tend to satisfy the dynamic constraints\n    only to around $10^{-6}$.  As a result, if you were to simulate the\n    optimized control trajectory directly <i>even from the exact initial\n    conditions</i> used in / obtained from trajectory optimization, you might\n    find that the state trajectory diverges from your planned trajectory.",
+          "zh": "实际上，为达成当前目标我们已采用了若干显著的近似处理：轨迹优化（trajectory optimization）中的积分精度通常远低于前向仿真（forward simulation）所使用的精度（优化过程中往往采用更大的时间步长以避免引入过多决策变量（decision variables）），且优化工具箱的默认收敛容差（convergence tolerance）通常仅能将动态约束（dynamic constraints）满足至$10^{-6}$左右。因此，若直接对优化后的控制轨迹进行仿真，<i>即使使用轨迹优化中精确的初始条件</i>，您可能会发现实际状态轨迹与规划轨迹产生偏离。"
+        },
+        {
+          "type": "paragraph",
+          "en": "There are a number of things we can do about this.  It is possible to\n    evaluate the local stability of the trajectory during the trajectory\n    optimization, and add a cost or constraint that rewards open-loop stability\n    (e.g. <a href=\"#ref-Mombaur05+Johnson16\" class=\"citation\">[Mombaur05+Johnson16]</a>).  This can be very effective\n    (though it does tend to be expensive).  But open-loop stability is a quite\n    restrictive notion.  A potentially more generally useful approach is to\n    design a feedback controller to regulate the system back to the planned\n    trajectory.",
+          "zh": "我们可以采取多种方式来解决这个问题。可以在轨迹优化过程中评估轨迹的局部稳定性，并添加奖励开环稳定性（open-loop stability）的代价或约束条件（例如 <a href=\"#ref-Mombaur05+Johnson16\" class=\"citation\">[Mombaur05+Johnson16]</a>）。这种方法可能非常有效（尽管通常计算成本较高）。但开环稳定性是一个限制性较强的概念。一种潜在更具普适性的方法是设计一个反馈控制器（feedback controller），将系统调节回规划的轨迹。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "finite_horizon_lqr",
+          "title": {
+            "en": "Finite-horizon LQR",
+            "zh": "有限时域 LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We have already developed one approach for <a href=\"lqr.html#finite_horizon_nonlinear\">trajectory stabilization in the\n      LQR chapter</a>.  This is one of my favorite approaches to trajectory\n      feedback, because it provides a (numerically) closed-form solution for\n      the controller, $\\bK(t),$ and even comes with a time-varying quadratic\n      cost-to-go function, $S(t),$ that can be used for Lyapunov analysis.",
+              "zh": "我们已经在<a href=\"lqr.html#finite_horizon_nonlinear\">LQR（线性二次调节器）章节</a>中开发了一种轨迹稳定（trajectory stabilization）方法。这是我最喜欢的轨迹反馈（trajectory feedback）方法之一，因为它为控制器 $\\bK(t)$ 提供了数值上的解析解（numerically closed-form solution），甚至还附带了一个时变二次代价函数（time-varying quadratic cost-to-go function）$S(t)$，可用于李雅普诺夫分析（Lyapunov analysis）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The basic procedure is to create a time-varying linearization along\n      the trajectory in the error coordinates:  $\\bar\\bx(t) = \\bx(t) -\n      \\bx_0(t)$, $\\bar\\bu(t) = \\bu(t)-\\bu_0(t)$, and $\\dot{\\bar{\\bx}}(t) = {\\bf A}(t)\\bar\\bx(t) + {\\bf B}(t)\\bar\\bu(t).$  This linearization uses\n      all of the same gradients of the dynamics that we have been using in our\n      trajectory optimization algorithms.  Once we have the time-varying\n      linearization, then we can apply finite-horizon LQR (see the <a href=\"lqr.html#finite_horizon_nonlinear\">LQR chapter</a>\n      for the details).",
+              "zh": "基本流程是在误差坐标下沿轨迹创建时变线性化（time-varying linearization）：$\\bar\\bx(t) = \\bx(t) - \\bx_0(t)$，$\\bar\\bu(t) = \\bu(t)-\\bu_0(t)$，以及 $\\dot{\\bar{\\bx}}(t) = {\\bf A}(t)\\bar\\bx(t) + {\\bf B}(t)\\bar\\bu(t)$。该线性化使用了与轨迹优化算法中完全相同的动力学梯度。一旦获得时变线性化模型，我们便可应用有限时域LQR（线性二次调节器）（详见<a href=\"lqr.html#finite_horizon_nonlinear\">LQR章节</a>）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "A major virtue of this approach is that we can proceed immediately to\n      verifying the performance of the closed-loop system under the LQR policy.\n      Specifically, we can apply the finite-time reachability analysis to\n      obtain \"funnels\" that certify a desired notion of invariance --\n      guaranteeing that trajectories which start near the planned trajectory\n      will stay near the planned trajectory.  Please see the <a href=\"lyapunov.html#finite-time\">finite-time reachability analysis</a>\n      section for those details.  We will put all of these ideas together in\n      the perching case-study below.",
+              "zh": "这种方法的一个主要优点是，我们可以立即开始验证LQR（线性二次调节器）策略下闭环系统的性能。具体而言，我们可以应用有限时间可达性分析（finite-time reachability analysis）来获得证明所需不变性（invariance）的“漏斗形区域”——从而保证起始于规划轨迹附近的轨迹将始终保持在规划轨迹附近。有关这些细节，请参见<a href=\"lyapunov.html#finite-time\">有限时间可达性分析</a>章节。我们将在下面的栖息案例研究中综合运用所有这些概念。"
+            }
+          ]
+        },
+        {
+          "id": "model_predictive_control",
+          "title": {
+            "en": "Model-Predictive Control",
+            "zh": "模型预测控制（Model-Predictive Control）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The maturity, robustness, and speed of solving trajectory optimization\n      using convex optimization leads to a beautiful idea: if we can optimize\n      trajectories quickly enough, then we can use our trajectory optimization\n      as a feedback policy.  The recipe is simple: (1) measure the current\n      state, (2) optimize a trajectory from the current state, (3) execute the\n      first action from the optimized trajectory, (4) let the dynamics evolve\n      for one step and repeat.  This recipe is known as <i>model-predictive\n      control</i> (MPC). ",
+              "zh": "使用凸优化（convex optimization）求解轨迹优化（trajectory optimization）的成熟度、鲁棒性和速度，引出了一个精妙的观点：如果我们能够足够快地优化轨迹，那么就可以将轨迹优化用作一种反馈策略（feedback policy）。其方法很简单：(1) 测量当前状态，(2) 从当前状态出发优化一条轨迹，(3) 执行优化后轨迹的第一个动作，(4) 让系统动力学演化一步并重复此过程。这种方法被称为<i>模型预测控制</i>（model-predictive control, MPC）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Despite the very computational nature of this controller (there is no\n      closed-form representation of this policy; it is represented only\n      implicitly as the solution of the optimization), there is a bounty of\n      theoretical and algorithmic results on MPC\n      <a href=\"#ref-Garcia89+Camacho13\" class=\"citation\">[Garcia89+Camacho13]</a>.  The theoretical and practical aspects of Linear MPC are so well\n      understood today that it is considered the de-facto generalization of LQR\n      for controlling a linear system subject to (linear) constraints.  And there are a few core ideas that\n      practitioners should really understand.",
+              "zh": "尽管这个控制器具有非常计算性的本质（没有这个策略（policy）的封闭形式表示；它仅作为优化问题的解隐式表示），但关于模型预测控制（Model-Predictive Control）有丰富的理论和算法成果<a href=\"#ref-Garcia89+Camacho13\" class=\"citation\">[Garcia89+Camacho13]</a>。线性模型预测控制的理论和实践方面如今已被充分理解，它被认为是控制受（线性）约束的线性系统的LQR（线性二次调节器）的事实上的推广。而且有几个核心思想是实践者应该真正理解的。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case_study_a_glider_that_can_land_on_a_perch_like_a_bird",
+      "title": {
+        "en": "Case Study: A glider that can land on a perch\n    like a bird",
+        "zh": "案例研究：能像鸟类一样在栖木上降落的滑翔机"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "From 2008 til 2014, my group conducted a series of increasingly\n    sophisticated investigations\n    <a href=\"#ref-Cory08+Roberts09+Cory10a+Moore11a+Moore12+Moore14b\" class=\"citation\">[Cory08+Roberts09+Cory10a+Moore11a+Moore12+Moore14b]</a> which asked\n    the question: can a fixed-wing UAV land on a perch like a bird?",
+          "zh": "从2008年到2014年，我的研究小组进行了一系列日益复杂的研究 <a href=\"#ref-Cory08+Roberts09+Cory10a+Moore11a+Moore12+Moore14b\" class=\"citation\">[Cory08+Roberts09+Cory10a+Moore11a+Moore12+Moore14b]</a>，这些研究提出了一个问题：固定翼无人机能否像鸟一样栖息在立架上？"
+        },
+        {
+          "type": "image",
+          "src": "figures/perch-sequence.jpg",
+          "width": "80%",
+          "caption": {
+            "en": "Basic setup for the glider landing on a perch.",
+            "zh": "滑翔机降落在栖木上的基本配置。"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": "At the outset, this was a daunting task.  When birds land on a perch,\n    they pitch up and expose their wings to an \"angle-of-attack\" that far\n    exceeds the typical flight envelope.  Airplanes traditionally work hard to\n    avoid this regime because it leads to aerodynamic \"stall\" -- a sudden loss\n    of lift after the airflow separates from the wing.  But this loss of lift is\n    also accompanied by a significant increase in drag, and birds exploit this\n    when they rapidly decelerate to land on a perch.  Post-stall aerodynamics\n    are a challenge for control because (1) the aerodynamics are time-varying\n    (characterized by periodic vortex shedding) and nonlinear, (2) it is much\n    harder to build accurate models of this flight regime, at least in a wind\n    tunnel, and (3) stall implies a loss of attached flow on the wing and\n    therefore on the control surfaces, so a potentially large reduction in\n    control authority.",
+          "zh": "起初，这是一项艰巨的任务。鸟类在栖架上着陆时，会向上抬起机头，使机翼处于远超常规飞行包线的\"迎角（angle-of-attack）\"状态。传统飞机竭力避免这种状态，因为它会导致空气动力学\"失速（stall）\"——当气流与机翼分离后，升力突然丧失。但这种升力损失同时也伴随着阻力的显著增加，而鸟类正是利用这一点在快速减速后停落于栖架。失速后的空气动力学对控制构成挑战，原因在于：（1）空气动力学特性具有时变性（以周期性涡流脱落为特征）且非线性；（2）至少在风洞环境中，建立该飞行状态的精确模型要困难得多；（3）失速意味着机翼上附着流动的丧失，进而导致操纵面效能下降，这可能大幅削弱控制效能（control authority）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "We picked the project initially thinking that it would be a nice example\n    for model-free control (like reinforcement learning -- since the models\n    were unknown).  In the end, however, it turned out to be the project that\n    really taught me about the power of model-based trajectory optimization and\n    linear optimal control.  By conducting dynamic system identification\n    experiments in a motion capture environment, we were able to fit both\n    surprisingly simple models (based on flat-plate theory) to the\n    dynamics<a href=\"#ref-Cory08\" class=\"citation\">[Cory08]</a>, and also more accurate models using\n    \"neural-network-like\" terms to capture the residuals between the model and\n    the data <a href=\"#ref-Moore14b\" class=\"citation\">[Moore14b]</a>.  This made model-based control viable, but\n    the dynamics were still complex -- while trajectory optimization should\n    work, I was quite dubious about the potential for regulating to those\n    trajectories with only linear feedback.",
+          "zh": "我们最初选择这个项目，是认为它会是一个不错的无模型控制（model-free control）示例（比如强化学习（reinforcement learning）——因为当时模型未知）。然而最终，这个项目真正让我认识到基于模型的轨迹优化（trajectory optimization）与线性最优控制的威力。通过在运动捕捉环境中进行动态系统辨识实验，我们不仅拟合出了出人意料的简单模型（基于平板理论）来描述动力学特性<a href=\"#ref-Cory08\" class=\"citation\">[Cory08]</a>，还使用了\"类神经网络\"项来捕捉模型与数据之间的残差，从而获得了更精确的模型<a href=\"#ref-Moore14b\" class=\"citation\">[Moore14b]</a>。这使得基于模型的控制成为可能，但动力学仍然复杂——虽然轨迹优化应该可行，但对于仅通过线性反馈就能实现轨迹跟踪调节的可能性，我当时相当怀疑。"
+        },
+        {
+          "type": "paragraph",
+          "en": "I was wrong. Over and over again, I watched time-varying linear quadratic\n    regulators take highly nontrivial corrective actions -- for instance,\n    dipping down early in the trajectory to gain kinetic energy or tipping up to\n    dump energy out of the system -- in order to land on the perch at the final\n    time. Although the quality of the linear approximation of the dynamics did\n    degrade the farther that we got from the nominal trajectory, the validity of\n    the controller dropped off much less quickly (even as the vector field\n    changed, the direction that the controller needed to push did not). This was\n    also the thinking that got me initially so interested in understanding the\n    regions of attraction of linear control on nonlinear systems.",
+          "zh": "我错了。一次又一次地，我观察到时变线性二次调节器（LQR）采取了高度非平凡的纠正动作——例如，在轨迹早期下降以获取动能，或抬升以从系统中释放能量——以便在最终时刻降落到栖息点上。尽管动力学的线性近似质量随着我们偏离标称轨迹越来越远而下降，但控制器的有效性下降速度要慢得多（即使向量场发生了变化，控制器需要推动的方向却没有改变）。这也正是最初让我对理解线性控制在非线性系统上的吸引域（regions of attraction）产生浓厚兴趣的想法。"
+        },
+        {
+          "type": "paragraph",
+          "en": "In the end, the experiments were very successful.  We started searching\n    for the \"simplest\" aircraft that we could build that would capture the\n    essential control dynamics, reduce complexity, and still accomplish the\n    task.  We ended up building a series of flat-plate foam gliders (no\n    propeller) with only a single actuator to control the elevator.  We added\n    dihedral to the wings to help the aircraft stay in the longitudinal plane.\n    The simplicity of these aircraft, plus the fact that they could be\n    understood through the lens of quite simple models makes them one of my\n    favorite canonical underactuated systems.",
+          "zh": "最终实验非常成功。我们开始寻找能实现关键控制动力学、降低复杂度并能完成任务的\"最简单\"飞行器。最终我们制造了一系列平板泡沫滑翔机（glider）（无螺旋桨），仅用单个执行器（actuator）控制升降舵（elevator）。我们为机翼添加了上反角（dihedral）以帮助飞行器保持在纵向平面内。这些飞行器的简洁性，加上它们能够通过相当简单的模型进行理解，使其成为我最喜欢的经典欠驱动（underactuated）系统之一。"
+        },
+        {
+          "type": "youtube",
+          "videoId": "syJF8js9aEU",
+          "caption": {
+            "en": "The original perching experiments from [Cory08] in\n      a motion capture arena with a simple rope acting as the perch.  The main\n      videos were shot with high-speed cameras; an entire perching trajectory\n      takes about .8 seconds.",
+            "zh": "[Cory08] 中的原始栖息（perching）实验在动作捕捉竞技场中进行，使用简单绳子作为栖息处。主要视频使用高速摄像机拍摄；整个栖息轨迹耗时约0.8秒。"
+          }
+        },
+        {
+          "type": "image",
+          "src": "figures/perching_lqr.svg",
+          "width": "100%",
+          "caption": {
+            "en": "Rollouts with the finite-horizon LQR\n          regulator.",
+            "zh": "有限时域 LQR（线性二次调节器）的推演结果。"
+          }
+        },
+        {
+          "type": "image",
+          "src": "figures/perching_controllability.svg",
+          "width": "100%",
+          "caption": {
+            "en": "Rendering of the inverse of the largest eigenvalue of ${\\bf\n        S}(t)$ overlaid on the perching trajectory, demonstrating the regions\n        of poor controllability as the velocity of the vehicle approaches zero\n        [Roberts09].",
+            "zh": "渲染了${\\bf S}(t)$的最大特征值（eigenvalue）的倒数叠加在降落轨迹上，展示当飞行器速度接近零时能控性（controllability）较差的区域 [Roberts09]。"
+          }
+        },
+        {
+          "type": "image",
+          "src": "figures/perching_funnels_xz_trajs.svg",
+          "width": "100%",
+          "caption": {
+            "en": "Finite-time invariant sets for the LQR controller around a\n          perching trajectory (obtained via sums-of-squares\n          optimization).",
+            "zh": "围绕栖息轨迹的LQR控制器的有限时间不变集（通过平方和优化获得）。"
+          }
+        }
+      ],
+      "subsections": [
+        {
+          "id": "the_flat_plate_glider_model",
+          "title": {
+            "en": "The Flat-Plate Glider Model",
+            "zh": "平板滑翔机模型"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "figures/glider.svg",
+              "width": "50%",
+              "caption": {
+                "en": "The flat-plate glider model.  Note that traditionally\n        aircraft coordinates are chosen so that positive pitch brings the nose\n        up; but this means that positive z is down (to have a right-handed\n        system).  For consistency, I've chosen to stick with the vehicle\n        coordinate system that we use throughout the text -- positive z is up,\n        but positive pitch is down.",
+                "zh": "扁平滑翔机模型（flat-plate glider model）。需要注意的是，传统飞机坐标系中正俯仰（positive pitch）会使机头向上，但这意味着正z轴方向向下（以构成右手坐标系）。为保持一致性，我选择沿用全书使用的车辆坐标系——正z轴方向向上，但正俯仰方向向下。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "In our experiments, we found the dynamics of our aircraft\n      <a href=\"#ref-Cory08\" class=\"citation\">[Cory08]</a> were captured very well by the so-called \"flat plate\n      model\" <a href=\"#ref-Hoerner85\" class=\"citation\">[Hoerner85, Ch.4, Sec.6]</a>. In flat plate theory\n      lift and drag forces of a wing are summarized by a single force at the\n      center-of-pressure of the wing acting normal to the wing, with magnitude:\n      $$f_n(S, {\\bf n}, \\bv) = \\rho S \\sin\\alpha |\\bv|^2 = -\\rho S ({\\bf n}\n      \\cdot \\bv) |\\bv|,$$ where $\\rho$ is the density of the air, $S$ is the\n      area of the wing, $\\alpha$ is the angle of attack of the surface, ${\\bf\n      n}$ is the normal vector of the lifting surface, and $\\bv$ is the\n      velocity of the center of pressure relative to the air.  This corresponds\n      to having lift and drag coefficients $$c_{\\text{lift}} =\n      2\\sin\\alpha\\cos\\alpha, \\quad c_{\\text{drag}} = 2\\sin^2\\alpha.$$ In our\n      glider model, we summarize all of the aerodynamic forces by contributions\n      of two lifting surfaces, the wing (including some contribution from the\n      horizontal fuselage) denoted by subscript $w$ and the elevator denoted by\n      subscript $e$, with centers at $\\bp_w = [x_w, z_w]^T$ and $\\bp_e = [x_e,\n      z_e]^T$ given by the kinematics: $$\\bp_w = \\bp - l_w\\begin{bmatrix}\n      c_\\theta \\\\ -s_\\theta \\end{bmatrix},\\quad \\bp_e = \\bp - l_h\n      \\begin{bmatrix} c_\\theta \\\\ -s_\\theta \\end{bmatrix} - l_e \\begin{bmatrix}\n      c_{\\theta+\\phi} \\\\ -s_{\\theta+\\phi} \\end{bmatrix},$$ where the origin of\n      our vehicle coordinate system, $\\bp = [x,z]^T$, is chosen to be the\n      center of mass. We assume still air, so $\\bv = \\dot{\\bp}$ for both the\n      wing and the elevator.  We assume that the elevator is massless, and the\n      actuator controls velocity directly (note that this breaks our \"control\n      affine\" structure, but is more realistic for the tiny hobby servos we\n      were dealing with).  This gives us a total of 7 state variables $\\bx =\n      [x, z, \\theta, \\phi, \\dot{x}, \\dot{z}, \\dot\\theta]^T$ and one control\n      input $\\bu = \\dot\\phi.$ The resulting equations of motion are:\n      \\begin{gather*} {\\bf n}_w = \\begin{bmatrix} s_\\theta \\\\ c_\\theta\n      \\end{bmatrix}, \\quad {\\bf n}_e = \\begin{bmatrix} s_{\\theta+\\phi} \\\\\n      c_{\\theta+\\phi} \\end{bmatrix}, \\\\ f_w = f_n(S_w, {\\bf n}_w, \\dot\\bp_w),\n      \\quad f_e = f_n(S_e, {\\bf n}_e, \\dot\\bp_e), \\\\ \\ddot{x} = \\frac{1}{m}\n      \\left(f_w s_\\theta + f_e s_{\\theta+\\phi} \\right), \\\\ \\ddot{z} =\n      \\frac{1}{m} \\left(f_w c_\\theta + f_e c_{\\theta+\\phi} \\right) - g, \\\\\n      \\ddot\\theta = \\frac{1}{I} \\left( l_w f_w + (l_h c_\\phi + l_e) f_e\n      \\right). \\end{gather*}\n      <!-- Note: the inertia term looks suspicious, but is the result of a lot of cancellations in the cross product.  See, for instance, eq. 3.9 in Moore14b -->\n      ",
+              "zh": "在我们的实验中，我们发现飞行器的动力学特性被所谓的\"平板模型（flat plate model）\"<a href=\"#ref-Hoerner85\" class=\"citation\">[Hoerner85, Ch.4, Sec.6]</a>很好地捕捉。在平板理论中，机翼的升力（lift）和阻力（drag）被归结为作用于机翼压力中心（center-of-pressure）且垂直于翼面的单一力，其大小为：\n$$f_n(S, {\\bf n}, \\bv) = \\rho S \\sin\\alpha |\\bv|^2 = -\\rho S ({\\bf n}\n\\cdot \\bv) |\\bv|,$$\n其中 $\\rho$ 是空气密度，$S$ 是机翼面积，$\\alpha$ 是表面的攻角（angle of attack），${\\bf n}$ 是升力面的法向量，$\\bv$ 是压力中心相对于空气的速度。这对应于升力系数（lift coefficient）和阻力系数（drag coefficient）为：\n$$c_{\\text{lift}} =\n2\\sin\\alpha\\cos\\alpha, \\quad c_{\\text{drag}} = 2\\sin^2\\alpha.$$\n在我们的滑翔机模型中，我们将所有气动力总结为两个升力面的贡献：机翼（包括水平机身的某些贡献）用下标 $w$ 表示，升降舵（elevator）用下标 $e$ 表示。它们的中心位置 $\\bp_w = [x_w, z_w]^T$ 和 $\\bp_e = [x_e,\nz_e]^T$ 由运动学给出：\n$$\\bp_w = \\bp - l_w\\begin{bmatrix}\nc_\\theta \\\\ -s_\\theta \\end{bmatrix},\\quad \\bp_e = \\bp - l_h\n\\begin{bmatrix} c_\\theta \\\\ -s_\\theta \\end{bmatrix} - l_e \\begin{bmatrix}\nc_{\\theta+\\phi} \\\\ -s_{\\theta+\\phi} \\end{bmatrix},$$\n其中，我们选择飞行器坐标系的原点 $\\bp = [x,z]^T$ 为质心。我们假设空气静止，因此对于机翼和升降舵，均有 $\\bv = \\dot{\\bp}$。我们假设升降舵质量为零，并且执行器直接控制其速度（请注意，这破坏了我们的\"控制仿射（control affine）\"结构，但对于我们使用的微型 hobby 舵机来说更为现实）。这为我们提供了总共 7 个状态变量 $\\bx =\n[x, z, \\theta, \\phi, \\dot{x}, \\dot{z}, \\dot\\theta]^T$ 和一个控制输入 $\\bu = \\dot\\phi$。由此得到的运动方程为：\n\\begin{gather*} {\\bf n}_w = \\begin{bmatrix} s_\\theta \\\\ c_\\theta\n\\end{bmatrix}, \\quad {\\bf n}_e = \\begin{bmatrix} s_{\\theta+\\phi} \\\\\nc_{\\theta+\\phi} \\end{bmatrix}, \\\\ f_w = f_n(S_w, {\\bf n}_w, \\dot\\bp_w),\n\\quad f_e = f_n(S_e, {\\bf n}_e, \\dot\\bp_e), \\\\ \\ddot{x} = \\frac{1}{m}\n\\left(f_w s_\\theta + f_e s_{\\theta+\\phi} \\right), \\\\ \\ddot{z} =\n\\frac{1}{m} \\left(f_w c_\\theta + f_e c_{\\theta+\\phi} \\right) - g, \\\\\n\\ddot\\theta = \\frac{1}{I} \\left( l_w f_w + (l_h c_\\phi + l_e) f_e\n\\right). \\end{gather*}\n<!-- Note: the inertia term looks suspicious, but is the result of a lot of cancellations in the cross product.  See, for instance, eq. 3.9 in Moore14b -->"
+            }
+          ]
+        },
+        {
+          "id": "trajectory_optimization",
+          "title": {
+            "en": "Trajectory optimization",
+            "zh": "轨迹优化（trajectory optimization）"
+          },
+          "content": []
+        },
+        {
+          "id": "trajectory_stabilization",
+          "title": {
+            "en": "Trajectory stabilization",
+            "zh": "轨迹稳定"
+          },
+          "content": []
+        },
+        {
+          "id": "trajectory_funnels",
+          "title": {
+            "en": "Trajectory funnels",
+            "zh": "轨迹漏斗"
+          },
+          "content": []
+        },
+        {
+          "id": "beyond_a_single_trajectory",
+          "title": {
+            "en": "Beyond a single trajectory",
+            "zh": "超越单一轨迹"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The linear controller around a nominal trajectory was surprisingly\n    effective, but it's not enough.  We'll return to this example again when we\n    talk about \"feedback motion planning\", in order to discuss how to find a\n    controller that can work for many more initial conditions -- ideally all of\n    the initial conditions of interest for which the aircraft is capable of\n    getting to the goal.",
+              "zh": "围绕标称轨迹的线性控制器效果出奇地好，但这还不够。当我们讨论\"反馈运动规划（feedback motion planning）\"时，会再次回到这个例子，以便探讨如何找到一个能适用于更多初始条件的控制器——理想情况下，是适用于所有飞行器能够到达目标的、我们感兴趣的初始条件。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pontryagin_s_minimum_principle",
+      "title": {
+        "en": "Pontryagin's Minimum Principle",
+        "zh": "庞特里亚金极小值原理（Pontryagin's Minimum Principle）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "The tools that we've been developing for numerical trajectory\n    optimization are closely tied to theorems from (analytical) optimal control.\n     Let us take one section to appreciate those connections.",
+          "zh": "我们为数值轨迹优化（numerical trajectory optimization）所开发的工具与（分析）最优控制（analytical optimal control）的理论密切相关。让我们用一个章节来探讨这些联系。"
+        },
+        {
+          "type": "paragraph",
+          "en": "What precisely does it mean for a trajectory, $\\bx(\\cdot),\\bu(\\cdot)$, to\n    be locally optimal?  It means that if I were to perturb that trajectory in\n    any way (e.g. change $\\bu_3$ by $\\epsilon$), then I would either incur\n    higher cost in my objective function or violate a constraint.  For an\n    unconstrained optimization, a <em>necessary condition</em> for local\n    optimality is that the gradient of the objective at the solution be exactly\n    zero.  Of course the gradient can also vanish at local maxima or saddle\n    points, but it certainly must vanish at local minima. We can generalize this\n    argument to constrained optimization using <em>Lagrange multipliers</em>.\n    ",
+          "zh": "一个轨迹，$\\bx(\\cdot),\\bu(\\cdot)$，究竟怎样才算是局部最优（locally optimal）的呢？这意味着，如果我以任何方式扰动该轨迹（例如，将 $\\bu_3$ 改变 $\\epsilon$），那么我要么会在目标函数（objective function）中产生更高的成本，要么会违反约束（constraint）。对于无约束优化（unconstrained optimization），局部最优的一个<em>必要条件</em>是解处的梯度（gradient）必须精确为零。当然，梯度在局部极大值（local maxima）或鞍点（saddle points）也可能为零，但它在局部极小值（local minima）处肯定必须为零。我们可以利用<em>拉格朗日乘子（Lagrange multipliers）</em>将这一论证推广到约束优化（constrained optimization）。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "lagrange_multiplier_derivation_of_the_adjoint_equations",
+          "title": {
+            "en": "Lagrange multiplier derivation of the adjoint equations",
+            "zh": "基于拉格朗日乘子的伴随方程推导"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let us use Lagrange multipliers to derive the necessary conditions for\n      our constrained trajectory optimization problem in discrete time\n      \\begin{align*} \\min_{\\bx[\\cdot],\\bu[\\cdot]} &amp; \\ell_f(\\bx[N]) +\n      \\sum_{n=0}^{N-1} \\ell(\\bx[n],\\bu[n]),\\\\ \\subjto \\quad &amp; \\bx[n+1] =\n      f_d(\\bx[n],\\bu[n]). \\end{align*} Formulate the Lagrangian,\n      \\[L(\\bx[\\cdot],\\bu[\\cdot],\\lambda[\\cdot]) = \\ell_f(\\bx[N]) +\n      \\sum_{n=0}^{N-1} \\ell(\\bx[n],\\bu[n]) + \\sum_{n=0}^{N-1} \\lambda^T[n]\n      \\left(f_d(\\bx[n],\\bu[n]) - \\bx[n+1]\\right), \\] and set the derivatives to\n      zero to obtain the adjoint equation method described for the shooting\n      algorithm above: \\begin{gather*} \\forall n\\in[0,N-1], \\pd{L}{\\lambda[n]} =\n      f_d(\\bx[n],\\bu[n]) - \\bx[n+1] = 0 \\Rightarrow \\bx[n+1] = f(\\bx[n],\\bu[n])\n      \\\\ \\forall n\\in[0,N-1], \\pd{L}{\\bx[n]} = \\pd{\\ell(\\bx[n],\\bu[n])}{\\bx} +\n      \\lambda^T[n] \\pd{f_d(\\bx[n],\\bu[n])}{\\bx} - \\lambda^T[n-1] = 0 \\\\ \\quad\n      \\Rightarrow \\lambda[n-1] = \\pd{\\ell(\\bx[n],\\bu[n])}{\\bx}^T +\n      \\pd{f_d(\\bx[n],\\bu[n])}{\\bx}^T \\lambda[n]. \\\\ \\pd{L}{\\bx[N]} =\n      \\pd{\\ell_f}{\\bx}^T - \\lambda^T[N-1] = 0 \\Rightarrow \\lambda[N-1] =\n      \\pd{\\ell_f}{\\bx} \\\\ \\forall n\\in[0,N-1], \\pd{L}{\\bu[n]} =\n      \\pd{\\ell(\\bx[n],\\bu[n])}{\\bu} + \\lambda^T[n] \\pd{f_d(\\bx[n],\\bu[n])}{\\bu}\n      = 0. \\end{gather*} Therefore, if we are given an initial condition $\\bx_0$\n      and an input trajectory $\\bu[\\cdot]$, we can verify that it satisfies the\n      necessary conditions for optimality by simulating the system forward in\n      time to solve for $\\bx[\\cdot]$, solving the adjoint equation backwards in\n      time to solve for $\\lambda[\\cdot]$, and verifying that $\\pd{L}{\\bu[n]} =\n      0$ for all $n$. The fact that $\\pd{J}{\\bu} = \\pd{L}{\\bu}$ when\n      $\\pd{L}{\\bx} = 0$ and $\\pd{L}{\\lambda} = 0$ follows from some basic\n      results in the calculus of variations.",
+              "zh": "让我们使用拉格朗日乘子（Lagrange multipliers）推导离散时间约束轨迹优化（trajectory optimization）问题的必要条件：\n\n\\[\n\\min_{\\bx[\\cdot],\\bu[\\cdot]} \\quad \\ell_f(\\bx[N]) + \\sum_{n=0}^{N-1} \\ell(\\bx[n],\\bu[n]),\n\\]\n\\[\n\\subjto \\quad \\bx[n+1] = f_d(\\bx[n],\\bu[n]).\n\\]\n\n构造拉格朗日函数（Lagrangian）：\n\\[\nL(\\bx[\\cdot],\\bu[\\cdot],\\lambda[\\cdot]) = \\ell_f(\\bx[N]) + \\sum_{n=0}^{N-1} \\ell(\\bx[n],\\bu[n]) + \\sum_{n=0}^{N-1} \\lambda^T[n] \\left( f_d(\\bx[n],\\bu[n]) - \\bx[n+1] \\right),\n\\]\n并令其导数为零，以得到前文打靶算法（shooting algorithm）中描述的伴随方程（adjoint equation）方法：\n\\begin{gather*}\n\\forall n\\in[0,N-1], \\quad \\pd{L}{\\lambda[n]} = f_d(\\bx[n],\\bu[n]) - \\bx[n+1] = 0 \\quad \\Rightarrow \\quad \\bx[n+1] = f(\\bx[n],\\bu[n]) \\\\\n\\forall n\\in[0,N-1], \\quad \\pd{L}{\\bx[n]} = \\pd{\\ell(\\bx[n],\\bu[n])}{\\bx} + \\lambda^T[n] \\pd{f_d(\\bx[n],\\bu[n])}{\\bx} - \\lambda^T[n-1] = 0 \\\\\n\\quad \\Rightarrow \\quad \\lambda[n-1] = \\pd{\\ell(\\bx[n],\\bu[n])}{\\bx}^T + \\pd{f_d(\\bx[n],\\bu[n])}{\\bx}^T \\lambda[n]. \\\\\n\\pd{L}{\\bx[N]} = \\pd{\\ell_f}{\\bx}^T - \\lambda^T[N-1] = 0 \\quad \\Rightarrow \\quad \\lambda[N-1] = \\pd{\\ell_f}{\\bx} \\\\\n\\forall n\\in[0,N-1], \\quad \\pd{L}{\\bu[n]} = \\pd{\\ell(\\bx[n],\\bu[n])}{\\bu} + \\lambda^T[n] \\pd{f_d(\\bx[n],\\bu[n])}{\\bu} = 0.\n\\end{gather*}\n\n因此，如果给定初始条件 $\\bx_0$ 和输入轨迹 $\\bu[\\cdot]$，我们可以通过正向模拟系统以求解 $\\bx[\\cdot]$，反向求解伴随方程以求解 $\\lambda[\\cdot]$，并验证对所有 $n$ 均有 $\\pd{L}{\\bu[n]} = 0$，从而验证其满足最优性的必要条件。当 $\\pd{L}{\\bx} = 0$ 且 $\\pd{L}{\\lambda} = 0$ 时，有 $\\pd{J}{\\bu} = \\pd{L}{\\bu}$，这一事实源于变分法（calculus of variations）的一些基本结论。"
+            }
+          ]
+        },
+        {
+          "id": "necessary_conditions_for_optimality_in_continuous_time",
+          "title": {
+            "en": "Necessary conditions for optimality in continuous time",
+            "zh": "连续时间最优性的必要条件"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "You won't be surprised to hear that these necessary conditions have an\n      analogue in continuous time. I'll state it here without derivation.  Given\n      the initial conditions, $\\bx_0$, a continuous dynamics, $\\dot\\bx =\n      f(\\bx,\\bu)$, and the instantaneous cost $\\ell(\\bx,\\bu)$, for a trajectory\n      $\\bx(\\cdot),\\bu(\\cdot)$ defined over $t\\in[t_0,t_f]$  to  be optimal it\n      must satisfy the conditions that \\begin{align*} \\forall\n      t\\in[t_0,t_f],\\quad &amp; \\dot{\\bx} = f(\\bx,\\bu), \\quad &amp;\\bx(0)=\\bx_0\\\\\n      \\forall t\\in[t_0,t_f],\\quad &amp; -\\dot\\lambda = \\pd{\\ell}{\\bx}^T +\n      \\pd{f}{\\bx}^T \\lambda, \\quad &amp;\\lambda(T) = \\pd{\\ell_f}{\\bx}^T \\\\ \\forall\n      t\\in[t_0,t_f],\\quad &amp; \\pd{\\ell}{\\bu} + \\lambda^T\\pd{f}{\\bu} = 0.&amp;\n      \\end{align*}",
+              "zh": "你不会感到意外的是，这些必要条件（necessary conditions）在连续时间中也有对应的表述。我将在此不加推导地陈述它。给定初始条件 $\\bx_0$，一个连续动力学（continuous dynamics） $\\dot\\bx = f(\\bx,\\bu)$，以及瞬时成本 $\\ell(\\bx,\\bu)$，对于一条定义在 $t\\in[t_0,t_f]$ 上的轨迹（trajectory） $\\bx(\\cdot),\\bu(\\cdot)$ 要成为最优的，它必须满足以下条件：\n\\begin{align*}\n\\forall t\\in[t_0,t_f],\\quad & \\dot{\\bx} = f(\\bx,\\bu), \\quad &\\bx(0)=\\bx_0\\\\\n\\forall t\\in[t_0,t_f],\\quad & -\\dot\\lambda = \\pd{\\ell}{\\bx}^T + \\pd{f}{\\bx}^T \\lambda, \\quad &\\lambda(T) = \\pd{\\ell_f}{\\bx}^T \\\\\n\\forall t\\in[t_0,t_f],\\quad & \\pd{\\ell}{\\bu} + \\lambda^T\\pd{f}{\\bu} = 0.&\n\\end{align*}"
+            },
+            {
+              "type": "paragraph",
+              "en": "In fact the statement can be generalized even beyond this to the case\n      where $\\bu$ has constraints. The result is known as Pontryagin's minimum\n      principle -- giving <em>necessary conditions</em> for a trajectory to be\n      optimal.",
+              "zh": "事实上，这一论述甚至可以推广到更一般的情形，即当 $\\bu$ 存在约束条件时。该结果被称为庞特里亚金最小值原理（Pontryagin's minimum principle）——它为一条轨迹成为最优轨迹提供了<em>必要条件</em>。"
+            },
+            {
+              "type": "custom",
+              "label": "theorem",
+              "title": {
+                "en": "Pontryagin's Minimum Principle",
+                "zh": "庞特里亚金极小值原理（Pontryagin's Minimum Principle）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Adapted from <a href=\"#ref-Bertsekas00a\" class=\"citation\">[Bertsekas00a]</a>. Given the initial conditions,\n        $\\bx_0$, a continuous dynamics, $\\dot\\bx = f(\\bx,\\bu)$, and the\n        instantaneous cost $\\ell(\\bx,\\bu)$, for a trajectory\n        $\\bx^*(\\cdot),\\bu^*(\\cdot)$ defined over $t\\in[t_0,t_f]$  to  be optimal\n        it must satisfy the conditions that \\begin{align*} \\forall\n        t\\in[t_0,t_f],\\quad &amp; \\dot{\\bx}^* = f(\\bx^*,\\bu^*), \\quad\n        &amp;\\bx^*(0)=\\bx_0\\\\ \\forall t\\in[t_0,t_f],\\quad &amp; -\\dot \\lambda^* =\n        \\pd{\\ell}{\\bx}^T + \\pd{f}{\\bx}^T \\lambda^*, \\quad &amp;\\lambda^*(T) =\n        \\pd{\\ell_f}{\\bx}^T \\\\ \\forall t\\in[t_0,t_f],\\quad &amp; u^* =\n        \\argmin_{\\bu\\in{\\cal U}} \\left[\\ell(\\bx^*,\\bu) + (\\lambda^*)^T\n        f(\\bx^*,\\bu) \\right].&amp; \\end{align*}",
+                  "zh": "改编自 <a href=\"#ref-Bertsekas00a\" class=\"citation\">[Bertsekas00a]</a>。给定初始条件 $\\bx_0$、连续动力学（continuous dynamics） $\\dot\\bx = f(\\bx,\\bu)$ 以及瞬时代价（instantaneous cost） $\\ell(\\bx,\\bu)$，在 $t\\in[t_0,t_f]$ 上定义的轨迹 $\\bx^*(\\cdot),\\bu^*(\\cdot)$ 若要是最优的，则必须满足以下条件：\\begin{align*} \\forall\n        t\\in[t_0,t_f],\\quad &amp; \\dot{\\bx}^* = f(\\bx^*,\\bu^*), \\quad\n        &amp;\\bx^*(0)=\\bx_0\\\\ \\forall t\\in[t_0,t_f],\\quad &amp; -\\dot \\lambda^* =\n        \\pd{\\ell}{\\bx}^T + \\pd{f}{\\bx}^T \\lambda^*, \\quad &amp;\\lambda^*(T) =\n        \\pd{\\ell_f}{\\bx}^T \\\\ \\forall t\\in[t_0,t_f],\\quad &amp; u^* =\n        \\argmin_{\\bu\\in{\\cal U}} \\left[\\ell(\\bx^*,\\bu) + (\\lambda^*)^T\n        f(\\bx^*,\\bu) \\right].&amp; \\end{align*}"
+                }
+              ],
+              "id": "pontryagin_ct"
+            },
+            {
+              "type": "paragraph",
+              "en": "Note that the terms which are minimized in the final line of the\n      theorem are commonly referred to as the Hamiltonian of the optimal control\n      problem, $$H(\\bx,\\bu,\\lambda,t) = \\ell(\\bx,\\bu) + \\lambda^T f(\\bx,\\bu).$$\n      It is distinct from, but inspired by, the Hamiltonian of classical\n      mechanics. Remembering that $\\lambda$ has an interpretation as\n      $\\pd{J}{\\bx}^T$, you should also recognize it from the HJB. ",
+              "zh": "请注意，该定理最后一行中被极小化的项通常被称为最优控制（optimal control）问题的哈密顿量（Hamiltonian），$$H(\\bx,\\bu,\\lambda,t) = \\ell(\\bx,\\bu) + \\lambda^T f(\\bx,\\bu).$$\n它与经典力学中的哈密顿量不同，但受其启发。记住 $\\lambda$ 可以解释为 $\\pd{J}{\\bx}^T$，你也应该能从 Hamilton-Jacobi-Bellman（Hamilton-Jacobi-Bellman，简称 HJB）中认出它。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "variations_and_extensions",
+      "title": {
+        "en": "Variations and Extensions",
+        "zh": "变体与扩展（Variations and Extensions）"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "differential_flatness",
+          "title": {
+            "en": "Differential Flatness",
+            "zh": "微分平坦（Differential Flatness）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "There are some very important cases where nonconvex trajectory\n      optimization can be turned back into convex trajectory optimization based\n      on a clever change of variables.  One of the key ideas in this space is\n      the notion of \"differential flatness\", which is philosophically quite\n      close to the idea of <a href=\"acrobot.html#partial_feedback_linearization\">partial feedback\n      linearization</a> that we discussed for acrobots and cart-pole systems.\n      But perhaps the most famous application of differential flatness, which\n      we will explore here, is actually for quadrotors.",
+              "zh": "在一些非常重要的情况下，通过巧妙的变量替换，非凸轨迹优化（trajectory optimization）可以转化为凸轨迹优化。这个领域中的一个核心思想是“微分平坦（differential flatness）”的概念，它在哲学上非常接近我们针对 Acrobot（欠驱动双摆）（acrobots）和 Cart-Pole（车摆系统）（cart-pole）系统讨论过的<a href=\"acrobot.html#partial_feedback_linearization\">部分反馈线性化（partial feedback linearization）</a>。但微分平坦最著名的应用（我们在这里将要探讨的）实际上是用于四旋翼飞行器（quadrotors）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One of the most important lessons from partial feedback linearization,\n      is the idea that if you have $m$ actuators, then you basically get to\n      control exactly $m$ quantities of your system.  Differential flatness\n      exploits this same idea (choosing $m$ outputs), but in the opposite\n      direction.  The idea is that, for some systems, if you give me a\n      trajectory in those $m$ coordinates, it may in fact dictate what all of\n      the states/actuators must have been doing.  The fact that you can only\n      execute a subset of possible trajectories can, in this case, make\n      trajectory planning much easier!",
+              "zh": "从部分反馈线性化（partial feedback linearization）中得到的最重要启示之一是：如果你有 $m$ 个执行器，那么你基本上只能精确控制系统中的 $m$ 个量。微分平坦（differential flatness）利用了相同的思想（选择 $m$ 个输出），但方向相反。其核心思想是，对于某些系统，如果你给我这 $m$ 个坐标下的一条轨迹，它实际上就可以决定所有状态和执行器必须做出的动作。在这种情况下，你只能执行所有可能轨迹的一个子集，这一事实反而能让轨迹规划（trajectory planning）变得容易得多！"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let's start with an example...",
+              "zh": "让我们从一个例子开始..."
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Differential flatness for the Planar Quadrotor",
+                "zh": "平面四旋翼飞行器（Planar Quadrotor）的微分平坦（differential flatness）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "The planar quadrotor model <a href=\"acrobot.html#planar_quadrotor\">described earlier</a> has 3\n        degrees of freedom ($x,y,\\theta$) but only two actuators (one for each\n        propeller).  My claim is that, if you give me a trajectory for just the\n        location of the center of mass: $x(t), y(t), \\forall t \\in [t_0, t_f],$\n        then I will be able to infer what $\\theta(t)$ must be over that same\n        interval in order to be feasible.  Furthermore, I can even infer\n        $\\bu(t)$. There is one technical condition required: the trajectory you\n        give me for $x(t)$ and $y(t)$ needs to be continuously differentiable\n        (four times).",
+                  "zh": "<a href=\"acrobot.html#planar_quadrotor\">前面描述的</a>平面四旋翼飞行器（planar quadrotor）模型具有 3 个自由度（$x,y,\\theta$），但只有两个执行器（每个螺旋桨一个）。我的论断是，如果你仅给我关于质心位置的轨迹：$x(t), y(t), \\forall t \\in [t_0, t_f]$，那么我将能够推断出在同一时间段内 $\\theta(t)$ 必须是什么才能保证可行。此外，我甚至可以推断出 $\\bu(t)$。这里需要一个技术性前提：你给我的 $x(t)$ and $y(t)$ 轨迹需要是（四阶）连续可微的。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "To see this, recall the equations of motion for this system were\n        given by: \\begin{gather} m \\ddot{x} = -(u_1 + u_2)\\sin\\theta,\n        \\label{eq:quad_x}\\\\ m \\ddot{y} = (u_1 + u_2)\\cos\\theta - mg,\n        \\label{eq:quad_y}\\\\ I \\ddot\\theta = r (u_1 - u_2) \\label{eq:quad_theta}\n        \\end{gather} Observe that from ($\\ref{eq:quad_x}$) and\n        ($\\ref{eq:quad_y}$) we have $$\\frac{-m \\ddot{x}}{ m \\ddot{y} + mg} =\n        \\frac{(u_1 + u_2)\\sin\\theta}{(u_1+u_2)\\cos\\theta} = \\tan\\theta.$$ In\n        words, given $\\ddot{x}(t)$ and $\\ddot{y}(t)$, I can solve for\n        $\\theta$(t).  I can differentiate this relationship (in time) twice\n        more to obtain $\\ddot\\theta$.  Using ($\\ref{eq:quad_theta}$) with\n        ($\\ref{eq:quad_x}$) or ($\\ref{eq:quad_y}$) give us two linear equations\n        for $u_1$ and $u_2$ which are easily solved.",
+                  "zh": "为了说明这一点，回想一下该系统的运动方程为：\\begin{gather} m \\ddot{x} = -(u_1 + u_2)\\sin\\theta,\n        \\label{eq:quad_x}\\\\ m \\ddot{y} = (u_1 + u_2)\\cos\\theta - mg,\n        \\label{eq:quad_y}\\\\ I \\ddot\\theta = r (u_1 - u_2) \\label{eq:quad_theta}\n        \\end{gather} 观察到，由 ($\\ref{eq:quad_x}$) 和 ($\\ref{eq:quad_y}$) 可得 $$ \\frac{-m \\ddot{x}}{ m \\ddot{y} + mg} = \\frac{(u_1 + u_2)\\sin\\theta}{(u_1+u_2)\\cos\\theta} = \\tan\\theta. $$ 换言之，给定 $\\ddot{x}(t)$ and $\\ddot{y}(t)$，我就可以解出 $\\theta(t)$。我可以将这个关系（对时间）再求导两次以得到 $\\ddot\\theta$。将 ($\\ref{eq:quad_theta}$) 与 ($\\ref{eq:quad_x}$) 或 ($\\ref{eq:quad_y}$) 联立，可以得到关于 $u_1$ 和 $u_2$ 的两个线性方程，这很容易求解。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Now you can see why we need the original trajectories to be smooth --\n        the solution to $\\bu(t)$ depends on $\\ddot\\theta(t)$ which depends on\n        $\\frac{d^4 x(t)}{dt^4}$ and $\\frac{d^4 y(t)}{dt^4}$; we need those\n        derivatives to exist along the entire trajectory.",
+                  "zh": "现在你可以明白为什么我们需要原始轨迹是光滑的了——$\\bu(t)$ 的解取决于 $\\ddot\\theta(t)$，而 $\\ddot\\theta(t)$ 又取决于 $\\frac{d^4 x(t)}{dt^4}$ and $\\frac{d^4 y(t)}{dt^4}$；我们需要这些导数在整条轨迹上都存在。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "What's more -- if we ignore input limits for a moment -- <i>any</i>\n        sufficiently smooth trajectory of $x(t), y(t)$ is feasible, so if I can\n        simply find one that avoids the obstacles, then I have designed my state\n        trajectory.  As we will see, optimizing even high-degree\n        piecewise-polynomials is actually an easy problem (it works out to be a\n        quadratic program), assuming the constraints are convex.  In practice,\n        this means that once you have determined whether to go left or right\n        around the obstacles, trajectory design is easy and fast.",
+                  "zh": "更重要的是——如果先暂时忽略输入限制——<i>任何</i>足够光滑的 $x(t), y(t)$ 轨迹都是可行的，因此只要我能找到一条避开障碍物的轨迹，我就设计好了我的状态轨迹。正如我们即将看到的，在约束是凸的前提下，即使是优化高阶分段多项式实际上也是一个简单的问题（它会转化为一个二次规划（quadratic program））。在实际应用中，这意味着一旦你确定了在障碍物周围是向左走还是向右走，轨迹设计就会变得非常简单和快速。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "I've coded up a simple example of that for you here:",
+                  "zh": "我在这里为你编写了一个简单的示例代码："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">acrobot notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">acrobot 笔记本</a>"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/differential_flatness.svg",
+                  "width": "100%",
+                  "caption": {
+                    "en": "Differential flatness for the planar quadrotor -- by solving\n        a simple optimization to find a smooth trajectory for $x(t)$ and $y(t)$,\n        I can back out $\\theta(t)$ and even $\\bu(t)$.",
+                    "zh": "平面四旋翼飞行器的微分平坦（differential flatness）——通过求解一个简单的优化问题来寻找 $x(t)$ 和 $y(t)$ 的光滑轨迹，我可以反推得到 $\\theta(t)$ 甚至 $\\bu(t)$。"
+                  }
+                }
+              ],
+              "id": "differential_flatness_for_the_planar_quadrotor"
+            },
+            {
+              "type": "paragraph",
+              "en": "The example above demonstrates that the planar quadrotor system is\n      differentially flat in the outputs $x(t)$, $y(t)$.  More generally, if we\n      have a dynamical system $$\\dot{\\bx} = f(\\bx, \\bu),$$ and we design some\n      output coordinates (essentially \"task-space\"): $$\\bz(t) = h\\left(\\bx, \\bu,\n      \\frac{d\\bu}{dt}, ..., \\frac{d^k\\bu}{dt^k}\\right),$$ such that we can write\n      the $\\bx$ and $\\bu$ purely as a function of the output and it's time\n      derivatives, \\begin{gather*} \\bx (t) = \\bx\\left(\\bz, \\frac{d\\bz}{dt}, ...,\n      \\frac{d^k\\bz}{dt^k}\\right), \\\\ \\bu (t) = \\bu\\left(\\bz, \\frac{d\\bz}{dt}, ..,\n      \\frac{d^k\\bz}{dt^k}\\right),\\end{gather*} then we say that the system $f$ is\n      differentially flat in the outputs $\\bz$ <a href=\"#ref-Murray95\" class=\"citation\">[Murray95]</a>.  And the\n      requirement for showing that a system is differentially flat in those\n      outputs is to write the function which solves for $\\bx(t)$ and $\\bu(t)$ as a\n      function of only $\\bz(t)$ and its time derivatives.",
+              "zh": "上面这个例子表明，平面四旋翼飞行器系统在输出 $x(t)$, $y(t)$ 上是微分平坦（differentially flat）的。更一般地，如果我们有一个动力学系统 $$\\dot{\\bx} = f(\\bx, \\bu),$$ 我们设计一些输出坐标（本质上是“任务空间”）：$$\\bz(t) = h\\left(\\bx, \\bu, \\frac{d\\bu}{dt}, ..., \\frac{d^k\\bu}{dt^k}\\right),$$ 使得我们能够将 $\\bx$ and $\\bu$ 纯粹写为输出及其时间导数的函数：\\begin{gather*} \\bx (t) = \\bx\\left(\\bz, \\frac{d\\bz}{dt}, ..., \\frac{d^k\\bz}{dt^k}\\right), \\\\ \\bu (t) = \\bu\\left(\\bz, \\frac{d\\bz}{dt}, .., \\frac{d^k\\bz}{dt^k}\\right),\\end{gather*} 那么我们就称该系统 $f$ 在输出 $\\bz$ 上是微分平坦的 <a href=\"#ref-Murray95\" class=\"citation\">[Murray95]</a>。而证明系统在这些输出上是微分平坦的，其要求是写出仅用 $\\bz(t)$ 及其时间导数来求解 $\\bx(t)$ and $\\bu(t)$ 的函数。"
+            },
+            {
+              "type": "paragraph",
+              "en": "I'm not aware of any numerical recipes for showing that a system is\n      differentially flat nor for finding potential flat outputs, but I admit I\n      haven't worked on it nor looked for those recipes.  That would be\n      interesting!  I think of differential flatness as a property that one must\n      find for your system -- typically via a little mechanical intuition and a\n      lot of algebra.  Once found, it can be very useful.",
+              "zh": "我目前还不知道有任何用于证明系统是微分平坦（differentially flat）或寻找潜在平坦输出的数值算法，但我承认我没有在这个方向上工作过，也没有寻找过这些方法。那一定会很有意思！我认为微分平坦是必须针对具体系统去发掘的一种性质——通常是通过一点力学直觉和大量的代数推导。而一旦找到，它就会变得非常有用。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Differential flatness for the 3D Quadrotor",
+                "zh": "3D 四旋翼飞行器（3D Quadrotor）的微分平坦（Differential flatness）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Probably the most famous example of differential flatness is on the\n        full 3D quadrotors. <a href=\"#ref-Mellinger11\" class=\"citation\">[Mellinger11]</a> showed that the 3D quadrotor\n        is differentially flat in the outputs $\\{x,y,z,\\theta_{yaw}\\}$.  They used\n        this, to dramatic effect, to perform all sorts of acrobatics.  The\n        resulting videos are awesome (and probably deserve a lot of credit for the\n        widespread popularity of quadrotors in academia and industry over the next\n        few years).\n        ",
+                  "zh": "微分平坦（differential flatness）最著名的例子可能是在完整的三维四旋翼飞行器上。<a href=\"#ref-Mellinger11\" class=\"citation\">[Mellinger11]</a> 证明了 3D 四旋翼飞行器在输出 $\\{x,y,z,\\theta_{yaw}\\}$ 上是微分平坦的。他们利用这一特性，取得了惊人的效果，并用以执行各种特技飞行。相关的视频非常震撼（而且在接下来的几年里，为四旋翼飞行器在学术界和工业界的广泛流行做出了巨大贡献）。"
+                },
+                {
+                  "type": "youtube",
+                  "videoId": "MvRTALJp8DM",
+                  "caption": {
+                    "en": "Aggressive quadrotor trajectories using differential\n            flatness from [Mellinger11].",
+                    "zh": "利用 [Mellinger11] 中的微分平坦（differential flatness）实现的激进四旋翼飞行器轨迹。"
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "en": "A few things to note about these examples, just so we also understand\n        the limitations.  First, the technique above is great for designing\n        trajectories, but additional work is required to stabilizing those\n        trajectories (we'll cover that topic in more detail later in the notes).\n        Trajectory stabilization benefits greatly from good state estimation, and\n        the examples above were all performed in a motion capture arena. Also,\n        the \"simple\" version of the trajectory design that is fast enough to be\n        used for flying through moving hoops is restricted to convex optimization\n        formulations -- which means one has to hard-code apriori the decisions\n        about whether to go left or right / up or down around each obstacle.",
+                  "zh": "关于这些例子，有几点需要注意，以便我们也清楚其局限性。首先，上述技术对于设计轨迹非常有效，但要稳定 these 轨迹还需要额外的工作（我们将在后面的笔记中更详细地讨论这一主题）。轨迹稳定极大地受益于优秀的状态估计，而上述例子都是在动作捕捉室内完成的。此外，快到能够用于飞越移动圆环的轨迹设计“简化”版本被限制在凸优化（convex optimization）形式内——这意味着我们必须事先硬编码在每个障碍物周围是向左还是向右、向上还是向下的决策。"
+                }
+              ],
+              "id": "differential_flatness_for_the_3d_quadrotor"
+            }
+          ]
+        },
+        {
+          "id": "iterative_lqr_and_differential_dynamic_programming",
+          "title": {
+            "en": "Iterative LQR and Differential Dynamic\n      Programming",
+            "zh": "迭代 LQR（Iterative LQR）与微分动态规划（Differential Dynamic Programming）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "There is another approach to trajectory optimization (at least for\n        initial-value problems) that has gotten quite popular lately. Iterative\n        LQR (iLQR)<a href=\"#ref-Li04\" class=\"citation\">[Li04]</a> also known as Sequential Linear Quadratic\n        optimal control) <a href=\"#ref-Sideris05\" class=\"citation\">[Sideris05]</a>. The idea is simple enough:\n        given an initial guess at the input and state trajectory, make a linear\n        approximation of the dynamics and a quadratic approximation of the cost\n        function.  Then compute and simulate the time-varying LQR controller to\n        find a new input and state trajectory.  Repeat until convergence.",
+              "zh": "最近，另一种轨迹优化（trajectory optimization）方法（至少对于初值问题）变得非常流行。这就是迭代 LQR（Iterative LQR，简称 iLQR）<a href=\"#ref-Li04\" class=\"citation\">[Li04]</a>，也被称为顺序线性二次最优控制（Sequential Linear Quadratic optimal control）<a href=\"#ref-Sideris05\" class=\"citation\">[Sideris05]</a>。其思想非常简单：给定输入和状态轨迹的初始猜测，对动力学进行线性近似，对代价函数进行二次近似。然后计算并仿真时变 LQR（线性二次调节器）控制器，以寻找新的输入和状态轨迹。重复此过程直至收敛。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The motivation behind iterative LQR is quite appealing -- it\n        leverages the surprising structure of the Riccati equations to come up\n        with a second-order update to the trajectory after a single backward\n        pass of the Riccati equation followed by a forward simulation.\n        Anecdotally, the convergence is fast and robust.  Numerous\n        applications...<a href=\"#ref-Farshidian17+Tassa12\" class=\"citation\">[Farshidian17+Tassa12]</a>.",
+              "zh": "迭代 LQR（iterative LQR）背后的出发点非常吸引人——它利用了 Riccati 方程（Riccati equations）极其巧妙的结构，仅需对 Riccati 方程进行一次反向传播并结合一次前向仿真，就能实现轨迹的二阶更新。据传，其收敛速度快且十分鲁棒。它有着广泛的应用……<a href=\"#ref-Farshidian17+Tassa12\" class=\"citation\">[Farshidian17+Tassa12]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One key limitation of iLQR is that it only supports unconstrained\n        trajectory optimization -- at least via the Riccati solution.  The\n        natural extension for constrained optimization would be to replace the\n        Riccati solution with an iterative linear model-predictive control\n        (MPC) optimization; this would result in a quadratic program and is\n        very close to what is happening in SQP.  But a more common approach in\n        the current robotics literature is to add any constraints into the\n        objective function using <a href=\"https://en.wikipedia.org/wiki/Penalty_method\">penalty\n        methods</a>, especially using <a href=\"https://en.wikipedia.org/wiki/Augmented_Lagrangian_method\">Augmented\n        Lagrangian</a>.",
+              "zh": "iLQR 的一个主要局限性是它仅支持无约束的轨迹优化（trajectory optimization）——至少通过 Riccati 方程（Riccati equation）解来实现是这样的。对于有约束优化的自然拓展，是将 Riccati 方程解替换为迭代线性模型预测控制（model-predictive control, MPC）优化；这会产生一个二次规划（quadratic program），这与 SQP 中的处理方式非常相似。然而，在当前的机器人学文献中，更常见的方法是通过<a href=\"https://en.wikipedia.org/wiki/Penalty_method\">罚函数法（penalty methods）</a>（尤其是使用<a href=\"https://en.wikipedia.org/wiki/Augmented_Lagrangian_method\">增广拉格朗日法（Augmented Lagrangian）</a>）将任何约束条件都加到目标函数中。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Differential Dynamic Programming (DDP) <a href=\"#ref-Jacobson70\" class=\"citation\">[Jacobson70]</a> is\n        inspired by the idea of solving locally <i>quadratic</i> approximations\n        of the HJB equations.  The resulting algorithm is almost identical to\n        iLQR; the only difference is that DDP uses a second-order approximation\n        of the plant dynamics instead of a first-order (linear) one.  The\n        conventional wisdom is that taking these extra plant derivatives is\n        probably not worth the extra cost of computing them; in most cases iLQR\n        converges just as quickly as DDP (though the details will be problem\n        dependent).  Unfortunately, despite the distinction between these\n        algorithms being unambiguous and uncontroversial, you will find many\n        papers that incorrectly write DDP when they are actually using\n        iLQR.",
+              "zh": "微分动态规划（Differential Dynamic Programming, DDP）<a href=\"#ref-Jacobson70\" class=\"citation\">[Jacobson70]</a> 的灵感来自求解 Hamilton-Jacobi-Bellman（Hamilton-Jacobi-Bellman, HJB）方程的局部<i>二次</i>近似。所得出的算法与 iLQR 几乎完全相同；唯一的区别是 DDP 使用了受控系统动力学（plant dynamics）的二阶近似，而不是一阶（线性）近似。通常的看法是，计算这些额外的动力学导数可能并不值得付出额外的计算成本；在大多数情况下，iLQR 的收敛速度与 DDP 一样快（尽管这与具体问题有关）。不幸的是，尽管这些算法之间的界限是清晰且无争议的，但你仍然会发现许多论文在实际使用 iLQR 时却错误地写成了 DDP。"
+            }
+          ]
+        },
+        {
+          "id": "leveraging_combinatorial_optimization",
+          "title": {
+            "en": "Leveraging combinatorial optimization",
+            "zh": "利用组合优化"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Many of the nonconvex costs and constraints that we have been dealing with (or\n      avoiding!) can naturally be represented as \"disjunctive\" constraints (e.g. $x \\in\n      A$ <i>or</i> $x \\in B$). There has been an important series of work showing how\n      mixed-integer programming can be used, for instance, to perform trajectory\n      optimziation around obstacles\n      <a href=\"#ref-Richards02+Mellinger12+Deits15+Landry15b\" class=\"citation\">[Richards02+Mellinger12+Deits15+Landry15b]</a>. These methods nicely\n      distinguish separate the discrete/combinatorial aspects of the optimization\n      problem (e.g. do I fly left or right around the tree) from the continuous aspects\n      (e.g. what smooth path/trajectory should I take, assuming I decide to fly left\n      around the tree?), and leverage mostly <a href=\"optimization.html#combinatorial\">mixed-integer programming solvers based on\n      \"branch and bound\"</a> to solve the transcribed problem to global optimality.\n      However, these transcriptions were not particularly efficient, leading to\n      potentially very long solve times in the branch-and-bound solver.",
+              "zh": "我们一直在处理（或避开！）的许多非凸代价和约束，很自然地可以被表示为“析取（disjunctive）”约束（例如 $x \\in A$ <i>或</i> $x \\in B$）。目前已经有一系列重要的工作展示了如何使用混合整数规划（mixed-integer programming）来实现避障的轨迹优化（trajectory optimization）<a href=\"#ref-Richards02+Mellinger12+Deits15+Landry15b\" class=\"citation\">[Richards02+Mellinger12+Deits15+Landry15b]</a>。这些方法很好地将优化问题的离散/组合特征（例如，我是从树的左边还是右边飞过去）与连续特征（例如，假设我决定从左边绕过树，我应该采取什么样光滑的路径/轨迹？）分离开来，并主要利用<a href=\"optimization.html#combinatorial\">基于“分支定界（branch and bound）”的混合整数规划求解器</a>来将转录后的问题求解至全局最优。然而，这些转录形式并不是特别高效，往往导致分支定界求解器中的求解时间非常长。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Recently this approach to trajectory optimization has gotten dramatically more\n      effective using a new framework call <a href=\"optimization.html#gcs\">Graphs of\n      Convex Sets\"</a> (GCS). GCS provides a much more efficient transcription for many\n      of the discrete+continuous trajectory optimization problems. In many cases, the\n      convex relaxation of the mixed-integer problem is tight enough that one only needs\n      to solve the convex relaxation (followed by a little \"rounding\") to solve the\n      problem to global optimality.",
+              "zh": "最近，通过使用名为 <a href=\"optimization.html#gcs\">凸集图（Graphs of Convex Sets）\"</a>（GCS）的新框架，这种轨迹优化（trajectory optimization）方法的效果得到了极大的提升。GCS 为许多离散+连续的轨迹优化问题提供了更为高效的转录（transcription）形式。在很多情况下，混合整数问题的凸松弛（convex relaxation）非常紧密，以至于我们只需要求解这个凸松弛（然后进行少许“舍入”），就能将问题求解至全局最优。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Minimum-time linear optimal control",
+                "zh": "最小时间线性最优控制（Minimum-time linear optimal control）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Recall our <a href=\"#double_integrator\">first example</a> of the chapter was\n        doing trajectory optimization for the double integrator. Optimizing convex\n        objectives over a fixed horizon is naturally transcribed into convex\n        optimization problem. But in order to solve the minimum-time problem (where the\n        horizon is unknown), we had to solve multiple optimization problems to find the\n        correct horizon.",
+                  "zh": "回想本章的<a href=\"#double_integrator\">第一个例子</a>是对双积分器进行轨迹优化（trajectory optimization）。在固定时域（fixed horizon）内优化凸目标可以自然地转录为凸优化问题。但是为了解决最小时间问题（其中时域是未知的），我们不得不求解多个优化问题来找到正确的时域。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "This search over horizon can naturally be encoded as a mixed-integer problem,\n        and GCS provides a natural and efficient framework for doing it. First, let's\n        observe that the original fixed-horizon problem can naturally be described as a\n        GCS: take the sets to be the domain of $x$ (to make these domains bounded, one\n        can simply pick a conservative bounding box). Our graph will simply be a serial\n        chain with one copy of this set for each timestep, and edge constraints that\n        enforce the dynamics: $$\\bx[n+1] - \\bA \\bx[n] \\in \\bB {\\bf U},\\qquad {\\bf U} =\n        \\left\\{ \\begin{bmatrix}u\\end{bmatrix} \\, | \\, u \\in [-1, 1] \\right\\}.$$\n        Awesomely, once we implement all of the code optimizations that we are currently\n        working on for Drake's GCS implementation, formulating the problem in this way\n        will give you back <i>exactly</i> the same linear program that we solved\n        above.",
+                  "zh": "这种对时域（horizon）的搜索可以自然地编码为混合整数问题，而 GCS 为此提供了一个自然且高效的框架。首先，我们可以发现，原始的固定时域问题可以很自然地描述为 GCS：将集合设为 $x$ 的定义域（为了使这些区域有界，我们可以简单地选择一个保守的包围盒）。我们的图将是一个简单的串行链，每个时间步都包含该集合的一个副本，并且边约束强加了动力学：$$\\bx[n+1] - \\bA \\bx[n] \\in \\bB {\\bf U},\\qquad {\\bf U} =\n        \\left\\{ \\begin{bmatrix}u\\end{bmatrix} \\, | \\, u \\in [-1, 1] \\right\\}.$$\n令人兴奋的是，一旦我们完成了目前正在进行的针对 Drake 中 GCS 实现的所有代码优化，以这种方式表述问题将为你<i>完全</i>返回与我们上面求解的相同的线性规划（linear program）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Now we can make the time duration optional by defining edges, with\n        constraints, from each timestep directly to the goal:",
+                  "zh": "现在，我们可以通过定义从每个时间步直接指向目标且带有约束的边，来使时间跨度成为可选的："
+                },
+                {
+                  "type": "image",
+                  "src": "figures/min_time_gcs.svg",
+                  "width": "80%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/double_integrator.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">double_integrator notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/double_integrator.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">double_integrator 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Note that for this example, the GCS convex relaxation is not tight (yet; I\n        still have some ideas), but the <code>convex_relaxation = False</code> version\n        solves beautifully, if you have an MIP solver available.",
+                  "zh": "请注意，在这个例子中，GCS 凸松弛（convex relaxation）并不紧致（但后续仍有改进思路），不过如果您拥有混合整数规划（MIP）求解器，将代码设置为 <code>convex_relaxation = False</code> 的版本可以很好地求解。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "The minimum-time double integrator problem is too simple to warrant the use\n        of GCS. Afterall, the line search we recommended above can work efficiently\n        enough. But this is a nice simple illustration of how one might formulate\n        trajectory optimization as a GCS, and it will scale to much more complicated\n        formulations.",
+                  "zh": "最小时间双重积分器问题过于简单，不足以证明使用图卷积集（GCS）的必要性。毕竟，我们之前推荐的线搜索（line search）已经足够高效。但这很好地说明了如何将轨迹优化（trajectory optimization）表述为图卷积集问题，而且该方法可以扩展到更复杂的表述形式。"
+                }
+              ],
+              "id": "minimum_time_linear_optimal_control"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "MPC for piecewise-affine systems (PWAMPC)",
+                "zh": "分段仿射系统的模型预测控制（PWAMPC）"
+              },
+              "content": [],
+              "id": "mpc_for_piecewise_affine_systems_pwampc"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Motion planning around obstacles",
+                "zh": "障碍物环境下的运动规划"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Let's consider the simple problem of planning a path (even without any\n        dynamics) for a point robot moving around an obstacle. This is our canonical\n        example of a non-convex constraint that we might encounter in our trajectory\n        optimization formulations.",
+                  "zh": "让我们考虑一个简单的路径规划问题（甚至不考虑任何动力学），即一个点机器人（point robot）绕过障碍物的移动路径规划。这是我们可能会在轨迹优化（trajectory optimization）公式中遇到的非凸约束（non-convex constraint）的典型示例。"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/planning_around_obstacles.png"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "In the notebook below, I've implemented a handful of different ways to transcribe this into an optimization problem.",
+                  "zh": "在下面的笔记本中，我实现了几种不同的方法来将其转录为优化问题。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/mi_convex.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">mi_convex notebook</a>\n\n        <todo>Fill this out with all of the details from the slides in e.g. my columbia\n        GCS seminar.</todo>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/mi_convex.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">mi_convex notebook</a>\n\n        <todo>请参考例如我在哥伦比亚大学GCS研讨会幻灯片中的所有细节来填充此内容。</todo>"
+                }
+              ],
+              "id": "motion_planning_around_obstacles"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Minimum-snap trajectories for quadrotors flying around obstacles",
+                "zh": "四旋翼飞行器在障碍物周围飞行的最小snap轨迹"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"#ref-Mellinger11\" class=\"citation\">[Mellinger11]</a> showed that minimum-snap is convex (as long as each\n        time step of the plan is confined to a <i>single</i> convex region) using\n        differential flatness. <a href=\"#ref-Mellinger12\" class=\"citation\">[Mellinger12]</a> used an older MIP formulation to\n        allow the assignment of time steps to convex regions to be chosen by the\n        optimizer. But in both of these formulations, the total duration of the\n        trajectory had to be fixed. Requiring a fixed duration, in my opinion, is a very\n        unfortunate limitation.",
+                  "zh": "<a href=\"#ref-Mellinger11\" class=\"citation\">[Mellinger11]</a> 利用微分平坦性（differential flatness）证明了最小急动度（minimum-snap）是凸优化问题（只要轨迹规划的每个时间步都被限制在<i>单一</i>凸区域内）。<a href=\"#ref-Mellinger12\" class=\"citation\">[Mellinger12]</a> 则采用了一种较早的混合整数规划（MIP formulation）来允许优化器选择时间步分配到不同的凸区域。然而，在这两种公式中，轨迹的总时长必须是固定的。我认为，要求固定时长是一个非常令人遗憾的限制。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"#ref-Marcucci23a\" class=\"citation\">[Marcucci23a]</a> showed that the quadrotor motion planning problem\n        could be transcribed using GCS. Moreover, this paper considered a richer version\n        of the problem where the duration in each convex set is not pre-specified, but\n        is jointly optimized. Unfortunately, constraints on acceleration, jerk, and snap are nonconvex, and so did not fit neatly into this transcription.",
+                  "zh": "<a href=\"#ref-Marcucci23a\" class=\"citation\">[Marcucci23a]</a> 表明，四旋翼运动规划问题可以通过几何凸集分解（GCS, Geometric Convex Set Decomposition）进行转化。此外，该论文考虑了一个更丰富的版本，其中每个凸集（convex set）中的持续时间并非预先指定，而是共同优化的。遗憾的是，加速度、jerk 和 snap 的约束是非凸（nonconvex）的，因此无法直接纳入这种转化框架。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "More recently, <a href=\"#ref-Wrangel24\" class=\"citation\">[Wrangel24]</a> showed that we can effectively handle\n        the non-convexity of the derivative constraints (with time-scaling) by using convex approximations of the constraints in the (global) GCS search, and then using the exact nonconvex version of these constraints in the final rounding step.",
+                  "zh": "近期，<a href=\"#ref-Wrangel24\" class=\"citation\">[Wrangel24]</a> 展示了我们可以通过在（全局）GCS搜索中使用约束的凸近似（convex approximations），并在最终舍入步骤中使用这些约束的精确非凸版本，来有效处理导数约束的非凸性（non-convexity）（配合时间缩放）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Try it out for yourself:\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/gcs_quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">gcs_quadrotor notebook</a>\n        ",
+                  "zh": "请您亲自体验一下：\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/gcs_quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">gcs_quadrotor notebook</a>"
+                },
+                {
+                  "type": "image",
+                  "src": "data/drones.png",
+                  "width": "90%",
+                  "caption": {
+                    "en": "Three candidate trajectories for a quadrotor navigating from the bottom left corner to the top right room of a building. The blue trajectory (convex GCS trajectory optimization) is fast but lacks smoothness and exhibits unrealistic roll due to high initial accelerations. The yellow and red trajectories (proposed method) enforce higher-order continuity, limit accelerations, and achieve smoother paths while the yellow trajectory also minimizes snap. (reproduced from [Wrangel24])",
+                    "zh": "四旋翼（quadrotor）从建筑左下角飞至右上角房间的三条候选轨迹。蓝色轨迹（基于凸图分割的轨迹优化）速度快但缺乏平滑性，因初始加速度过高而出现不真实的滚转。黄色与红色轨迹（所提方法）强制实现更高阶连续性，限制加速度并获得更平滑路径，其中黄色轨迹还实现了最小化加加速度（snap）。（引自 [Wrangel24]）"
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "en": "You can check out the trajectories in <a href=\"data/drones_crazy.html\">the\n        meshcat animation</a>.",
+                  "zh": "你可以在<a href=\"data/drones_crazy.html\">MeshCat动画</a>中查看这些轨迹。"
+                }
+              ],
+              "id": "minimum_snap_trajectories_for_quadrotors_flying_around_obstacles"
+            }
+          ]
+        },
+        {
+          "id": "explicit_model_predictive_control",
+          "title": {
+            "en": "Explicit model-predictive control",
+            "zh": "显式模型预测控制（Explicit model-predictive control）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We do actually understand what the optimal policy of the\n      inequality-constrained LQR problem looks like, thanks to work on\n      \"explicit MPC\" <a href=\"#ref-Alessio09\" class=\"citation\">[Alessio09]</a> -- the optimal policy is now\n      piecewise-linear (though still continuous), with each piece described by\n      a polytope, and the optimal cost-to-go is piecewise-quadratic on the same\n      polytopes. Unfortunately, the number of pieces grows exponentially with\n      the number of constraints and the horizon of the problem, making it\n      impractical to compute for all but very small problems.  There are,\n      however, a number of promising approaches to approximate explicit MPC\n      (c.f. <a href=\"#ref-Marcucci17\" class=\"citation\">[Marcucci17]</a>).",
+              "zh": "事实上，由于\"显式模型预测控制（explicit MPC）\"领域的研究工作 <a href=\"#ref-Alessio09\" class=\"citation\">[Alessio09]</a>，我们已经能够理解不等式约束的LQR（线性二次调节器）问题的最优策略（optimal policy）的具体形式——最优策略现在表现为分段线性（尽管仍连续），每段由一个**多面体（polytope）** 描述，而最优**成本函数（cost-to-go）** 在相同的多面体上呈现分段二次性。遗憾的是，分段数量随约束数量和问题**时域（horizon）** 呈指数增长，这使得除了非常小规模的问题外，实际计算变得不可行。不过，目前已有若干有前景的方法用于近似**显式模型预测控制（explicit MPC）**（参见 <a href=\"#ref-Marcucci17\" class=\"citation\">[Marcucci17]</a>）。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Direct Shooting vs Direct Transcription",
+            "zh": "直接打靶法 vs 直接转录法"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this coding exercise we explore in detail the <a href=\"#computational_considerations\">computational advantages of direct transcription over direct shooting methods</a>.  The exercise can be completed entirely in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/shooting_vs_transcription.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>.  To simplify the analysis, we will apply these two methods to a finite-horizon LQR problem.  You are asked to complete four pieces of code:",
+              "zh": "在这个编程练习中，我们详细探讨了<a href=\"#computational_considerations\">直接转录法（direct transcription）相对于直接射击法（direct shooting methods）的计算优势</a>。这个练习可以完全在<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/shooting_vs_transcription.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个Python笔记本</a>中完成。为了简化分析，我们将这两种方法应用于一个有限时域LQR（线性二次调节器）问题。请完成四段代码："
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Use the given implementation of direct shooting to analyze the numerical conditioning of this approach.</li>\n\n        <li>Complete the given implementation of the direct transcription method.</li>\n\n        <li>Verify that the cost to go from direct trascription approaches the LQR cost to go as the time horizon grows.</li>\n\n        <li>Analyze the numerical conditioning of direct transcription.</li>\n\n        <li>Implement the dynamic programming recursion (a.k.a. \"Riccati recursion\") to efficiently solve the linear algebra underlying the direct transcription method.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>使用给定的直接射击法（direct shooting）实现来分析该方法的数值条件。</li>\n\n        <li>完成给定的直接转录法（direct transcription）实现。</li>\n\n        <li>验证直接转录法得出的成本函数（cost to go）随时间范围增大是否趋近于LQR（线性二次调节器）的成本函数。</li>\n\n        <li>分析直接转录法的数值条件。</li>\n\n        <li>实现动态规划递推（dynamic programming recursion）（亦称为“Riccati递推”）以高效求解直接转录法底层的线性代数问题。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "direct_shooting_vs_direct_transcription"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Orbital Transfer via Trajectory Optimization",
+            "zh": "基于轨迹优化的轨道转移"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "For this exercise you will work exclusively in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/trajopt.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a>.  You are asked to find, via nonlinear trajectory optimization, a path that efficiently transfers a rocket from the Earth to Mars, while avoiding a cloud of asteroids.  The skeleton of the optimization problem is already there, but several important pieces are missing.  More details are in the notebook, but you will need to:",
+              "zh": "在这个练习中，你将完全在 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/trajopt.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个笔记本</a> 中工作。你需要通过非线性轨迹优化（nonlinear trajectory optimization），找到一条高效地将火箭从地球转移到火星的路径，同时避免小行星云。优化问题的框架已经存在，但几个重要部分缺失了。更多细节在笔记本中，但你需要："
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Enforce the maximum thrust constraints.</li>\n\n        <li>Enforce the maximum velocity constraints.</li>\n\n        <li>Ensure that the rocket does not collide with any of the asteroids.</li>\n\n        <li>Add an objective function to minimize fuel consumption.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>实施最大推力约束。</li>\n\n        <li>实施最大速度约束。</li>\n\n        <li>确保火箭不会与任何小行星碰撞。</li>\n\n        <li>添加一个目标函数以最小化燃料消耗。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "orbital_transfer_via_trajectory_optimization"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Iterative Linear Quadratic Regulator: Theory",
+            "zh": "迭代线性二次调节器（Iterative Linear Quadratic Regulator）：理论"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "\n        Please read sections 1 and 2 of this paper <a href=\"#ref-Nganga21\" class=\"citation\">[Nganga21]</a>, paying close attention to section 2 in particular. \n        Then answer the following questions in your own words; 1-3 sentences per part should suffice.\n      ",
+              "zh": "请阅读该论文的第1节和第2节 <a href=\"#ref-Nganga21\" class=\"citation\">[Nganga21]</a>，尤其要重点关注第2节。\n      然后，请用自己的话回答以下问题；每个部分用1-3句话概括即可。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>What optimization problem is iLQR solving? What is the output of the algorithm?</li>\n\n        <li>Explain what the backward pass does and what purpose it serves.</li>\n\n        <li>Explain what the forward pass does and what purpose it serves.</li>\n\n        <li>Explain how the two interact with each other in an iterative manner. \n          Do you expect the algorithm to converge? Why?\n        </li>\n\n        <li>Explain the difference between DDP and iLQR.</li>\n\n        <li>Suppose the system dynamics aren't smooth (i.e., not continuously differentiable), \n          but are still available in closed form. \n          Can you still apply the algorithm? Would the backward pass still work? \n          What about the forward pass? \n        </li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n        <li>iLQR（迭代线性二次调节器）正在求解什么优化问题？该算法的输出是什么？</li>\n\n        <li>解释反向传递（backward pass）的作用及其目的。</li>\n\n        <li>解释前向传递（forward pass）的作用及其目的。</li>\n\n        <li>解释这两者如何以迭代方式相互作用。你期望该算法收敛吗？为什么？</li>\n\n        <li>解释DDP（微分动态规划）与iLQR之间的区别。</li>\n\n        <li>假设系统动力学并非平滑（即非连续可微），但仍具有解析表达式。你仍能应用该算法吗？反向传递是否仍有效？前向传递呢？</li>\n</ol>"
+            }
+          ],
+          "id": "iterative_linear_quadratic_regulator_theory"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Iterative Linear Quadratic Regulator: Implementation",
+            "zh": "迭代线性二次调节器（Iterative Linear Quadratic Regulator）：实现"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The exercise is self-contained in\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/trajopt.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a>.\n        In this exercise you will derive and implement the iterative Linear Quadratic Regulator (iLQR).\n        You will evaluate it's functionality by planning trajectories for an autonomous vehicle.\n        You will need to:",
+              "zh": "本练习完整包含在<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/trajopt.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">此笔记本</a>中。\n在本练习中，你将推导并实现迭代线性二次调节器（iterative Linear Quadratic Regulator, iLQR）。你将通过为自主车辆规划轨迹来评估其功能。你需要："
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Define an integrator for continuous dynamics.</li>\n\n        <li>Compute a trajectory given an initial state and a control trajectory.</li>\n\n        <li>Sum up the total cost of that trajectory.</li>\n\n        <li>Derive the coefficients of the quadratic Q-function.</li>\n\n        <li>Optimize for the optimal control law.</li>\n\n        <li>Derive the update of the value function backwards in time.</li>\n\n        <li>Implement the forward pass of iLQR.</li>\n\n        <li>Implement the backward pass of iLQR.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>为连续动力学定义一个积分器（integrator）。</li>\n\n        <li>给定一个初始状态和一条控制轨迹，计算一条轨迹（trajectory）。</li>\n\n        <li>汇总该轨迹的总成本（total cost）。</li>\n\n        <li>推导二次 Q 函数（Q-function）的系数。</li>\n\n        <li>优化以获得最优控制律（optimal control law）。</li>\n\n        <li>推导值函数（value function）在时间上向后更新的表达式。</li>\n\n        <li>实现 iLQR 的正向传递（forward pass）。</li>\n\n        <li>实现 iLQR 的反向传递（backward pass）。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "iterative_linear_quadratic_regulator_implementation"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Differential Flatness",
+            "zh": "微分平坦（Differential Flatness）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " \n      Consider a planar rigid body of mass $m$ and moment of inertia $I$ moving under the influence \n      of gravity and forces $F_1$ and $F_2$ acting at point $P$ of the body (shown in image). \n      The state of the body at any time is defined by $\\mathbf{x} = (x, y, \\theta)$ where $x$ and $y$ \n      are the COM positions and $\\theta$ is the orientation of the body, respectively. \n      The equations of motion are given by:\n      \n      \\begin{align*}\n          m\\ddot{x} &amp;= F_1 \\cos \\theta + F_2 \\sin \\theta \\\\\n          m\\ddot{y} &amp;= F_1 \\sin \\theta - F_2 \\cos \\theta - mg \\\\\n          I\\ddot{\\theta} &amp;= rF_1 \n      \\end{align*}\n      ",
+              "zh": "考虑一个质量为 $m$、转动惯量（moment of inertia）为 $I$ 的平面刚体（planar rigid body），在重力以及作用于物体点 $P$ 处的力 $F_1$ 和 $F_2$ 的影响下运动（如图所示）。物体在任意时刻的状态由 $\\mathbf{x} = (x, y, \\theta)$ 定义，其中 $x$ 和 $y$ 分别是质心（COM）位置，$\\theta$ 是物体的方向。其运动方程（equations of motion）由下式给出：\n\n      \\begin{align*}\n          m\\ddot{x} &amp;= F_1 \\cos \\theta + F_2 \\sin \\theta \\\\\n          m\\ddot{y} &amp;= F_1 \\sin \\theta - F_2 \\cos \\theta - mg \\\\\n          I\\ddot{\\theta} &amp;= rF_1 \n      \\end{align*}"
+            },
+            {
+              "type": "image",
+              "src": "figures/differential_flatness.png",
+              "width": "60%",
+              "caption": {
+                "en": "Planar rigid body controlled by body fixed forces.",
+                "zh": "由体固连力控制的平面刚体。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Show that the system is differentially flat in the output $Z$, the center of oscillation, given by $\\mathbf{z} = (z_1, z_2)$\n          \\begin{equation*}\n          z_1 = x - \\frac{I}{mr} \\sin \\theta \\quad \\quad\n          z_2 = y + \\frac{I}{mr} \\cos \\theta\n          \\end{equation*}\n            \n          In other words, you must show that given a sufficiently differentiable trajectory $\\mathbf{z}(t)$, \n          you can uniquely determine the trajectory $\\mathbf{x}(t)$ (upto an ambiguity of $\\pi$ in $\\theta$).\n          <br>\n      \n          <i>Hint:</i> Show that $\\theta$ is uniquely determined by some high order derivatives of $z_1$ and $z_2$. \n          Then show that $\\ddot x_1$ and $\\ddot x_2$ are uniquely determined by some high order derivatives $z_1$ and $z_2$. \n          <br>\n          <i>Hint:</i> Section 10.8.1 and Example 10.3 are a good reference. Substitute $\\ddot{z}_1$, $\\ddot{z}_2$ into the expressions for $\\ddot{x}$ and $\\ddot{y}$.\n        </li>\n\n        <li>\n          Suppose we can control the magnitude of forces $F_1$ and $F_2$ that act at point $P$, and that there are no constraints on $F_1$ and $F_2$.\n          We wish to find a trajectory (control and state) such that the body passes through certain waypoints $(x_k,y_k,\\theta_k)$.\n          <ol type=\"i\">\n            <li>\n              Explain how we can use differentially flat coordinates to produce such a trajectory.\n            </li>\n            <li>\n              Explain the difference between trajectory planning formulations in the original coordinates $\\mathbf x$ and the differentially flat coordinates $\\mathbf z$.\n              Are they convex?\n              Which one is easier to solve and why?\n            </li>\n          </ol>\n          <i>Hint:</i> Section 10.8.1 and Example 10.3 are a good reference.\n        </li> \n      \n        <li>\n          Suppose the magnitudes of forces $F_1$ and $F_2$ are constrained to be less than $F_{max}$. \n          How will this affect the trajectory optimization in the differentiably flat coordinates?\n          In particular, will the resulting optimization be convex?\n        </li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>证明系统在输出 $Z$（振荡中心）处是微分平坦的（differentially flat），该输出由 $\\mathbf{z} = (z_1, z_2)$ 给出：\n          \\begin{equation*}\n          z_1 = x - \\frac{I}{mr} \\sin \\theta \\quad \\quad\n          z_2 = y + \\frac{I}{mr} \\cos \\theta\n          \\end{equation*}\n            \n          换言之，你必须证明给定一个足够光滑的轨迹 $\\mathbf{z}(t)$，你可以唯一地确定轨迹 $\\mathbf{x}(t)$（在 $\\theta$ 上存在 $\\pi$ 的歧义性）。\n          <br>\n      \n          <i>提示：</i> 证明 $\\theta$ 由 $z_1$ 和 $z_2$ 的某些高阶导数唯一确定。然后证明 $\\ddot x_1$ 和 $\\ddot x_2$ 由 $z_1$ 和 $z_2$ 的某些高阶导数唯一确定。\n          <br>\n          <i>提示：</i> 第 10.8.1 节和例 10.3 是很好的参考。将 $\\ddot{z}_1$, $\\ddot{z}_2$ 代入 $\\ddot{x}$ 和 $\\ddot{y}$ 的表达式中。\n        </li>\n\n        <li>\n          假设我们可以控制作用在点 $P$ 的力 $F_1$ 和 $F_2$ 的大小，并且 $F_1$ 和 $F_2$ 没有限制。\n          我们希望找到一条轨迹（控制和状态），使得物体通过某些路径点（waypoints）$(x_k,y_k,\\theta_k)$。\n          <ol type=\"i\">\n            <li>\n              解释我们如何使用微分平坦坐标（differentially flat coordinates）来生成这样一条轨迹。\n            </li>\n            <li>\n              解释在原始坐标 $\\mathbf x$ 和微分平坦坐标 $\\mathbf z$ 中轨迹规划（trajectory planning）表述的区别。\n              它们是凸的（convex）吗？\n              哪一个更容易求解？为什么？\n            </li>\n          </ol>\n          <i>提示：</i> 第 10.8.1 节和例 10.3 是很好的参考。\n        </li> \n      \n        <li>\n          假设力 $F_1$ 和 $F_2$ 的大小被限制在小于 $F_{max}$。\n          这将如何影响微分平坦坐标下的轨迹优化（trajectory optimization）？\n          特别地，得到的优化问题是否是凸的？\n        </li>\n\n      </ol>"
+            }
+          ],
+          "id": "differential_flatness"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Betts98",
+      "author": "John T. Betts",
+      "title": "\"Survey of numerical methods for trajectory optimization\"",
+      "publisher": "Journal of Guidance, Control, and Dynamics",
+      "year": "1998"
+    },
+    {
+      "id": "Betts01",
+      "author": "John T. Betts",
+      "title": "\"Practical Methods for Optimal Control Using Nonlinear Programming\"",
+      "year": "2001"
+    },
+    {
+      "id": "Wang09a",
+      "author": "Yang Wang and Stephen Boyd",
+      "title": "\"Fast model predictive control using online optimization\"",
+      "publisher": "IEEE Transactions on control systems technology",
+      "year": "2009"
+    },
+    {
+      "id": "Dellaert12",
+      "author": "Frank Dellaert",
+      "title": "\"Factor graphs and GTSAM: A hands-on introduction\"",
+      "year": "2012"
+    },
+    {
+      "id": "Tedrake15",
+      "author": "Russ Tedrake and Scott Kuindersma and Robin Deits and Kanako Miura",
+      "title": "\"A closed-form solution for real-time ZMP gait generation and feedback stabilization\"",
+      "publisher": "Proceedings of the International Conference on Humanoid Robotics",
+      "year": "2015"
+    },
+    {
+      "id": "Hargraves87",
+      "author": "C. R. Hargraves and S. W. Paris",
+      "title": "\"Direct Trajectory Optimization using Nonlinear Programming and Collocation\"",
+      "publisher": "J Guidance",
+      "year": "1987"
+    },
+    {
+      "id": "Garg11",
+      "author": "Divya Garg and Michael Patterson and Camila Francolin and Christopher Darby and Geoffrey Huntington and William Hager and Anil Rao",
+      "title": "\"Direct trajectory optimization and costate estimation of finite-horizon and infinite-horizon optimal control problems using a Radau pseudospectral method\"",
+      "publisher": "Computational Optimization and Applications",
+      "year": "2011"
+    },
+    {
+      "id": "Ross12a",
+      "author": "I. Michael Ross and Mark Karpenko",
+      "title": "\"A review of pseudospectral optimal control: From theory to flight\"",
+      "publisher": "Annual Reviews in Control",
+      "year": "2012"
+    },
+    {
+      "id": "Suh22b",
+      "author": "H. J. Terry Suh and Max Simchowitz and Kaiqing Zhang and Russ Tedrake",
+      "title": "\"Do Differentiable Simulators Give Better Policy Gradients?\"",
+      "publisher": "Proceedings of the 39th International Conference on Machine Learning",
+      "year": "2022"
+    },
+    {
+      "id": "Bertsekas82",
+      "author": "Dimitri P Bertsekas",
+      "title": "\"Constrained optimization and Lagrange multiplier methods\"",
+      "year": "1982"
+    },
+    {
+      "id": "Nocedal06",
+      "author": "Jorge Nocedal and Stephen J. Wright",
+      "title": "\"Numerical optimization\"",
+      "year": "2006"
+    },
+    {
+      "id": "Lin91",
+      "author": "TC Lin and JS Arora",
+      "title": "\"Differential dynamic programming technique for constrained optimal control\"",
+      "publisher": "Computational Mechanics",
+      "year": "1991"
+    },
+    {
+      "id": "Toussaint14",
+      "author": "Marc Toussaint",
+      "title": "\"A Novel Augmented Lagrangian Approach for Inequalities and Convergent Any-Time Non-Central Updates\"",
+      "year": "2014"
+    },
+    {
+      "id": "Kobilarov12",
+      "author": "Marin Kobilarov",
+      "title": "\"Cross-entropy motion planning\"",
+      "publisher": "The International Journal of Robotics Research",
+      "year": "2012"
+    },
+    {
+      "id": "Williams17",
+      "author": "Grady Williams and Andrew Aldrich and Evangelos A Theodorou",
+      "title": "\"Model predictive path integral control: From theory to parallel computation\"",
+      "publisher": "Journal of Guidance, Control, and Dynamics",
+      "year": "2017"
+    },
+    {
+      "id": "Li18",
+      "author": "Yunzhu Li and Jiajun Wu and Jun-Yan Zhu and Joshua B. Tenenbaum and Antonio Torralba and Russ Tedrake",
+      "title": "\"Propagation Networks for Model-Based Control Under Partial Observation\"",
+      "publisher": "Proceedings of the International Conference on Robotics and Automation (ICRA)",
+      "year": "2019"
+    },
+    {
+      "id": "Li18a",
+      "author": "Yunzhu Li and Jiajun Wu and Russ Tedrake and Joshua B. Tenenbaum and Antonio Torralba",
+      "title": "\"Learning Particle Dynamics for Manipulating Rigid Bodies, Deformable Objects, and Fluids\"",
+      "publisher": "Proceedings of the International Conference on Learning Representations (ICLR)",
+      "year": "2019"
+    },
+    {
+      "id": "Marcucci21",
+      "author": "Tobia Marcucci and Jack Umenberger and Pablo A. Parrilo and Russ Tedrake",
+      "title": "\"Shortest Paths in Graphs of Convex Sets\"",
+      "publisher": "arxiv",
+      "year": "2023"
+    },
+    {
+      "id": "Marcucci23a",
+      "author": "Tobia Marcucci and Mark Petersen and David von Wrangel and Russ Tedrake",
+      "title": "\"Motion planning around obstacles with convex optimization\"",
+      "publisher": "Science Robotics",
+      "year": "2023"
+    },
+    {
+      "id": "Mombaur05",
+      "author": "Katja D. Mombaur and Hans Georg Bock and Johannes P. Schloder and Richard W. Longman",
+      "title": "\"Open-loop stable solutions of periodic optimal control problems in robotics\"",
+      "publisher": "Z. Angew. Math. Mech. (ZAMM)",
+      "year": "2005"
+    },
+    {
+      "id": "Johnson16",
+      "author": "Aaron M Johnson and Jennifer E King and Siddhartha Srinivasa",
+      "title": "\"Convergent planning\"",
+      "publisher": "IEEE Robotics and Automation Letters",
+      "year": "2016"
+    },
+    {
+      "id": "Garcia89",
+      "author": "Carlos E Garcia and David M Prett and Manfred Morari",
+      "title": "\"Model predictive control: theory and practice—a survey\"",
+      "publisher": "Automatica",
+      "year": "1989"
+    },
+    {
+      "id": "Camacho13",
+      "author": "Eduardo F Camacho and Carlos Bordons Alba",
+      "title": "\"Model predictive control\"",
+      "year": "2013"
+    },
+    {
+      "id": "Bemporad99",
+      "author": "Alberto Bemporad and Manfred Morari",
+      "title": "\"Robust model predictive control: A survey\"",
+      "publisher": "Robustness in identification and control",
+      "year": "1999"
+    },
+    {
+      "id": "Cory08",
+      "author": "Rick Cory and Russ Tedrake",
+      "title": "\"Experiments in Fixed-Wing UAV Perching\"",
+      "publisher": "Proceedings of the AIAA Guidance, Navigation, and Control Conference",
+      "year": "2008"
+    },
+    {
+      "id": "Roberts09",
+      "author": "John W. Roberts and Rick Cory and Russ Tedrake",
+      "title": "\"On the Controllability of Fixed-Wing Perching\"",
+      "publisher": "Proceedings of the American Control Conference (ACC)",
+      "year": "2009"
+    },
+    {
+      "id": "Cory10a",
+      "author": "Rick Cory",
+      "title": "\"Supermaneuverable Perching\"",
+      "year": "2010"
+    },
+    {
+      "id": "Moore11a",
+      "author": "Joseph Moore",
+      "title": "\"Powerline Perching with a Fixed-wing UAV\"",
+      "year": "2011"
+    },
+    {
+      "id": "Moore12",
+      "author": "Joseph Moore and Russ Tedrake",
+      "title": "\"Control Synthesis and Verification for a Perching UAV using LQR-Trees\"",
+      "publisher": "In Proceedings of the IEEE Conference on Decision and Control",
+      "year": "2012"
+    },
+    {
+      "id": "Moore14b",
+      "author": "Joseph Moore",
+      "title": "\"Robust Post-Stall Perching with a Fixed-Wing UAV\"",
+      "year": "2014"
+    },
+    {
+      "id": "Hoerner85",
+      "author": "Sighard F. Hoerner and Henry V. Borst",
+      "title": "\"Fluid-Dynamic Lift\"",
+      "year": "1985"
+    },
+    {
+      "id": "Bertsekas00a",
+      "author": "Dimitri P. Bertsekas",
+      "title": "\"Dynamic Programming and Optimal Control\"",
+      "year": "2000"
+    },
+    {
+      "id": "Murray95",
+      "author": "Richard M. Murray and Muruhan Rathinam and Willem Sluis",
+      "title": "\"Differential flatness of mechanical control systems: A catalog of prototype systems\"",
+      "publisher": "ASME international mechanical engineering congress and exposition",
+      "year": "1995"
+    },
+    {
+      "id": "Mellinger11",
+      "author": "D. Mellinger and V. Kumar",
+      "title": "\"Minimum snap trajectory generation and control for quadrotors\"",
+      "publisher": "Proceedings of the 2011 IEEE International Conference on Robotics and Automation (ICRA)",
+      "year": "2011"
+    },
+    {
+      "id": "Li04",
+      "author": "Weiwei Li and Emanuel Todorov",
+      "title": "\"Iterative Linear Quadratic Regulator Design for Nonlinear Biological Movement Systems.\"",
+      "publisher": "International Conference on Informatics in Control, Automation and Robotics",
+      "year": "2004"
+    },
+    {
+      "id": "Sideris05",
+      "author": "Athanasios Sideris and James E. Bobrow",
+      "title": "\"A Fast Sequential Linear Quadratic Algorithm for Solving Unconstrained Nonlinear Optimal Control Problems\"",
+      "year": "2005"
+    },
+    {
+      "id": "Farshidian17",
+      "author": "Farbod Farshidian and Edo Jelavic and Asutosh Satapathy and Markus Giftthaler and Jonas Buchli",
+      "title": "\"Real-time motion planning of legged robots: A model predictive control approach\"",
+      "publisher": "2017 IEEE-RAS 17th International Conference on Humanoid Robotics (Humanoids)",
+      "year": "2017"
+    },
+    {
+      "id": "Tassa12",
+      "author": "Y. Tassa and T. Erez and E. Todorov",
+      "title": "\"Synthesis and stabilization of complex behaviors through online trajectory optimization\"",
+      "publisher": "Intelligent Robots and Systems (IROS), 2012 IEEE/RSJ International Conference on",
+      "year": "2012"
+    },
+    {
+      "id": "Jacobson70",
+      "author": "David H. Jacobson and David Q. Mayne",
+      "title": "\"Differential Dynamic Programming\"",
+      "year": "1970"
+    },
+    {
+      "id": "Richards02",
+      "author": "A.~Richards and J.P.~How",
+      "title": "\"Aircraft trajectory planning with collision avoidance using mixed integer linear programming\"",
+      "publisher": "Proceedings of the 2002 American Control Conference",
+      "year": "2002"
+    },
+    {
+      "id": "Mellinger12",
+      "author": "Daniel Mellinger and Alex Kushleyev and Vijay Kumar",
+      "title": "\"Mixed-integer quadratic program trajectory generation for heterogeneous quadrotor teams\"",
+      "publisher": "2012 IEEE international conference on robotics and automation",
+      "year": "2012"
+    },
+    {
+      "id": "Deits15",
+      "author": "Robin Deits and Russ Tedrake",
+      "title": "\"Efficient Mixed-Integer Planning for UAVs in Cluttered Environments\"",
+      "publisher": "Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)",
+      "year": "2015"
+    },
+    {
+      "id": "Landry15b",
+      "author": "Benoit Landry and Robin Deits and Peter R. Florence and Russ Tedrake",
+      "title": "\"Aggressive Quadrotor Flight through Cluttered Environments Using Mixed Integer Programming\"",
+      "publisher": "Proceedings of the International Conference on Robotics and Automation (ICRA)",
+      "year": "2016"
+    },
+    {
+      "id": "Wrangel24",
+      "author": "David von Wrangel and Russ Tedrake",
+      "title": "\"Using Graphs of Convex Sets to Guide Nonconvex Trajectory Optimization\"",
+      "publisher": "Proceedings of the IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+      "year": "2024"
+    },
+    {
+      "id": "Alessio09",
+      "author": "A. Alessio and A. Bemporad",
+      "title": "\"A survey on explicit model predictive control\"",
+      "publisher": "Int. Workshop on Assessment and Future Directions of Nonlinear Model Predictive Control",
+      "year": "2009"
+    },
+    {
+      "id": "Marcucci17",
+      "author": "Tobia Marcucci and Robin Deits and Marco Gabiccini and Antonio Bicchi and Russ Tedrake",
+      "title": "\"Approximate Hybrid Model Predictive Control for Multi-Contact Push Recovery in Complex Environments\"",
+      "publisher": "Humanoid Robots (Humanoids), 2017 IEEE-RAS 17th International Conference on",
+      "year": "2017"
+    },
+    {
+      "id": "Nganga21",
+      "author": "John N Nganga and Patrick M Wensing",
+      "title": "\"Accelerating second-order differential dynamic programming for rigid-body systems\"",
+      "publisher": "IEEE Robotics and Automation Letters",
+      "year": "2021"
+    }
+  ]
+}

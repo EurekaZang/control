@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "7eb08a647eb3e2a8",
+    "en": "We can understand the essence of this idea with a simple extension of\n      the <a href=\"lqr.html#sls\">LQR with least-squares derivation</a>... (it's a\n      work in progress!)",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Disturbance-based feedback\n    parameterizations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2835b380b96f407b",
+    "en": "Given the state space equations: \\begin{gather*} \\bx[n+1] = \\bA\\bx[n] +\n      \\bB\\bu[n] + \\bw[n],\\end{gather*} Consider parameterizing an output feedback\n      policy of the form $$\\bu[n] = \\bK_0[n] \\bx_0 +\n      \\sum_{i=1}^{n-1}\\bK_i[n]\\bw[n-i],$$ then the closed-loop state is convex in\n      the control parameters, $\\bK$: \\begin{align*}\\bx[n] =&amp; \\left( {\\bf A}^n +\n      \\sum_{i=0}^{n-1}{\\bf A}^{n-i-1}{\\bf B}{\\bf K}_0[i] \\right) \\bx_0 +\n      \\sum_{j=0}^{n-1} \\sum_{i=0}^{n-1}{\\bf A}^{n-i-1}{\\bf B}{\\bf K}_{j}[i]\n      \\bw[i-j],\\end{align*} and therefore objectives that are convex in $\\bx$ and\n      $\\bu$ (like LQR) are also convex in $\\bK$.  Moreover, we can calculate\n      $\\bw[n]$ by the time that it is needed given our observations of $\\bx[n+1],\n      \\bx[n],$ and knowledge of $\\bu[n].$",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Disturbance-based feedback\n    parameterizations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "76598bfdb3951258",
+    "en": "$L_2$ gain",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "$L_2$ gain",
+    "type": "section-title"
+  },
+  {
+    "hash": "1fe94bfaea334643",
+    "en": "By limiting $\\bw$ to be drawn from a bounded (polytopic) set, we were able to\n      perform efficient reachability analysis. But knowing that the dependency on $\\bw$\n      is linear allows us to do something potentially even more natural, which can lead\n      to tighter bounds. In particular, we expect the <i>magnitude</i> of the deviation\n      in $\\bx$ compared to the undisturbed case to be proportional to the\n      <i>magnitude</i> of the disturbance, $\\bw$.  So a perhaps more natural bound for a\n      linear system is a <i>relative</i> bound on the magnitude of the response (from\n      zero initial conditions) relative to the magnitude of the disturbance.\n      ",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "$L_2$ gain",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3ccdecad4911c56f",
+    "en": "\n      Typically, this is done with the a scalar \"$L_2$\n      gain\", $\\gamma$, defined as: \\begin{align*}\\argmin_\\gamma \\quad\n      \\subjto&amp; \\quad \\sup_{\\bw(\\cdot) \\in \\int \\|\\bw(t)\\|^2 dt\\le \\infty}\n      \\frac{\\int_0^T \\| \\bx(t) \\|^2 dt}{\\int_0^T \\| \\bw(t) \\|^2dt} \\le\n      \\gamma^2, \\qquad \\text{or} \\\\ \\argmin_\\gamma \\quad \\subjto&amp;\n      \\sup_{\\bw[\\cdot] \\in \\sum_n \\|\\bw[n]\\|^2 \\le \\infty} \\frac{\\sum_0^N\n      \\|\\bx[n]\\|^2}{\\sum_0^N \\| \\bw[n] \\|^2} \\le \\gamma^2.\\end{align*} The\n      name \"$L_2$ gain\" comes from the use of the $\\ell_2$ norm on the\n      signals $\\bw(t)$ and $\\bx(t)$, which is assumed only to be finite.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "$L_2$ gain",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2d939026bf7cc3e2",
+    "en": "More often, these gains are written not in terms of $\\bx[n]$ directly,\n      but in terms of some \"performance output\", $\\bz[n]$.  For instance, if\n      would would like to bound the cost of a quadratic regulator objective as\n      a function of the magnitude of the disturbance, we can minimize $$\n      \\min_\\gamma \\quad \\subjto \\quad \\sup_{\\bw[n]} \\frac{\\sum_0^N\n      \\|\\bz[n]\\|^2}{\\sum_0^N \\| \\bw[n] \\|^2} \\le \\gamma^2, \\qquad \\bz[n] =\n      \\begin{bmatrix}\\sqrt{\\bQ} \\bx[n] \\\\ \\sqrt{\\bR} \\bu[n]\\end{bmatrix}.$$\n      This is a simple but important idea, and understanding it is the key to\n      understanding the language around robust control.  In particular the\n      $\\mathcal{H}_2$ norm of a system (from input $\\bw$ to output $\\bz$) is\n      the energy of the impulse response; when $\\bz$ is chosen to represent the\n      quadratic regulator cost as above, it corresponds to the expected LQR\n      cost.  The $\\mathcal{H}_\\infty$ norm of a system (from $\\bw$ to $\\bz$) is\n      the largest singular value of the transfer function; it corresponds to\n      the $L_2$ gain.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "$L_2$ gain",
+    "type": "paragraph"
+  },
+  {
+    "hash": "79e5f7afb1fd1002",
+    "en": "Robust LQR as $\\mathcal{H}_\\infty$",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Robust LQR as $\\mathcal{H}_\\infty$",
+    "type": "section-title"
+  },
+  {
+    "hash": "588cc8a4c5e4dc76",
+    "en": "Let's consider a robust variant of the LQR problem: \\begin{gather*}\n      \\min_{\\bu[\\cdot]} \\max_{\\bw[\\cdot]} \\sum_{n=0}^\\infty \\bx^T[n]\\bQ\\bx[n] +\n      \\bu^T[n] \\bR\\bu[n] - \\gamma^2 \\bw^T[n]\\bw[n],\\\\ \\bx[n+1] = \\bA\\bx[n] +\n      \\bB\\bu[n] + \\bB_\\bw \\bw[n],\\\\ \\bQ=\\bQ^T \\succeq 0, \\bR = \\bR^T \\succ 0.\n      \\end{gather*} The reason for this choice of cost function will become\n      clear in the derivation, but the intuition is that we want to reward the\n      controller for having a small response to large $\\bw[\\cdot]$. Note that\n      unlike the stochastic LQR formulation, here we do not specify the\n      distribution over $\\bw[n]$, and in fact we don't even restrict it to a\n      bounded set.  All we know is that at each time step, an omniscient\n      adversary is allowed to choose the $\\bw[n]$ that tries to maximize this\n      objective.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Robust LQR as $\\mathcal{H}_\\infty$",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d2f617d0d53923c9",
+    "en": "In fact, since we don't need to specify a continuous-time random\n      process and the continuous-time derivation is both cleaner and by now, I\n      think, more familiar, let's do this one in continuous time.\n      \\begin{gather*} \\min_{\\bu[\\cdot]} \\max_{\\bw[\\cdot]} \\int_{n=0}^\\infty dt\n      \\left[\\bx^T(t)\\bQ\\bx(t) + \\bu^T(t) \\bR\\bu(t) - \\gamma^2\n      \\bw^T(t)\\bw(t)\\right],\\\\ \\dot\\bx(t) = \\bA\\bx(t) + \\bB\\bu(t) + \\bB_\\bw\n      \\bw(t),\\\\ \\bQ=\\bQ^T \\succeq 0, \\bR = \\bR^T \\succ 0. \\end{gather*} We will\n      once again guess a quadratic cost-to-go function: $$J(\\bx) = \\bx^T {\\bf\n      S} \\bx, \\quad {\\bf S} = {\\bf S}^T \\succ 0.$$ The dynamic programming\n      recursion still holds for this problem , resulting in the Bellman\n      equation: $$\\forall \\bx,\\quad 0 = \\min_\\bu \\max_\\bw \\left[\\bx^T\\bQ\\bx +\n      \\bu^T\\bR\\bu - \\gamma^2 \\bw^T\\bw + \\pd{J^*}{\\bx}[\\bA\\bx + \\bB\\bu + \\bB_\\bw\n      \\bw]\\right].$$ Since the inside is a concave quadratic form over $\\bw$,\n      we can solve for the adversary by finding the maximum: \\begin{gather*}\n      \\pd{}{\\bw} = -2 \\gamma^2 \\bw^T + 2\\bx^T {\\bf S} \\bB_\\bw,\\\\ \\bw^* =\n      \\frac{1}{\\gamma^2} \\bB_\\bw^T {\\bf S} \\bx.\\end{gather*} This is the\n      disturbance input that can cause the largest cost; the optimal play for\n      the adversary. Now we can solve the remainder as we did with the original\n      LQR problem: \\begin{gather*} \\pd{}{\\bu} = 2 \\bu^T \\bR + 2\\bx^T {\\bf S}\n      \\bB,\\\\ \\bu^* = -\\bR^{-1} \\bB^T {\\bf S} \\bx = -\\bK \\bx.\\end{gather*}\n      Substituting this back into the Bellman equation gives: $$0 = \\bQ + {\\bf\n      S}\\left[ \\gamma^{-2} \\bB_\\bw \\bB_\\bw^T - \\bB \\bR^{-1} \\bB^T \\right]{\\bf\n      S} + {\\bf S}^T \\bA + \\bA^T {\\bf S},$$ which is the original LQR Riccati\n      equation with one additional term involving $\\gamma.$ And like the\n      original LQR Riccati equation, we must ask whether it has a\n      positive-definite solution for ${\\bf S}$. It turns out that if the system\n      is stabilizable and $\\gamma$ large enough, then it does have a PD\n      solution. However, as we reduce $\\gamma$ towards zero, there will be some\n      threshold $\\gamma$ beneath which this Riccati equation does not have a PD\n      solution.  Intuitively, if $\\gamma$ is too small, then the adversary is\n      rewarded for injecting disturbances that are so large as to break the\n      convergence.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Robust LQR as $\\mathcal{H}_\\infty$",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d95930913916f6d4",
+    "en": "Here is the fascinating thing: the $\\gamma$ in this robust LQR cost\n      function can be interpreted as an $L_2$ gain for the system. Recall that\n      when we were making connections between the Bellman equation and Lyapunov\n      equations, we observed that the Bellman equation can be written as\n      $\\forall \\bx, \\quad \\dot{J}^*(\\bx) \\le -\\ell(\\bx,\\bu)$? Here this yields:\n      $$\\forall \\bx, \\quad \\dot{J}^*(\\bx) \\le \\gamma^2 \\bw^T(t)\\bw(t) -\n      \\bx^T(t)\\bQ\\bx(t) - \\bu^T(t) \\bR\\bu(t).$$ This means that the cost-to-go\n      is a valid dissipation inequality for the supply rate that provides an\n      $L_2$ gain for the performance output $\\bz = \\begin{bmatrix}\\sqrt{\\bQ}\n      \\bx \\\\ \\sqrt{\\bR} \\bu\\end{bmatrix}.$  Moreover, we can find the minimal\n      $L_2$ gain by finding the minimal $\\gamma &gt; 0$ for which the Riccati\n      equation has a positive-definite solution. And given the properties of\n      the Riccati equation, this can be done with a line search in\n      $\\gamma$.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Robust LQR as $\\mathcal{H}_\\infty$",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8301eed83d3f5103",
+    "en": "Because the $L_2$ gain is the $\\mathcal{H}_\\infty$-norm of the system,\n      this recipe of searching for the smallest $\\gamma$ and taking the Riccati\n      solution is an instance of $\\mathcal{H}_\\infty$ control design.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Robust LQR as $\\mathcal{H}_\\infty$",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3eb93aadbf299270",
+    "en": "Linear Exponential-Quadratic Gaussian (LEQG)",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Linear Exponential-Quadratic Gaussian (LEQG)",
+    "type": "section-title"
+  },
+  {
+    "hash": "0fdafb613faa03e0",
+    "en": "<a href=\"#ref-Jacobson73\" class=\"citation\">[Jacobson73]</a> observed that it is also straight-forward to\n      minimize the objective: $$J = E\\left[ \\prod_{n=0}^\\infty e^{\\bx^T[n] {\\bf\n      Q} \\bx[n]} e^{\\bu^T[n] {\\bf R} \\bu[n]} \\right] = E\\left[\n      e^{\\sum_{n=0}^\\infty \\bx^T[n] {\\bf Q} \\bx[n] + \\bu^T[n] {\\bf R} \\bu[n]}\n      \\right],$$ with ${\\bf Q} = {\\bf Q}^T \\ge {\\bf 0}, {\\bf R} = {\\bf R}^T &gt;\n      0,$ by observing that the cost is monotonically related to $\\log{J}$, and\n      therefore has the same minima (this same trick forms the basis for\n      \"geometric programming\" <a href=\"#ref-Boyd07\" class=\"citation\">[Boyd07]</a>). This is known as the\n      \"Linear Exponential-Quadratic Gaussian\" (LEG or LEQG), and for the\n      deterministic version of the problem (no process nor measurement noise)\n      the solution is identical to the LQR problem; it adds no new modeling\n      power.  But with noise, the LEQG optimal controllers are different from\n      the LQG controllers; they depend explicitly on the covariance of the\n      noise.  \n        \n      <todo>introduce the coefficient \\sigma here, instead of just throwing it\n      in from the start. The coefficient $\\sigma$ in the objective is referred\n      to as the \"risk-sensitivity parameter\" <a href=\"#ref-Whittle90\" class=\"citation\">[Whittle90]</a>.\n      </todo>\n      ",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Linear Exponential-Quadratic Gaussian (LEQG)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "88c653c7b0be3734",
+    "en": "<a href=\"#ref-Whittle90\" class=\"citation\">[Whittle90]</a> provides an extensive treatment of this framework;\n      nearly all of the analysis from LQR/LQG (including Riccati equations,\n      Hamiltonian formulations, etc) have analogs for their versions with\n      exponential cost, and he argues that LQG and H-infinity control can\n      (should?) be understood as special cases of this approach.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Linear Exponential-Quadratic Gaussian (LEQG)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b9492cf3698fc166",
+    "en": "Adaptive control",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Adaptive control",
+    "type": "section-title"
+  },
+  {
+    "hash": "ac73bc4f7853a440",
+    "en": "The standard criticism of $\\mathcal{H}_2$ optimal control is that minimizing the\n      expected value does not allow any guarantees on performance.  The\n      standard criticism of $\\mathcal{H}_\\infty$ optimal control is that it concerns\n      itself with the worst case, and may therefore be conservative, especially\n      because distributions over possible disturbances chosen a priori may be\n      unnecessarily conservative.  One might hope that we could get some of\n      this performance back if we are able to update our models of uncertainty\n      online, adapting to the statistics of the disturbances we actually\n      receive.  This is one of the goals of adaptive control.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Adaptive control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6b86b47377eb3bc3",
+    "en": "One of the fundamental problems in online adaptive control is the\n      trade-off between exploration and exploitation.  Some inputs might drive\n      the system to build more accurate models of the dynamics / uncertainty\n      quickly, which could lead to better performance.  But how can we\n      formalize this trade-off?\n      ",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Adaptive control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "50a4bbbceddf85d7",
+    "en": "There has been some nice progress on this challenge in machine\n      learning in the setting of (contextual) <a href=\"https://en.wikipedia.org/wiki/Multi-armed_bandit\">multi-armed\n      bandit</a>  problems.  For our purposes, you can think of bandits as a\n      limiting case of an optimal control problem where there are no dynamics\n      (the effects of one control action do not effect the results of the next\n      control action).  In this simpler setting, the online optimization\n      community has developed exploration-exploitation strategies based on the\n      notion of minimizing <i>regret</i> -- typically the accumulated\n      difference in the performance achieved by my online algorithm vs the\n      performance that would have been achieved if I had been privy to the data\n      from my experiments before I started.  This has led to methods that make\n      use of concepts like upper-confidence bound (UCB) and more recently\n      bounds using a least-squares squares confidence bound\n      <a href=\"#ref-Foster20\" class=\"citation\">[Foster20]</a> to provide bounds on the regret.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Adaptive control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d4b8d27e8305503a",
+    "en": "In the last few years, we've see these results translated into the setting of linear optimal control... ",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Adaptive control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ba030e316a2644ef",
+    "en": "Structured uncertainty",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Structured uncertainty",
+    "type": "section-title"
+  },
+  {
+    "hash": "50e831530ecdb8b2",
+    "en": "Linear parameter-varying (LPV) control",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Linear parameter-varying (LPV) control",
+    "type": "section-title"
+  },
+  {
+    "hash": "d8f5c346bdb5f7c5",
+    "en": "Trajectory optimization",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Trajectory optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "6a5e990a8a97d352",
+    "en": "Monte-carlo trajectory optimization",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Monte-carlo trajectory optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "0c646a2572c63a49",
+    "en": "Iterative $\\mathcal{H}_2$/iLQG",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Iterative $\\mathcal{H}_2$/iLQG",
+    "type": "section-title"
+  },
+  {
+    "hash": "be033f1f48c33df0",
+    "en": "Nonlinear analysis and control",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Nonlinear analysis and control",
+    "type": "section-title"
+  },
+  {
+    "hash": "ce1c1ab3af5b12a1",
+    "en": "Domain randomization",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Domain randomization",
+    "type": "section-title"
+  },
+  {
+    "hash": "e66db684d716a547",
+    "en": "Alternative risk/robustness metrics",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Alternative risk/robustness metrics",
+    "type": "section-title"
+  },
+  {
+    "hash": "815f0e6cad539a8b",
+    "en": "Feedback Motion\n  Planning",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "5d839867fcf7a9a0",
+    "en": "Parameterized feedback policies as \"skills\"",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized feedback policies as \"skills\"",
+    "type": "section-title"
+  },
+  {
+    "hash": "56a9ae8238fdaef5",
+    "en": "When I first introduced the notion of a controller, the job for the controller was\n  to e.g. stabilize a fixed point, or minimize the long-term cost, for all possible\n  initial conditions. Motivated initially by the ability to use linearization and linear\n  optimal control to find feedback controllers even for nonlinear systems, we started to\n  admit that some controllers have a more limited applicablity, and to develop tools for\n  estimating their regions of attraction and/or invariant funnels around\n  trajectories.",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized feedback policies as \"skills\"",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f881f07ccb4163e1",
+    "en": "One of the very original approaches to planning in artificial intelligence research\n  was the <a href=\"https://en.wikipedia.org/wiki/Stanford_Research_Institute_Problem_Solver\">Stanford\n  Research Institute Problem Solver</a> (STRIPS) framework. The original STRIPS\n  framework was for discrete states (actually boolean propositions), with the initial\n  state specifid by a set of propositions and the goal state specified by another set of\n  propositions. Most importantly for our discussion here, the \"dynamics\" were given by a\n  set of actions (or \"skills\") which were defined by a set of <i>preconditions</i> (what\n  propositions must be satisfied for the skill to be executed), and a set of\n  <i>postconditions</i> (what propositions will be true if the action is executed).",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized feedback policies as \"skills\"",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0b82f423090a0ef3",
+    "en": "I'll credit <a href=\"#ref-Burridge99\" class=\"citation\">[Burridge99]</a> as the paper that first gave me the mental\n  imagery for how regions of attraction and Lyapunov functions can help us lift the\n  notions of continuous control up into this space of \"skills\" that can potentially be\n  combined with a high-level planning framework like STRIPS. (Ironically, when I asked\n  Dan Koditschek about the sequential composition of funnels idea, he credited Matt\n  Mason; when I asked Matt Mason, he credited Marc Raibert; when I asked Marc Raibert,\n  he said something along the lines of \"oh, that's interesting...\"). The picture in that\n  paper is simple but powerful: a local controller combined with an estimate of its\n  region of attraction defined the preconditions (also commonly referred to as the\n  <i>initiation set</i>) of the skill. An associated Lyapunov function gives us the\n  framework to talk about the postconditions.",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized feedback policies as \"skills\"",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2be2c0fc5dbd5ab0",
+    "en": "A controller equipped\n  with a Lyapunov function can be thought of as a \"skill\" with preconditions and\n  postconditions, providing rules for composition.",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized feedback policies as \"skills\"",
+    "type": "caption"
+  },
+  {
+    "hash": "5e4c842c029466b9",
+    "en": "The field of automated reasoning / task-level planning has evolved dramatically\n  since the introduction of STRIPS. The planning domain definition language (PDDL)\n  <a href=\"#ref-Aeronautiques98+Haslum19\" class=\"citation\">[Aeronautiques98+Haslum19]</a> extended the STRIPS representation to include\n  more expressive features such as typed variables, conditional effects, and (even\n  temporal logic) quantifiers, and served as the specification language for a\n  long-running and highly influential series of <a href=\"https://www.icaps-conference.org/competitions/\">ICAPS planning competitions</a>.\n  ",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized feedback policies as \"skills\"",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fa3a6abfc5c6ab52",
+    "en": "This idea of planning with primitives which are feedback controllers instead of\n  trajectories is potentially very powerful. Let me emphasize one of the key points:\n  <i>trajectories can't be robust, but funnels can</i>.",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized feedback policies as \"skills\"",
+    "type": "paragraph"
+  }
+]

@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "bbd54a43a8419733",
+    "en": "When you simulate this system for small values of\n      $\\sigma$, you will see trajectories move roughly towards one of the two\n      fixed points (for the deterministic system), but every step is modified by\n      the noise.  In fact, even if the trajectory were to arrive exactly at what\n      was once a fixed point, it is almost surely going to move again on the\n      very next step.  In fact, if we plot many runs of the simulation from\n      different initial conditions all on the same plot, we will see something\n      like the figure below.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e02b86f814459b4e",
+    "en": "Simulation of the bistable system with noise ($h=0.1, \\sigma = 0.3$)\n      from many initial conditions.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "caption"
+  },
+  {
+    "hash": "bddfda596306fe8c",
+    "en": "During any individual simulation, the state jumps around randomly for\n      all time, and could even transition from the vicinity of one fixed point\n      to the other fixed point.  Another way to visualize this output is to\n      animate a histogram of the particles over time.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "184d8d75e4710abb",
+    "en": "You can run this demo for yourself:",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "15822bd6023da88d",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/stochastic/stochastic.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">stochastic notebook</a>",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "672cda12453c425c",
+    "en": "Let us use $p_x(x; n)$ to denote the <a href=\"https://en.wikipedia.org/wiki/Probability_density_function\">\n    probability density function</a> over the random variable $x$ at time $n$.\n    Note that this density function must satisfy \\[ \\int_{-\\infty}^\\infty p_x(x ;n)\n    dx = 1.\\] It is actually possible to write the <i>dynamics of the\n    probability density</i> with the simple relation \\[ p_x(x; n+1) =\n    \\int_{-\\infty}^\\infty p(x|x') p_x(x'; n) dx', \\] where $p(x|x')$ encodes the\n    stochastic dynamics as a conditional distribution of the next state (here\n    $x$) as a function of the current state (here $x'$).  Dynamical systems that\n    can be encoded in this way are known as <i>continuous-state Markov\n    Processes</i>, and the governing equation above is often referred to as the\n    \"<a href=\"https://en.wikipedia.org/wiki/Master_equation\">master\n    equation</a>\" for the stochastic process.  In fact this update is even\n    linear(!) ; a fact that can enable closed-form solutions to some impressive\n    long-term statistics, like mean time to failure or first passage\n    times<a href=\"#ref-Byl08f\" class=\"citation\">[Byl08f]</a>. Unfortunately, it is often difficult to perform\n    the integral in closed form, so we must often resort to discretization or\n    numerical analysis. ",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "91d32cced18f1beb",
+    "en": "The Logistic Map",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "custom-title"
+  },
+  {
+    "hash": "6d5217068d766ec5",
+    "en": "In fact, one does not actually need stochastic dynamics in order for\n      the dynamics of the distribution to be the meaningful object of study;\n      random initial conditions can be enough.  One of the best examples comes\n      from perhaps the simplest and most famous example of a chaotic system: the\n      logistic map.  This example is described beautifully in\n      <a href=\"#ref-Lasota13\" class=\"citation\">[Lasota13]</a>.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "01b35f3e92c68cb2",
+    "en": "Consider the following difference equation: $$x[n+1] = 4\n      x[n](1-x[n]),$$ which we will study over the (invariant) interval $x \\in\n      [0, 1]$. ",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a9510fe562e254c6",
+    "en": "The discrete-time dynamics of the \"logistic map\" (plotted\n      alongside the line $x[n+1] = x[n]$).",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "caption"
+  },
+  {
+    "hash": "2723133e54bc0f3e",
+    "en": "It takes only a moment of tracing your finger along the plot using the\n      \"<a href=\"simple_legs.html#staircase\">staircase method</a>\" to see what\n      makes this system so interesting -- rollouts from a single initial\n      condition end up bouncing all over the interval $(0,1)$, and neighboring\n      initial conditions will end up taking arbitrarily different trajectories\n      (this is the hallmark of a \"chaotic\" system).",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e174413d2ee4f6b0",
+    "en": "Two simulations of the logistic map from different initial\n        conditions.  Remember, there is no stochasticity here -- the dynamics\n        are entirely deterministic!",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "caption"
+  },
+  {
+    "hash": "3f893b48c2321810",
+    "en": "Here's what's completely fascinating -- even though the dynamics of any one\n      initial condition for this system are extremely complex, if we study the dynamics\n      of a distribution of states through the system, they are surprisingly simple and\n      well-behaved.  This system is one of the rare cases when we can write the master\n      equation in closed form<a href=\"#ref-Lasota13\" class=\"citation\">[Lasota13]</a>: $$p_x(x; n+1) =\n      \\frac{1}{4\\sqrt{1-x}} \\left[ p_x\\left(\\frac{1}{2}-\\frac{1}{2}\\sqrt{1-x}; n\\right)\n      + p_x\\left(\\frac{1}{2} + \\frac{1}{2}\\sqrt{1-x}; n\\right) \\right].$$  Moreover,\n      this master equation has a steady-state solution: $$p_x(x; \\infty) =\n      \\frac{1}{\\pi\\sqrt{x(1-x)}}, \\qquad x \\in [0, 1].$$ ",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0af844f329084018",
+    "en": "Plotting the (closed-form) evolution of the master equation\n        for the logistic map, initialized with $p_0(x) = 1$ for $x\\in[0,1]$,\n        reveals surprising simplicity, and rapid convergence to a stationary\n        distribution (dashed orange line).",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "caption"
+  },
+  {
+    "hash": "a2377f4a6f3a667d",
+    "en": "For this system (and many chaotic systems), the dynamics of a single initial condition are complicated, but the dynamics a <i>distribution</i> of initial conditions are beautiful and simple!",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "980a8ab015235f6b",
+    "en": "Note: when the dynamical system under study has deterministic dynamics\n      (but a distribution of initial conditions), the linear map given by the\n      master equation is known as the <i>Perron-Frobenius operator</i>, and it\n      gives rise to the Liouville equation that we will study later in the\n      text.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "The Master Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5514f1ca473801c7",
+    "en": "A One-dimensional Linear Gaussian\n    System",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "5e634ff5012383b6",
+    "en": "Let's consider the one-dimensional linear system with additive noise:\n      \\[ x[n+1] = a x[n] + w[n]. \\] When $w[n]=0$, the system is stable (to the\n      origin) for $-1 &lt; a &lt; 1$.  Let's make sure that we can understand the\n      dynamics of the master equation for the case when $w[n]$ is Gaussian white\n      noise with standard deviation $\\sigma$. ",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ba3e582dbc034746",
+    "en": "First, recall that the probability density function of a Gaussian with\n      mean $\\mu$ is given by \\[ p_w(w) = \\frac{1}{\\sqrt{2 \\pi \\sigma_w^2}}\n      e^{-\\frac{(w-\\mu)^2}{2\\sigma_w^2}}. \\] When conditioned on $x[n]$, the\n      distribution given by the dynamics subjected to mean-zero Gaussian white\n      noise is simply another Gaussian, with the mean given by $ax[n]$: \\[\n      p(x[n+1]|x[n]) = \\frac{1}{\\sqrt{2 \\pi \\sigma_w^2}}\n      e^{-\\frac{(x[n+1]-ax[n])^2}{2\\sigma_w^2}}, \\] yielding the master equation\n      \\[ p_{x}(x;n+1) = \\frac{1}{\\sqrt{2 \\pi \\sigma_w^2}} \\int_{-\\infty}^\\infty\n      e^{-\\frac{(x-ax')^2}{2\\sigma_w^2}} p_{x}(x';n) dx'. \\] ",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ac88a1f02f383aea",
+    "en": "Now here's the magic.  Let's push a distribution, $p_{x}(x;n)$, which is\n      zero-mean, with standard deviation $\\sigma_n$, through the master\n      equation: \\begin{align*} p_{x}(x;n+1) =&amp; \\frac{1}{\\sqrt{2 \\pi\n      \\sigma_w^2}}\\frac{1}{\\sqrt{2 \\pi \\sigma_n^2}} \\int_{-\\infty}^\\infty\n      e^{-\\frac{(x-ax')^2}{2\\sigma_w^2}} e^{-\\frac{(x')^2}{2\\sigma_n^2}} dx',\\\\\n      =&amp; \\frac{1}{\\sqrt{2 \\pi (\\sigma_w^2+a^2 \\sigma_n^2)}}\n      e^{-\\frac{x^2}{2(\\sigma_w^2 + a^2 \\sigma_n^2)}}. \\end{align*} The result\n      is another mean-zero Gaussian with $\\sigma_{n+1}^2 = \\sigma_w^2 + a^2\n      \\sigma_n^2$.  This result generalizes to the multi-variate case, too, and\n      might be familiar to you e.g. from the process update of the <a href=\"https://en.wikipedia.org/wiki/Kalman_filter\">Kalman filter</a>.\n      ",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "90aa6625c98a8815",
+    "en": "Taking it a step further, we can see that a stationary distribution for this\n      system is given by a mean-zero Gaussian with \\[ \\sigma_*^2 =\n      \\frac{\\sigma_w^2}{1-a^2}. \\] Note that this distribution is well defined when $-1\n      &lt; a &lt; 1$. In this case, these are the same conditions we have for\n      <i>deterministic</i> stability of this system.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6dae340e251c117a",
+    "en": "The Cubic Polynomial + Noise",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "9cb2b169065f5afa",
+    "en": "Now let's consider the discrete-time approximation of \\[ \\dot{x} = -x + x^3, \\]\n      again with additive noise: \\[ x[n+1] = x[n] + h (-x[n] + x[n]^3 + w[n]). \\] With\n      $w[n]=0$, the system has only a single stable fixed point (at the origin), whose\n      deterministic region of attraction is given by $x \\in (-1,1)$.  If we again\n      simulate the system from a set of random initial conditions and plot the\n      histogram, we will see something like the figure below. ",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c717c50884c65954",
+    "en": "Histogram of the states of the bistable system with noise\n      ($h=0.1, \\sigma = 1.5$) after simulating from random initial conditions\n      until $t=1$.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "caption"
+  },
+  {
+    "hash": "6f8be38309ea5333",
+    "en": "Be sure to watch the animation.  Or better yet, run the simulation for\n      yourself by changing the sign of the derivative in the bistability example\n      and re-running:",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "184d8d75e4710abb",
+    "en": "You can run this demo for yourself:",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "15822bd6023da88d",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/stochastic/stochastic.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">stochastic notebook</a>",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d6a72d7394b5f426",
+    "en": "What is the stationary distribution for this system?  In fact, there\n      isn't one.  Although we initially collect probability density around the\n      stable fixed point, you should notice a slow leak -- on every step there\n      is some probability of transitioning past unstable fixed points and\n      getting driven by the unstable dynamics off towards infinity.  If we run\n      the simulation long enough, there won't be any probability density left at\n      $x=0$.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d10dcf599417bbf6",
+    "en": "The Stochastic Van der Pol Oscillator",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "a0b068c0eca0abd7",
+    "en": "One more example; this is a fun one.  Let's think about one of the\n      simplest examples that we had for a system that demonstrates limit cycle\n      stability -- the Van der Pol oscillator -- but now we'll add Gaussian\n      white noise, $$\\ddot{q} + (q^2 - 1)\\dot{q} + q = w(t),$$ Here's the\n      question: if we start with a small set of initial conditions centered\n      around one point on the limit cycle, then what is the long-term behavior\n      of this distribution? ",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7859d8f149e5b692",
+    "en": "Randomly sampled initial conditions pictured with the stable\n      limit cycle of the Van der Pol oscillator.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "caption"
+  },
+  {
+    "hash": "9665125ca392992c",
+    "en": "Since the long-term behavior of the deterministic system is periodic,\n      it would be very logical to think that the state distribution for this\n      stochastic system would fall into a stable periodic solution, too.  But\n      think about it a little more, and then watch the animation (or run the\n      simulation yourself).",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2f6fd217f66f0c83",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/stochastic/stochastic.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">stochastic notebook</a>\n\n      <todo>improve the visualization</todo>",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b11b84a891e4fad3",
+    "en": "The explanation is simple: the periodic solution of the system is only\n       <i>orbitally stable</i>; there is no stability along the limit cycle.  So\n       any disturbances that push the particles along the limit cycle will go\n       unchecked.  Eventually, the distribution will \"mix\" along the entire\n       cycle. Perhaps surprisingly, this system that has a limit cycle stability\n       when $w=0$ eventually reaches a stationary distribution (fixed point) in\n       the master equation.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "df43ca27e8caabff",
+    "en": "Sampled approximation of the stationary distribution of the stochastic Van der Pol oscillator.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Stationary Distributions",
+    "type": "caption"
+  }
+]

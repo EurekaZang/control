@@ -1,0 +1,457 @@
+{
+  "id": "robust",
+  "title": {
+    "en": "Robust and\n  Stochastic Control",
+    "zh": "鲁棒与随机控制"
+  },
+  "sections": [
+    {
+      "id": "stochastic_models",
+      "title": {
+        "en": "Stochastic models",
+        "zh": "随机模型"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "So far in the notes, we have concerned ourselves primarily with known,\n    deterministic systems.  In the <a href=\"stochastic.html\">stochastic\n    systems</a> chapter, we started our study of nonlinear dynamics of\n    stochastic systems, which can be beautiful!  In this chapter we will begin\n    to consider computational tools for analysis and control of those systems.\n    Stochasticity can come in many forms... we may not know the governing\n    equations (e.g. the coefficient of friction in the joints), our robot may\n    be <a href=\"https://youtu.be/cNZPRsrwumQ?t=32\">walking on unknown terrain,\n    subject to unknown disturbances</a>, or even be picking up unknown objects.\n    There are a number of mathematical frameworks for considering this\n    uncertainty; for our purposes this chapter will generalizing our thinking\n    to equations of the form: $$\\dot\\bx = {\\bf f}(\\bx, \\bu, \\bw, t) \\qquad\n    \\text{or} \\qquad \\bx[n+1] = {\\bf f}(\\bx[n], \\bu[n], \\bw[n], n),$$ where\n    $\\bw$ is a new <i>random</i> input signal to the equations capturing all of\n    this potential variability. Although it is certainly possible to work in\n    continuous time, and treat $\\bw(t)$ as a continuous-time random signal\n    (c.f. <a href=\"https://en.wikipedia.org/wiki/Wiener_process\">Wiener\n    process</a>), the notation and intuition is a bit simpler when we work with\n    $\\bw[n]$ as a discrete-time random signal. For this reason, we'll devote\n    our attention in this chapter to the discrete-time systems.",
+          "zh": "在迄今为止的笔记中，我们主要关注已知的、确定性系统。在<a href=\"stochastic.html\">随机系统</a>章节中，我们开始了对随机系统非线性动力学的研究——这可以非常精彩！本章我们将开始考虑用于分析和控制这些系统的计算工具。随机性（stochasticity）可以有多种形式……我们可能不知道控制方程（例如关节中的摩擦系数），我们的机器人可能<a href=\"https://youtu.be/cNZPRsrwumQ?t=32\">在未知地形上行走，受到未知扰动</a>，甚至可能拾取未知物体。有多种数学框架可用于考虑这种不确定性；就我们的目的而言，本章将把我们的思维推广到以下形式的方程：$$\\dot\\bx = {\\bf f}(\\bx, \\bu, \\bw, t) \\qquad \\text{或} \\qquad \\bx[n+1] = {\\bf f}(\\bx[n], \\bu[n], \\bw[n], n),$$ 其中 $\\bw$ 是一个新的<i>随机</i>输入信号，用于捕捉方程中所有这些潜在的变异性。虽然完全可以在连续时间域工作，并将 $\\bw(t)$ 视为连续时间随机信号（参见<a href=\"https://en.wikipedia.org/wiki/Wiener_process\">维纳过程</a>），但当我们使用 $\\bw[n]$ 作为离散时间随机信号时，符号和直觉会更简单一些。因此，在本章中，我们将注意力集中在离散时间系统上。"
+        },
+        {
+          "type": "paragraph",
+          "en": "In order to simulate equations of this form, or to design controllers\n    against them, we need to define the random process that generates $\\bw[n]$.\n    It is typical to assume the values $\\bw[n]$ are independent and identically\n    distributed (i.i.d.), meaning that $\\bw[i]$ and $\\bw[j]$ are uncorrelated\n    when $i \\neq j$.  As a result, we typically define our distribution via a\n    probability density $\\bw[n] \\sim p_\\bw(\\bw)$<sidenote>The notation $\\bw[n]\n    \\sim p_\\bw(\\bw)$ denotes that $\\bw[n]$ is \"drawn from\" the distribution\n    $p_\\bw(\\bw).$</sidenote>.  This is not as limiting as it may sound... if we\n    wish to treat temporally-correlated noise (e.g. \"colored noise\") the format\n    of our equations is rich enough to support this by adding additional state\n    variables; we'll give an example below of a \"whitening filter\" for modeling\n    wind gusts.  The other source of randomness that we will now consider in\n    the equations is randomness in the initial conditions; we will similarly\n    define a probability density $\\bx[0] \\sim p_0(\\bx).$",
+          "zh": "为了模拟此类方程或基于它们设计控制器，我们需要定义生成 $\\bw[n]$ 的随机过程（stochastic process）。通常假设 $\\bw[n]$ 的值是独立同分布（i.i.d.）的，这意味着当 $i \\neq j$ 时，$\\bw[i]$ 和 $\\bw[j]$ 不相关。因此，我们通常通过概率密度（probability density） $\\bw[n] \\sim p_\\bw(\\bw)$<sidenote>记号 $\\bw[n] \\sim p_\\bw(\\bw)$ 表示 $\\bw[n]$ 是从分布 $p_\\bw(\\bw)$ 中\"抽取\"得到的。</sidenote>来定义分布。这并不像听起来那样受限……如果我们希望处理时间相关的噪声（例如\"有色噪声\"），方程的格式足够丰富，可以通过添加额外的状态变量来支持这一点；下面我们将在建模阵风时给出一个\"白化滤波器\"的例子。我们现在在方程中考虑的另一个随机性来源是初始条件中的随机性；类似地，我们将定义一个概率密度 $\\bx[0] \\sim p_0(\\bx)$。"
+        },
+        {
+          "type": "paragraph",
+          "en": "This modeling framework is rich enough for us to convey the key ideas;\n    but it is not quite sufficient for all of the systems I am interested in.\n    In <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> we go to additional lengths to support more general\n    cases of <a href=\"https://drake.mit.edu/doxygen_cxx/group__stochastic__systems.html\">stochastic\n    systems</a>.  This includes modeling system parameters that are drawn from\n    random each time the model is initialized, but are fixed over the duration\n    of a simulation; it is possible but inefficient to model these as\n    additional state variables that have no dynamics.  In other problems, even\n    the <i>dimension of the state vector</i> may change in different\n    realizations of the problem!  Consider, for instance, the case of a robot\n    manipulating random numbers of dishes in a sink. I do not know many control\n    formulations that handle this type of randomness well, and I consider this\n    a top priority to think more about!  (We'll begin to address it in the <a href=\"output_feedback.html\">output feedback chapter</a>.)",
+          "zh": "这个建模框架足够丰富，足以让我们阐述关键思想；但它尚不能完全满足我感兴趣的<a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>系统所面对的所有情况。为此我们额外付出努力，以支持更一般的<a href=\"https://drake.mit.edu/doxygen_cxx/group__stochastic__systems.html\">随机系统（stochastic systems）</a>案例。这包括对系统参数进行建模：这些参数在模型每次初始化时是随机抽取的，但在单次仿真过程中保持固定；将它们建模为没有动力学的额外状态变量虽然可行但效率低下。在另一些问题中，甚至*状态向量（state vector）的维度*在不同问题实例中也可能变化！例如，考虑一个机器人在水槽中处理随机数量餐具的情况。据我所知，目前没有多少控制方案能很好地处理这类随机性，我认为深入思考这一点是当务之急！（我们将在<a href=\"output_feedback.html\">输出反馈（output feedback）章节</a>中开始讨论这个问题。）"
+        }
+      ]
+    },
+    {
+      "id": "costs_and_constraints_for_stochastic_systems",
+      "title": {
+        "en": "Costs and constraints for stochastic systems",
+        "zh": "随机系统的代价与约束"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Given a stochastic model, what sort of cost function should we write in\n    order to capture the desired aspect of performance?  There are a number of\n    natural choices, which provide nice trade-offs between capturing the\n    desired phenomena and computational tractability.",
+          "zh": "给定一个随机（stochastic）模型，我们应该如何书写成本函数（cost function）以捕捉性能的期望方面？有几种自然的选择，它们在捕捉期望现象和计算可行性之间提供了良好的平衡。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Remember that $\\bx[n]$ is now a random variable, so we want to write our\n    cost and constraints using the distribution described e.g. $p_n(\\bx)$.\n    Broadly speaking, one might specify a cost in a handful of ways:",
+          "zh": "请记住，$\\bx[n]$ 现在是一个随机变量，因此我们需要使用其分布（例如 $p_n(\\bx)$）来描述成本和约束。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The term \"robust control\" is typically associated with the class of\n    techniques that try to guarantee some <i>worst-case</i> performance or a\n    worst-case bound (e.g. the gain bounds). The term \"stochastic optimal\n    control\" or \"stochastic control\" is typically used as a catch-all for other\n    methods that reason about stochasticity, without necessarily providing the\n    strict robustness guarantees.",
+          "zh": "术语\"鲁棒控制（Robust Control）\"通常与一类试图保证某些<i>最坏情况</i>性能或最坏情况界（例如增益界）的技术相关联。而术语\"随机最优控制（Stochastic Optimal Control）\"或\"随机控制（Stochastic Control）\"通常被用作其他处理随机性方法的总称，这些方法不一定提供严格的鲁棒性保证。"
+        },
+        {
+          "type": "paragraph",
+          "en": "It's important to realize that proponents of robust control are not\n    necessarily pessimistic by nature; there is a philosophical stance about\n    how difficult it can be to model the true distribution of randomness that a\n    control system will face in the world. Worst-case analysis typically\n    requires only a definition of the <i>set</i> of possible values that the\n    random variable can take, and not a detailed <i>distribution</i> over those\n    possible values.  It may be more practical to operationalize a concept like\n    \"this UAV will not crash so long as the peak wind gusts are below 35 mph\"\n    than requiring a detailed distribution over wind gust probabilities. But\n    this simpler specification does come at some cost -- worst-case\n    certificates are often pessimistic about the true performance of a system,\n    and optimizing worst-case performance can lead to conservatism in the\n    control design.",
+          "zh": "重要的是要认识到，鲁棒控制（robust control）的支持者并非天生悲观；这背后存在一种关于控制系统在现实中面临的随机性真实分布建模难度的哲学立场。最坏情况分析（worst-case analysis）通常仅需定义随机变量可能取值的*集合*，而无需详尽了解这些可能值上的*分布*。操作化诸如“只要峰值阵风低于35英里/时，该无人机就不会坠机”这样的概念，可能比要求提供详细的阵风概率分布更为实际。但这种更简化的规范确实会带来一定代价——最坏情况保证往往对系统的真实性能持悲观态度，而优化最坏情况性能可能导致控制设计趋向保守。"
+        }
+      ]
+    },
+    {
+      "id": "finite_markov_decision_processes",
+      "title": {
+        "en": "Finite Markov Decision Processes",
+        "zh": "有限马尔可夫决策过程"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "We already had quick preview into stochastic optimal control in one of the cases\n    where it is particularly easy: <a href=\"dp.html#mdp\">finite Markov Decision\n    Processes (MDPs)</a>. And we have seen that <a href=\"stochastic.html#mdp\">finite-state approximations</a> can give us insights into\n    even very complex nonlinear dynamics. Let's make sure that we understand how to do\n    control design again the various cost and constraint formulations we've proposed\n    above...",
+          "zh": "我们已经快速预览过随机最优控制（stochastic optimal control）中一种特别简单的情形：<a href=\"dp.html#mdp\">有限马尔可夫决策过程（finite Markov Decision Processes, MDPs）</a>。我们已看到，<a href=\"stochastic.html#mdp\">有限状态近似（finite-state approximations）</a>甚至能让我们深入理解非常复杂的非线性动力学。现在让我们确保理解如何针对上文提出的各种成本与约束形式进行控制设计……"
+        }
+      ]
+    },
+    {
+      "id": "linear_optimal_control",
+      "title": {
+        "en": "Linear optimal control",
+        "zh": "线性最优控制"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "stochastic_lqr",
+          "title": {
+            "en": "Stochastic LQR",
+            "zh": "随机 LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's consider a stochastic extension of the (discrete-time) LQR\n      problem, where the system is now subjected to additive Gaussian white\n      noise: \\begin{gather*} \\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n],\\\\\n      E\\left[\\bw[i]\\right] = 0, \\quad E\\left[ \\bw[i]\\bw^T[j] \\right] =\n      \\delta_{ij}{\\bf \\Sigma_w},\\end{gather*} where $\\delta_{ij}$ is one if\n      $i=j$ and zero otherwise, and ${\\bf \\Sigma_w}$ is the covariance matrix\n      of the disturbance, and we take the average cost: $$\\min E\\left[\n      \\sum_{n=0}^\\infty \\bx^T[n]\\bQ\\bx[n] + \\bu^T[n] \\bR\\bu[n] \\right], \\qquad\n      \\bQ=\\bQ^T \\succeq 0, \\bR = \\bR^T \\succ 0.$$ Note that we saw one version\n      of this already when we discussed <a href=\"policy_search.html#lqr\">policy\n      search for LQR</a>.",
+              "zh": "我们考虑（离散时间）LQR（线性二次调节器）问题的随机（Stochastic）扩展，此时系统受到加性高斯白噪声（Gaussian white noise）的干扰：\\begin{gather*} \\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n],\\\\ E\\left[\\bw[i]\\right] = 0, \\quad E\\left[ \\bw[i]\\bw^T[j] \\right] = \\delta_{ij}{\\bf \\Sigma_w},\\end{gather*} 其中 $\\delta_{ij}$ 在 $i=j$ 时为1，否则为0，${\\bf \\Sigma_w}$ 是扰动的协方差矩阵，我们考虑平均代价：$$\\min E\\left[ \\sum_{n=0}^\\infty \\bx^T[n]\\bQ\\bx[n] + \\bu^T[n] \\bR\\bu[n] \\right], \\qquad \\bQ=\\bQ^T \\succeq 0, \\bR = \\bR^T \\succ 0.$$ 注意，我们在讨论 <a href=\"policy_search.html#lqr\">LQR的策略搜索</a> 时已经见过这个问题的一种形式。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In the standard LQR derivation, we started by assuming a quadratic\n      form for the cost-to-go function. Is that a suitable starting place for\n      this stochastic version? We've already <a href=\"stochastic.html#linear_gaussian\">studied the dynamics of a linear\n      system subjected to Gaussian noise</a>, and learned that (at best) we\n      should expect it to have a Gaussian stationary distribution. But that\n      sounds problematic, no? If the system can not drive the system to zero\n      and stay at zero in order to stop accruing cost, then won't the\n      infinite-horizon cost be infinite (regardless of the controller)?",
+              "zh": "在标准线性二次调节器（LQR）的推导中，我们首先假设代价函数（cost-to-go function）具有二次形式。对于随机版本，这是否是一个合适的起点？我们已经<a href=\"stochastic.html#linear_gaussian\">研究过受高斯噪声（Gaussian noise）影响的线性系统动态</a>，并了解到（至多）应期望其具有高斯平稳分布（stationary distribution）。但这听起来有问题，不是吗？如果系统无法驱动状态归零并保持零状态以停止累积代价，那么无限时域的代价是否将是无穷大（无论控制器如何）？"
+            },
+            {
+              "type": "paragraph",
+              "en": "Yes. The cost-to-go for this problem is infinite! But it turns out\n      that it still has enough structure for us to work with. In particular,\n      let's \"guess\" a cost-to-go function of the form: $$J_n(\\bx) = \\bx^T {\\bf\n      S}_n \\bx + c_n,$$ where $c_n$ is a (scalar) constant. Now we can write\n      the Bellman equation and do some algebra: \\begin{align*} J_n(\\bx) &amp;=\n      \\min_\\bu E_\\bw\\left[\\bx^T \\bQ \\bx + \\bu^T\\bR\\bu + [\\bA\\bx + \\bB\\bu +\n      \\bw]^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu + \\bw] + c_{n+1}\\right] \\\\ &amp;\n      \\begin{split}= \\min_\\bu &amp;[\\bx^T \\bQ \\bx + \\bu^T\\bR\\bu + [\\bA\\bx +\n      \\bB\\bu]^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu] + c_{n+1} \\\\ &amp;+ E_\\bw\\left[\n      [\\bA\\bx + \\bB\\bu]^T{\\bf S}_{n+1} \\bw + \\bw^T{\\bf S}_{n+1}[\\bA\\bx +\n      \\bB\\bu]\\right] + E_\\bw[\\bw^T \\bw]]\\end{split} \\\\ &amp;= \\min_\\bu [\\bx^T \\bQ\n      \\bx + \\bu^T\\bR\\bu + [\\bA\\bx + \\bB\\bu]^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu] +\n      c_{n+1} + \\tr({\\bf \\Sigma_w})]. \\end{align*} The second line follows by\n      simply pulling all of the deterministic terms outside of the expected\n      value. The third line follows by observing that $\\bx$ and $\\bu$ are\n      uncorrelated with $\\bw,$ and $E[\\bw] = 0$, so those cross terms are zero\n      in expectation. Notice that, apart from the $c_{n+1}$ and ${\\bf\n      \\Sigma_w}$, the remaining terms are exactly the same as the deterministic\n      (discrete-time) LQR version.\n      ",
+              "zh": "是的。这个问题的成本-到达函数（cost-to-go）是无穷大的！但结果表明，它仍然具有足够的结构供我们分析。特别是，让我们\"猜测\"一个如下形式的成本-到达函数（cost-to-go）：$$J_n(\\bx) = \\bx^T {\\bf S}_n \\bx + c_n,$$ 其中 $c_n$ 是一个（标量）常数。现在我们可以写出Bellman方程（Bellman equation）并进行一些代数运算： \\begin{align*} J_n(\\bx) &amp;= \\min_\\bu E_\\bw\\left[\\bx^T \\bQ \\bx + \\bu^T\\bR\\bu + [\\bA\\bx + \\bB\\bu + \\bw]^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu + \\bw] + c_{n+1}\\right] \\\\ &amp; \\begin{split}= \\min_\\bu &amp;[\\bx^T \\bQ \\bx + \\bu^T\\bR\\bu + [\\bA\\bx + \\bB\\bu]^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu] + c_{n+1} \\\\ &amp;+ E_\\bw\\left[ [\\bA\\bx + \\bB\\bu]^T{\\bf S}_{n+1} \\bw + \\bw^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu]\\right] + E_\\bw[\\bw^T \\bw]]\\end{split} \\\\ &amp;= \\min_\\bu [\\bx^T \\bQ \\bx + \\bu^T\\bR\\bu + [\\bA\\bx + \\bB\\bu]^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu] + c_{n+1} + \\tr({\\bf \\Sigma_w})]. \\end{align*} 第二行的推导是通过将所有确定性项提取到期望值之外。第三行的推导是通过观察到 $\\bx$ 和 $\\bu$ 与 $\\bw$ 不相关，并且 $E[\\bw] = 0$，因此这些交叉项的期望为零。请注意，除了 $c_{n+1}$ 和 ${\\bf \\Sigma_w}$ 之外，其余各项与确定性（离散时间）LQR（线性二次调节器）版本完全相同。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Remarkably, we can therefore achieve our dynamic programming recursion\n      by using ${\\bf S}_n$ as the solution of the discrete Riccati equation,\n      and $c_n = c_{n+1} + \\tr({\\bf \\Sigma_w}).$ As we take $n\\rightarrow\n      \\infty$, ${\\bf S}_n$ converges to the steady-state solution to the\n      algebraic Riccati equation, and only $c_n$ grows to infinity.  As a\n      result, even though the cost-to-go is infinite, the optimal control is\n      still well defined: it is the same $\\bu^* = -{\\bf K}\\bx$ that we obtain\n      from the deterministic LQR problem!",
+              "zh": "值得注意的是，我们可以通过使用 ${\\bf S}_n$ 作为离散 Riccati 方程（discrete Riccati equation）的解，并令 $c_n = c_{n+1} + \\tr({\\bf \\Sigma_w})$ 来实现动态规划（dynamic programming）的递推。当 $n\\rightarrow \\infty$ 时，${\\bf S}_n$ 将收敛到代数 Riccati 方程（algebraic Riccati equation）的稳态解，而只有 $c_n$ 会趋向无穷大。因此，尽管成本函数是无穷的，最优控制仍然有明确的定义：它与我们从确定性的 LQR（线性二次调节器）问题中得到的控制律相同，即 $\\bu^* = -{\\bf K}\\bx$！"
+            },
+            {
+              "type": "paragraph",
+              "en": "Take note of the fact that the true cost-to-go blows up to infinity.\n      In reinforcement learning, for instance, it is common practice to avoid\n      this blow-up by considering discounted-cost formulations,\n      $$\\sum_{n=0}^\\infty \\gamma^n \\ell(\\bx[n], \\bu[n]),\\quad 0 &lt; \\gamma \\le\n      1,$$ or average-cost formulations, $$\\lim_{N\\rightarrow \\infty}\n      \\frac{1}{N} \\sum_{n=0}^N \\ell(\\bx[n], \\bu[n]).$$ These are satisfactory\n      solutions to the problem, but please make sure to understand why they\n      <i>must</i> be used.",
+              "zh": "注意到这样一个事实：真实成本-到达值（cost-to-go）会爆炸到无穷大。例如在强化学习（reinforcement learning）中，通常通过采用折扣成本（discounted-cost）公式  \n$$\\sum_{n=0}^\\infty \\gamma^n \\ell(\\bx[n], \\bu[n]),\\quad 0 &lt; \\gamma \\le 1,$$  \n或平均成本（average-cost）公式  \n$$\\lim_{N\\rightarrow \\infty} \\frac{1}{N} \\sum_{n=0}^N \\ell(\\bx[n], \\bu[n])$$  \n来避免这种爆炸。这些是问题的可行解决方案，但请务必理解为何它们<i>必须</i>被使用。"
+            }
+          ]
+        },
+        {
+          "id": "worst_case_control_w_bounded_uncertainty",
+          "title": {
+            "en": "Worst-case control w/ bounded\n    uncertainty",
+            "zh": "有界不确定性下的最坏情况控制"
+          },
+          "content": []
+        },
+        {
+          "id": "disturbance_based_feedback_parameterizations",
+          "title": {
+            "en": "Disturbance-based feedback\n    parameterizations",
+            "zh": "基于扰动的反馈参数化"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Although it would be tempting to parameterize the feedback gains $\\bK_n$ as\n      decision variables in our Robust MPC framework, searching for both $\\bK_n$ and\n      $\\bx_n$ in the traditional parameterization of $\\bK_n\\bx_n$ would result in terms\n      that are bilinear (and therefor nonconvex) in the decision variables. The\n      disturbance-based feedback parameterizations get around this. This is an old but\n      important idea which was made famous first as the <a href=\"https://en.wikipedia.org/wiki/Youla%E2%80%93Kucera_parametrization\">Youla\n      parameterization</a> (alternatively \"Q-parameterization\"). In the time domain this\n      typically leads to controllers which are \"unrolled in time\" and depend on a\n      potentially infinite history of disturbances; common practice it to approximate\n      these with a finite-impulse response (FIR) truncation. One could imagine\n      extracting a state-space realization of these FIR responses using the techniques\n      from <a href=\"sysid.html#linear\">linear system identification</a>\n      <a href=\"#ref-Anderson17\" class=\"citation\">[Anderson17]</a>.",
+              "zh": "尽管在鲁棒模型预测控制（Robust MPC）框架中将反馈增益 $\\bK_n$ 参数化为决策变量看似诱人，但在传统的 $\\bK_n\\bx_n$ 参数化中同时搜索 $\\bK_n$ 和 $\\bx_n$ 会导致决策变量中出现双线性（从而非凸）项。基于扰动的反馈参数化方法解决了这一问题。这是一个古老但重要的思想，最早以 <a href=\"https://en.wikipedia.org/wiki/Youla%E2%80%93Kucera_parametrization\">Youla 参数化</a>（或称为“Q 参数化”）闻名。在时间域中，这通常导致控制器是“时间展开的”，并依赖于可能无限的扰动历史；通常做法是采用有限脉冲响应（Finite-Impulse Response, FIR）截断来近似这些历史。可以想象利用<a href=\"sysid.html#linear\">线性系统辨识</a>中的技术从这些 FIR 响应中提取状态空间实现 <a href=\"#ref-Anderson17\" class=\"citation\">[Anderson17]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "We can understand the essence of this idea with a simple extension of\n      the <a href=\"lqr.html#sls\">LQR with least-squares derivation</a>... (it's a\n      work in progress!)",
+              "zh": "我们可以通过对 <a href=\"lqr.html#sls\">基于最小二乘推导的 LQR（线性二次调节器）</a> 进行简单扩展来理解这一思想的本质……（这是一项正在进行中的工作！）"
+            },
+            {
+              "type": "paragraph",
+              "en": "Given the state space equations: \\begin{gather*} \\bx[n+1] = \\bA\\bx[n] +\n      \\bB\\bu[n] + \\bw[n],\\end{gather*} Consider parameterizing an output feedback\n      policy of the form $$\\bu[n] = \\bK_0[n] \\bx_0 +\n      \\sum_{i=1}^{n-1}\\bK_i[n]\\bw[n-i],$$ then the closed-loop state is convex in\n      the control parameters, $\\bK$: \\begin{align*}\\bx[n] =&amp; \\left( {\\bf A}^n +\n      \\sum_{i=0}^{n-1}{\\bf A}^{n-i-1}{\\bf B}{\\bf K}_0[i] \\right) \\bx_0 +\n      \\sum_{j=0}^{n-1} \\sum_{i=0}^{n-1}{\\bf A}^{n-i-1}{\\bf B}{\\bf K}_{j}[i]\n      \\bw[i-j],\\end{align*} and therefore objectives that are convex in $\\bx$ and\n      $\\bu$ (like LQR) are also convex in $\\bK$.  Moreover, we can calculate\n      $\\bw[n]$ by the time that it is needed given our observations of $\\bx[n+1],\n      \\bx[n],$ and knowledge of $\\bu[n].$",
+              "zh": "给定状态空间方程：\\begin{gather*} \\bx[n+1] = \\bA\\bx[n] +\n      \\bB\\bu[n] + \\bw[n],\\end{gather*} 考虑参数化一个如下形式的输出反馈策略（policy）：$$\\bu[n] = \\bK_0[n] \\bx_0 +\n      \\sum_{i=1}^{n-1}\\bK_i[n]\\bw[n-i],$$ 那么闭环状态对于控制参数 $\\bK$ 是凸的：\\begin{align*}\\bx[n] =&amp; \\left( {\\bf A}^n +\n      \\sum_{i=0}^{n-1}{\\bf A}^{n-i-1}{\\bf B}{\\bf K}_0[i] \\right) \\bx_0 +\n      \\sum_{j=0}^{n-1} \\sum_{i=0}^{n-1}{\\bf A}^{n-i-1}{\\bf B}{\\bf K}_{j}[i]\n      \\bw[i-j],\\end{align*} 因此对 $\\bx$ 和 \\bu$ 是凸的目标函数（比如 LQR（线性二次调节器））对 $\\bK$ 也是凸的。此外，给定我们对 $\\bx[n+1]$、$\\bx[n]$ 的观测以及对 $\\bu[n]$ 的了解，我们可以在需要 $\\bw[n]$ 时将其计算出来。"
+            }
+          ]
+        },
+        {
+          "id": "l_2_gain",
+          "title": {
+            "en": "$L_2$ gain",
+            "zh": "$L_2$ 增益"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "By limiting $\\bw$ to be drawn from a bounded (polytopic) set, we were able to\n      perform efficient reachability analysis. But knowing that the dependency on $\\bw$\n      is linear allows us to do something potentially even more natural, which can lead\n      to tighter bounds. In particular, we expect the <i>magnitude</i> of the deviation\n      in $\\bx$ compared to the undisturbed case to be proportional to the\n      <i>magnitude</i> of the disturbance, $\\bw$.  So a perhaps more natural bound for a\n      linear system is a <i>relative</i> bound on the magnitude of the response (from\n      zero initial conditions) relative to the magnitude of the disturbance.\n      ",
+              "zh": "通过限制 $\\bw$ 采样自一个有界（多胞体）集合，我们能够进行高效的可达性分析。但若已知对 $\\bw$ 的依赖是线性的，我们就可以做一些可能更自然的事情，从而获得更紧的界。特别是，我们期望 $\\bx$ 相比于无扰动情况下的偏差<i>幅值</i>与扰动 $\\bw$ 的<i>幅值</i>成正比。因此，对于线性系统而言，一个可能更自然的界是响应幅值（在零初始条件下）相对于扰动幅值的<i>相对</i>界。"
+            },
+            {
+              "type": "paragraph",
+              "en": "\n      Typically, this is done with the a scalar \"$L_2$\n      gain\", $\\gamma$, defined as: \\begin{align*}\\argmin_\\gamma \\quad\n      \\subjto&amp; \\quad \\sup_{\\bw(\\cdot) \\in \\int \\|\\bw(t)\\|^2 dt\\le \\infty}\n      \\frac{\\int_0^T \\| \\bx(t) \\|^2 dt}{\\int_0^T \\| \\bw(t) \\|^2dt} \\le\n      \\gamma^2, \\qquad \\text{or} \\\\ \\argmin_\\gamma \\quad \\subjto&amp;\n      \\sup_{\\bw[\\cdot] \\in \\sum_n \\|\\bw[n]\\|^2 \\le \\infty} \\frac{\\sum_0^N\n      \\|\\bx[n]\\|^2}{\\sum_0^N \\| \\bw[n] \\|^2} \\le \\gamma^2.\\end{align*} The\n      name \"$L_2$ gain\" comes from the use of the $\\ell_2$ norm on the\n      signals $\\bw(t)$ and $\\bx(t)$, which is assumed only to be finite.",
+              "zh": "\n      通常，这是通过标量“$L_2$ 增益” $\\gamma$ 来实现的，其定义为：\\begin{align*}\\argmin_\\gamma \\quad\n      \\subjto&amp; \\quad \\sup_{\\bw(\\cdot) \\in \\int \\|\\bw(t)\\|^2 dt\\le \\infty}\n      \\frac{\\int_0^T \\| \\bx(t) \\|^2 dt}{\\int_0^T \\| \\bw(t) \\|^2dt} \\le\n      \\gamma^2, \\qquad \\text{or} \\\\ \\argmin_\\gamma \\quad \\subjto&amp;\n      \\sup_{\\bw[\\cdot] \\in \\sum_n \\|\\bw[n]\\|^2 \\le \\infty} \\frac{\\sum_0^N\n      \\|\\bx[n]\\|^2}{\\sum_0^N \\| \\bw[n] \\|^2} \\le \\gamma^2.\\end{align*} “$L_2$ 增益”这一名称源于对信号 $\\bw(t)$ 和 $\\bx(t)$ 使用了 $\\ell_2$ 范数，这里仅假设该范数是有限的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "More often, these gains are written not in terms of $\\bx[n]$ directly,\n      but in terms of some \"performance output\", $\\bz[n]$.  For instance, if\n      would would like to bound the cost of a quadratic regulator objective as\n      a function of the magnitude of the disturbance, we can minimize $$\n      \\min_\\gamma \\quad \\subjto \\quad \\sup_{\\bw[n]} \\frac{\\sum_0^N\n      \\|\\bz[n]\\|^2}{\\sum_0^N \\| \\bw[n] \\|^2} \\le \\gamma^2, \\qquad \\bz[n] =\n      \\begin{bmatrix}\\sqrt{\\bQ} \\bx[n] \\\\ \\sqrt{\\bR} \\bu[n]\\end{bmatrix}.$$\n      This is a simple but important idea, and understanding it is the key to\n      understanding the language around robust control.  In particular the\n      $\\mathcal{H}_2$ norm of a system (from input $\\bw$ to output $\\bz$) is\n      the energy of the impulse response; when $\\bz$ is chosen to represent the\n      quadratic regulator cost as above, it corresponds to the expected LQR\n      cost.  The $\\mathcal{H}_\\infty$ norm of a system (from $\\bw$ to $\\bz$) is\n      the largest singular value of the transfer function; it corresponds to\n      the $L_2$ gain.",
+              "zh": "更常见的是，这些增益不是直接用 $\\bx[n]$ 表示，而是用某种“性能输出” $\\bz[n]$ 来表示。例如，如果我们希望将二次调节器目标的代价约束为扰动幅值的函数，我们可以求解最小化问题：$$\n      \\min_\\gamma \\quad \\subjto \\quad \\sup_{\\bw[n]} \\frac{\\sum_0^N\n      \\|\\bz[n]\\|^2}{\\sum_0^N \\| \\bw[n] \\|^2} \\le \\gamma^2, \\qquad \\bz[n] =\n      \\begin{bmatrix}\\sqrt{\\bQ} \\bx[n] \\\\ \\sqrt{\\bR} \\bu[n]\\end{bmatrix}.$$\n      这是一个简单但重要的想法，理解它是理解围绕鲁棒控制（robust control）的专业术语的关键。特别是，系统（从输入 $\\bw$ 到输出 $\\bz$）的 $\\mathcal{H}_2$ 范数是脉冲响应的能量；当如上选择 $\\bz$ 来表示二次调节器代价时，它对应于期望的 LQR（线性二次调节器）代价。系统的 $\\mathcal{H}_\\infty$ 范数（从 $\\bw$ 到 $\\bz$）是传递函数的最大奇异值；它对应于 $L_2$ 增益。"
+            }
+          ]
+        },
+        {
+          "id": "robust_lqr_as_mathcal_h_infty",
+          "title": {
+            "en": "Robust LQR as $\\mathcal{H}_\\infty$",
+            "zh": "作为 $\\mathcal{H}_\\infty$ 的鲁棒 LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's consider a robust variant of the LQR problem: \\begin{gather*}\n      \\min_{\\bu[\\cdot]} \\max_{\\bw[\\cdot]} \\sum_{n=0}^\\infty \\bx^T[n]\\bQ\\bx[n] +\n      \\bu^T[n] \\bR\\bu[n] - \\gamma^2 \\bw^T[n]\\bw[n],\\\\ \\bx[n+1] = \\bA\\bx[n] +\n      \\bB\\bu[n] + \\bB_\\bw \\bw[n],\\\\ \\bQ=\\bQ^T \\succeq 0, \\bR = \\bR^T \\succ 0.\n      \\end{gather*} The reason for this choice of cost function will become\n      clear in the derivation, but the intuition is that we want to reward the\n      controller for having a small response to large $\\bw[\\cdot]$. Note that\n      unlike the stochastic LQR formulation, here we do not specify the\n      distribution over $\\bw[n]$, and in fact we don't even restrict it to a\n      bounded set.  All we know is that at each time step, an omniscient\n      adversary is allowed to choose the $\\bw[n]$ that tries to maximize this\n      objective.",
+              "zh": "让我们考虑 LQR（线性二次调节器）问题的一个鲁棒变体：\\begin{gather*}\n      \\min_{\\bu[\\cdot]} \\max_{\\bw[\\cdot]} \\sum_{n=0}^\\infty \\bx^T[n]\\bQ\\bx[n] +\n      \\bu^T[n] \\bR\\bu[n] - \\gamma^2 \\bw^T[n]\\bw[n],\\\\ \\bx[n+1] = \\bA\\bx[n] +\n      \\bB\\bu[n] + \\bB_\\bw \\bw[n],\\\\ \\bQ=\\bQ^T \\succeq 0, \\bR = \\bR^T \\succ 0.\n      \\end{gather*} 选择该代价函数的理由将在推导中变得清晰，但其直觉在于，我们希望对面对较大 $\\bw[\\cdot]$ 时能产生较小响应的控制器予以‘奖励’。需要注意的是，与随机（stochastic） LQR 表述不同，这里我们没有指定 $\\bw[n]$ 的分布，甚至不限制其在有界集合内。我们唯一知道的是，在每个时间步，一个全知的对手被允许选择使该目标函数最大化的 $\\bw[n]$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In fact, since we don't need to specify a continuous-time random\n      process and the continuous-time derivation is both cleaner and by now, I\n      think, more familiar, let's do this one in continuous time.\n      \\begin{gather*} \\min_{\\bu[\\cdot]} \\max_{\\bw[\\cdot]} \\int_{n=0}^\\infty dt\n      \\left[\\bx^T(t)\\bQ\\bx(t) + \\bu^T(t) \\bR\\bu(t) - \\gamma^2\n      \\bw^T(t)\\bw(t)\\right],\\\\ \\dot\\bx(t) = \\bA\\bx(t) + \\bB\\bu(t) + \\bB_\\bw\n      \\bw(t),\\\\ \\bQ=\\bQ^T \\succeq 0, \\bR = \\bR^T \\succ 0. \\end{gather*} We will\n      once again guess a quadratic cost-to-go function: $$J(\\bx) = \\bx^T {\\bf\n      S} \\bx, \\quad {\\bf S} = {\\bf S}^T \\succ 0.$$ The dynamic programming\n      recursion still holds for this problem , resulting in the Bellman\n      equation: $$\\forall \\bx,\\quad 0 = \\min_\\bu \\max_\\bw \\left[\\bx^T\\bQ\\bx +\n      \\bu^T\\bR\\bu - \\gamma^2 \\bw^T\\bw + \\pd{J^*}{\\bx}[\\bA\\bx + \\bB\\bu + \\bB_\\bw\n      \\bw]\\right].$$ Since the inside is a concave quadratic form over $\\bw$,\n      we can solve for the adversary by finding the maximum: \\begin{gather*}\n      \\pd{}{\\bw} = -2 \\gamma^2 \\bw^T + 2\\bx^T {\\bf S} \\bB_\\bw,\\\\ \\bw^* =\n      \\frac{1}{\\gamma^2} \\bB_\\bw^T {\\bf S} \\bx.\\end{gather*} This is the\n      disturbance input that can cause the largest cost; the optimal play for\n      the adversary. Now we can solve the remainder as we did with the original\n      LQR problem: \\begin{gather*} \\pd{}{\\bu} = 2 \\bu^T \\bR + 2\\bx^T {\\bf S}\n      \\bB,\\\\ \\bu^* = -\\bR^{-1} \\bB^T {\\bf S} \\bx = -\\bK \\bx.\\end{gather*}\n      Substituting this back into the Bellman equation gives: $$0 = \\bQ + {\\bf\n      S}\\left[ \\gamma^{-2} \\bB_\\bw \\bB_\\bw^T - \\bB \\bR^{-1} \\bB^T \\right]{\\bf\n      S} + {\\bf S}^T \\bA + \\bA^T {\\bf S},$$ which is the original LQR Riccati\n      equation with one additional term involving $\\gamma.$ And like the\n      original LQR Riccati equation, we must ask whether it has a\n      positive-definite solution for ${\\bf S}$. It turns out that if the system\n      is stabilizable and $\\gamma$ large enough, then it does have a PD\n      solution. However, as we reduce $\\gamma$ towards zero, there will be some\n      threshold $\\gamma$ beneath which this Riccati equation does not have a PD\n      solution.  Intuitively, if $\\gamma$ is too small, then the adversary is\n      rewarded for injecting disturbances that are so large as to break the\n      convergence.",
+              "zh": "事实上，既然我们不需要指定连续时间随机过程，而且连续时间推导既更干净，且我想现在大家也更熟悉，那么我们就用连续时间来做这一个。\n      \\begin{gather*} \\min_{\\bu[\\cdot]} \\max_{\\bw[\\cdot]} \\int_{n=0}^\\infty dt\n      \\left[\\bx^T(t)\\bQ\\bx(t) + \\bu^T(t) \\bR\\bu(t) - \\gamma^2\n      \\bw^T(t)\\bw(t)\\right],\\\\ \\dot\\bx(t) = \\bA\\bx(t) + \\bB\\bu(t) + \\bB_\\bw\n      \\bw(t),\\\\ \\bQ=\\bQ^T \\succeq 0, \\bR = \\bR^T \\succ 0. \\end{gather*} 我们将再次猜测一个二次的代价值函数（cost-to-go function）：$$J(\\bx) = \\bx^T {\\bf\n      S} \\bx, \\quad {\\bf S} = {\\bf S}^T \\succ 0.$$ 动态规划（dynamic programming）递推对于该问题依然成立，从而得到 Bellman 方程（Bellman equation）：$$\\forall \\bx,\\quad 0 = \\min_\\bu \\max_\\bw \\left[\\bx^T\\bQ\\bx +\n      \\bu^T\\bR\\bu - \\gamma^2 \\bw^T\\bw + \\pd{J^*}{\\bx}[\\bA\\bx + \\bB\\bu + \\bB_\\bw\n      \\bw]\\right].$$ 由于括号内部是关于 $\\bw$ 的凹二次型，我们可以通过求最大值来求解对手的策略：\\begin{gather*}\n      \\pd{}{\\bw} = -2 \\gamma^2 \\bw^T + 2\\bx^T {\\bf S} \\bB_\\bw,\\\\ \\bw^* =\n      \\frac{1}{\\gamma^2} \\bB_\\bw^T {\\bf S} \\bx.\\end{gather*} 这就是能够导致最大代价的扰动输入，即对手的最佳博弈决策。现在我们可以像求解原始 LQR（线性二次调节器）问题那样求解其余部分：\\begin{gather*} \\pd{}{\\bu} = 2 \\bu^T \\bR + 2\\bx^T {\\bf S}\n      \\bB,\\\\ \\bu^* = -\\bR^{-1} \\bB^T {\\bf S} \\bx = -\\bK \\bx.\\end{gather*}\n      将此代回 Bellman 方程可得：$$0 = \\bQ + {\\bf\n      S}\\left[ \\gamma^{-2} \\bB_\\bw \\bB_\\bw^T - \\bB \\bR^{-1} \\bB^T \\right]{\\bf\n      S} + {\\bf S}^T \\bA + \\bA^T {\\bf S},$$ 这就是原始的 LQR Riccati 方程（Riccati equation），只是多了一项包含 $\\gamma$ 的项。并且和原始的 LQR Riccati 方程一样，我们必须询问它是否对于 ${\\bf S}$ 存在正定解。事实证明，如果系统是可镇定的且 $\\gamma$ 足够大，那么它确实存在正定解。然而，当我们把 $\\gamma$ 减小到零时，会存在某个临界值 $\\gamma$，在此之下该 Riccati 方程没有正定解。直观上讲，如果 $\\gamma$ 太小，对手就会因为注入极大的扰动以至于破坏收敛而受到奖励。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Here is the fascinating thing: the $\\gamma$ in this robust LQR cost\n      function can be interpreted as an $L_2$ gain for the system. Recall that\n      when we were making connections between the Bellman equation and Lyapunov\n      equations, we observed that the Bellman equation can be written as\n      $\\forall \\bx, \\quad \\dot{J}^*(\\bx) \\le -\\ell(\\bx,\\bu)$? Here this yields:\n      $$\\forall \\bx, \\quad \\dot{J}^*(\\bx) \\le \\gamma^2 \\bw^T(t)\\bw(t) -\n      \\bx^T(t)\\bQ\\bx(t) - \\bu^T(t) \\bR\\bu(t).$$ This means that the cost-to-go\n      is a valid dissipation inequality for the supply rate that provides an\n      $L_2$ gain for the performance output $\\bz = \\begin{bmatrix}\\sqrt{\\bQ}\n      \\bx \\\\ \\sqrt{\\bR} \\bu\\end{bmatrix}.$  Moreover, we can find the minimal\n      $L_2$ gain by finding the minimal $\\gamma &gt; 0$ for which the Riccati\n      equation has a positive-definite solution. And given the properties of\n      the Riccati equation, this can be done with a line search in\n      $\\gamma$.",
+              "zh": "令人着迷的是：这个鲁棒 LQR（线性二次调节器）代价函数中的 $\\gamma$ 可以被解释为系统的 $L_2$ 增益。回想一下，当我们建立 Bellman 方程（Bellman equation）与李雅普诺夫方程之间的联系时，我们注意到 Bellman 方程可以写为 $\\forall \\bx, \\quad \\dot{J}^*(\\bx) \\le -\\ell(\\bx,\\bu)$？在这里，这产生了：\n      $$\\forall \\bx, \\quad \\dot{J}^*(\\bx) \\le \\gamma^2 \\bw^T(t)\\bw(t) -\n      \\bx^T(t)\\bQ\\bx(t) - \\bu^T(t) \\bR\\bu(t).$$ 这意味着代价值函数（cost-to-go）是供给率的一个有效耗散不等式，它为性能输出 $\\bz = \\begin{bmatrix}\\sqrt{\\bQ}\n      \\bx \\\\ \\sqrt{\\bR} \\bu\\end{bmatrix}$ 提供了一个 $L_2$ 增益。此外，我们可以通过寻找使 Riccati 方程（Riccati equation）具有正定解的最小 $\\gamma &gt; 0$ 来找到最小 $L_2$ 增益。考虑到 Riccati 方程的性质，这可以通过对 $\\gamma$ 进行线搜索来实现。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Because the $L_2$ gain is the $\\mathcal{H}_\\infty$-norm of the system,\n      this recipe of searching for the smallest $\\gamma$ and taking the Riccati\n      solution is an instance of $\\mathcal{H}_\\infty$ control design.",
+              "zh": "因为 $L_2$ 增益是系统的 $\\mathcal{H}_\\infty$ 范数，所以这种寻找最小 $\\gamma$ 并采用 Riccati 方程的解的方法是 $\\mathcal{H}_\\infty$ 控制设计的一个实例。"
+            }
+          ]
+        },
+        {
+          "id": "linear_exponential_quadratic_gaussian_leqg",
+          "title": {
+            "en": "Linear Exponential-Quadratic Gaussian (LEQG)",
+            "zh": "线性指数二次高斯（Linear Exponential-Quadratic Gaussian, LEQG）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "<a href=\"#ref-Jacobson73\" class=\"citation\">[Jacobson73]</a> observed that it is also straight-forward to\n      minimize the objective: $$J = E\\left[ \\prod_{n=0}^\\infty e^{\\bx^T[n] {\\bf\n      Q} \\bx[n]} e^{\\bu^T[n] {\\bf R} \\bu[n]} \\right] = E\\left[\n      e^{\\sum_{n=0}^\\infty \\bx^T[n] {\\bf Q} \\bx[n] + \\bu^T[n] {\\bf R} \\bu[n]}\n      \\right],$$ with ${\\bf Q} = {\\bf Q}^T \\ge {\\bf 0}, {\\bf R} = {\\bf R}^T &gt;\n      0,$ by observing that the cost is monotonically related to $\\log{J}$, and\n      therefore has the same minima (this same trick forms the basis for\n      \"geometric programming\" <a href=\"#ref-Boyd07\" class=\"citation\">[Boyd07]</a>). This is known as the\n      \"Linear Exponential-Quadratic Gaussian\" (LEG or LEQG), and for the\n      deterministic version of the problem (no process nor measurement noise)\n      the solution is identical to the LQR problem; it adds no new modeling\n      power.  But with noise, the LEQG optimal controllers are different from\n      the LQG controllers; they depend explicitly on the covariance of the\n      noise.  \n        \n      <todo>introduce the coefficient \\sigma here, instead of just throwing it\n      in from the start. The coefficient $\\sigma$ in the objective is referred\n      to as the \"risk-sensitivity parameter\" <a href=\"#ref-Whittle90\" class=\"citation\">[Whittle90]</a>.\n      </todo>\n      ",
+              "zh": "<a href=\"#ref-Jacobson73\" class=\"citation\">[Jacobson73]</a> 观察到，通过注意到代价与 $\\log{J}$ 单调相关，因此具有相同的极小值（同样这一技巧构成了“几何规划” <a href=\"#ref-Boyd07\" class=\"citation\">[Boyd07]</a> 的基础），下面目标的最小化也是非常直接的：$$J = E\\left[ \\prod_{n=0}^\\infty e^{\\bx^T[n] {\\bf\n      Q} \\bx[n]} e^{\\bu^T[n] {\\bf R} \\bu[n]} \\right] = E\\left[\n      e^{\\sum_{n=0}^\\infty \\bx^T[n] {\\bf Q} \\bx[n] + \\bu^T[n] {bf R} \\bu[n]}\n      \\right],$$ 其中 ${\\bf Q} = {\\bf Q}^T \\ge {\\bf 0}, {\\bf R} = {\\bf R}^T &gt;\n      0$。这被称为“线性指数二次高斯”（LEG 或 LEQG），对于该问题的确定性版本（无过程噪声也无测量噪声），其解与 LQR（线性二次调节器）问题完全相同；它没有增加新的建模能力。但是在有噪声的情况下，LEQG 最优控制器与 LQG（线性二次高斯）控制器不同；它们显式地取决于噪声的协方差。  \n        \n      <todo>在这里引入系数 \\sigma，而不是一开始就直接抛出来。目标函数中的系数 $\\sigma$ 被称为“风险敏感度参数” <a href=\"#ref-Whittle90\" class=\"citation\">[Whittle90]</a>。\n      </todo>\n      "
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"#ref-Whittle90\" class=\"citation\">[Whittle90]</a> provides an extensive treatment of this framework;\n      nearly all of the analysis from LQR/LQG (including Riccati equations,\n      Hamiltonian formulations, etc) have analogs for their versions with\n      exponential cost, and he argues that LQG and H-infinity control can\n      (should?) be understood as special cases of this approach.",
+              "zh": "<a href=\"#ref-Whittle90\" class=\"citation\">[Whittle90]</a> 对这一框架进行了详尽的阐述；几乎所有来自 LQR（线性二次调节器）/LQG（线性二次高斯）的分析（包括 Riccati 方程（Riccati equation）、哈密顿表述等）在其指数代价的版本中都有对应的类似物，并且他认为 LQG 和 H-infinity 控制可以（应当？）被理解为这种方法的特例。"
+            }
+          ]
+        },
+        {
+          "id": "adaptive_control",
+          "title": {
+            "en": "Adaptive control",
+            "zh": "自适应控制（Adaptive control）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The standard criticism of $\\mathcal{H}_2$ optimal control is that minimizing the\n      expected value does not allow any guarantees on performance.  The\n      standard criticism of $\\mathcal{H}_\\infty$ optimal control is that it concerns\n      itself with the worst case, and may therefore be conservative, especially\n      because distributions over possible disturbances chosen a priori may be\n      unnecessarily conservative.  One might hope that we could get some of\n      this performance back if we are able to update our models of uncertainty\n      online, adapting to the statistics of the disturbances we actually\n      receive.  This is one of the goals of adaptive control.",
+              "zh": "对 $\\mathcal{H}_2$ 最优控制的常见批评是，最小化期望值无法对性能提供任何保证。对 $\\mathcal{H}_\\infty$ 最优控制的常见批评是，它关注的是最坏情况，因此可能过于保守，特别是由于先验选择的可能扰动的分布可能会带来不必要的保守性。人们可能希望，如果我们能够在线更新我们的不确定性模型，适应我们实际接收到的扰动的统计数据，我们就可以收回其中的一部分性能。这就是自适应控制（adaptive control）的目标之一。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One of the fundamental problems in online adaptive control is the\n      trade-off between exploration and exploitation.  Some inputs might drive\n      the system to build more accurate models of the dynamics / uncertainty\n      quickly, which could lead to better performance.  But how can we\n      formalize this trade-off?\n      ",
+              "zh": "在线自适应控制（adaptive control）中的一个基本问题是探索与利用之间的权衡。某些输入可能会促使系统快速建立更精确的动力学/不确定性模型，从而带来更好的性能。但我们该如何将这种权衡形式化呢？\n      "
+            },
+            {
+              "type": "paragraph",
+              "en": "There has been some nice progress on this challenge in machine\n      learning in the setting of (contextual) <a href=\"https://en.wikipedia.org/wiki/Multi-armed_bandit\">multi-armed\n      bandit</a>  problems.  For our purposes, you can think of bandits as a\n      limiting case of an optimal control problem where there are no dynamics\n      (the effects of one control action do not effect the results of the next\n      control action).  In this simpler setting, the online optimization\n      community has developed exploration-exploitation strategies based on the\n      notion of minimizing <i>regret</i> -- typically the accumulated\n      difference in the performance achieved by my online algorithm vs the\n      performance that would have been achieved if I had been privy to the data\n      from my experiments before I started.  This has led to methods that make\n      use of concepts like upper-confidence bound (UCB) and more recently\n      bounds using a least-squares squares confidence bound\n      <a href=\"#ref-Foster20\" class=\"citation\">[Foster20]</a> to provide bounds on the regret.",
+              "zh": "在机器学习的（上下文）<a href=\"https://en.wikipedia.org/wiki/Multi-armed_bandit\">多臂老虎机（multi-armed bandit）</a>问题的背景下，应对这一挑战已经取得了一些不错的进展。对于我们的目的，你可以将老虎机视为最优控制问题的一个极限情况，其中没有动力学（一次控制动作的效果不会影响下一次控制动作的结果）。在这种更简单的设定中，在线优化领域已经开发出了基于最小化<i>遗憾（regret）</i>概念的探索-利用策略——通常是我的在线算法所达到的性能与如果我在开始前就已掌握实验数据本可以达到的性能之间的累积差值。这催生了利用诸如置信上限（UCB）以及最近使用最小二乘置信上限\n      <a href=\"#ref-Foster20\" class=\"citation\">[Foster20]</a> 等概念来提供遗憾界的方法。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In the last few years, we've see these results translated into the setting of linear optimal control... ",
+              "zh": "在过去的几年里，我们看到这些结果被转化到了线性最优控制（optimal control）的背景中…… "
+            }
+          ]
+        },
+        {
+          "id": "structured_uncertainty",
+          "title": {
+            "en": "Structured uncertainty",
+            "zh": "结构化不确定性（Structured uncertainty）"
+          },
+          "content": []
+        },
+        {
+          "id": "linear_parameter_varying_lpv_control",
+          "title": {
+            "en": "Linear parameter-varying (LPV) control",
+            "zh": "线性参数时变（Linear Parameter-Varying, LPV）控制"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "trajectory_optimization",
+      "title": {
+        "en": "Trajectory optimization",
+        "zh": "轨迹优化（trajectory optimization）"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "monte_carlo_trajectory_optimization",
+          "title": {
+            "en": "Monte-carlo trajectory optimization",
+            "zh": "蒙特卡洛轨迹优化（trajectory optimization）"
+          },
+          "content": []
+        },
+        {
+          "id": "iterative_mathcal_h_2_ilqg",
+          "title": {
+            "en": "Iterative $\\mathcal{H}_2$/iLQG",
+            "zh": "迭代 $\\mathcal{H}_2$/iLQG"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "nonlinear_analysis_and_control",
+      "title": {
+        "en": "Nonlinear analysis and control",
+        "zh": "非线性分析与控制"
+      },
+      "content": []
+    },
+    {
+      "id": "domain_randomization",
+      "title": {
+        "en": "Domain randomization",
+        "zh": "域随机化（Domain randomization）"
+      },
+      "content": []
+    },
+    {
+      "id": "extensions",
+      "title": {
+        "en": "Extensions",
+        "zh": "扩展"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "alternative_risk_robustness_metrics",
+          "title": {
+            "en": "Alternative risk/robustness metrics",
+            "zh": "替代风险/鲁棒性度量（Alternative risk/robustness metrics）"
+          },
+          "content": []
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Zhou97",
+      "author": "Kemin Zhou and John C. Doyle",
+      "title": "\"Essentials of Robust Control\"",
+      "year": "1997"
+    },
+    {
+      "id": "Petersen00",
+      "author": "I. R. Petersen and V. A. Ugrinovskii and A. V. Savkin",
+      "title": "\"Robust Control Design using H-infinity Methods\"",
+      "year": "2000"
+    },
+    {
+      "id": "Majumdar20",
+      "author": "Anirudha Majumdar and Marco Pavone",
+      "title": "\"How should a robot assess risk? towards an axiomatic theory of risk in robotics\"",
+      "publisher": "Robotics Research",
+      "year": "2020"
+    },
+    {
+      "id": "Scher22",
+      "author": "Guy Scher and Sadra Sadraddini and Russ Tedrake and Hadas Kress-Gazit",
+      "title": "\"Elliptical Slice Sampling for Probabilistic Verification of Stochastic Systems with Signal Temporal Logic Specifications\"",
+      "publisher": "To appear in the Proceedings of Hybrid Systems: Computation and Control (HSCC)",
+      "year": "2022"
+    },
+    {
+      "id": "Steinhardt11a",
+      "author": "Jacob Steinhardt and Russ Tedrake",
+      "title": "\"Finite-time Regional Verification of Stochastic Nonlinear Systems\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "2012"
+    },
+    {
+      "id": "Moore14b",
+      "author": "Joseph Moore",
+      "title": "\"Robust Post-Stall Perching with a Fixed-Wing UAV\"",
+      "year": "2014"
+    },
+    {
+      "id": "Boyd04a",
+      "author": "Stephen Boyd and Lieven Vandenberghe",
+      "title": "\"Convex Optimization\"",
+      "year": "2004"
+    },
+    {
+      "id": "Sadraddini19a",
+      "author": "Sadra Sadraddini and Russ Tedrake",
+      "title": "\"Linear Encodings for Polytope Containment Problems\"",
+      "publisher": "Proceedings of the 2019 IEEE 58th Conference on Decision and Control (CDC)",
+      "year": "2019"
+    },
+    {
+      "id": "Sadraddini21",
+      "author": "Sadra Sadraddini and Russ Tedrake",
+      "title": "\"Linear Encodings for Polytope Containment Problems: Theoretical Foundations and Applications\"",
+      "year": "2021"
+    },
+    {
+      "id": "Mayne05",
+      "author": "D.Q. Mayne and M.M. Seron and SV Rakovic",
+      "title": "\"Robust model predictive control of constrained linear systems with bounded disturbances\"",
+      "publisher": "Automatica",
+      "year": "2005"
+    },
+    {
+      "id": "Sadraddini20",
+      "author": "Sadra Sadraddini and Russ Tedrake",
+      "title": "\"Robust Output Feedback Control with Guaranteed Constraint Satisfaction\"",
+      "publisher": "In the Proceedings of 23rd ACM International Conference on Hybrid Systems: Computation and Control",
+      "year": "2020"
+    },
+    {
+      "id": "Anderson17",
+      "author": "James Anderson and Nikolai Matni",
+      "title": "\"Structured state space realizations for SLS distributed controllers\"",
+      "publisher": "2017 55th Annual Allerton Conference on Communication, Control, and Computing (Allerton)",
+      "year": "2017"
+    },
+    {
+      "id": "Ebenbauer09",
+      "author": "Christian Ebenbauer and Tobias Raff and Frank Allgower",
+      "title": "\"Dissipation inequalities in systems theory: An introduction and recent results\"",
+      "publisher": "Invited Lectures of the International Congress on Industrial and Applied Mathematics 2007",
+      "year": "2009"
+    },
+    {
+      "id": "Scherer15",
+      "author": "Carsten Scherer and Siep Weiland",
+      "title": "\"Linear Matrix Inequalities in Control\"",
+      "year": "2015"
+    },
+    {
+      "id": "Jacobson73",
+      "author": "D. Jacobson",
+      "title": "\"Optimal stochastic linear systems with exponential performance criteria and their relation to deterministic differential games\"",
+      "publisher": "IEEE Transactions on Automatic Control",
+      "year": "1973"
+    },
+    {
+      "id": "Boyd07",
+      "author": "S. Boyd and S.-J. Kim and L. Vandenberghe and A. Hassibi",
+      "title": "\"A Tutorial on Geometric Programming\"",
+      "publisher": "Optimization and Engineering",
+      "year": "2007"
+    },
+    {
+      "id": "Whittle90",
+      "author": "Peter Whittle",
+      "title": "\"Risk-sensitive optimal control\"",
+      "year": "1990"
+    },
+    {
+      "id": "Foster20",
+      "author": "Dylan Foster and Alexander Rakhlin",
+      "title": "\"Beyond UCB: Optimal and Efficient Contextual Bandits with Regression Oracles\"",
+      "publisher": "Proceedings of the 37th International Conference on Machine Learning",
+      "year": "2020"
+    },
+    {
+      "id": "Levine16",
+      "author": "Sergey Levine and Chelsea Finn and Trevor Darrell and Pieter Abbeel",
+      "title": "\"End-to-end training of deep visuomotor policies\"",
+      "publisher": "The Journal of Machine Learning Research",
+      "year": "2016"
+    }
+  ]
+}

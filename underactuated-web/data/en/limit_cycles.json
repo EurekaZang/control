@@ -1,0 +1,420 @@
+{
+  "id": "limit_cycles",
+  "title": {
+    "en": "Algorithms\nfor Limit Cycles",
+    "zh": "极限环（limit cycles）算法"
+  },
+  "sections": [
+    {
+      "id": "trajectory_optimization",
+      "title": {
+        "en": "Trajectory optimization",
+        "zh": "轨迹优化（trajectory optimization）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "I introduced the trajectory optimization tools as means for optimizing a\n    control trajectory starting from a particular known initial condition. But\n    the fundamental idea of optimizing over individual trajectories of the\n    system is useful more broadly.  Even for a passive system, we can formulate\n    the search for a periodic solution as an optimization over trajectories that\n    satisfy the dynamic constraints and <em>periodicity constraints</em>,\n    $\\bx[0] = \\bx[N]$: \\begin{align*} \\find_{\\bx[\\cdot]} \\quad \\subjto \\quad &amp;\n    \\bx[n+1] = f(\\bx[n]), \\quad \\forall n\\in[0, N-1] \\\\ &amp; \\bx[0] = \\bx[N].\n    \\end{align*} Certainly we can add control inputs back into the formulation,\n    too, but let's start with this simple case.  Take a moment to think about\n    the feasible solutions to this problem formulation.  Certainly a fixed point\n    $\\bx[n] = \\bx^*$ will satisfy the constraints; if we don't want these\n    solutions to come out of the solver we might need to exclude them with\n    constraints or add an objective that guides the solver towards the desired\n    solutions.  The other possible solutions are trajectories that are periodic\n    in exactly $N$ steps.  That's pretty restrictive.\n    ",
+          "zh": "我将轨迹优化（trajectory optimization）工具引入为从特定已知初始条件优化控制轨迹的手段。然而，优化系统个体轨迹的基本思想具有更广泛的应用。即使是对于被动系统，我们也可以将寻找周期解的问题形式化为对满足动态约束和<em>周期性约束</em>的轨迹进行优化，即 $\\bx[0] = \\bx[N]$：\n\n\\begin{align*}\n\\find_{\\bx[\\cdot]} \\quad \\subjto \\quad & \\bx[n+1] = f(\\bx[n]), \\quad \\forall n\\in[0, N-1] \\\\\n& \\bx[0] = \\bx[N].\n\\end{align*}\n\n当然，我们也可以将控制输入重新纳入公式，但让我们先从这个简单情况开始。花点时间思考一下这个问题公式的可行解。一个固定点 $\\bx[n] = \\bx^*$ 当然会满足约束；如果我们不希望求解器产生这些解，可能需要通过约束排除它们，或者添加一个引导求解器趋向期望解的目标函数。其他可能的解是恰好在 $N$ 步内周期的轨迹。这限制性很强。"
+        },
+        {
+          "type": "paragraph",
+          "en": "We can do better if we use the continuous-time formulations.  For\n    instance, in our introduction of <a href=\"trajopt.html#direct_collocation\">direct collocation</a>, we wrote\n    \\begin{align*} \\min_{\\bx[\\cdot],\\bu[\\cdot]} \\quad &amp; \\ell_f(\\bx[N]) +\n    \\sum_{n_0}^{N-1} h_n \\ell(\\bx[n],\\bu[n]) \\\\ \\subjto \\quad &amp; \\dot\\bx(t_{c,n})\n    = f(\\bx(t_{c,n}), \\bu(t_{c,n})), &amp; \\forall n \\in [0,N-1] \\\\ &amp; \\bx[0] = \\bx_0\n    \\\\ &amp; + \\text{additional constraints}. \\end{align*}  But we can also add\n    $h_n$ as decision variables in the optimization (reminder: I recommend\n    setting a lower-bound $h_n \\ge h_{min} &gt; 0$).  This allows our $N$-step\n    trajectory optimization to scale and shrink time in order to satisfy the\n    periodicity constraint.  The result is simple and powerful.",
+          "zh": "如果我们采用连续时间公式，可以做得更好。例如，在介绍<a href=\"trajopt.html#direct_collocation\">直接配点法（direct collocation）</a>时，我们曾写出\n    \\begin{align*} \\min_{\\bx[\\cdot],\\bu[\\cdot]} \\quad &amp; \\ell_f(\\bx[N]) +\n    \\sum_{n_0}^{N-1} h_n \\ell(\\bx[n],\\bu[n]) \\\\ \\subjto \\quad &amp; \\dot\\bx(t_{c,n})\n    = f(\\bx(t_{c,n}), \\bu(t_{c,n})), &amp; \\forall n \\in [0,N-1] \\\\ &amp; \\bx[0] = \\bx_0\n    \\\\ &amp; + \\text{additional constraints}. \\end{align*} 但我们也可以将 $h_n$ 作为优化问题中的决策变量（注意：我建议设置下限 $h_n \\ge h_{min} > 0$）。这使得我们的 $N$ 步轨迹优化（trajectory optimization）能够通过伸缩时间来满足周期性约束。该方法简单而强大。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Finding the limit cycle of the\n    Van der Pol oscillator",
+            "zh": "求解范德波尔振荡器的极限环"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Recall the dynamics of the Van der Pol oscillator given by $$\\ddot{q} +\n      \\mu (q^2 - 1) \\dot{q} + q = 0, \\quad \\mu&gt;0,$$ which exhibited a stable\n      limit cycle.",
+              "zh": "回顾范德波尔振荡器（Van der Pol oscillator）的动力学方程，其表达式为 $$\\ddot{q} + \\mu (q^2 - 1) \\dot{q} + q = 0, \\quad \\mu>0,$$ 该系统呈现出一个稳定的极限环（limit cycle）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Formulate the direct collocation optimization: \\begin{align*}\n      \\find_{\\bx[\\cdot],h} \\quad \\subjto \\quad &amp; q[0] = 0, \\quad \\dot{q}[0] &gt; 0,\n      \\\\ &amp; \\bx[N] = \\bx[0], \\text{(periodicity constraint)}\\\\ &amp;\n      \\text{collocation dynamic constraints} \\\\ &amp; 0.01 \\le h \\le 0.5\n      \\end{align*}\n      ",
+              "zh": "构建直接配点法（direct collocation）优化问题：\\begin{align*}\n      \\find_{\\bx[\\cdot],h} \\quad \\subjto \\quad & q[0] = 0, \\quad \\dot{q}[0] > 0,\n      \\\\ & \\bx[N] = \\bx[0], \\text{（周期性约束）}\\\\ &\n      \\text{配点动力学约束} \\\\ & 0.01 \\le h \\le 0.5\n      \\end{align*}"
+            },
+            {
+              "type": "paragraph",
+              "en": "Try it yourself:",
+              "zh": "自己试试："
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/limit_cycles/limit_cycles.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">limit_cycles notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/limit_cycles/limit_cycles.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">极限环笔记本</a>"
+            },
+            {
+              "type": "paragraph",
+              "en": "As always, make sure that you take a look at the code.  Poke around.\n      Try changing some things.",
+              "zh": "和以往一样，务必查看代码。多尝试修改。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One of the things that you should notice in the code is that I provide\n      an initial guess for the solver.  In most of the examples so far I've been\n      able to avoid doing that--the solver takes small random numbers as a\n      default initial guess and solves from there.  But for this problem, I\n      found that it was getting stuck in a local minima.  Adding the initial\n      guess that the solution moves around a circle in state space was enough.\n      ",
+              "zh": "你在代码中应该注意到的一点是，我为求解器（solver）提供了初始猜测（initial guess）。在之前的大多数示例中，我都能避免这样做——求解器默认采用小的随机数作为初始猜测并从那里开始求解。但对于这个问题，我发现它容易陷入局部极小值（local minima）。添加一个让解在状态空间（state space）中沿圆周运动的初始猜测就足够了。"
+            }
+          ],
+          "id": "finding_the_limit_cycle_of_the_van_der_pol_oscillator"
+        }
+      ]
+    },
+    {
+      "id": "lyapunov_analysis",
+      "title": {
+        "en": "Lyapunov analysis",
+        "zh": "李雅普诺夫分析"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Recall the important distinction between stability of a trajectory in\n    time and   stability of a limit cycle was that the limit cycle does not\n    converge in phase --   trajectories near the cycle converge to the cycle,\n    but trajectories on the cycle   may not converge with each other.  This is\n    type of stability, also known as <em>orbital   stability</em> can be\n    written as stability to the manifold described by a trajectory $\\bx^*(t)$,\n    \\[ \\min_\\tau || x(t) - x^*(\\tau) || \\rightarrow 0.\\] In the case of limit\n    cycles, this manifold is a periodic solution with $\\bx^*(t+t_{period}) =\n    \\bx^*(t)$. Depending on exactly how that convergence happens, we can define\n    orbital stability in the sense of Lyapunov, asymptotic orbital stability,\n    exponential orbital stability, or even finite-time orbital stability.",
+          "zh": "回顾一下，在时域中轨迹的稳定性与极限环的稳定性之间有一个重要区别：极限环不会在相空间中收敛——靠近该环的轨迹会收敛到该环上，但环上的轨迹之间可能不会相互收敛。这种稳定性类型，也称为轨道稳定性（orbital stability），可以表述为向一个由轨迹 $\\bx^*(t)$ 描述的流形的稳定性，即 \\[ \\min_\\tau || x(t) - x^*(\\tau) || \\rightarrow 0.\\] 在极限环的情形下，这个流形是一个周期解，满足 $\\bx^*(t+t_{period}) = \\bx^*(t)$。根据收敛发生的具体方式，我们可以定义李雅普诺夫意义下的轨道稳定性、渐近轨道稳定性、指数轨道稳定性，甚至有限时间轨道稳定性。"
+        },
+        {
+          "type": "paragraph",
+          "en": "In order to prove that a system is orbitally stable (locally, over a\n    region, or globally), or to analyze the region of attraction of a limit\n    cycle, we can use a Lyapunov function.  When we analyzed our <a href=\"simple_legs.html\">simple models of walking and running</a>, we\n    carried out the analysis on the Poincare map.  Indeed, if we can find a\n    Lyapunov function that proves (i.s.L., asympototic, or exponential)\n    stability of the discrete Poincare map, then this implies (i.s.L,\n    asymptotic, or exponential) <i>orbital</i> stability of the cycle.  But\n    Lyapunov functions of this form are difficult to verify for a pretty\n    fundamental reason: we rarely have an analytical expression for the\n    Poincare map, since it is the result of integrating a nonlinear dynamics\n    over the cycle.",
+          "zh": "为了证明一个系统是轨道稳定（orbitally stable）的（局部、区域或全局），或者分析极限环（limit cycle）的吸引域（basin of attraction），我们可以使用李雅普诺夫函数（Lyapunov function）。当我们分析<a href=\"simple_legs.html\">行走和奔跑的简单模型</a>时，我们是在庞加莱映射（Poincare map）上进行的分析。确实，如果我们能找到一个李雅普诺夫函数来证明离散庞加莱映射的（李雅普诺夫意义下稳定、渐近或指数）稳定性，那么这就意味着该循环具有（李雅普诺夫意义下稳定、渐近或指数）<i>轨道</i>稳定性。但是，这类形式的李雅普诺夫函数难以验证，原因相当根本：我们很少能获得庞加莱映射的解析表达式，因为它是通过对循环中的非线性动力学进行积分而得到的结果。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Instead, we will focus our attention on constructing Lyapunov functions\n    in the full state space, which use the continuous dynamics.  In particular,\n    we would like to consider Lyapunov functions which have the form cartooned\n    below;  they vanish to zero everywhere along the cycle, and are strictly\n    positive everywhere away from the cycle.",
+          "zh": "相反，我们将重点关注在完整状态空间（full state space）中构造李雅普诺夫函数（Lyapunov function），这些函数利用了连续动力学（continuous dynamics）。特别地，我们希望考虑如下图所示形式的李雅普诺夫函数；它们沿着极限环（limit cycle）处处归零，而在远离极限环的地方严格为正。"
+        },
+        {
+          "type": "image",
+          "src": "figures/limitCycleLyapunovCartoon.svg",
+          "caption": {
+            "en": "Cartoon of a\n    Lyapunov function which vanishes on a limit cycle, and is strictly positive\n    everywhere else. (a small segment has been removed solely for the purposes\n    of visualization).",
+            "zh": "李雅普诺夫函数（Lyapunov function）的示意图，其在极限环（limit cycle）上为零，在其他位置严格为正（为可视化目的已移除一小段）。"
+          }
+        }
+      ],
+      "subsections": [
+        {
+          "id": "transverse_coordinates",
+          "title": {
+            "en": "Transverse coordinates",
+            "zh": "横截坐标"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "How can we parameterize this class of functions?  For arbitrary cycles\n      this could be very difficult in the original coordinates.  For simple\n      cycles like in the cartoon, one could imagine using polar coordinates.\n      More generally, we will define a new coordinate system relative to the\n      orbit, with coordinates",
+              "zh": "如何对这类函数进行参数化？对于任意环形轨迹，在原始坐标系下这可能非常困难。对于简单环形轨迹（如图中所示），可以想象使用极坐标（polar coordinates）。更一般地，我们将定义一个相对于轨道（orbit）的新坐标系，其坐标为"
+            },
+            {
+              "type": "paragraph",
+              "en": "Given a state $\\bx$ in the\n      original coordinates, we must define a smooth mapping $\\bx \\rightarrow\n      (\\tau, \\bx_\\perp)$ to this new coordinate system.  For example, for a\n      simple ring oscillator we might have:",
+              "zh": "给定原坐标系中的一个状态 $\\bx$，我们必须定义一个光滑映射（smooth mapping）$\\bx \\rightarrow (\\tau, \\bx_\\perp)$，使其转换到这个新的坐标系。例如，对于一个简单的环形振荡器（ring oscillator），我们可能有："
+            },
+            {
+              "type": "image",
+              "src": "figures/transverseCoordinates.svg",
+              "width": "80%",
+              "caption": {
+                "en": "A\n      moving coordinate system along the limit cycle of the ring\n      oscillator.",
+                "zh": "沿环形振荡器极限环的移动坐标系。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "In general, for an $n$-dimensional state space, $\\tau$ will always be a scalar,\n      and $\\bx_\\perp$ will be an $(n-1)$-dimensional vector defining the remaining\n      coordinates relative to $\\bx^*(\\tau)$. In fact, although we use the notation\n      $\\bx_\\perp$ the coordinate system need not be strictly orthogonal to the orbit,\n      but must simply be <em>transversal</em> (not parallel). Having defined the smooth\n      mapping $\\bx \\rightarrow (\\tau,\\bx_\\perp)$, we can always rewrite the dynamics in\n      this new coordinate system: \\begin{gather*} \\dot{\\tau} = f_\\tau(\\bx_\\perp,\\tau) \\\\\n      \\dot\\bx_\\perp = f_\\perp(\\bx_\\perp,\\tau). \\end{gather*}  To keep our notation\n      simpler for the remainder of these notes, we will assume that the origin of this\n      new coordinate system is on the nominal trajectory ($\\min_\\tau |\\bx - \\bx^*(\\tau)|\n      = 0 \\Rightarrow \\bx_\\perp = 0$). Similarly, by taking $\\tau$ to be the phase\n      variable, we will leverage the fact that on the nominal trajectory, we have\n      $\\dot\\tau = f_\\tau(0, \\tau) = 1.$",
+              "zh": "一般来说，对于 $n$ 维状态空间，$\\tau$ 总是一个标量，而 $\\bx_\\perp$ 是一个 $(n-1)$ 维向量，用于定义相对于 $\\bx^*(\\tau)$ 的其余坐标。实际上，尽管我们使用了符号 $\\bx_\\perp$，但该坐标系不必严格正交于轨道，只需满足 <em>横截</em>（不平行）即可。定义了光滑映射 $\\bx \\rightarrow (\\tau,\\bx_\\perp)$ 后，我们总能将动力学重写为这个新坐标系下的形式：\\begin{gather*} \\dot{\\tau} = f_\\tau(\\bx_\\perp,\\tau) \\\\ \\dot\\bx_\\perp = f_\\perp(\\bx_\\perp,\\tau). \\end{gather*} 为了在本笔记的后续部分保持符号简洁，我们假设这个新坐标系的原点位于标称轨迹上（$\\min_\\tau |\\bx - \\bx^*(\\tau)| = 0 \\Rightarrow \\bx_\\perp = 0$）。类似地，通过将 $\\tau$ 取为相变量，我们将利用这样一个事实：在标称轨迹上，$\\dot\\tau = f_\\tau(0, \\tau) = 1.$"
+            },
+            {
+              "type": "paragraph",
+              "en": "The value of this construction for Lyapunov analysis was proposed in\n      <a href=\"#ref-Hauser94a\" class=\"citation\">[Hauser94a]</a> and has been extended nicely to control design in\n      <a href=\"#ref-Shiriaev08\" class=\"citation\">[Shiriaev08]</a> and for region of attraction estimation in\n      <a href=\"#ref-Manchester10b\" class=\"citation\">[Manchester10b]</a>.  A quite general numerical strategy for defining the\n      transverse coordinates is given in <a href=\"#ref-Manchester10a\" class=\"citation\">[Manchester10a]</a>.",
+              "zh": "这种构造在李雅普诺夫（Lyapunov）分析中的价值由 <a href=\"#ref-Hauser94a\" class=\"citation\">[Hauser94a]</a> 提出，并在 <a href=\"#ref-Shiriaev08\" class=\"citation\">[Shiriaev08]</a> 中很好地扩展到控制（control）设计，以及在 <a href=\"#ref-Manchester10b\" class=\"citation\">[Manchester10b]</a> 中用于吸引域（region of attraction）估计。定义横截坐标（transverse coordinates）的一种相当通用的数值策略在 <a href=\"#ref-Manchester10a\" class=\"citation\">[Manchester10a]</a> 中给出。"
+            },
+            {
+              "type": "custom",
+              "label": "theorem",
+              "title": {
+                "en": "A Lyapunov theorem for orbital stability",
+                "zh": "关于轨道稳定性的李雅普诺夫定理"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "For a dynamical system $\\dot\\bx = f(\\bx)$ with $\\bx \\in \\Re^n$, $f$\n        continuous, a continuous periodic solution $\\bx^*(\\tau)$, and a smooth\n        mapping $\\bx \\rightarrow (\\tau,\\bx_\\perp)$ where $\\bx_\\perp$ vanishes on\n        $\\bx^*$, then for some $n-1$ dimensional ball ${\\cal B}$ around the\n        origin, if I can produce a $V(\\bx_\\perp,\\tau)$ such that \\begin{gather*}\n        \\forall \\tau, V(0,\\tau) = 0, \\\\ \\forall \\tau, \\forall \\bx_\\perp \\in\n        {\\cal B}, \\bx_\\perp \\ne 0, V(\\bx_\\perp,\\tau) &gt; 0, \\end{gather*} with\n        \\begin{gather*} \\forall \\tau, \\dot{V}(0,\\tau) = 0, \\\\ \\forall \\tau,\n        \\forall \\bx_\\perp \\in {\\cal B}, \\bx_\\perp \\ne 0, \\dot{V}(\\bx_\\perp,\\tau)\n        &lt; 0, \\end{gather*} then the solution $\\bx^*(t)$ is <em>locally orbitally\n        asymptotically stable</em>.",
+                  "zh": "对于一个动力系统（dynamical system）$\\dot\\bx = f(\\bx)$，其中 $\\bx \\in \\Re^n$，$f$ 连续，存在一个连续的周期解（periodic solution）$\\bx^*(\\tau)$，以及一个光滑映射（smooth mapping）$\\bx \\rightarrow (\\tau,\\bx_\\perp)$，其中 $\\bx_\\perp$ 在 $\\bx^*$ 上为零。那么，对于原点周围某个 $n-1$ 维球（dimensional ball）${\\cal B}$，如果我能构造一个 $V(\\bx_\\perp,\\tau)$ 使得 \\begin{gather*}\n        \\forall \\tau, V(0,\\tau) = 0, \\\\ \\forall \\tau, \\forall \\bx_\\perp \\in\n        {\\cal B}, \\bx_\\perp \\ne 0, V(\\bx_\\perp,\\tau) &gt; 0, \\end{gather*} 且满足\n        \\begin{gather*} \\forall \\tau, \\dot{V}(0,\\tau) = 0, \\\\ \\forall \\tau,\n        \\forall \\bx_\\perp \\in {\\cal B}, \\bx_\\perp \\ne 0, \\dot{V}(\\bx_\\perp,\\tau)\n        &lt; 0, \\end{gather*} 那么解 $\\bx^*(t)$ 是 <em>局部轨道渐近稳定（locally orbitally asymptotically stable）</em>的。"
+                }
+              ],
+              "id": "a_lyapunov_theorem_for_orbital_stability"
+            },
+            {
+              "type": "paragraph",
+              "en": "Orbital stability in the sense of Lyapunov and exponential orbital\n      stability can also be verified (with $\\dot{V}_\\perp \\le 0$ and\n      $\\dot{V}_\\perp \\le \\alpha V_\\perp$, respectively).",
+              "zh": "在李雅普诺夫意义下的轨道稳定性以及指数轨道稳定性同样可以得到验证（其中分别满足 $\\dot{V}_\\perp \\le 0$ 和 $\\dot{V}_\\perp \\le \\alpha V_\\perp$）。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Simple ring oscillator",
+                "zh": "简单环形振荡器"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": " Perhaps the simplest oscillator is the first-order system which\n        converges to the unit circle.   In cartesian coordinates, the dynamics\n        are   \\begin{align*} \\dot{x}_1 =&amp; x_2 -\\alpha x_1 \\left( 1 -\n        \\frac{1}{\\sqrt{x_1^2+x_2^2}}\\right) \\\\ \\dot{x}_2 =&amp; -x_1 -\\alpha x_2\n        \\left( 1 - \\frac{1}{\\sqrt{x_1^2+x_2^2}}\\right), \\end{align*}   where\n        $\\alpha$ is a positive scalar gain.",
+                  "zh": "或许最简单的振荡器（oscillator）是一阶系统，它收敛到单位圆（unit circle）。在笛卡尔坐标系下，其动力学（dynamics）表示为：\n\\begin{align*} \\dot{x}_1 =& x_2 -\\alpha x_1 \\left( 1 -\n        \\frac{1}{\\sqrt{x_1^2+x_2^2}}\\right) \\\\ \\dot{x}_2 =& -x_1 -\\alpha x_2\n        \\left( 1 - \\frac{1}{\\sqrt{x_1^2+x_2^2}}\\right), \\end{align*}\n其中 $\\alpha$ 是一个正的标量增益。"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/ringOscillator.svg",
+                  "width": "80%",
+                  "caption": {
+                    "en": "Vector field of the\n        ring oscillator",
+                    "zh": "环形振荡器的向量场（Ring Oscillator Vector Field）"
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "en": "If we take the transverse coordinates to be the polar coordinates,\n        shifted so that $x_\\perp$ is zero on the unit circle, \\begin{align*}\\tau\n        =&amp; \\text{atan2}(-x_2,x_1) \\\\ x_\\perp =&amp; \\sqrt{x_1^2+x_2^2}-1,\n        \\end{align*} which is valid when $x_\\perp&gt;-1$, then the simple\n        transverse dynamics are revealed:   \\begin{align*}     \\dot\\tau =&amp; 1 \\\\\n        \\dot{x}_\\perp =&amp; -\\alpha x_\\perp.   \\end{align*}   Taking a Lyapunov\n        candidate $V(x_\\perp,\\tau) = x_\\perp^2$, we can verify that $$\\dot{V} =\n        -2 \\alpha x_\\perp^2 &lt; 0, \\quad \\forall x_\\perp &gt; -1.$$ This\n        demonstrates that the limit cycle is locally asymptotically stable, and\n        furthermore that the invariant open-set $V &lt; 1$ is inside the region of\n        attraction of that limit cycle. In fact, we know that all $x_\\perp &gt; -1$\n        are in the region of attraction that limit cycle, but this is not proven\n        by the Lyapunov argument above. ",
+                  "zh": "如果我们取极坐标作为横坐标（transverse coordinates），并将其偏移使得单位圆上 $x_\\perp$ 为零，即：\\begin{align*}\\tau =& \\text{atan2}(-x_2,x_1) \\\\ x_\\perp =& \\sqrt{x_1^2+x_2^2}-1, \\end{align*} 该定义在 $x_\\perp>-1$ 时成立。如此一来，简单的横截动力学便显现出来：\\begin{align*} \\dot\\tau =& 1 \\\\ \\dot{x}_\\perp =& -\\alpha x_\\perp. \\end{align*}\n\n选取一个李雅普诺夫（Lyapunov）候选函数 $V(x_\\perp,\\tau) = x_\\perp^2$，我们可以验证 $$\\dot{V} = -2 \\alpha x_\\perp^2 < 0, \\quad \\forall x_\\perp > -1.$$ 这表明该极限环（limit cycle）是局部渐近稳定的，并且进一步说明开集 $V < 1$ 位于该极限环的吸引域（basin of attraction）内部。实际上，我们知道所有 $x_\\perp > -1$ 的状态都在该极限环的吸引域内，但这一点并未由上述李雅普诺夫论证所证明。"
+                }
+              ],
+              "id": "simple_ring_oscillator"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let's compare this approach again with the approach that we used in\n      the chapter on walking robots, where we used a Poincaré map\n      analysis to investigate limit cycle stability. In transverse coordinates\n      approach, there is an additional burden to construct the coordinate\n      system along the entire trajectory, instead of only at a single surface\n      of section.  In fact, the transverse coordinates approach is sometimes\n      referred to as a \"moving Poincaré section\". Again, the reward for\n      this extra work is that we can check a condition that only involves the\n      instantaneous dynamics, $f(\\bx)$, as opposed to having to integrate the\n      dynamics over an entire cycle to generate the discrete Poincaré\n      map, $\\bx_p[n+1] = P(\\bx_p[n])$.  As we will see below, this approach\n      will also be more compatible with designing continuous feedback\n      controller that stabilize the limit cycle.",
+              "zh": "让我们再次比较这种方法与我们在步行机器人章节中使用的方法，后者通过庞加莱映射（Poincaré map）分析来研究极限环稳定性。在横坐标（transverse coordinates）方法中，需要沿着整个轨迹构建坐标系，而不仅仅是在单个庞加莱截面上，这带来额外的计算负担。事实上，横坐标法有时被称为\"移动的庞加莱截面\"。当然，这项额外工作的回报在于，我们只需检验涉及瞬时动力学 $f(\\bx)$ 的条件，而无需对整个周期进行动力学积分以生成离散的庞加莱映射 $\\bx_p[n+1] = P(\\bx_p[n])$。如下所述，这种方法也将更适用于设计能够稳定极限环的连续反馈控制器。"
+            }
+          ]
+        },
+        {
+          "id": "transverse_linearization",
+          "title": {
+            "en": "Transverse linearization",
+            "zh": "横向线性化"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In the case of Lyapunov analysis around a fixed point, there was an\n      important special case: for stable linear systems, we actually have a\n      recipe for constructing a Lyapunov function.  As a result, for nonlinear\n      systems, we often found it convenient to begin our search by linearizing\n      around the fixed point and using the Lyapunov candidate for the linear\n      system as an initial guess.  That same approach can be extended to limit\n      cycle analysis.",
+              "zh": "在固定点附近的李雅普诺夫分析（Lyapunov analysis）中存在一个重要的特殊情况：对于稳定的线性系统，我们实际上有构建李雅普诺夫函数（Lyapunov function）的明确方法。因此，对于非线性系统，我们常常采取便捷的策略——首先在固定点附近进行线性化，并以线性系统的李雅普诺夫候选函数作为初始猜测。同样的方法可以扩展到极限环（limit cycle）分析。"
+            },
+            {
+              "type": "image",
+              "src": "figures/transversal_surfaces_1c.svg",
+              "width": "45%",
+              "caption": {
+                "en": "Transverse surfaces and a\n      Lyapunov function defined in the transverse coordinates (reproduced from\n      [Manchester10b]).",
+                "zh": "横截面与横截坐标系中定义的李雅普诺夫函数（转引自 [Manchester10b]）。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "In particular, let us make a linear approximation of the transverse\n      dynamics: $$\\dot{\\bx}_\\perp = f_\\perp(\\bx_\\perp, \\tau) \\approx\n      \\pd{f_\\perp}{\\bx_\\perp} \\bx_\\perp = \\bA_\\perp(\\tau)\\bx_\\perp.$$ Note that\n      I've assumed that $\\bx_\\perp$ is zero on the nominal trajectory, so don't\n      need the additional notation of working in the error coordinates here.\n      Remember that $\\tau$ is the phase along the trajectory, but \n      <a href=\"#ref-Hauser94a\" class=\"citation\">[Hauser94a]</a> showed that (exponential) stability of the\n      <i>time-varying</i> linear system $\\dot\\bx_\\perp = \\bA_\\perp(t)\n      \\bx_\\perp$ implies local exponential orbital stability of the original\n      system.  In particular, if this transverse linear system is periodic and\n      orbitally stable, then for each $\\bQ=\\bQ^T \\succ 0$, there exists a\n      unique positive definite solution to the periodic Riccati equation:\n      \\begin{gather*} V(\\bx_\\perp, \\tau) = \\bx_\\perp^T {\\bf P}(\\tau) \\bx_\\perp,\n      \\qquad {\\bf P}^T(\\tau) = {\\bf P}(\\tau), \\quad {\\bf P}(\\tau + t_{period})\n      = {\\bf P}(\\tau), \\\\ -\\dot{\\bf P}(\\tau) = {\\bf P}(\\tau) \\bA(\\tau) +\n      \\bA(\\tau){\\bf P}^T(\\tau) + \\bQ, \\qquad \\bQ=\\bQ^T\\succ 0. \\end{gather*}\n      There is a surprisingly rich literature on the numerical methods for\n      finding the periodic solutions to these Lyapunov (and corresponding\n      Riccati) equations.  In practice, for every problem I've ever tried, I've\n      simply integrated the equations backwards in time until the integration\n      converges to a periodic solution (this is not guaranteed to work, but\n      almost always does).\n      ",
+              "zh": "特别地，让我们对横向动力学（transverse dynamics）进行线性近似：$$\\dot{\\bx}_\\perp = f_\\perp(\\bx_\\perp, \\tau) \\approx\n      \\pd{f_\\perp}{\\bx_\\perp} \\bx_\\perp = \\bA_\\perp(\\tau)\\bx_\\perp.$$ 请注意，这里我假设在标称轨迹上 $\\bx_\\perp$ 为零，因此不需要使用误差坐标下的额外记法。记住 $\\tau$ 是沿轨迹的相位，但\n      <a href=\"#ref-Hauser94a\" class=\"citation\">[Hauser94a]</a> 表明，<i>时变</i>线性系统 $\\dot\\bx_\\perp = \\bA_\\perp(t)\n      \\bx_\\perp$ 的（指数）稳定性意味着原系统的局部指数轨道稳定性。具体来说，如果这个横向线性系统是周期性的且轨道稳定，那么对于每个 $\\bQ=\\bQ^T \\succ 0$，周期 Riccati 方程存在唯一正定解：\n      \\begin{gather*} V(\\bx_\\perp, \\tau) = \\bx_\\perp^T {\\bf P}(\\tau) \\bx_\\perp,\n      \\qquad {\\bf P}^T(\\tau) = {\\bf P}(\\tau), \\quad {\\bf P}(\\tau + t_{period})\n      = {\\bf P}(\\tau), \\\\ -\\dot{\\bf P}(\\tau) = {\\bf P}(\\tau) \\bA(\\tau) +\n      \\bA(\\tau){\\bf P}^T(\\tau) + \\bQ, \\qquad \\bQ=\\bQ^T\\succ 0. \\end{gather*}\n      关于寻找这些李雅普诺夫（Lyapunov）方程（以及相应的 Riccati 方程）周期解的数值方法，有非常丰富的文献。在实践中，对于我尝试过的每个问题，我都只是简单地反向时间积分这些方程，直到积分收敛到一个周期解（这并不能保证一定有效，但几乎总是可行的）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This is very powerful.  It gives us a general way to construct a\n      Lyapunov candidate that certifies local stability of the cycle, and which\n      can be used as a candidate for nonlinear Lyapunov analysis.",
+              "zh": "这种方法非常强大。它为我们提供了一种通用方法，用以构造一个**李雅普诺夫候选函数（Lyapunov candidate）** 来证明环的局部稳定性，并且该候选函数可用于非线性李雅普诺夫分析。"
+            }
+          ]
+        },
+        {
+          "id": "region_of_attraction_estimation_using_sums_of_squares",
+          "title": {
+            "en": "Region of attraction estimation using sums-of-squares",
+            "zh": "基于平方和的吸引域估计"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Coming soon.  If you are interested, see <a href=\"#ref-Manchester10a+Manchester10b\" class=\"citation\">[Manchester10a+Manchester10b]</a>.",
+              "zh": "即将发布。如果您感兴趣，请参阅 <a href=\"#ref-Manchester10a+Manchester10b\" class=\"citation\">[Manchester10a+Manchester10b]</a>。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feedback_design",
+      "title": {
+        "en": "Feedback design",
+        "zh": "反馈设计"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Many of the tools we've developed for stabilization of fixed points or\n    stabilization of trajectories can be adapted to this new setting.  When we\n    discussed <a href=\"simple_legs.html#slip_control\">control for the\n    spring-loaded inverted pendulum model</a>, we considered discrete control\n    decisions, made once per cycle, which could stabilize the discrete Poincare\n    map, $\\bx_p[n+1] = f_p(\\bx_p[n], \\bu[n]),$ with $\\bu[n]$ the once-per-cycle\n    decisions.  While it's possible to get the local linear approximations of\n    this map using our adjoint methods, remember that we rarely have an\n    analytical expression for the nonlinear $f_p$.",
+          "zh": "我们为不动点（fixed point）的稳定化（stabilization）或轨迹（trajectory）的稳定化开发的许多工具都可以推广到这种新背景中。当我们讨论<a href=\"simple_legs.html#slip_control\">弹簧倒立摆（spring-loaded inverted pendulum）模型的控制</a>时，我们考虑了每个周期进行一次的离散控制决策，这可以稳定离散庞加莱映射（discrete Poincare map）$\\bx_p[n+1] = f_p(\\bx_p[n], \\bu[n]),$ 其中 $\\bu[n]$ 是每个周期一次的决策。虽然可以使用我们的伴随方法（adjoint methods）来获得该映射的局部线性近似，但请记住，我们很少有非线性 $f_p$ 的解析表达式（analytical expression）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "How limiting is it to restrict ourselves to once-per-cycle decisions? Of\n    course we can improve performance in general with continuous feedback. But\n    there are also some cases where once-per-cycle decisions feel quite\n    reasonable.  Foot placement for legged robots is a good example -- once\n    we've chosen a foot placement we might make minor corrections just before\n    we place the foot, but rarely change that decision once the foot is on the\n    ground; once per footstep seems like a reasonable approximation.  Another\n    good example is flapping flight: here the wing beat cycle times can be much\n    faster than the dynamic timescales of the center of mass, and changing the\n    parameters of the wing stroke one per flap seems pretty reasonable.",
+          "zh": "将我们自己限制在每个周期只做一次决策的局限性有多大？当然，我们通常可以通过连续反馈（continuous feedback）来提高性能。但也有一些情况下，每个周期一次的决策感觉非常合理。足式机器人（legged robots）的落脚点（foot placement）选择就是一个很好的例子——一旦我们选择了一个落脚点，我们可能会在落脚前进行微小的修正，但一旦脚着地，就很少再改变该决策；每步一次似乎是一个合理的近似。另一个很好的例子是扑翼飞行（flapping flight）：在这里，振翅周期（wing beat cycle time）可以比质心（center of mass）的动力学时间尺度（dynamic timescale）快得多，每拍动一次改变一次振翅参数（parameters of the wing stroke）似乎是相当合理的。"
+        },
+        {
+          "type": "paragraph",
+          "en": "But the tools we've developed above also give us the machinery we need\n    to consider continuous feedback throughout the trajectory.  Let's look at a\n    few important formulations.",
+          "zh": "但我们上面开发的工具也为我们提供了在整个轨迹（trajectory）中考虑连续反馈（continuous feedback）所需的机制。让我们来看几个重要的公式表述。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "for_underactuation_degree_one",
+          "title": {
+            "en": "For underactuation degree one.",
+            "zh": "对于欠驱动度为一（underactuation degree one）的情况。"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "It turns out many of our simple walking models -- particularly ones\n      with a point foot that are derived in the minimal coordinates -- are only\n      short one actuator (between the foot and the ground).  One can represent\n      even fairly complex robots this way; much of the theory that I'll elude\n      to here was originally developed by Jessy Grizzle and his group in the\n      context of the bipedal robot <a href=\"https://grizzle.robotics.umich.edu/robot-videos/rabbit.html\">RABBIT</a>.\n      Jessy's key observation was that limit cycle stability is effectively\n      stability in $n-1$ degrees of freedom, and you can often achieve it\n      easily with $n-1$ actuators -- he called this line of work \"Hybrid Zero\n      Dynamics\" (HZD).  We'll deal with the \"hybrid\" part of that in the next\n      chapter, but here is a simple example to illustrate the \"zero dynamics\"\n      concept.  [Coming soon...] ",
+              "zh": "事实证明，我们的许多简单步行模型——特别是那些在最小坐标（minimal coordinates）下推导的具有点足的模型——仅仅缺少一个驱动器（actuator）（在脚和地面之间）。人们甚至可以以这种方式表示相当复杂的机器人；我在此提及的大部分理论最初是由 Jessy Grizzle 及其团队在双足机器人（bipedal robot）<a href=\"https://grizzle.robotics.umich.edu/robot-videos/rabbit.html\">RABBIT</a> 的背景下开发的。Jessy 的关键观察是，极限环（limit cycle）稳定性实际上是 $n-1$ 个自由度（degrees of freedom）下的稳定性，并且你通常可以通过 $n-1$ 个驱动器轻松实现它——他将这一系列工作称为“混合零动态（Hybrid Zero Dynamics，简称 HZD）”。我们将在下一章讨论其中的“混合”部分，但这里有一个简单的例子来阐述“零动态（zero dynamics）”的概念。[即将推出...]"
+            },
+            {
+              "type": "paragraph",
+              "en": "Stabilizing the zero dynamics is synonymous with achieving orbital\n      stability.  Interestingly, it doesn't actually guarantee that you will go\n      around the limit cycle.  One \"feature\" of the HZD walkers is that you can\n      actually stand in front of them and stop their forward progress with your\n      hand -- the control system will continue to act, maintaining itself on the\n      cycle, but progress along the cycle has stopped.  In some of the robots\n      you could even push them backwards and they would move through the same\n      walking cycle in reverse.  If one wants to certify that forward progress\n      will be achieved, then the tasks is reduced to inspecting the\n      one-dimensional dynamics of the phase variable along the cycle.",
+              "zh": "稳定零动态（zero dynamics）与实现轨道稳定性（orbital stability）是同义的。有趣的是，它实际上并不能保证你会绕着极限环（limit cycle）运动。HZD 步行者（HZD walkers）的一个“特征”是，你实际上可以站在它们面前，用手阻止它们向前推进——控制系统将继续起作用，使自己保持在环上，但在环上的推进已经停止。在某些机器人中，你甚至可以把它们向后推，它们会反向完成相同的步行循环。如果想要证明能够实现向前推进，那么任务就简化为检查沿着环的相变量（phase variable）的一维动力学。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The notion of \"zero dynamics\" is certainly not restricted to systems\n      with underactuation of degree one.  In general, we can easily stabilize a\n      manifold of dimension $m$ with $m$ actuators (we saw this in the section\n      on <a href=\"acrobot.html#task_space_pfl\"> task-space partial feedback\n      linearization</a>), and if being on that manifold is sufficient to achieve\n      our task, or if we can certify that the resulting dynamics on the manifold\n      are sufficient for our task, then life is good.  But in the\n      \"underactuation degree one\" case, the manifold under study is a\n      trajectory/orbit, and the tools from this chapter are immediately\n      applicable.",
+              "zh": "“零动态（zero dynamics）”的概念当然不限于欠驱动（underactuation）度为一的系统。一般来说，我们可以很容易地用 $m$ 个驱动器（actuator）来稳定一个 $m$ 维的流形（manifold）（我们在关于<a href=\"acrobot.html#task_space_pfl\">任务空间部分反馈线性化（task-space partial feedback linearization）</a>的章节中看到了这一点），如果处于该流形上足以完成我们的任务，或者如果我们能证明流形上的结果动力学足以完成我们的任务，那么一切都很顺利。但在“欠驱动度为一”的情况下，研究的流形是一个轨迹/轨道（trajectory/orbit），本章的工具可以立即适用。"
+            }
+          ]
+        },
+        {
+          "id": "transverse_lqr",
+          "title": {
+            "en": "Transverse LQR",
+            "zh": "横向 LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Another natural approach to stabilizing a cycle uses the transverse\n      linearization.  In particular, for a nominal (control) trajectory,\n      $[\\bx_0(t), \\bu_0(t)],$ with $\\dot{\\bx}_0 = f(\\bx_0, \\bu_0)$, we can\n      approximate the  transverse dynamics: $$\\dot{\\bx}_\\perp =\n      f_\\perp(\\bx_\\perp, \\tau, \\bu) \\approx \\pd{f_\\perp}{\\bx_\\perp} \\bx_\\perp +\n      \\pd{f_\\perp}{\\bu}(\\bu - \\bu_0(\\tau)) = \\bA_\\perp(\\tau)\\bx_\\perp +\n      \\bB_\\perp(\\tau) \\bar{\\bu}.$$ <a href=\"#ref-Shiriaev08\" class=\"citation\">[Shiriaev08]</a> showed that the\n      (periodic) time-varying LQR controller that stabilized this system\n      achieves <i>orbital</i> stabilization of the original system.",
+              "zh": "另一种稳定循环的自然方法是使用横向线性化（transverse linearization）。特别是，对于公称（控制）轨迹（nominal (control) trajectory）$[\\bx_0(t), \\bu_0(t)],$ 其满足 $\\dot{\\bx}_0 = f(\\bx_0, \\bu_0)$，我们可以近似横向动力学（transverse dynamics）：$$\\dot{\\bx}_\\perp = f_\\perp(\\bx_\\perp, \\tau, \\bu) \\approx \\pd{f_\\perp}{\\bx_\\perp} \\bx_\\perp + \\pd{f_\\perp}{\\bu}(\\bu - \\bu_0(\\tau)) = \\bA_\\perp(\\tau)\\bx_\\perp + \\bB_\\perp(\\tau) \\bar{\\bu}.$$ <a href=\"#ref-Shiriaev08\" class=\"citation\">[Shiriaev08]</a> 表明，稳定该系统的（周期）时变 LQR（线性二次调节器）控制器实现了原系统的<i>轨道（orbital）</i>稳定化。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let's take a minute to appreciate the difference between this approach\n      and time-varying LQR in the full coordinates.  Of course, the behavior is\n      quite different: time-varying LQR in the full coordinates will try to\n      slow down or speed up to keep time with the nominal trajectory, where\n      this controller makes no attempt to stabilize the phase variable.  You\n      might think you could design the original time-varying controller,\n      $\\bar\\bu = \\bK(t)\\bar\\bx,$ and just \"project to the closest time\" during\n      execution (e.g. find the time $t = \\argmin_\\tau |\\bx - \\bx_0(\\tau)|)$ and\n      use the feedback corresponding to that time.  But this projection is not\n      guaranteed to be safe; you can find systems that are stabilizable by the\n      transverse linearization are unstable in closed-loop using a feedback\n      based on this projection.",
+              "zh": "让我们花点时间来体会这种方法与全坐标（full coordinates）下的时变 LQR（线性二次调节器）之间的区别。当然，其行为是完全不同的：全坐标下的时变 LQR 会试图减速或加速以与公称轨迹（nominal trajectory）保持时间一致，而当前这个控制器则完全不试图稳定相变量（phase variable）。你可能会想，可以设计原始的时变控制器 $\\bar\\bu = \\bK(t)\\bar\\bx,$ 并在执行过程中仅仅“投影到最近的时间”（例如，寻找时间 $t = \\argmin_\\tau |\\bx - \\bx_0(\\tau)|)$，然后使用该时间对应的反馈。但这种投影并不能保证安全；你会发现某些可以通过横向线性化（transverse linearization）稳定的系统，在使用基于此投影的反馈时在闭环（closed-loop）中是不稳定的。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Time-varying LQR simply projected in time can lead to\n      instability.",
+                "zh": "仅在时间上投影的时变 LQR（线性二次调节器）可能会导致不稳定。"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Coming soon...",
+                  "zh": "即将推出..."
+                }
+              ],
+              "id": "time_varying_lqr_simply_projected_in_time_can_lead_to_instability"
+            },
+            {
+              "type": "paragraph",
+              "en": "But there is an even more important reason to like the transverse LQR\n      approach.  If orbital stability is all you need, then this is a better\n      formulation of the problem because you are asking for less.  As we've\n      just discussed with hybrid zero-dynamics, stabilizing $m$ degrees of\n      freedom with $m$ actuators is potentially very different than stabilizing\n      $m+1$ degrees of freedom.  In the transverse formulation, we are asking\n      LQR to minimize the cost only in the transverse coordinates (it is\n      mathematically equivalent to designing a cost function in the full\n      coordinates that is zero in the direction of the nominal trajectory). In\n      practice, this can result is much smaller cost-to-go matrices, ${\\bf\n      S}(t)$, and smaller feedback gains, $\\bK(t)$.  For underactuated systems,\n      this difference can be dramatic.",
+              "zh": "但还有一个更重要的原因让人青睐横向 LQR（线性二次调节器）方法。如果轨道稳定性（orbital stability）是你所需要的全部，那么这是一种更好的问题表述方式，因为你的要求更少。正如我们刚刚讨论的混合零动态（hybrid zero-dynamics）一样，用 $m$ 个驱动器（actuator）稳定 $m$ 个自由度（degrees of freedom）与稳定 $m+1$ 个自由度可能大不相同。在横向表述中，我们要求 LQR 仅在横向坐标（transverse coordinates）中最小化代价（这在数学上等同于在全坐标（full coordinates）中设计一个在公称轨迹（nominal trajectory）方向上为零的代价函数（cost function））。在实践中，这可以产生小得多的剩余代价矩阵（cost-to-go matrix）${\\bf S}(t)$ 和更小的反馈增益（feedback gain）$\\bK(t)$。对于欠驱动（underactuated）系统，这种差异可能是巨大的。"
+            }
+          ]
+        },
+        {
+          "id": "orbital_stabilization_for_non_periodic_trajectories",
+          "title": {
+            "en": "Orbital stabilization for non-periodic trajectories",
+            "zh": "非周期轨迹（trajectory）的轨道稳定化（orbital stabilization）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The observation that orbital stabilization of a trajectory can ask\n      much less of your underactuated control system (and lead to smaller LQR\n      feedback gains), is quite powerful.  It is not limited to stabilizing\n      periodic motions.  If your aim is to stabilize a non-periodic path\n      through state-space, but do not actually care about the timing, then\n      formulating your stabilization can be a very good choice.  You can find\n      examples where a system is stabilizable in the transverse coordinates,\n      but not in the full coordinates.",
+              "zh": "对轨迹（trajectory）进行轨道稳定化（orbital stabilization）可以对欠驱动（underactuated）控制系统提出低得多的要求（并带来更小的 LQR（线性二次调节器）反馈增益（feedback gain）），这一观察是非常强大的。它并不局限于稳定周期性运动（periodic motion）。如果你的目标是稳定通过状态空间（state-space）的非周期路径，但实际上并不关心时间安排，那么公式化你的稳定化问题可能是一个非常好的选择。你可以找到系统在横向坐标（transverse coordinates）中可稳定，但在全坐标（full coordinates）中不可稳定的例子。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Stabilizable in the transverse coordinates, but not the full\n      coordinates.",
+                "zh": "在横向坐标（transverse coordinates）中可稳定，但在全坐标（full coordinates）中不可稳定。"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Coming soon...",
+                  "zh": "即将推出..."
+                }
+              ],
+              "id": "stabilizable_in_the_transverse_coordinates_but_not_the_full_coordinates"
+            },
+            {
+              "type": "paragraph",
+              "en": "Take care, though, as the converse can also be true: it's possible\n      that a system could be stabilizable in the full coordinates but\n      <i>not</i> in some transverse coordinates; if you choose those\n      coordinates badly.",
+              "zh": "然而，要特别注意，反之亦然：如果横向坐标选择不当，系统有可能在全坐标（full coordinates）下是可稳定的，但在某些横向坐标（transverse coordinates）下却<i>不可</i>稳定。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Stabilizable in the full coordinates, but not the transverse\n      coordinates.",
+                "zh": "在全坐标（full coordinates）中可稳定，但在横向坐标（transverse coordinates）中不可稳定。"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider a trajectory with $u(t) = 1$ (from any initial condition)\n        for <a href=\"dp.html#minimum_time_double_integrator\"> \n        the double integrator</a>. We can certainly stablize this trajectory in\n        the full coordinates using LQR.  Technically, one can choose transverse\n        coordinates $\\tau = \\dot{q},$ and $x_\\perp = q.$  Clearly $x_\\perp$ is\n        transverse to the nominal trajectory everywhere.  But this transverse\n        linearization is also clearly not stabilizable.  It's a bad choice!",
+                  "zh": "考虑<a href=\"dp.html#minimum_time_double_integrator\">双积分器（double integrator）</a>（从任何初始条件（initial condition）开始）且 $u(t) = 1$ 的轨迹（trajectory）。我们当然可以使用 LQR（线性二次调节器）在全坐标（full coordinates）下稳定这条轨迹。技术上，我们可以选择横向坐标（transverse coordinates） $\\tau = \\dot{q}$ 和 $x_\\perp = q$。显然，$x_\\perp$ 在处处都横向于公称轨迹（nominal trajectory）。但该横向线性化（transverse linearization）显然也是不可稳定的。这是一个糟糕的选择！"
+                }
+              ],
+              "id": "stabilizable_in_the_full_coordinates_but_not_the_transverse_coordinates"
+            },
+            {
+              "type": "paragraph",
+              "en": "The general approach to designing the transverse coordinates\n      <a href=\"#ref-Manchester10a\" class=\"citation\">[Manchester10a]</a> could address this concern by including a\n      criteria for controllability when optimizing the transverse\n      coordinates.",
+              "zh": "设计横向坐标（transverse coordinates）的通用方法 <a href=\"#ref-Manchester10a\" class=\"citation\">[Manchester10a]</a> 可以通过在优化横向坐标时引入能控性（controllability）准则来解决这一问题。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Hauser94a",
+      "author": "John Hauser and Chung Choo Chung",
+      "title": "\"Converse Lyapunov functions for exponentially stable periodic orbits\"",
+      "publisher": "Systems & Control Letters",
+      "year": "1994"
+    },
+    {
+      "id": "Shiriaev08",
+      "author": "Anton S. Shiriaev and Leonid B. Freidovich and Ian R. Manchester",
+      "title": "\"Can We Make a Robot Ballerina Perform a Pirouette? Orbital Stabilization of Periodic Motions of Underactuated Mechanical Systems\"",
+      "publisher": "Annual Reviews in Control",
+      "year": "2008"
+    },
+    {
+      "id": "Manchester10b",
+      "author": "Ian R. Manchester and Mark M. Tobenkin and Michael Levashov and Russ Tedrake",
+      "title": "\"Regions of Attraction for Hybrid Limit Cycles of Walking Robots\"",
+      "publisher": "Proceedings of the 18th IFAC World Congress, extended version available online: arXiv:1010.2247 [math.OC]",
+      "year": "2011"
+    },
+    {
+      "id": "Manchester10a",
+      "author": "Ian R. Manchester",
+      "title": "\"Transverse Dynamics and Regions of Stability for Nonlinear Hybrid Limit Cycles\"",
+      "publisher": "Proceedings of the 18th IFAC World Congress, extended version available online: arXiv:1010.2241 [math.OC]",
+      "year": "2011"
+    }
+  ]
+}

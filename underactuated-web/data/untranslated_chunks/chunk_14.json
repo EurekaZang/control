@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "58e7fcacc91ec399",
+    "en": "In fact, there are a few notable approximations that we've already made\n    to get to this point: the integration accuracy of our trajectory\n    optimization tends to be much less than the accuracy used during forward\n    simulation (we tend to take bigger time steps during optimization to avoid\n    adding too many decision variables), and the default convergence tolerance\n    from the optimization toolboxes tend to satisfy the dynamic constraints\n    only to around $10^{-6}$.  As a result, if you were to simulate the\n    optimized control trajectory directly <i>even from the exact initial\n    conditions</i> used in / obtained from trajectory optimization, you might\n    find that the state trajectory diverges from your planned trajectory.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Local Trajectory Feedback Design",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3e16b7b84595a2f4",
+    "en": "There are a number of things we can do about this.  It is possible to\n    evaluate the local stability of the trajectory during the trajectory\n    optimization, and add a cost or constraint that rewards open-loop stability\n    (e.g. <a href=\"#ref-Mombaur05+Johnson16\" class=\"citation\">[Mombaur05+Johnson16]</a>).  This can be very effective\n    (though it does tend to be expensive).  But open-loop stability is a quite\n    restrictive notion.  A potentially more generally useful approach is to\n    design a feedback controller to regulate the system back to the planned\n    trajectory.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Local Trajectory Feedback Design",
+    "type": "paragraph"
+  },
+  {
+    "hash": "11ee6cf668c00e28",
+    "en": "We have already developed one approach for <a href=\"lqr.html#finite_horizon_nonlinear\">trajectory stabilization in the\n      LQR chapter</a>.  This is one of my favorite approaches to trajectory\n      feedback, because it provides a (numerically) closed-form solution for\n      the controller, $\\bK(t),$ and even comes with a time-varying quadratic\n      cost-to-go function, $S(t),$ that can be used for Lyapunov analysis.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Finite-horizon LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6754f12bb4d191f3",
+    "en": "The basic procedure is to create a time-varying linearization along\n      the trajectory in the error coordinates:  $\\bar\\bx(t) = \\bx(t) -\n      \\bx_0(t)$, $\\bar\\bu(t) = \\bu(t)-\\bu_0(t)$, and $\\dot{\\bar{\\bx}}(t) = {\\bf A}(t)\\bar\\bx(t) + {\\bf B}(t)\\bar\\bu(t).$  This linearization uses\n      all of the same gradients of the dynamics that we have been using in our\n      trajectory optimization algorithms.  Once we have the time-varying\n      linearization, then we can apply finite-horizon LQR (see the <a href=\"lqr.html#finite_horizon_nonlinear\">LQR chapter</a>\n      for the details).",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Finite-horizon LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ae08a41c43de1605",
+    "en": "A major virtue of this approach is that we can proceed immediately to\n      verifying the performance of the closed-loop system under the LQR policy.\n      Specifically, we can apply the finite-time reachability analysis to\n      obtain \"funnels\" that certify a desired notion of invariance --\n      guaranteeing that trajectories which start near the planned trajectory\n      will stay near the planned trajectory.  Please see the <a href=\"lyapunov.html#finite-time\">finite-time reachability analysis</a>\n      section for those details.  We will put all of these ideas together in\n      the perching case-study below.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Finite-horizon LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1f3c4a2492e8f161",
+    "en": "Model-Predictive Control",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Model-Predictive Control",
+    "type": "section-title"
+  },
+  {
+    "hash": "7a408caf6fbd9066",
+    "en": "The maturity, robustness, and speed of solving trajectory optimization\n      using convex optimization leads to a beautiful idea: if we can optimize\n      trajectories quickly enough, then we can use our trajectory optimization\n      as a feedback policy.  The recipe is simple: (1) measure the current\n      state, (2) optimize a trajectory from the current state, (3) execute the\n      first action from the optimized trajectory, (4) let the dynamics evolve\n      for one step and repeat.  This recipe is known as <i>model-predictive\n      control</i> (MPC). ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Model-Predictive Control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "88e543da1f40bcee",
+    "en": "Despite the very computational nature of this controller (there is no\n      closed-form representation of this policy; it is represented only\n      implicitly as the solution of the optimization), there is a bounty of\n      theoretical and algorithmic results on MPC\n      <a href=\"#ref-Garcia89+Camacho13\" class=\"citation\">[Garcia89+Camacho13]</a>.  The theoretical and practical aspects of Linear MPC are so well\n      understood today that it is considered the de-facto generalization of LQR\n      for controlling a linear system subject to (linear) constraints.  And there are a few core ideas that\n      practitioners should really understand.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Model-Predictive Control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8fe8cd247a0c317b",
+    "en": "Case Study: A glider that can land on a perch\n    like a bird",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "section-title"
+  },
+  {
+    "hash": "8f9e46a6da1664c3",
+    "en": "From 2008 til 2014, my group conducted a series of increasingly\n    sophisticated investigations\n    <a href=\"#ref-Cory08+Roberts09+Cory10a+Moore11a+Moore12+Moore14b\" class=\"citation\">[Cory08+Roberts09+Cory10a+Moore11a+Moore12+Moore14b]</a> which asked\n    the question: can a fixed-wing UAV land on a perch like a bird?",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "paragraph"
+  },
+  {
+    "hash": "67ab4de9d261580c",
+    "en": "Basic setup for the glider landing on a perch.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "caption"
+  },
+  {
+    "hash": "b1e61ecc2fb330fd",
+    "en": "At the outset, this was a daunting task.  When birds land on a perch,\n    they pitch up and expose their wings to an \"angle-of-attack\" that far\n    exceeds the typical flight envelope.  Airplanes traditionally work hard to\n    avoid this regime because it leads to aerodynamic \"stall\" -- a sudden loss\n    of lift after the airflow separates from the wing.  But this loss of lift is\n    also accompanied by a significant increase in drag, and birds exploit this\n    when they rapidly decelerate to land on a perch.  Post-stall aerodynamics\n    are a challenge for control because (1) the aerodynamics are time-varying\n    (characterized by periodic vortex shedding) and nonlinear, (2) it is much\n    harder to build accurate models of this flight regime, at least in a wind\n    tunnel, and (3) stall implies a loss of attached flow on the wing and\n    therefore on the control surfaces, so a potentially large reduction in\n    control authority.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b82045d6606ecea4",
+    "en": "We picked the project initially thinking that it would be a nice example\n    for model-free control (like reinforcement learning -- since the models\n    were unknown).  In the end, however, it turned out to be the project that\n    really taught me about the power of model-based trajectory optimization and\n    linear optimal control.  By conducting dynamic system identification\n    experiments in a motion capture environment, we were able to fit both\n    surprisingly simple models (based on flat-plate theory) to the\n    dynamics<a href=\"#ref-Cory08\" class=\"citation\">[Cory08]</a>, and also more accurate models using\n    \"neural-network-like\" terms to capture the residuals between the model and\n    the data <a href=\"#ref-Moore14b\" class=\"citation\">[Moore14b]</a>.  This made model-based control viable, but\n    the dynamics were still complex -- while trajectory optimization should\n    work, I was quite dubious about the potential for regulating to those\n    trajectories with only linear feedback.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "paragraph"
+  },
+  {
+    "hash": "972b8b84f62a2fe6",
+    "en": "I was wrong. Over and over again, I watched time-varying linear quadratic\n    regulators take highly nontrivial corrective actions -- for instance,\n    dipping down early in the trajectory to gain kinetic energy or tipping up to\n    dump energy out of the system -- in order to land on the perch at the final\n    time. Although the quality of the linear approximation of the dynamics did\n    degrade the farther that we got from the nominal trajectory, the validity of\n    the controller dropped off much less quickly (even as the vector field\n    changed, the direction that the controller needed to push did not). This was\n    also the thinking that got me initially so interested in understanding the\n    regions of attraction of linear control on nonlinear systems.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f6331f87fa8951a6",
+    "en": "In the end, the experiments were very successful.  We started searching\n    for the \"simplest\" aircraft that we could build that would capture the\n    essential control dynamics, reduce complexity, and still accomplish the\n    task.  We ended up building a series of flat-plate foam gliders (no\n    propeller) with only a single actuator to control the elevator.  We added\n    dihedral to the wings to help the aircraft stay in the longitudinal plane.\n    The simplicity of these aircraft, plus the fact that they could be\n    understood through the lens of quite simple models makes them one of my\n    favorite canonical underactuated systems.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9d6934695a8bbf62",
+    "en": "The original perching experiments from [Cory08] in\n      a motion capture arena with a simple rope acting as the perch.  The main\n      videos were shot with high-speed cameras; an entire perching trajectory\n      takes about .8 seconds.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "caption"
+  },
+  {
+    "hash": "41e638b62630f201",
+    "en": "Rollouts with the finite-horizon LQR\n          regulator.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "caption"
+  },
+  {
+    "hash": "8368e21c494d6470",
+    "en": "Rendering of the inverse of the largest eigenvalue of ${\\bf\n        S}(t)$ overlaid on the perching trajectory, demonstrating the regions\n        of poor controllability as the velocity of the vehicle approaches zero\n        [Roberts09].",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "caption"
+  },
+  {
+    "hash": "019cd32c4496f66a",
+    "en": "Finite-time invariant sets for the LQR controller around a\n          perching trajectory (obtained via sums-of-squares\n          optimization).",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Case Study: A glider that can land on a perch\n    like a bird",
+    "type": "caption"
+  },
+  {
+    "hash": "2ab64e04cf08c58a",
+    "en": "The Flat-Plate Glider Model",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "The Flat-Plate Glider Model",
+    "type": "section-title"
+  },
+  {
+    "hash": "212c61da9d67fa62",
+    "en": "The flat-plate glider model.  Note that traditionally\n        aircraft coordinates are chosen so that positive pitch brings the nose\n        up; but this means that positive z is down (to have a right-handed\n        system).  For consistency, I've chosen to stick with the vehicle\n        coordinate system that we use throughout the text -- positive z is up,\n        but positive pitch is down.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "The Flat-Plate Glider Model",
+    "type": "caption"
+  },
+  {
+    "hash": "9c49ee7e721e5c97",
+    "en": "In our experiments, we found the dynamics of our aircraft\n      <a href=\"#ref-Cory08\" class=\"citation\">[Cory08]</a> were captured very well by the so-called \"flat plate\n      model\" <a href=\"#ref-Hoerner85\" class=\"citation\">[Hoerner85, Ch.4, Sec.6]</a>. In flat plate theory\n      lift and drag forces of a wing are summarized by a single force at the\n      center-of-pressure of the wing acting normal to the wing, with magnitude:\n      $$f_n(S, {\\bf n}, \\bv) = \\rho S \\sin\\alpha |\\bv|^2 = -\\rho S ({\\bf n}\n      \\cdot \\bv) |\\bv|,$$ where $\\rho$ is the density of the air, $S$ is the\n      area of the wing, $\\alpha$ is the angle of attack of the surface, ${\\bf\n      n}$ is the normal vector of the lifting surface, and $\\bv$ is the\n      velocity of the center of pressure relative to the air.  This corresponds\n      to having lift and drag coefficients $$c_{\\text{lift}} =\n      2\\sin\\alpha\\cos\\alpha, \\quad c_{\\text{drag}} = 2\\sin^2\\alpha.$$ In our\n      glider model, we summarize all of the aerodynamic forces by contributions\n      of two lifting surfaces, the wing (including some contribution from the\n      horizontal fuselage) denoted by subscript $w$ and the elevator denoted by\n      subscript $e$, with centers at $\\bp_w = [x_w, z_w]^T$ and $\\bp_e = [x_e,\n      z_e]^T$ given by the kinematics: $$\\bp_w = \\bp - l_w\\begin{bmatrix}\n      c_\\theta \\\\ -s_\\theta \\end{bmatrix},\\quad \\bp_e = \\bp - l_h\n      \\begin{bmatrix} c_\\theta \\\\ -s_\\theta \\end{bmatrix} - l_e \\begin{bmatrix}\n      c_{\\theta+\\phi} \\\\ -s_{\\theta+\\phi} \\end{bmatrix},$$ where the origin of\n      our vehicle coordinate system, $\\bp = [x,z]^T$, is chosen to be the\n      center of mass. We assume still air, so $\\bv = \\dot{\\bp}$ for both the\n      wing and the elevator.  We assume that the elevator is massless, and the\n      actuator controls velocity directly (note that this breaks our \"control\n      affine\" structure, but is more realistic for the tiny hobby servos we\n      were dealing with).  This gives us a total of 7 state variables $\\bx =\n      [x, z, \\theta, \\phi, \\dot{x}, \\dot{z}, \\dot\\theta]^T$ and one control\n      input $\\bu = \\dot\\phi.$ The resulting equations of motion are:\n      \\begin{gather*} {\\bf n}_w = \\begin{bmatrix} s_\\theta \\\\ c_\\theta\n      \\end{bmatrix}, \\quad {\\bf n}_e = \\begin{bmatrix} s_{\\theta+\\phi} \\\\\n      c_{\\theta+\\phi} \\end{bmatrix}, \\\\ f_w = f_n(S_w, {\\bf n}_w, \\dot\\bp_w),\n      \\quad f_e = f_n(S_e, {\\bf n}_e, \\dot\\bp_e), \\\\ \\ddot{x} = \\frac{1}{m}\n      \\left(f_w s_\\theta + f_e s_{\\theta+\\phi} \\right), \\\\ \\ddot{z} =\n      \\frac{1}{m} \\left(f_w c_\\theta + f_e c_{\\theta+\\phi} \\right) - g, \\\\\n      \\ddot\\theta = \\frac{1}{I} \\left( l_w f_w + (l_h c_\\phi + l_e) f_e\n      \\right). \\end{gather*}\n      <!-- Note: the inertia term looks suspicious, but is the result of a lot of cancellations in the cross product.  See, for instance, eq. 3.9 in Moore14b -->\n      ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "The Flat-Plate Glider Model",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d8f5c346bdb5f7c5",
+    "en": "Trajectory optimization",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Trajectory optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "506c4b51894fa273",
+    "en": "Trajectory stabilization",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Trajectory stabilization",
+    "type": "section-title"
+  },
+  {
+    "hash": "47ddcc6c16e19ec7",
+    "en": "Trajectory funnels",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Trajectory funnels",
+    "type": "section-title"
+  },
+  {
+    "hash": "08e09fea6d05c22a",
+    "en": "Beyond a single trajectory",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Beyond a single trajectory",
+    "type": "section-title"
+  },
+  {
+    "hash": "8c209eb33a348826",
+    "en": "The linear controller around a nominal trajectory was surprisingly\n    effective, but it's not enough.  We'll return to this example again when we\n    talk about \"feedback motion planning\", in order to discuss how to find a\n    controller that can work for many more initial conditions -- ideally all of\n    the initial conditions of interest for which the aircraft is capable of\n    getting to the goal.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Beyond a single trajectory",
+    "type": "paragraph"
+  },
+  {
+    "hash": "985e7b9ece0c1839",
+    "en": "Pontryagin's Minimum Principle",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Pontryagin's Minimum Principle",
+    "type": "section-title"
+  },
+  {
+    "hash": "4bbae98f7eb77247",
+    "en": "The tools that we've been developing for numerical trajectory\n    optimization are closely tied to theorems from (analytical) optimal control.\n     Let us take one section to appreciate those connections.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Pontryagin's Minimum Principle",
+    "type": "paragraph"
+  },
+  {
+    "hash": "23ec28d61982b5fe",
+    "en": "What precisely does it mean for a trajectory, $\\bx(\\cdot),\\bu(\\cdot)$, to\n    be locally optimal?  It means that if I were to perturb that trajectory in\n    any way (e.g. change $\\bu_3$ by $\\epsilon$), then I would either incur\n    higher cost in my objective function or violate a constraint.  For an\n    unconstrained optimization, a <em>necessary condition</em> for local\n    optimality is that the gradient of the objective at the solution be exactly\n    zero.  Of course the gradient can also vanish at local maxima or saddle\n    points, but it certainly must vanish at local minima. We can generalize this\n    argument to constrained optimization using <em>Lagrange multipliers</em>.\n    ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Pontryagin's Minimum Principle",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0f9420903b91bb7a",
+    "en": "Lagrange multiplier derivation of the adjoint equations",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Lagrange multiplier derivation of the adjoint equations",
+    "type": "section-title"
+  },
+  {
+    "hash": "0019071fa10c6a97",
+    "en": "Let us use Lagrange multipliers to derive the necessary conditions for\n      our constrained trajectory optimization problem in discrete time\n      \\begin{align*} \\min_{\\bx[\\cdot],\\bu[\\cdot]} &amp; \\ell_f(\\bx[N]) +\n      \\sum_{n=0}^{N-1} \\ell(\\bx[n],\\bu[n]),\\\\ \\subjto \\quad &amp; \\bx[n+1] =\n      f_d(\\bx[n],\\bu[n]). \\end{align*} Formulate the Lagrangian,\n      \\[L(\\bx[\\cdot],\\bu[\\cdot],\\lambda[\\cdot]) = \\ell_f(\\bx[N]) +\n      \\sum_{n=0}^{N-1} \\ell(\\bx[n],\\bu[n]) + \\sum_{n=0}^{N-1} \\lambda^T[n]\n      \\left(f_d(\\bx[n],\\bu[n]) - \\bx[n+1]\\right), \\] and set the derivatives to\n      zero to obtain the adjoint equation method described for the shooting\n      algorithm above: \\begin{gather*} \\forall n\\in[0,N-1], \\pd{L}{\\lambda[n]} =\n      f_d(\\bx[n],\\bu[n]) - \\bx[n+1] = 0 \\Rightarrow \\bx[n+1] = f(\\bx[n],\\bu[n])\n      \\\\ \\forall n\\in[0,N-1], \\pd{L}{\\bx[n]} = \\pd{\\ell(\\bx[n],\\bu[n])}{\\bx} +\n      \\lambda^T[n] \\pd{f_d(\\bx[n],\\bu[n])}{\\bx} - \\lambda^T[n-1] = 0 \\\\ \\quad\n      \\Rightarrow \\lambda[n-1] = \\pd{\\ell(\\bx[n],\\bu[n])}{\\bx}^T +\n      \\pd{f_d(\\bx[n],\\bu[n])}{\\bx}^T \\lambda[n]. \\\\ \\pd{L}{\\bx[N]} =\n      \\pd{\\ell_f}{\\bx}^T - \\lambda^T[N-1] = 0 \\Rightarrow \\lambda[N-1] =\n      \\pd{\\ell_f}{\\bx} \\\\ \\forall n\\in[0,N-1], \\pd{L}{\\bu[n]} =\n      \\pd{\\ell(\\bx[n],\\bu[n])}{\\bu} + \\lambda^T[n] \\pd{f_d(\\bx[n],\\bu[n])}{\\bu}\n      = 0. \\end{gather*} Therefore, if we are given an initial condition $\\bx_0$\n      and an input trajectory $\\bu[\\cdot]$, we can verify that it satisfies the\n      necessary conditions for optimality by simulating the system forward in\n      time to solve for $\\bx[\\cdot]$, solving the adjoint equation backwards in\n      time to solve for $\\lambda[\\cdot]$, and verifying that $\\pd{L}{\\bu[n]} =\n      0$ for all $n$. The fact that $\\pd{J}{\\bu} = \\pd{L}{\\bu}$ when\n      $\\pd{L}{\\bx} = 0$ and $\\pd{L}{\\lambda} = 0$ follows from some basic\n      results in the calculus of variations.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Lagrange multiplier derivation of the adjoint equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1c074acfc58997a6",
+    "en": "Necessary conditions for optimality in continuous time",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Necessary conditions for optimality in continuous time",
+    "type": "section-title"
+  },
+  {
+    "hash": "38882bf904104e0a",
+    "en": "You won't be surprised to hear that these necessary conditions have an\n      analogue in continuous time. I'll state it here without derivation.  Given\n      the initial conditions, $\\bx_0$, a continuous dynamics, $\\dot\\bx =\n      f(\\bx,\\bu)$, and the instantaneous cost $\\ell(\\bx,\\bu)$, for a trajectory\n      $\\bx(\\cdot),\\bu(\\cdot)$ defined over $t\\in[t_0,t_f]$  to  be optimal it\n      must satisfy the conditions that \\begin{align*} \\forall\n      t\\in[t_0,t_f],\\quad &amp; \\dot{\\bx} = f(\\bx,\\bu), \\quad &amp;\\bx(0)=\\bx_0\\\\\n      \\forall t\\in[t_0,t_f],\\quad &amp; -\\dot\\lambda = \\pd{\\ell}{\\bx}^T +\n      \\pd{f}{\\bx}^T \\lambda, \\quad &amp;\\lambda(T) = \\pd{\\ell_f}{\\bx}^T \\\\ \\forall\n      t\\in[t_0,t_f],\\quad &amp; \\pd{\\ell}{\\bu} + \\lambda^T\\pd{f}{\\bu} = 0.&amp;\n      \\end{align*}",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Necessary conditions for optimality in continuous time",
+    "type": "paragraph"
+  },
+  {
+    "hash": "963f51d5b286f923",
+    "en": "In fact the statement can be generalized even beyond this to the case\n      where $\\bu$ has constraints. The result is known as Pontryagin's minimum\n      principle -- giving <em>necessary conditions</em> for a trajectory to be\n      optimal.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Necessary conditions for optimality in continuous time",
+    "type": "paragraph"
+  }
+]

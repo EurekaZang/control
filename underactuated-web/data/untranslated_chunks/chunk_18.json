@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "206e88b02da062f2",
+    "en": "Pendulum Swing-Up And Balance",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "",
+    "type": "custom-title"
+  },
+  {
+    "hash": "be7ff18cfe988f89",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/policy_search/policy_search.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">policy_search notebook</a>",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ccf6d7c91ac2b66a",
+    "en": "Infinite-horizon objectives",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Infinite-horizon objectives",
+    "type": "section-title"
+  },
+  {
+    "hash": "72683919e510eca9",
+    "en": "Search strategies for global optimization",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Search strategies for global optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "65998837557f12de",
+    "en": "To combat local minima... Evolutionary strategies, ...",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Search strategies for global optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "94d7c16386fc28ab",
+    "en": "Policy Iteration",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Policy Iteration",
+    "type": "section-title"
+  },
+  {
+    "hash": "b84a32cba8d148d9",
+    "en": "In the chapter on Lyapunov analysis we also explored a handful\n    techniques <a href=\"lyapunov.html#control\">for control design</a>.  <a href=\"lyapunov.html#control_alternations\">One of these</a> even directly\n    parameterized the controller (as a polynomial feedback), and used\n    alternations to switch between policy evaluation and policy optimization.\n    <a href=\"lyapunov.html#adp\">Another</a> generated lower-bounds to the\n    optimal cost-to-go.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Policy Iteration",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0c47ae112d18c257",
+    "en": "Coming soon...",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Policy Iteration",
+    "type": "paragraph"
+  },
+  {
+    "hash": "abbc17f7f71da720",
+    "en": "Sampling-based motion planning",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "7a151b1f18bc6450",
+    "en": "Large-scale Incremental Search",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Large-scale Incremental Search",
+    "type": "section-title"
+  },
+  {
+    "hash": "cea641ac19c1e2ba",
+    "en": "For decades, many AI researchers felt that the route to creating intelligent\n    machines was to collect large ontologies of knowledge, and then perform very\n    efficient search. Some notable examples from this storied history include Samuel's\n    checker players, automated theorem proving, <a href=\"https://en.wikipedia.org/wiki/Cyc\">Cyc</a>, and <a href=\"https://en.wikipedia.org/wiki/Deep_Blue_(chess_computer)\">Deep Blue</a>\n    playing chess.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Large-scale Incremental Search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "58b7632a4abe185a",
+    "en": "Indeed, thanks to decades of research, planning algorithms in AI have\n    also scaled to impressive heights, making efficient use of heuristics and\n    factorizations to solve impressively large planning instances. Since 1998,\n    the International Conference on Automated Planning and Scheduling (ICAPS)\n    has been hosting <a href=\"https://www.icaps-conference.org/competitions/\">regular planning\n    competitions</a> which have helped to solidify <a href=\"https://en.wikipedia.org/wiki/Planning_Domain_Definition_Language\">problem\n    specification formats</a> and to benchmark the state of the art.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Large-scale Incremental Search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "915797b75718cdbb",
+    "en": "These algorithms have focused on primarily on logical/discrete planning (although\n    they do support \"objects\", and so can have a sort of open vocabulary).  In the\n    context of these notes, these approaches are most closely related to the\n    discrete-state, discrete-action, discrete-time planning problems that we discussed\n    to introduce <a href=\"dp.html#graph_search\">dynamic programming as graph search</a>.\n    Dynamic programming is a very efficient algorithm to solve for the cost-to-go from\n    <i>every</i> state, but if we only need to find an (optimal) path from a single\n    start state to the goal, we can potentially do better.  In particular, in order to\n    scale to very large planning instances, one of the essential ideas is the idea of\n    \"incremental\" search, which can avoid ever putting the entire (often exponentially\n    large and sometimes even infinite) graph into memory.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Large-scale Incremental Search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6a9130a04daf7161",
+    "en": "Is it possible to guarantee that we've found an optimal path from a start to a\n    goal without visiting every node? Yes! Indeed, one of the key insights that powers\n    these incremental algorithms is the use of <a href=\"https://en.wikipedia.org/wiki/Admissible_heuristic\">admissible heuristics</a>\n    to guide the search -- an approximate cost-to-go which is guaranteed to never\n    over-estimate the cost-to-go. A great example of this would be searching for\n    directions on a road map -- the Euclidean distance from the start to the goal (\"as\n    the crow flies\") is guaranteed to never over-estimate the true cost to go (which is\n    to stay on the roads). Perhaps most famous search algorithm to leverage these\n    heuristics is\n    <a href=\"https://en.wikipedia.org/wiki/A*_search_algorithm\">A*</a>. In robotics, we\n    often use online planning extensions, such as <a href=\"https://en.wikipedia.org/wiki/D*\">D* and D*-Lite</a>.\n    ",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Large-scale Incremental Search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9272b0474ce86b3f",
+    "en": "In addition to their empirical performance, there are a handful of features that\n    one might like to understand about incremental planning algorithms like A*. A first\n    is the notion of <b>completeness</b>; a planning algorithm is complete if it is\n    guaranteed to find a feasible path from the start to the goal if one exists. A\n    second is the notion of <b>optimality</b> (of the returned solution); an optimal\n    planning algorithm is one that is guaranteed to find the optimal path. The A*\n    algorithm is both complete and optimal.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Large-scale Incremental Search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0842c1155a3dd615",
+    "en": "In addition to approximate cost-to-go functions, there are numerous other\n    heuristics that power state-of-the-art large-scale logical search algorithms.\n    Another important one is factorization. For a robotics example, consider a robot\n    manipulating many possible objects -- it's reasonable to plan the manipulation of\n    one object assuming it's independent of the other objects and then to revise that\n    plan only when the optimal plan ends up putting two objects on intersecting paths.\n    Many of these heuristics are summarized nicely in the Fast Downward\n    paper<a href=\"#ref-Helmert06\" class=\"citation\">[Helmert06]</a>; Fast Downward has been at the forefront of the ICAPS\n    planning competitions for many years.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Large-scale Incremental Search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f481daaa5b7f3506",
+    "en": "Some of the most visible success stories in deep learning today still make use of\n    planning. For example: DeepMind's <a href=\"https://en.wikipedia.org/wiki/AlphaGo\">AlphaGo</a> and <a href=\"https://en.wikipedia.org/wiki/AlphaZero\">AlphaZero</a> combine the planning\n    algorithms developed over the years in discrete games , notably <a href=\"https://en.wikipedia.org/wiki/Monte_Carlo_tree_search\">Monte-Carlo Tree Search\n    (MCTS)</a>, with learned heuristics in the form of policies and value functions.\n    Finding ways to connect Large-Language Models (LLMs) with planning to support\n    longer-term reasoning is an extremely active area of research.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Large-scale Incremental Search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "20737004c2e2b65f",
+    "en": "Probabilistic RoadMaps (PRMs)",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Probabilistic RoadMaps (PRMs)",
+    "type": "section-title"
+  },
+  {
+    "hash": "b880f133eb0ee917",
+    "en": "How can we generalize powerful incremental algorithms like A* to continuous\n    domains for motion planning?",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Probabilistic RoadMaps (PRMs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e5c3cac0f0ef137e",
+    "en": "As typical in this literature, let us start by considering kinematic planning\n    problems; in these problems we only consider the positions (e.g. configurations),\n    $\\bq$, and do not consider velocities or accelerations. In the simplest version of\n    the problem, any path between configurations $\\bq_1$ and $\\bq_2$ that is collision\n    free is considered feasible.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Probabilistic RoadMaps (PRMs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6a5ad2e11679c783",
+    "en": "If we choose a fixed discretization of the configuration space, like the ones\n    that I used when introducing dynamic programming, then we will have sacrificed\n    completeness (and therefore also optimality). For instance, we could have a narrow\n    corridor in configuration space between obstacles -- a path could exist but it could\n    be easily missed by a fixed discretization. So naturally one must consider\n    discretization as an iterative procedure, and start by analyzing the completeness of\n    the planner the limit of infinite iterations. We use the term <i>resolution\n    complete</i> to describe an algorithm that is complete as the resolution becomes\n    arbitrarily fine. One can invoke minor assumptions, like assuming that feasible\n    paths are not infinitely narrow, to argue that an algorithm which increases the\n    resolution until finding a solution (if it exists) will terminate in a finite number\n    of iterations.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Probabilistic RoadMaps (PRMs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9dab2f1c9e4593cc",
+    "en": "More popular is a variant which is even simpler to implement, and surprisingly\n    effective in practice. Rather than a fixed discretization, let us sample points from\n    a uniform random distribution over the configuration space, and reject samples that\n    are in collision. We can add edges in the graph to any neighbors for which the\n    straight-line path to the neighbor is collision-free. This allows us to build a\n    \"probabilistic roadmap\" over the configuration space offline <a href=\"#ref-Amato96\" class=\"citation\">[Amato96]</a>.\n    Online, when presented with a new start and a new goal, we simply connect those\n    points to the roadmap and then plan with A* on the graph. This algorithm is complete\n    in the limit of infinite samples; we use the term <i>probabilistically\n    complete.</i>",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Probabilistic RoadMaps (PRMs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fd4e0848e4a14352",
+    "en": "PRMs are a simple idea but surprisingly effective in practice, at least up to\n    let's say 10 dimensions. The most expensive steps of the algorithm are the nearest\n    neighbor queries and the collision detection queries that are called not only on the\n    sampled vertices, but also for the edges. Candidate edges are typically checked for\n    collisions by sampling densely along the edge and performing many point collision\n    detection queries, but algorithms with stronger guarantees do exist (c.f.\n    <a href=\"#ref-Amice23\" class=\"citation\">[Amice23]</a>). Efficient PRM implementations optimize these queries and\n    parallelize them on the CPU or GPU. At TRI we have optimized implementations which\n    we intend to open-source in Drake, but admittedly <a href=\"https://github.com/RobotLocomotion/drake/issues/14431\">the issue</a> has been\n    open for a long time! ",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Probabilistic RoadMaps (PRMs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "727a9f5cb3b582bc",
+    "en": "How well would a PRM swing up a pendulum?",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Probabilistic RoadMaps (PRMs)",
+    "type": "custom-title"
+  },
+  {
+    "hash": "06c96d8572335aae",
+    "en": "Getting smooth trajectories",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Getting smooth trajectories",
+    "type": "section-title"
+  },
+  {
+    "hash": "874fa2f16acbfcdf",
+    "en": "Even for kinematic motion planning, we might which to impose dynamic\n      constraints which require the path to be continuously differentiable (up to some\n      degree), and perhaps to respect velocity, acceleration, or other limits.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Getting smooth trajectories",
+    "type": "paragraph"
+  },
+  {
+    "hash": "93766741a6aa7e51",
+    "en": "Post-processing PRM outputs.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Getting smooth trajectories",
+    "type": "paragraph"
+  },
+  {
+    "hash": "dd44089754aa66d8",
+    "en": "<a href=\"http://manipulation.mit.edu/trajectories.html#gcs\">Kinematic\n      trajectory optimization w/ GCS</a> (using sampling to generate the regions).",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Getting smooth trajectories",
+    "type": "paragraph"
+  },
+  {
+    "hash": "53527abca7a8a696",
+    "en": "Rapidly-exploring Random Trees (RRTs)",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "section-title"
+  },
+  {
+    "hash": "edd2ddf3b3c196ad",
+    "en": "Thinking about how to extend the PRM to accommodate dynamic constraints leads up\n    to a slightly different, and also wildly popular, algorithm, known as the RRT.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c131cd1cf77d32a5",
+    "en": "Planning with a Random Tree",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "custom-title"
+  },
+  {
+    "hash": "a78c7b57c4ca4e33",
+    "en": "Let us denote the data structure which contains the tree as ${\\cal\n      T}$.  The algorithm is very simple:\n      ",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4e7f8856fa83f155",
+    "en": "<ul>\n        <li>Initialize the tree with the start state: ${\\cal T} \\leftarrow \\bx_0$.</li>\n        <li>On each iteration:\n          <ul>\n            <li>Select a random node, $\\bx_{rand}$, from the tree, ${\\cal T}$</li>\n            <li>Select a random action, $\\bu_{rand}$, from a distribution over feasible actions.</li>\n            <li>Compute the dynamics: $\\bx_{new} = f(\\bx_{rand},\\bu_{rand})$</li>\n            <li>If $\\bx_{new} \\in {\\cal G}$, then terminate. Solution found!</li>\n            <li>Otherwise add the new node to the tree, ${\\cal T} \\leftarrow \\bx_{new}$.</li>\n          </ul>\n        </li>\n      </ul>\n      It can be shown that this algorithm is, in fact, probabilistically\n      complete.  However, without strong heuristics to guide the selection of\n      the nodes scheduled for expansion, it can be extremely inefficient.  For\n      a simple example, consider the system $\\bx[n] = \\bu[n]$ with $\\bx \\in\n      \\Re^2$ and $\\bu_i \\in [-1,1]$. We'll start at the origin and put the goal\n      region as $\\forall i, 15 \\le x_i \\le 20$.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "02e716e2c3b85350",
+    "en": "<!--\n      Try it yourself:\n     \n      <pre><code class=\"matlab\" testfile=\"testRandomTree\">\nT = struct('parent',zeros(1,1000),'node',zeros(2,1000));  % pre-allocate memory for the \"tree\"\nfor i=2:size(T.parent,2)\nT.parent(i) = randi(i-1);\nx_rand = T.node(:,T.parent(i));\nu_rand = 2*rand(2,1)-1;\nx_new = x_rand+u_rand;\nif (15<=x_new(1) && x_new(1)<=20 && 15<=x_new(2) && x_new(2)<=20)\n  disp('Success!'); break;\nend\nT.node(:,i) = x_new;\nend\nclf;\nline([T.node(1,T.parent(2:end));T.node(1,2:end)],[T.node(2,T.parent(2:end));T.node(2,2:end)],'Color','k');\npatch([15,15,20,20],[15,20,20,15],'g')\naxis([-10,25,-10,25]);\n</code></pre>\n-->",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0707f73c69636b9e",
+    "en": "Although this \"straw-man\" algorithm is probabilistically complete, it\n      is certainly not efficient. After expanding 1000 nodes, the tree is\n      basically a mess of node points all right on top of each other:\n      ",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "paragraph"
+  }
+]

@@ -1,0 +1,210 @@
+[
+  {
+    "hash": "05dd49cb711957bb",
+    "en": "The zero-moment point (ZMP) is discussed very frequently in the current\n      literature on legged robots.  It also has an unfortunate tendency to be\n      surrounded by some confusion; a number of people have defined the ZMP is\n      slightly different ways (see e.g. <a href=\"#ref-Goswami99\" class=\"citation\">[Goswami99]</a> for a summary).\n      Therefore, it makes sense to provide a simple derivation here.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "An aside: Zero-moment point derivation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4eddd27288b49e2f",
+    "en": "Zero-moment point (ZMP)",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "An aside: Zero-moment point derivation",
+    "type": "custom-title"
+  },
+  {
+    "hash": "820293058df3ef53",
+    "en": "The total contribution of external forces on our robot can always be summarized as\n      a single <a href=\"https://manipulation.csail.mit.edu/clutter.html#spatial_force\">spatial\n      force</a> applied at any point $P$. We call $P$ a \"zero-moment point\" if at $P$,\n      the rotational component of the total spatial force (e.g. the torque or moment) is\n      zero.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "An aside: Zero-moment point derivation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "42d786f37caf1e9e",
+    "en": "For walking on flat terrain, by convection we denote \"the ZMP\" as the unique\n      zero-moment point on the terrain.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "An aside: Zero-moment point derivation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b365d2e0034c7c28",
+    "en": "Coming soon.  For a description of our approach with Atlas, see\n    <a href=\"#ref-Deits14a+Kuindersma14\" class=\"citation\">[Deits14a+Kuindersma14]</a>.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Heuristic footstep planning",
+    "type": "paragraph"
+  },
+  {
+    "hash": "547eb56b8b9d23a3",
+    "en": "The implementation that we used in the DARPA Robotics Challenge is described in\n      <a href=\"#ref-Tedrake15\" class=\"citation\">[Tedrake15]</a> and is available in Drake as <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1planning_1_1_zmp_planner.html\"><code>ZmpPlanner</code></a>.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Planning trajectories for the center of mass",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f862076e8ff4b892",
+    "en": "The ZMP Planner",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Planning trajectories for the center of mass",
+    "type": "custom-title"
+  },
+  {
+    "hash": "bfd301a66abd7d50",
+    "en": "I've coded up a simple example calling the planner with nominal footstep positions, generating a nominal zmp trajectory as a simple trajectory moving between the foot centers, and then calling <code>ZmpPlanner</code> to generate the center of mass trajectory.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Planning trajectories for the center of mass",
+    "type": "paragraph"
+  },
+  {
+    "hash": "698c9a3eb2903a0f",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/zmp_planner.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">zmp_planner notebook</a>",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Planning trajectories for the center of mass",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d366a226085c1e54",
+    "en": "Please take it for a spin! In particular, I recommend changing the footstep timing to see the impact on the center of mass trajectory.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Planning trajectories for the center of mass",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ebdc8ab9f63230e0",
+    "en": "Note that the <code>ZmpPlanner</code> also produces a feedback policy (on\n        the center of mass position and velocity) in addition to the nominal plan.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Planning trajectories for the center of mass",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2e1bde432e94d1c1",
+    "en": "One can define the spatial momentum of the entire robot, $R,$ about this point.\n      It is now configuration dependent, but takes a particularly simple form: $${}^W\n      L^{R/R_{cm}}(\\bq, \\dot\\bq) = {\\bf A}(\\bq)\\dot\\bq,$$ it can be computed in Drake for\n      a <code>MultibodyPlant</code> using the\n      <code>CalcSpatialMomentumInWorldAboutPoint()</code> method. The matrix ${\\bf\n      A}(\\bq)$ is known as the centroidal momentum matrix<a href=\"#ref-Orin13\" class=\"citation\">[Orin13]</a>. The rate of\n      change of this whole-body spatial momentum is still given by the sum of the forces\n      (once the spatial tranforms are properly applied):\n      \\begin{equation}{}^W\\dot{L}^{R/R_{cm}}(\\bq, \\dot\\bq, \\ddot\\bq) = {\\bf\n      A}(\\bq)\\ddot{\\bq} + \\dot{\\bf A}(\\bq, \\dot\\bq)\\dot\\bq = \\sum_i\n      F^{B_{cm}}_i.\\label{eq:centroidal} \\end{equation}",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Generalization to multibody",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1501600f3f9e5c01",
+    "en": "Coming soon.  See, for instance,\n    <a href=\"#ref-Kuindersma13+Kuindersma14\" class=\"citation\">[Kuindersma13+Kuindersma14]</a>.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Whole-Body Control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "199fdbccc69186dc",
+    "en": "Coming soon.  See, for instance,\n    <a href=\"#ref-Deits14a+Kuindersma14\" class=\"citation\">[Deits14a+Kuindersma14]</a>.  For nice geometric insights on push\n    recovery, see <a href=\"#ref-Koolen12\" class=\"citation\">[Koolen12]</a>.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Footstep planning and push recovery",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a73f022108d7e2a6",
+    "en": "Coming soon.  See, for instance, \n    <a href=\"#ref-Dai14+Kuindersma14\" class=\"citation\">[Dai14+Kuindersma14]</a>.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Beyond ZMP planning",
+    "type": "paragraph"
+  },
+  {
+    "hash": "58cde83e31ad047a",
+    "en": "LittleDog gait optimization",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Beyond ZMP planning",
+    "type": "custom-title"
+  },
+  {
+    "hash": "ce3355616f582a22",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/littledog.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">littledog notebook</a>",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Beyond ZMP planning",
+    "type": "paragraph"
+  },
+  {
+    "hash": "828bbcc2d0957a46",
+    "en": "Footstep Planning via Mixed-Integer Optimization",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "66a90dd849b97e61",
+    "en": "In this exercise we implement a simplified version of the footstep\n      planning method proposed in <a href=\"#ref-Deits14a\" class=\"citation\">[Deits14a]</a>.  You will find all the\n      details <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/humanoids.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>.\n      Your goal is to code most of the components of the mixed-integer program\n      at the core of the footstep planner:",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8cfdb3d8efe5e8ed",
+    "en": "<ol type=\"a\">\n\n        <li>The constraint that limits the maximum step length.</li>\n\n        <li>The constraint for which a foot cannot be in two stepping stones at\n        the same time.</li>\n\n        <li>The constraint that assigns each foot to a stepping stone, for each\n        step of the robot.</li>\n\n        <li>The objective function that minimizes the sum of the squares of the\n        step lengths.</li>\n\n      </ol>",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0442b7226027c947",
+    "en": "Understanding the zero-moment point",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "92bc7dda8f36bf08",
+    "en": "Model of a simplified legged robot on flat ground.",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Exercises",
+    "type": "caption"
+  },
+  {
+    "hash": "71b55757e4a5a56f",
+    "en": "Consider an abstracted legged robot.\n      The foot (enclosed by points HTP) and the leg of length $l$ are assumed to be massless.\n      The point mass $m$ at the end of the leg represents the robot's body.\n      The foot and the leg are connected via a pin joint at P.\n      For parts (a,b,c,d), assume that there is no actuator at the pin joint P.\n    <ol type=\"a\">\n      <li> \n        Please draw separate free body diagrams for the bob, the leg, and the foot. \n        For the foot, assume that the ground reaction forces are only applied at the heel and at the toe.\n      </li>\n\n      <li> \n          Is the system stable at $\\theta = \\pi/2 + 10^{-3}$?\n      </li>\n\n      <li>\n        For the foot, compute the zero-moment point (ZMP) on the ground as a function of $\\theta$ and the constants $m, h, g, l, L_{1}, L_{2}$ (as needed).\n      </li>\n\n      <li>\n        <ol type=\"i\">\n          <li>\n            For what value of $\\theta$ does the ZMP reach the toe $T$?\n          </li>\n          <li>\n            For what value of $\\theta$ does the heel $H$ of the robot begin to lift?\n          </li>\n        </ol>\n      </li>\n\n      \n      <li>\n        For the rest of this problem, assume that there is an actuator at the ankle with a controller that perfectly cancels out the gravitational torque due to the bob around $P$, so that $\\ddot{\\theta} = 0$. \n        Suppose that the robot is about to fall down.\n        What can you say about the ground reaction forces at the heel and at the toe?\n      </li>\n\n      <li>\n        What range of values of $\\theta$ can you achieve without falling down? \n        Express your answer in terms of the constants $m, h, l, L_{1}, L_{2}$ (as needed).\n      </li>\n\n      <li>\n        Suppose you are designing a (massless) foot that maximizes the range of postures that the robot can assume without falling down. \n        Suppose we can apply a torque at the ankle without torque limits.<ol type=\"i\">\n          <li>\n            Would you want a taller or a flatter foot (bigger or smaller $h$)?\n          </li>\n          <li>\n            Would you want a longer or a shorter foot (bigger or smaller $L_1 + L_2$)?\n          </li>\n          <li>\n            Where would you put the ankle with respect to the heel and toe?\n          </li>  \n        </ol>\n      </li>\n\n      <li>\n        Suppose you are designing a (massless) foot for a robot that will only walk forward.\n        You thus wish to make it easier for the robot's heel to lift off the ground.\n        Suppose we can apply a torque at the ankle without torque limits.\n          <ol type=\"i\">\n          <li>\n            Would a taller or a flatter foot (bigger or smaller $h$) make it easier to walk forward?\n          </li>\n          <li>\n            Would a longer and a shorter $L_{1}$ make it it easier to walk forward?\n          </li>\n          <li>\n            Would a longer and a shorter $L_{2}$ make it it easier to walk forward?\n          </li>  \n        </ol>\n      </li>\n    </ol>",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1e0adbc803e8b875",
+    "en": "Footstep Planning via Graph of\n    Convex Sets (GCS)",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "6fbae86944ac0041",
+    "en": "In this exercise we implement a simplified version of the footstep\n      planning problem formulated as a shortest path problem (SPP) in GCS\n      (proposed in <a href=\"#ref-Marcucci21\" class=\"citation\">[Marcucci21]</a>). Compared to the MIQP formulation\n      seen in <a href=\"humanoids.html#MIQP_footstep_planning\">this\n      exercise</a>, the convex relaxation problem using GCS reduces to a linear\n      program (LP) -- it is much more computationally efficient and\n      consequently scales better. You will find all the\n      details in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/humanoids.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>.\n      Your goal is to code most of the components that transcribe the planning\n      task as a shortest path problem in GCS at the core of the footstep\n      planner:",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e44ae90a833a3569",
+    "en": "<ol type=\"a\">\n\n        <li>Construct vertices of the GCS based on the stepping stones.</li>\n\n        <li>Construct valid edges of the GCS between vertices.</li>\n\n        <li>Add constraints associated with each edge that reflect the\n        kinematic constraints of the robot.</li>\n\n        <li>Add edge costs that reflect the optimization objective: minimizes\n        the total number of steps.</li>\n\n      </ol>",
+    "chapterId": "humanoids",
+    "chapterTitle": "Highly-articulated Legged\nRobots",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  }
+]

@@ -1,0 +1,298 @@
+[
+  {
+    "hash": "f06e0496e5e78b94",
+    "en": " I hope that your first reaction is to be incredibly impressed with the\n      quality and versatility of ASIMO's movements.  Now take a second look.\n      Although the motions are very smooth, there is something a little\n      unnatural about ASIMO's gait.  It feels a little like an astronaut\n      encumbered by a heavy space suit.  In fact this is a reasonable analogy...\n      ASIMO is walking a bit like somebody that is unfamiliar with his/her\n      dynamics.  Its control system is using high-gain feedback, and therefore\n      considerable joint torque, to cancel out the natural dynamics of the\n      machine and strictly follow a desired trajectory. This control approach\n      comes with a stiff penalty.  ASIMO uses roughly 20 times the energy\n      (scaled) that a human uses to walk on the flat (measured by cost of\n      transport)<a href=\"#ref-Collins05\" class=\"citation\">[Collins05]</a>.  Also, control stabilization in this\n      approach only works in a relatively small portion of the state space (when\n      the stance foot is flat on the ground), so ASIMO can't move nearly as\n      quickly as a human, and cannot walk on unmodelled or uneven terrain. ",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Honda's ASIMO vs. passive dynamic walkers",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c9695de79c6d7c4a",
+    "en": "A 3D passive dynamic walker by Steve Collins, Martijn Wisse, and Andy Ruina[Collins01].",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Honda's ASIMO vs. passive dynamic walkers",
+    "type": "caption"
+  },
+  {
+    "hash": "b2e528c4b0aa6e88",
+    "en": " For contrast, let's now consider a very different type of walking\n      robot, called a passive dynamic walker (PDW).  This \"robot\" has no motors,\n      no controllers, no computer, but is still capable of walking stably down a\n      small ramp, powered only by gravity [watch videos above now].  Most people\n      will agree that the passive gait of this machine is more natural than\n      ASIMO's; it is certainly more efficient.  Passive walking machines have a\n      long history - there are patents for passively walking toys dating back to\n      the mid 1800's.  We will discuss, in detail, what people know about the\n      dynamics of these machines and what has been accomplished experimentally.\n      This most impressive passive dynamic walker to date was built by Steve\n      Collins in Andy Ruina's lab at Cornell<a href=\"#ref-Collins01\" class=\"citation\">[Collins01]</a>. ",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Honda's ASIMO vs. passive dynamic walkers",
+    "type": "paragraph"
+  },
+  {
+    "hash": "909ec380cbb77dd4",
+    "en": " As a consequence, birds are extremely efficient flying machines; some\n      are capable of migrating thousands of kilometers with incredibly small\n      fuel supplies.  The wandering albatross can fly for hours, or even days,\n      without flapping its wings - these birds exploit the shear layer formed by\n      the wind over the ocean surface in a technique called dynamic soaring.\n      Remarkably, the metabolic cost of flying for these birds is\n      indistinguishable from the baseline metabolic cost<a href=\"#ref-Arnould96\" class=\"citation\">[Arnould96]</a>,\n      suggesting that they can travel incredible distances (upwind or downwind)\n      powered almost completely by gradients in the wind.  Other birds achieve\n      efficiency through similarly rich interactions with the air - including\n      formation flying, thermal soaring, and ridge soaring.  Small birds and\n      large insects, such as butterflies and locusts, use \"gust soaring\" to\n      migrate hundreds or even thousands of kilometers carried primarily by the\n      wind. ",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Birds vs. modern aircraft",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e16e10fc889ba893",
+    "en": " Birds are also incredibly maneuverable.  The roll rate of a highly\n      acrobatic aircraft (e.g, the A-4 Skyhawk) is approximately 720\n      deg/sec<a href=\"#ref-Shyy08\" class=\"citation\">[Shyy08]</a>; a barn swallow has a roll rate in excess of\n      5000   deg/sec<a href=\"#ref-Shyy08\" class=\"citation\">[Shyy08]</a>. Bats can be flying at full-speed in\n      one direction, and completely reverse direction while maintaining forward\n      speed, all in just over 2 wing-beats and in a distance less than half the\n      wingspan<a href=\"#ref-Tian06\" class=\"citation\">[Tian06]</a>.  Although quantitative flow visualization\n      data from maneuvering flight is scarce, a dominant theory is that the\n      ability of these animals to produce sudden, large forces for\n      maneuverability can be attributed to unsteady aerodynamics, e.g., the\n      animal creates a large suction vortex to rapidly change\n      direction<a href=\"#ref-Triantafyllou95\" class=\"citation\">[Triantafyllou95]</a>.  These astonishing capabilities\n      are called upon routinely in maneuvers like flared perching,\n      prey-catching, and high speed flying through forests and caves.  Even at\n      high speeds and high turn rates, these animals are capable of incredible\n      agility - bats sometimes capture prey on their wings, Peregrine falcons\n      can pull 25 G's out of a 240 mph dive to catch a sparrow in\n      mid-flight<a href=\"#ref-Tucker98\" class=\"citation\">[Tucker98]</a>, and even the small birds outside our\n      building can be seen diving through a chain-link fence to grab a bite of\n      food. In the last years, we are starting to see our unmanned aerial\n      vehicles capitalize on their potential. Quadrotors, though not efficient,\n      have been leading the way in terms of acrobatics, and a learning-based control\n      system recently reached champion-level in drone racing\n      <a href=\"#ref-Kaufmann23\" class=\"citation\">[Kaufmann23]</a>.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Birds vs. modern aircraft",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2ffa8f2e3e356624",
+    "en": " Although many impressive statistics about avian flight have been\n      recorded, our understanding is partially limited by experimental\n      accessibility - it is quite difficult to carefully measure birds (and the\n      surrounding airflow) during their most impressive maneuvers without\n      disturbing them.  The dynamics of a swimming fish are closely related, and\n      can be more convenient to study. Dolphins have been known to swim\n      gracefully through the waves alongside ships moving at 20\n      knots<a href=\"#ref-Triantafyllou95\" class=\"citation\">[Triantafyllou95]</a>.  Smaller fish, such as the bluegill\n      sunfish, are known to possess an escape response in which they propel\n      themselves to full speed from rest in less than a body length; flow\n      visualizations indeed confirm that this is accomplished by creating a\n      large suction vortex along the side of the body<a href=\"#ref-Tytell08\" class=\"citation\">[Tytell08]</a> -\n      similar to how bats change direction in less than a body length. There are\n      even observations of a dead fish swimming upstream by pulling energy out\n      of the wake of a cylinder; this passive propulsion is presumably part of\n      the technique used by rainbow trout to swim upstream at mating\n      season<a href=\"#ref-Beal06\" class=\"citation\">[Beal06]</a>. ",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Birds vs. modern aircraft",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7c35976eb4e4d32f",
+    "en": "In the last few years, the massive progress in computer vision has\n      completely opened up this space. I've began to focus my own research to\n      problems in the manipulation domain.  In manipulation, the interaction\n      between dynamics and perception is incredibly rich.  As a result, I've\n      started an <a href=\"http://manipulation.csail.mit.edu\">entirely separate\n      set of notes (and a second course) on manipulation</a>. That field, in\n      particular, feels like it is on the precipice: it seems clear that very\n      soon we will have some form of \"foundation model\"\n      <a href=\"#ref-Bommasani21\" class=\"citation\">[Bommasani21]</a> for manipulation; these likely won't solve the\n      entire problem but will bring an entirely new \"common sense\" capability\n      to the problem of open-world manipulation.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Manipulation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0354a66b46d3309a",
+    "en": "Underactuated Control Differential Equations",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Definitions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "998c2f23a2b92f01",
+    "en": "A\n    second-order control differential equation<aside class=\"sidenote\">This definition can also\n    be extended to discrete-time systems and/or differential\n    inclusions.</aside> described by the equations \\begin{equation} \\ddot\\bq\n    = {\\bf f}(\\bq, \\dot\\bq, \\bu, t) \\label{eq:underactuated_def}\\end{equation}\n    is <i>fully actuated</i> in state $\\bx = (\\bq, \\dot\\bq)$ and time $t$ if the\n    resulting map ${\\bf f}$ is surjective: for every $\\ddot\\bq$ there exists a\n    $\\bu$ which produces the desired response.  Otherwise it is\n    <i>underactuated</i> (at state $\\bx$ at time $t$).",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Definitions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "20c8a52096dd0406",
+    "en": "Robot Manipulators",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Definitions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "b476b2165bb46fa1",
+    "en": "Simple double pendulum.  Click here for an\n      animation.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Definitions",
+    "type": "caption"
+  },
+  {
+    "hash": "2a3a8eef10e12ee7",
+    "en": " Consider the simple robot manipulator illustrated above.  As\n      described in the <a href=\"multibody.html\">Appendix</a>, the equations of\n      motion for this system are quite simple to derive, and take the form of\n      the standard \"manipulator equations\": $${\\bf M}(\\bq)\\ddot\\bq +\n      \\bC(\\bq,\\dot\\bq)\\dot\\bq = \\btau_g(\\bq) + {\\bf B}\\bu.$$ It is well known\n      that the inertia matrix, ${\\bf M}(\\bq)$ is (always) uniformly symmetric\n      and positive definite, and is therefore invertible. Putting the system\n      into the form of equation \\ref{eq:f1_plus_f2} yields:\n      \\begin{align*}\\ddot{\\bq} =&amp; {\\bf M}^{-1}(\\bq)\\left[ \\btau_g(\\bq) + \\bB\\bu\n      - \\bC(\\bq,\\dot\\bq)\\dot\\bq \\right].\\end{align*} Because ${\\bf\n      M}^{-1}(\\bq)$ is always full rank, we find that a system described by the\n      manipulator equations is fully actuated if and only if $\\bB$ is full row\n      rank. For this particular example, $\\bq = [\\theta_1,\\theta_2]^T$ and $\\bu\n      = [\\tau_1,\\tau_2]^T$ (motor torques at the joints), and ${\\bf B} = {\\bf I}_{2\n      \\times 2}$.  The system is fully actuated.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Definitions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e466f80566a69d2c",
+    "en": "<div><b>Python Example</b>\n\n        <p> I personally learn best when I can experiment and get some physical\n        intuition.  Most chapters in these notes have an associated Jupyter notebook that can run on Deepnote; this chapter's notebook makes it easy for you to see this system in action.</p>\n\n       <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">intro notebook</a>\n   \n        <p>Try it out!  You'll see how to simulate the double pendulum, and even\n        how to inspect the dynamics symbolically.</p>\n        \n        <p>Note: You can also run the code on your own machines (see the <a href=\"drake.html\">Appendix</a> for details).</p>\n        \n      </div>",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Definitions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e446bcba6d11b1f5",
+    "en": "When ${\\bf f}_2$ is full row rank, it has a right inverse<sidenote>If ${\\bf\n    f}_2$ is not square, for instance you have multiple actuators per joint,\n    then this inverse may not be unique.</sidenote>. Consider the potentially\n    nonlinear feedback control: $$\\bu = {\\bf \\pi}(\\bq,\\dot\\bq,t) = {\\bf\n    f}_2^{-1}(\\bq,\\dot\\bq,t) \\left[ \\bu' - {\\bf f}_1(\\bq,\\dot\\bq,t) \\right],$$\n    where $\\bu'$ is the new control input (an input to your controller).\n    Applying this feedback controller to equation \\ref{eq:f1_plus_f2} results in\n    the linear, decoupled, second-order system: $$\\ddot{\\bq} = \\bu'.$$ In other\n    words, if ${\\bf f}_1$ and ${\\bf f}_2$ are known and ${\\bf f}_2$ is\n    invertible, then we say that the system is \"feedback equivalent\" to\n    $\\ddot{\\bq} = \\bu'$.  There are a number of strong results which generalize\n    this idea to the case where ${\\bf f}_1$ and ${\\bf f}_2$ are estimated,\n    rather than known (e.g, <a href=\"#ref-Slotine90\" class=\"citation\">[Slotine90]</a>).",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Feedback Equivalence",
+    "type": "paragraph"
+  },
+  {
+    "hash": "eb17606b01661cd1",
+    "en": "Feedback Cancellation on the Double\n    Pendulum",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Feedback Equivalence",
+    "type": "custom-title"
+  },
+  {
+    "hash": "7b700453796d1bd4",
+    "en": " Let's say that we would like our simple double pendulum to act like a\n    simple single pendulum (with damping), whose dynamics are given by:\n    \\begin{align*} \\ddot \\theta_1 &amp;= -\\frac{g}{l}\\sin\\theta_1 -b\\dot\\theta_1 \\\\\n    \\ddot\\theta_2 &amp;= 0. \\end{align*} This is easily achieved using\n    <sidenote>Note that our chosen dynamics do not actually stabilize $\\theta_2$\n    - this detail was left out for clarity, but would be necessary for any real\n    implementation.</sidenote> $$\\bu = \\bB^{-1}\\left[ \\bC\\dot{\\bq} - \\btau_g +\n    {\\bf M}\\begin{bmatrix} -\\frac{g}{l}s_1 - b\\dot{q}_1 \\\\ 0 \\end{bmatrix}\n    \\right].$$ ",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Feedback Equivalence",
+    "type": "paragraph"
+  },
+  {
+    "hash": "daab5f6bebf5b42a",
+    "en": " Since we are embedding a nonlinear dynamics (not a linear one), we refer\n    to this as \"feedback cancellation\", or \"dynamic inversion\".  This idea\n    reveals why I say control is easy -- for the special case of a\n    fully-actuated deterministic system with known dynamics.  For example, it\n    would have been just as easy for me to invert gravity. Observe that the\n    control derivations here would not have been any more difficult if the robot\n    had 100 joints.\n    ",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Feedback Equivalence",
+    "type": "paragraph"
+  },
+  {
+    "hash": "faeefa41e2baf026",
+    "en": "You can run these examples in the notebook:",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Feedback Equivalence",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8db5501da10d924d",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">intro notebook</a>",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Feedback Equivalence",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b82c71bbc7d7ca1d",
+    "en": "As always, I highly recommend that you take a few minutes to read through\n    the source code.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Feedback Equivalence",
+    "type": "paragraph"
+  },
+  {
+    "hash": "678b6e58f18984a2",
+    "en": "A dynamical\n    system described by $\\dot{\\bx} = {\\bf f}(\\bx,\\bu,t)$ may be subject to one\n    or more constraints described by $\\bphi(\\bx,\\bu,t)\\ge0$.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Input and State Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5487df6d4ebf6036",
+    "en": "Input limits",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Input and State Constraints",
+    "type": "custom-title"
+  },
+  {
+    "hash": "cffb8235fe195390",
+    "en": "Consider the constrained\n    second-order linear system \\[ \\ddot{x} = u, \\quad |u| \\le 1. \\] By our\n    definition, this system is underactuated.  For example, there is no $u$\n    which can produce the acceleration $\\ddot{x} = 2$.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Input and State Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2822f36aa1b94230",
+    "en": " You might have heard of the term \"nonholonomic system\" (see e.g.\n      <a href=\"#ref-Bloch03\" class=\"citation\">[Bloch03]</a>), and be thinking about how nonholonomy relates to\n      underactuation.  Briefly, a nonholonomic constraint is a first-order constraint of\n      the form $\\phi(\\bq, {\\bf \\dot{q}}, t) = 0$, which cannot be integrated into a\n      constraint of the form $\\phi(\\bq, t) = 0$ (a holonomic constraint). A nonholonomic\n      constraint does not restrain the possible configurations of the system, but rather\n      the manner in which those configurations can be reached. While a holonomic\n      constraint reduces the number of degrees of freedom of a system by one, a\n      nonholonomic constraint does not.  An automobile or traditional wheeled robot\n      provides a canonical example:",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Nonholonomic constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "502c962949b8db03",
+    "en": "Wheeled robot",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Nonholonomic constraints",
+    "type": "custom-title"
+  },
+  {
+    "hash": "1ac540a3a515b005",
+    "en": "Consider a simple model of\n      a wheeled robot whose configuration is described by its Cartesian position\n      $x,y$ and its orientation, $\\theta$, so $\\bq = \\begin{bmatrix} x, y,\n      \\theta \\end{bmatrix}^T$.  The system is subject to a differential\n      constraint that prevents side-slip, \\begin{gather*} \\dot{x} = v \\cos\\theta\n      \\\\ \\dot{y} = v \\sin\\theta \\\\ v = \\sqrt{\\dot{x}^2 + \\dot{y}^2}\n      \\end{gather*} or equivalently, \\[\\dot{y} \\cos \\theta - \\dot x \\sin \\theta\n      = 0.\\] This constraint cannot be integrated into a constraint on\n      configuration—the car can get to any configuration $(x,y,\\theta)$,\n      it just can't move directly sideways—so this is a nonholonomic\n      constraint.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Nonholonomic constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "898e007941e36679",
+    "en": "Atlas Backflip",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "26516078cdfdaed6",
+    "en": "Atlas doing a backflip and Atlas standing.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "caption"
+  },
+  {
+    "hash": "01258d8c84a300e6",
+    "en": "At the beginning of this chapter you have seen the Atlas humanoid doing a backflip.  Now consider the robot in the two states captured in the figure above.  Assuming that Atlas' actuators can produce unbounded torques $\\bu$, establish whether or not each of the following statements is true.  Briefly justify your answer.\n\n      <ol type=\"a\">\n\n        <li> The state of the humanoid can be represented by the angles and the angular velocities of all its joints.</li>\n\n        <li> While doing the backflip (state in the left figure), the humanoid is fully actuated.</li>\n\n        <li> While standing (state in the right figure), the humanoid is fully actuated.</li>\n\n      </ol>",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b67daf3c5fab4136",
+    "en": "Trajectory Tracking in State Space",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "9dd531c79eef1aa3",
+    "en": "Take a robot whose dynamics is governed by equation \\ref{eq:f1_plus_f2}, and assume it to be fully actuated in all states $\\bx = [\\bq^T, \\dot\\bq^T]^T$ at all times $t$.\n\n      <ol type=\"a\">\n\n        <li> For any twice-differentiable desired trajectory $\\bq_{\\text{des}}(t)$, is it always possible to find a control signal $\\bu(t)$ such that $\\bq(t) = \\bq_{\\text{des}}(t)$ for all $t \\geq 0$, provided that $\\bq(0) = \\bq_{\\text{des}}(0)$ and $\\dot \\bq(0) = \\dot \\bq_{\\text{des}}(0)$?</li>\n\n        <li>Now consider the simplest fully-actuated robot: the double integrator. The dynamics of this system reads $m \\ddot q = u$, and you can think of it as a cart of mass $m$ moving on a straight rail, controlled by a force $u$.  The figure below depicts its <a href=\"pend.html#pend_zero_torque\">phase portrait</a> when $u=0$.  Is it possible to find a control signal $u(t)$ that drives the double integrator from the initial state $\\bx(0) = [2, 0.5]^T$ to the origin along a straight line (blue trajectory)? Does the answer change if we set $\\bx(0)$ to be $[2, -0.5]^T$ (red trajectory)?\n\n        <figure>\n          <img width=\"60%\" src=\"figures/exercises/trajectory_tracking.svg\">\n          <figcaption>Phase portrait of the double integrator.</figcaption>\n        </figure>\n\n        </li><li> The dynamics \\ref{eq:f1_plus_f2} are $n=\\dim[\\bq]$ <i>second-order</i> differential equations.  However, it is always possible (and we'll frequently do it) to describe these equations in terms of $2n$ <i>first-order</i> differential equations $\\dot \\bx = f(\\bx,t)$.  To this end, we simply define $$f(\\bx,t) = \\begin{bmatrix} \\dot\\bq \\\\ {\\bf f}_1(\\bq,\\dot\\bq,t) + {\\bf f}_2(\\bq,\\dot\\bq,t)\\bu \\end{bmatrix}.$$  For any twice-differentiable trajectory $\\bx_{\\text{des}}(t)$, is it always possible to find a control $\\bu(t)$ such that $\\bx(t) = \\bx_{\\text{des}}(t)$ for all $t \\geq 0$, provided that $\\bx(0) = \\bx_{\\text{des}}(0)$?</li>\n\n      </ol>",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c6918bafbeeb89dd",
+    "en": "Task-Space Control of the Double Pendulum",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "f7fb4d5b3d2c12b5",
+    "en": "In <a href=\"#robot_manipulators\">the example above</a>, we have seen that the double pendulum with one motor per joint is a fully-actuated system.  Here we consider a variation of it: instead of controlling the robot with the actuators at the shoulder and the elbow, we directly apply a force on the mass $m_2$ (tip of the second link).  Let $\\bu = [u_1, u_2]^T$ be this force, with $u_1$ horizontal component (positive to the right) and $u_2$ vertical component (positive upwards).  This modification leaves the equations of motion derived in the <a href=\"multibody.html#manipulator_equation_double_pendulum\">appendix example</a> almost unchanged; the only difference is that the matrix $\\bB$ is now a function of $\\bq$.  Namely, using the notation from the appendix, $$\\bB (\\bq) = \\begin{bmatrix} l_1 c_1 + l_2 c_{1+2} &amp; l_1 s_1 + l_2 s_{1+2} \\\\ l_2  c_{1+2} &amp; l_2 s_{1+2} \\end{bmatrix}.$$  Is the double pendulum with the new control input still fully-actuated in all states?  If not, identify the states in which it is underactuated.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e2a832df01d20a98",
+    "en": "Underactuation of the Planar Quadrotor",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "dcdb4d62f5835ea9",
+    "en": "Later in the course we will study the dynamics of a quadrotor quite in depth, for the moment just look at the structure of the resulting equations of motion from the <a href=\"acrobot.html#planar_quadrotor\">planar quadrotor section</a>.  The quadrotor is constrained to move in the vertical plane, with the gravity pointing downwards.  The configuration vector $\\bq = [x, y, \\theta]^T$ collects the position of the center of mass and the pitch angle.  The control input is the thrust $\\bu = [u_1, u_2]^T$ produced by the two rotors.  The input $\\bu$ can assume both signs and has no bounds.\n\n      <ol type=\"a\">\n\n        <li> Identify the set of states $\\bx = [\\bq^T, \\dot \\bq^T]^T$ in which the system is underactuated.</li>\n\n        <li> For <i>all</i> the states in which the system is underactuated, identify an acceleration $\\ddot \\bq (\\bq, \\dot \\bq)$ that cannot be instantaneously achieved.  Provide a rigorous proof of your claim by using the equations of motion: plug the candidate accelerations in the dynamics, and try to come up with contradictions such as $mg=0$.</li>\n\n\n      </ol>",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "09732b82a230af98",
+    "en": "Drake Systems",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "cfa0ca7430741433",
+    "en": "The course software, Drake, provides a powerful modeling language for dynamical systems. The exercise in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a> will help you write your first Drake System.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  }
+]

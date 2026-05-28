@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "1068ab3a60e5ffdc",
+    "en": "The rules of composition",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "The rules of composition",
+    "type": "section-title"
+  },
+  {
+    "hash": "4f65fd6121340021",
+    "en": "Imagine I have two controllers, $\\pi_1(\\bx)$ and $\\pi_2(\\bx)$, each equipped with\n    a corresponding function $V_1(\\bx)$ and $V_2(\\bx)$ which has been certified\n    to satisfy the Lyapunov conditions over their respective sublevel sets, $V_1(\\bx)\n    \\le \\rho_1$, $V_2(\\bx) \\le \\rho_2.$",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "The rules of composition",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1f102748a6cce377",
+    "en": "Let's remember a slightly subtle point. If $\\dot{V} \\prec 0$, then I'm guaranteed\n    to move down the Lyapunov function, but if $\\dot{V} \\preceq 0$, then my Lyapunov\n    function only guarantees invariance. For robust stability (again unknown\n    disturbances or modeling errors), it might be unlikely that we can achieve true\n    asymptotic stability. However the cartoon illustration with the funnels above may\n    still be very reasonable. It requires that we have $0 \\le \\bar{\\rho}_{i} \\le \\rho_i$\n    such that $$\\bar\\rho_{i} \\le V_i(\\bx) \\le \\rho_i \\rightarrow \\dot{V}_i(\\bx) \\prec\n    0.$$ In words, we would like to have some (asymptotic) convergence from the\n    initiation set $V_i(\\bx) \\le \\rho_i$ to a smaller invariant set $V_i(\\bx) \\le\n    \\bar\\rho_i.$ Then we can guarantee that a higher-level planner/controller can\n    transition from executing skill $i$ to executing skill $j$ if $V_i(\\bx) \\le\n    \\bar\\rho_i \\rightarrow V_j(\\bx) \\le \\rho_j$. For polynomial Lyapunov functions, one\n    can certify these containment conditions using sum-of-squares optimization with the\n    S-procedure; for quadratic Lyapunov functions this reduces nicely to ellipsoidal\n    containment.\n    ",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "The rules of composition",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c0de66cc20aabb34",
+    "en": "The other form of Lyapunov functions which we have studied are the <a href=\"lyapunov.html#finite-time\">time-varying Lyapunov functions</a> associated e.g.\n    with stabilizing a trajectory. In this case, if the Lyapunov conditions,\n    $\\dot{V}(t, \\bx) \\le \\dot\\rho_i(t)$, are satisfied for all $\\{t, \\bx | V_i(t, \\bx) =\n    \\rho_i(t), t_0 \\le t \\le t_f \\},$ and the underlying dynamics are time-invariant,\n    then it is sufficient to satisfy the containment conditions $V_i(t_i,\\bx) \\le\n    \\rho_i(t_i) \\rightarrow V_j(t_j, \\bx) \\le \\rho_j(t_j)$ for any valid $t_i, t_j.$",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "The rules of composition",
+    "type": "paragraph"
+  },
+  {
+    "hash": "75121e9a61d087fe",
+    "en": "Pendulum: transitioning from swing-up to balance",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "The rules of composition",
+    "type": "custom-title"
+  },
+  {
+    "hash": "2b018436a8a38407",
+    "en": "Parameterized controllers and Lyapunov functions",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized controllers and Lyapunov functions",
+    "type": "section-title"
+  },
+  {
+    "hash": "53238f89ddd50a1c",
+    "en": "We can similarly extend our notion of a continuous feedback skills to include\n      parameterized skills/funnels, for instance when the skills are \"goal-conditioned\".",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized controllers and Lyapunov functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "15236d1383228b93",
+    "en": "Koditschek's juggling robots",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized controllers and Lyapunov functions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "3953bb0c6d6896e4",
+    "en": "Polynomial parameterizations and SOS. But there are a few special cases that can\n    work out particularly nicely...",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized controllers and Lyapunov functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6cc1dcae066d720b",
+    "en": "Equivariance (cyclic coordinates) <a href=\"#ref-Majumdar16a\" class=\"citation\">[Majumdar16a]</a>.",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized controllers and Lyapunov functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2c8e6ed04076da7c",
+    "en": "State-dependent Riccati equations (SDRE) <a href=\"#ref-Majumdar12\" class=\"citation\">[Majumdar12]</a>.",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized controllers and Lyapunov functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7ead0d28e75d8b97",
+    "en": "Parameterizing via a nominal trajectory.",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Parameterized controllers and Lyapunov functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6181be2c930791bc",
+    "en": "Probabilistic feedback coverage",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Probabilistic feedback coverage",
+    "type": "section-title"
+  },
+  {
+    "hash": "da9157eb33401f64",
+    "en": "There is a nice way to combine the ideas from sampling-based motion planning with\n  this idea of (guaranteed) sequential composition with funnels\n  <a href=\"#ref-Tedrake10\" class=\"citation\">[Tedrake10]</a>.",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Probabilistic feedback coverage",
+    "type": "paragraph"
+  },
+  {
+    "hash": "444c48a0220e36a9",
+    "en": "Online planning",
+    "chapterId": "feedback_motion_planning",
+    "chapterTitle": "Feedback Motion\n  Planning",
+    "sectionTitle": "Online planning",
+    "type": "section-title"
+  },
+  {
+    "hash": "928d0bdb224fb691",
+    "en": "Output Feedback (aka Pixels-to-Torques)",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "ea2b8a878841df59",
+    "en": "Background",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Background",
+    "type": "section-title"
+  },
+  {
+    "hash": "571d80fed9c19ce3",
+    "en": "The classical perspective",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "The classical perspective",
+    "type": "section-title"
+  },
+  {
+    "hash": "03070374a64c37e1",
+    "en": "To some extent, this idea of calling out \"output feedback\" as an\n      advanced topic is a relatively new problem.  Before state-space and\n      optimization-based approaches to control ushered in \"modern control\", we\n      had \"classical control\".  Classical control focused predominantly (though\n      not exclusively) on linear time-invariant (LTI) systems, and made very\n      heavy use of frequency-domain analysis (e.g. via the Fourier\n      Transform/Laplace Transform).  There are many excellent books on the\n      subject; <a href=\"#ref-Hespanha09+Astrom10\" class=\"citation\">[Hespanha09+Astrom10]</a> are nice examples of modern\n      treatments that start with state-space representations but also treat the\n      frequency-domain perspective. \"Pole placement\" and \"loop shaping\" are some\n      of the tools of this trade.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "The classical perspective",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cae51a62d8e49b2d",
+    "en": "What's important for us to acknowledge here is that in classical\n      control, basically everything was built around the idea of output\n      feedback.  The fundamental concept is the transfer function of a system,\n      which is a input-to-output map (in frequency domain) that can completely\n      characterize an LTI system.  Core concepts like pole placement and loop\n      shaping were fundamentally addressing the challenge of output feedback\n      that we are discussing here.  Sometimes I feel that, despite all of the\n      things we've gained with modern, optimization-based control, I worry that\n      we've lost something in terms of considering rich characterizations of\n      closed-loop performance (rise time, dwell time, overshoot, ...) and\n      perhaps even in practical robustness of our systems to unmodeled\n      errors.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "The classical perspective",
+    "type": "paragraph"
+  },
+  {
+    "hash": "23fbdfdc30d3a4e8",
+    "en": "From pixels to torques",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "From pixels to torques",
+    "type": "section-title"
+  },
+  {
+    "hash": "bad38c899347bcd8",
+    "en": "Just like some of our oldest approaches to control were fundamentally solving\n      an output feedback problem, some of our newest approaches to control are doing it,\n      too. Deep learning has revolutionized computer vision, and \"deep imitation\n      learning\" and \"deep reinforcement learning\" have been a recent source of many\n      impressive demonstrations of control systems that can operate directly from pixels\n      (e.g. consuming the output of a deep perception system), without explicitly\n      representing nor estimating the full state of the system.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "From pixels to torques",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9adc3c2889c7afb8",
+    "en": "Imitation learning works incredibly well these days, even for very complicated\n      tasks (e.g. <a href=\"#ref-Chi24+Zhao23\" class=\"citation\">[Chi24+Zhao23]</a>). One could argue that imitation learning is\n      not solving the full control problem -- once somebody has solved a control\n      problem, the imitation learning system is able to use supervised learning to map\n      the pixels to torques in a high-capacity neural network model. We'll cover these\n      techniques in some detail in a future chapter. In order to generalize well to\n      states not present in the training data, or to new tasks in a\n      (language-conditioned) multitask framework, the imitation learner must be\n      acquiring some implicit state representation of the world. Perhaps we can leverage\n      these learned state representations to synthesize additional controllers for new\n      tasks.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "From pixels to torques",
+    "type": "paragraph"
+  },
+  {
+    "hash": "217feb250e1f7d5b",
+    "en": "Reinforcement learning (RL) definitely is solving difficult control problems,\n      though it currently still requires quite a bit of guidance (via cost function /\n      environment tuning) and requires an exhorbitant amount of computation.\n      Interestingly, it's quite common in reinforcement learning to solve a full-state\n      feedback problem first, and then to use \"teacher student\" (once again a form of\n      imitation learning) to distill the full-state feedback controller into an output\n      feedback control (e.g. <a href=\"#ref-Miki22+Chen23\" class=\"citation\">[Miki22+Chen23]</a>). Normally this is motivated by\n      training efficiency -- this way one does not need to include the renderer in the\n      simulation early in learning -- but it's not completely clear to me how much this\n      is helping the optimizer as well. There is no doubt that we would like to have\n      stronger RL algorithms that succeed more often and/or require less up-front\n      simulation engineering and compute.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "From pixels to torques",
+    "type": "paragraph"
+  },
+  {
+    "hash": "be849f2d3b099124",
+    "en": "The synthesis of ideas between machine learning (both theoretical and applied)\n      and control theory is one of the most exciting and productive frontiers for\n      research today.  I am highly optimistic that we will be able to uncover the\n      underlying principles and help transition this budding field into a technology. My\n      goal for this chapter is to summarize some of the key lessons from control that\n      can, I hope, help with that discussion.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "From pixels to torques",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6b7303cb3bd09e2d",
+    "en": "Static Output Feedback",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Static Output Feedback",
+    "type": "section-title"
+  },
+  {
+    "hash": "eb98c68da8c306e9",
+    "en": "One of the extremely important almost unstated lessons from dynamic\n    programming with additive costs and the Bellman equation is that the\n    optimal policy can <i>always</i> be represented as a function $\\bu^*\n    = \\pi^*(\\bx).$ So far in these notes, we've assumed that the controller has\n    direct access to the true state, $\\bx$. In this chapter, we are finally\n    removing that assumption. Now the controller only has direct access to the\n    potentially noisy observations $\\by$.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Static Output Feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5fca6f81ab78f654",
+    "en": "So the natural first question to ask might be, what happens if we write\n    our policies now as a function, $\\bu = \\pi(\\by)?$  This is known as\n    \"static\" output feedback, in contrast to \"dynamic\" output feedback where\n    the controller is not a static function, but is itself another input-output\n    dynamical system. Unfortunately, in the general case it is <i>not</i> the\n    case that optimal policies can be perfectly represented with static output\n    feedback.  But one can still try to solve an optimal control problem where\n    we restrict our search to static policies; our goal will be to find the\n    best controller in this class to minimize the cost.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Static Output Feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ad5a4d98ba4637ef",
+    "en": "A hardness result",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "A hardness result",
+    "type": "section-title"
+  },
+  {
+    "hash": "a7363b40f9604d64",
+    "en": "Let's consider the problem of designing a static output feedback for linear\n      systems (surely this should be the easy case!): $\\dot\\bx = \\bA\\bx + \\bB\\bu, \\by =\n      \\bC\\bx.$ Unfortunately, <a href=\"#ref-Blondel97\" class=\"citation\">[Blondel97]</a> showed that the question of whether\n      a stabilizing static output feedback $\\bu = -\\bK \\by$ even exists for a given\n      system of the form $$\\dot\\bx = \\bA\\bx + \\bB\\bu,\\quad \\by = \\bC \\bx,$$ is NP-hard.\n      The set of stabilizing ${\\bf K}$ matrices may be not only nonconvex, but actually\n      disconnected.  We can see that with a simple example (given to me once during a\n      conversation with Alex Megretski). \n      ",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "A hardness result",
+    "type": "paragraph"
+  },
+  {
+    "hash": "991c6d9c2bd5e428",
+    "en": "Parameterizations of Static Output Feedback",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "A hardness result",
+    "type": "custom-title"
+  },
+  {
+    "hash": "ea0fdaa387a638ca",
+    "en": "Consider the single-input, single-output LTI system $$\\dot{\\bx} = {\\bf\n      A}\\bx + {\\bf B} u, \\quad y = {\\bf C}\\bx,$$ with $${\\bf A} = \\begin{bmatrix}\n      0 &amp; 0 &amp; 2 \\\\ 1 &amp; 0 &amp; 0 \\\\ 0 &amp; 1 &amp; 0\\end{bmatrix}, \\quad {\\bf B} =\n      \\begin{bmatrix} 1 \\\\ 0 \\\\ 0 \\end{bmatrix}, \\quad {\\bf C} = \\begin{bmatrix}\n      1 &amp; 1 &amp; 3 \\end{bmatrix}.$$  Here the linear static-output-feedback policy\n      can be written as $u = -ky$, with a single scalar parameter $k$. ",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "A hardness result",
+    "type": "paragraph"
+  },
+  {
+    "hash": "69b5cee9d2c18554",
+    "en": "Here is a plot of the maximum eigenvalue (real-part) of the closed-loop\n      system, as a function of $k.$  The system is only stable when this maximum\n      value is less than zero.  You'll find the set of stabilizing $k$'s is a\n      disconnected set.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "A hardness result",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c523982c43c8eb2f",
+    "en": "Just because this problem is NP-hard doesn't mean we can't find good\n      controllers in practice. Some of the recent results from reinforcement\n      learning have reminded us of this. We should not expect an efficient\n      globally optimal algorithm that works for every problem instance; but we\n      should absolutely keep working on the problem. Perhaps the class of\n      problems that our robots will actually encounter in the real world is a\n      easier than this general case (the standard examples of bad cases in\n      linear systems, e.g. with interleaved poles and zeros, do feel a bit\n      contrived and unlikely to occur in practice).",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "A hardness result",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d17fa583d89df4b4",
+    "en": "Perhaps a history of observations?",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Perhaps a history of observations?",
+    "type": "section-title"
+  }
+]

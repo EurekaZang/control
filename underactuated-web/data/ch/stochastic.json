@@ -1,0 +1,540 @@
+{
+  "id": "stochastic",
+  "title": {
+    "en": "Model Systems\nwith Stochasticity",
+    "zh": "具有随机性的模型系统"
+  },
+  "sections": [
+    {
+      "id": "the_master_equation",
+      "title": {
+        "en": "The Master Equation",
+        "zh": "主方程（The Master Equation）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Let's start by looking at some simple examples.",
+          "zh": "具有随机性（Stochasticity）的模型系统 — 主方程（Master Equation）\n\n让我们从一些简单的例子开始。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "A Bistable System + Noise",
+            "zh": "双稳态系统（Bistable System） + 噪声"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's consider (a time-reversed version of) one of my favorite\n      one-dimensional systems: \\[ \\dot{x} = x - x^3. \\] <todo>add plot</todo>\n      This deterministic system has stable fixed points at $x^* = \\{-1,1\\}$ and\n      an unstable fixed point at $x^* = 0$. ",
+              "zh": "让我们考虑我最喜欢的一维系统之一（的时间反演版本）：\\[ \\dot{x} = x - x^3. \\] <todo>add plot</todo>\n      这个确定性系统（deterministic system）在 $x^* = \\{-1,1\\}$ 处具有稳定不动点（stable fixed point），在 $x^* = 0$ 处具有不稳定不动点（unstable fixed point）。"
+            },
+            {
+              "type": "paragraph",
+              "en": " A reasonable discrete-time\n      approximation of these dynamics, now with additive noise, is \\[ x[n+1] =\n      x[n] + h (x[n] - x[n]^3 + w[n]). \\] When $w[n]=0$, this system has the\n      same fixed points and stability properties as the continuous time system.\n      But let's examine the system when $w[n]$ is instead the result of a\n      <i>zero-mean Gaussian white noise process</i>, defined by: \\begin{gather*}\n      \\forall n, E\\left[ w[n] \\right] = 0,\\\\ E\\left[ w[i]w[j] \\right] =\n      \\begin{cases} \\sigma^2, &amp; \\text{ if } i=j,\\\\ 0, &amp; \\text{ otherwise.}\n      \\end{cases} \\end{gather*} Here $\\sigma$ is the standard deviation of the\n      Gaussian. ",
+              "zh": "在加入了加性噪声（additive noise）之后，这些动力学（dynamics）的一个合理的离散时间近似（discrete-time approximation）为 \\[ x[n+1] =\n      x[n] + h (x[n] - x[n]^3 + w[n]). \\] 当 $w[n]=0$ 时，该系统具有与连续时间系统（continuous time system）相同的不动点（fixed point）和稳定性性质。但让我们来看看当 $w[n]$ 而是由一个<i>零均值高斯白噪声过程（zero-mean Gaussian white noise process）</i>产生时的系统，该过程定义为： \\begin{gather*}\n      \\forall n, E\\left[ w[n] \\right] = 0,\\\\ E\\left[ w[i]w[j] \\right] =\n      \\begin{cases} \\sigma^2, &amp; \\text{ if } i=j,\\\\ 0, &amp; \\text{ otherwise.}\n      \\end{cases} \\end{gather*} 这里 $\\sigma$ 是高斯分布的标准差（standard deviation）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "When you simulate this system for small values of\n      $\\sigma$, you will see trajectories move roughly towards one of the two\n      fixed points (for the deterministic system), but every step is modified by\n      the noise.  In fact, even if the trajectory were to arrive exactly at what\n      was once a fixed point, it is almost surely going to move again on the\n      very next step.  In fact, if we plot many runs of the simulation from\n      different initial conditions all on the same plot, we will see something\n      like the figure below.",
+              "zh": "当你在较小的 $\\sigma$ 值下模拟该系统时，你会看到轨迹大致向两个不动点之一移动（对于确定性系统而言），但每一步都会受到噪声的干扰。事实上，即使轨迹完全到达了曾经的不动点，它在下一步也几乎肯定会再次移动。事实上，如果我们在同一张图上绘制从不同初始条件出发的多次模拟运行，我们将看到类似于下图的结果。"
+            },
+            {
+              "type": "image",
+              "src": "figures/cubic_bistable_particles_time.svg",
+              "width": "80%",
+              "caption": {
+                "en": "Simulation of the bistable system with noise ($h=0.1, \\sigma = 0.3$)\n      from many initial conditions.",
+                "zh": "从许多初始条件出发的带噪声双稳态系统模拟（$h=0.1, \\sigma = 0.3$）。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "During any individual simulation, the state jumps around randomly for\n      all time, and could even transition from the vicinity of one fixed point\n      to the other fixed point.  Another way to visualize this output is to\n      animate a histogram of the particles over time.",
+              "zh": "在任何单次模拟过程中，状态都会在所有时间内随机跳跃，甚至可以从一个不动点的邻域过渡到另一个不动点。可视化此输出的另一种方法是将随时间变化的粒子直方图制作成动画。"
+            },
+            {
+              "type": "paragraph",
+              "en": "You can run this demo for yourself:",
+              "zh": "你可以自己运行这个演示："
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/stochastic/stochastic.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">stochastic notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/stochastic/stochastic.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">随机（stochastic）笔记本</a>"
+            }
+          ],
+          "id": "a_bistable_system_noise"
+        },
+        {
+          "type": "paragraph",
+          "en": "Let's take a moment to appreciate the implications of what we've just\n    observed. Every time that we've analyzed a system to date, we've asked\n    questions like \"given x[0], what is the long-term behavior of the system,\n    $\\lim_{n\\rightarrow\\infty} x[n]$?\", but now $x[n]$ is a <i>random\n    variable</i>. The trajectories of this system do not converge, and the\n    system does not exhibit any form of stability that we've introduced so far.\n    ",
+          "zh": "让我们花点时间来理解我们刚才观察到的情况的含义。到目前为止，我们每次分析一个系统时，都会问这样的问题：\"给定 x[0]，系统的长期行为是什么，$\\lim_{n\\rightarrow\\infty} x[n]$？\"，但现在 $x[n]$ 是一个<i>随机变量（random variable）</i>。该系统的轨迹并不收敛，而且系统也没有表现出我们迄今介绍过的任何形式的稳定性。"
+        },
+        {
+          "type": "paragraph",
+          "en": "All is not lost.  If you watch the animation closely, you might notice\n    the <i>distribution</i> of this random variable is actually very well\n    behaved.  This is the key idea for this chapter.",
+          "zh": "带有随机性的模型系统 - 主方程\n\n并非全无希望。如果你仔细观察动画，可能会注意到这个随机变量的<i>分布</i>实际上表现得非常好。这正是本章的核心思想。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Let us use $p_x(x; n)$ to denote the <a href=\"https://en.wikipedia.org/wiki/Probability_density_function\">\n    probability density function</a> over the random variable $x$ at time $n$.\n    Note that this density function must satisfy \\[ \\int_{-\\infty}^\\infty p_x(x ;n)\n    dx = 1.\\] It is actually possible to write the <i>dynamics of the\n    probability density</i> with the simple relation \\[ p_x(x; n+1) =\n    \\int_{-\\infty}^\\infty p(x|x') p_x(x'; n) dx', \\] where $p(x|x')$ encodes the\n    stochastic dynamics as a conditional distribution of the next state (here\n    $x$) as a function of the current state (here $x'$).  Dynamical systems that\n    can be encoded in this way are known as <i>continuous-state Markov\n    Processes</i>, and the governing equation above is often referred to as the\n    \"<a href=\"https://en.wikipedia.org/wiki/Master_equation\">master\n    equation</a>\" for the stochastic process.  In fact this update is even\n    linear(!) ; a fact that can enable closed-form solutions to some impressive\n    long-term statistics, like mean time to failure or first passage\n    times<a href=\"#ref-Byl08f\" class=\"citation\">[Byl08f]</a>. Unfortunately, it is often difficult to perform\n    the integral in closed form, so we must often resort to discretization or\n    numerical analysis. ",
+          "zh": "让我们用 $p_x(x; n)$ 来表示在时间 $n$ 时随机变量 $x$ 的 <a href=\"https://en.wikipedia.org/wiki/Probability_density_function\">\n    概率密度函数</a>。注意，该密度函数必须满足 \\[ \\int_{-\\infty}^\\infty p_x(x ;n)\n    dx = 1.\\] 实际上，可以用简单的关系式来编写<i>概率密度的动力学</i>：\\[ p_x(x; n+1) =\n    \\int_{-\\infty}^\\infty p(x|x') p_x(x'; n) dx', \\] 其中 $p(x|x')$ 将随机（stochastic）动力学编码为下一个状态（这里为 $x$）作为当前状态（这里为 $x'$）函数的条件分布。可以采用这种方式进行编码的动力学系统被称为<i>连续状态马尔可夫过程（continuous-state Markov Processes）</i>，上面的控制方程通常被称为该随机过程的“<a href=\"https://en.wikipedia.org/wiki/Master_equation\">主方程（master equation）</a>”。事实上，这种更新甚至还是线性的（!）；这一事实使得我们可以为一些令人瞩目的长期统计量（如平均故障时间或首次到达时间）提供闭式解<a href=\"#ref-Byl08f\" class=\"citation\">[Byl08f]</a>。不幸的是，通常很难以闭式形式进行积分，因此我们往往必须求助于离散化或数值分析。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "The Logistic Map",
+            "zh": "Logistic 映射"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In fact, one does not actually need stochastic dynamics in order for\n      the dynamics of the distribution to be the meaningful object of study;\n      random initial conditions can be enough.  One of the best examples comes\n      from perhaps the simplest and most famous example of a chaotic system: the\n      logistic map.  This example is described beautifully in\n      <a href=\"#ref-Lasota13\" class=\"citation\">[Lasota13]</a>.",
+              "zh": "事实上，我们实际上并不需要随机（stochastic）动力学来使分布的动力学成为有意义的研究对象；随机的初始条件就足够了。其中一个最好的例子来自于也许是最简单、最著名的混沌系统例子：Logistic 映射（logistic map）。在 <a href=\"#ref-Lasota13\" class=\"citation\">[Lasota13]</a> 中对该例子进行了优美的描述。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Consider the following difference equation: $$x[n+1] = 4\n      x[n](1-x[n]),$$ which we will study over the (invariant) interval $x \\in\n      [0, 1]$. ",
+              "zh": "考虑以下差分方程：$$x[n+1] = 4\n      x[n](1-x[n]),$$ 我们将在（不变）区间 $x \\in\n      [0, 1]$ 上对其进行研究。"
+            },
+            {
+              "type": "image",
+              "src": "figures/logistic_map.svg",
+              "width": "80%",
+              "caption": {
+                "en": "The discrete-time dynamics of the \"logistic map\" (plotted\n      alongside the line $x[n+1] = x[n]$).",
+                "zh": "“Logistic 映射（logistic map）”的离散时间动力学（与直线 $x[n+1] = x[n]$ 一起绘制）。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "It takes only a moment of tracing your finger along the plot using the\n      \"<a href=\"simple_legs.html#staircase\">staircase method</a>\" to see what\n      makes this system so interesting -- rollouts from a single initial\n      condition end up bouncing all over the interval $(0,1)$, and neighboring\n      initial conditions will end up taking arbitrarily different trajectories\n      (this is the hallmark of a \"chaotic\" system).",
+              "zh": "只需沿着图表用“<a href=\"simple_legs.html#staircase\">阶梯法（staircase method）</a>”描摹片刻，就能看出是什么让这个系统如此有趣——从单个初始条件出发的轨迹（rollout）最终会在整个区间 $(0,1)$ 上四处跳跃，而相邻的初始条件最终会产生截然不同的轨迹（这是“混沌”系统的标志）。"
+            },
+            {
+              "type": "image",
+              "src": "figures/logistic_map_rollouts.svg",
+              "width": "80%",
+              "caption": {
+                "en": "Two simulations of the logistic map from different initial\n        conditions.  Remember, there is no stochasticity here -- the dynamics\n        are entirely deterministic!",
+                "zh": "从不同初始条件出发的 Logistic 映射（logistic map）的两次模拟。请记住，这里没有随机性（stochasticity）——动力学完全是确定性的！"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "Here's what's completely fascinating -- even though the dynamics of any one\n      initial condition for this system are extremely complex, if we study the dynamics\n      of a distribution of states through the system, they are surprisingly simple and\n      well-behaved.  This system is one of the rare cases when we can write the master\n      equation in closed form<a href=\"#ref-Lasota13\" class=\"citation\">[Lasota13]</a>: $$p_x(x; n+1) =\n      \\frac{1}{4\\sqrt{1-x}} \\left[ p_x\\left(\\frac{1}{2}-\\frac{1}{2}\\sqrt{1-x}; n\\right)\n      + p_x\\left(\\frac{1}{2} + \\frac{1}{2}\\sqrt{1-x}; n\\right) \\right].$$  Moreover,\n      this master equation has a steady-state solution: $$p_x(x; \\infty) =\n      \\frac{1}{\\pi\\sqrt{x(1-x)}}, \\qquad x \\in [0, 1].$$ ",
+              "zh": "这里完全引人入胜的是——尽管该系统任何一个初始条件的动力学都极其复杂，但如果我们研究系统状态分布 of 状态的动力学，它们却出奇地简单且性质优良。该系统是我们可以写出闭式主方程（master equation）的少数特例之一<a href=\"#ref-Lasota13\" class=\"citation\">[Lasota13]</a>：$$p_x(x; n+1) =\n      \\frac{1}{4\\sqrt{1-x}} \\left[ p_x\\left(\\frac{1}{2}-\\frac{1}{2}\\sqrt{1-x}; n\\right)\n      + p_x\\left(\\frac{1}{2} + \\frac{1}{2}\\sqrt{1-x}; n\\right) \\right].$$ 此外，该主方程具有稳态解：$$p_x(x; \\infty) =\n      \\frac{1}{\\pi\\sqrt{x(1-x)}}, \\qquad x \\in [0, 1].$$"
+            },
+            {
+              "type": "image",
+              "src": "figures/logistic_map_master.svg",
+              "width": "116%",
+              "caption": {
+                "en": "Plotting the (closed-form) evolution of the master equation\n        for the logistic map, initialized with $p_0(x) = 1$ for $x\\in[0,1]$,\n        reveals surprising simplicity, and rapid convergence to a stationary\n        distribution (dashed orange line).",
+                "zh": "绘制以 $p_0(x) = 1$（对于 $x\\in[0,1]$）为初始条件的 Logistic 映射（logistic map）主方程（master equation）的（闭式）演化过程，展现了令人惊讶的简洁性，并且快速收敛到平稳分布（stationary distribution）（橙色虚线）。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "For this system (and many chaotic systems), the dynamics of a single initial condition are complicated, but the dynamics a <i>distribution</i> of initial conditions are beautiful and simple!",
+              "zh": "对于这个系统（以及许多混沌系统），单个初始条件的动力学是复杂的，但初始条件<i>分布</i>的动力学却美丽而简单！"
+            },
+            {
+              "type": "paragraph",
+              "en": "Note: when the dynamical system under study has deterministic dynamics\n      (but a distribution of initial conditions), the linear map given by the\n      master equation is known as the <i>Perron-Frobenius operator</i>, and it\n      gives rise to the Liouville equation that we will study later in the\n      text.",
+              "zh": "注意：当所研究的动力学系统具有确定性动力学（但具有初始条件的分布）时，由主方程（master equation）给出的线性映射被称为 <i>Perron-Frobenius 算子（Perron-Frobenius operator）</i>，它引入了我们将在本书后面研究的 Liouville 方程（Liouville equation）。"
+            }
+          ],
+          "id": "logistic"
+        },
+        {
+          "type": "paragraph",
+          "en": "The slightly more general form of the master equation, which works for\n    multivariate distributions with state-domain ${\\cal X}$, and systems with\n    control inputs $\\bu$, is \\[ p_x(\\bx; n+1) = \\int_{\\cal X} p(\\bx|\\bx',\\bu)\n    p_x(\\bx'; n) d\\bx'. \\] This is a (continuous-state) Markov Decision\n    Process.",
+          "zh": "主方程（master equation）稍加推广的形式适用于状态域为 ${\\cal X}$ 的多元分布，以及具有控制输入 $\\bu$ 的系统，即 \\[ p_x(\\bx; n+1) = \\int_{\\cal X} p(\\bx|\\bx',\\bu) p_x(\\bx'; n) d\\bx'. \\] 这是一个（连续状态）马尔可夫决策过程（Markov Decision Process）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Continuous-time formulations are also possible -- these lead to the\n    so-called <a href=\"https://en.wikipedia.org/wiki/Fokker%E2%80%93Planck_equation\">\n    Fokker-Planck equation</a>.",
+          "zh": "连续时间公式也是可能的——这导致了所谓的<a href=\"https://en.wikipedia.org/wiki/Fokker%E2%80%93Planck_equation\">福克-普朗克方程（Fokker-Planck equation）</a>。"
+        }
+      ]
+    },
+    {
+      "id": "stationary_distributions",
+      "title": {
+        "en": "Stationary Distributions",
+        "zh": "平稳分布"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "In the example above, the histogram is our numerical approximation of the\n    probability density. Each of those example systems had the remarkable property that,\n    although the individual trajectories of the system <i>do not</i> converge, the\n    probability distribution actually <i>does</i> converge to what's known as a\n    <i>stationary distribution</i> -- a fixed point of the master equation.  Instead of\n    thinking about the dynamics of the trajectories, we need to start thinking about the\n    dynamics of the distribution.",
+          "zh": "在随机性模型系统中——平稳分布\n\n在上面的例子中，直方图是我们对概率密度的数值近似。这些示例系统都具有一个显著的性质：尽管系统的单条轨迹<i>并不</i>收敛，但概率分布实际上<i>确实</i>收敛到所谓的<i>平稳分布（stationary distribution）</i>——主方程（master equation）的一个不动点。我们需要从思考轨迹的动态，转向思考分布本身的动态。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The most important example of this analysis is for systems with linear\n    dynamics and additive Gaussian noise; for this case we have closed-form\n    solutions (in arbitrary dimensions). But to keep things simple, let's make\n    sure we understand the scalar case first.",
+          "zh": "具有随机性的模型系统 - 稳态分布\n\n这一分析最重要的例子是具有线性动力学和加性高斯噪声的系统；对于这种情况，我们有封闭形式的解（在任意维度下）。但为了简单起见，让我们先确保理解标量情形。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "A One-dimensional Linear Gaussian\n    System",
+            "zh": "一维线性高斯系统"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's consider the one-dimensional linear system with additive noise:\n      \\[ x[n+1] = a x[n] + w[n]. \\] When $w[n]=0$, the system is stable (to the\n      origin) for $-1 &lt; a &lt; 1$.  Let's make sure that we can understand the\n      dynamics of the master equation for the case when $w[n]$ is Gaussian white\n      noise with standard deviation $\\sigma$. ",
+              "zh": "让我们考虑具有加性噪声的一维线性系统：\\[ x[n+1] = a x[n] + w[n]. \\] 当 $w[n]=0$ 且 $-1 &lt; a &lt; 1$ 时，系统是（向原点）稳定的。让我们确保在 $w[n]$ 是标准差为 $\\sigma$ 的高斯白噪声（Gaussian white noise）的情况下，我们能够理解主方程（master equation）的动力学。"
+            },
+            {
+              "type": "paragraph",
+              "en": "First, recall that the probability density function of a Gaussian with\n      mean $\\mu$ is given by \\[ p_w(w) = \\frac{1}{\\sqrt{2 \\pi \\sigma_w^2}}\n      e^{-\\frac{(w-\\mu)^2}{2\\sigma_w^2}}. \\] When conditioned on $x[n]$, the\n      distribution given by the dynamics subjected to mean-zero Gaussian white\n      noise is simply another Gaussian, with the mean given by $ax[n]$: \\[\n      p(x[n+1]|x[n]) = \\frac{1}{\\sqrt{2 \\pi \\sigma_w^2}}\n      e^{-\\frac{(x[n+1]-ax[n])^2}{2\\sigma_w^2}}, \\] yielding the master equation\n      \\[ p_{x}(x;n+1) = \\frac{1}{\\sqrt{2 \\pi \\sigma_w^2}} \\int_{-\\infty}^\\infty\n      e^{-\\frac{(x-ax')^2}{2\\sigma_w^2}} p_{x}(x';n) dx'. \\] ",
+              "zh": "首先，回想一下均值为 $\\mu$ 的高斯分布（Gaussian）的概率密度函数由下式给出 \\[ p_w(w) = \\frac{1}{\\sqrt{2 \\pi \\sigma_w^2}} e^{-\\frac{(w-\\mu)^2}{2\\sigma_w^2}}. \\] 当以 $x[n]$ 为条件时，受到零均值高斯白噪声（Gaussian white noise）作用的动力学系统所给出的分布仅仅是另一个高斯分布，其均值由 $ax[n]$ 给出：\\[ p(x[n+1]|x[n]) = \\frac{1}{\\sqrt{2 \\pi \\sigma_w^2}} e^{-\\frac{(x[n+1]-ax[n])^2}{2\\sigma_w^2}}, \\] 从而产生主方程（master equation） \\[ p_{x}(x;n+1) = \\frac{1}{\\sqrt{2 \\pi \\sigma_w^2}} \\int_{-\\infty}^\\infty e^{-\\frac{(x-ax')^2}{2\\sigma_w^2}} p_{x}(x';n) dx'. \\]"
+            },
+            {
+              "type": "paragraph",
+              "en": "Now here's the magic.  Let's push a distribution, $p_{x}(x;n)$, which is\n      zero-mean, with standard deviation $\\sigma_n$, through the master\n      equation: \\begin{align*} p_{x}(x;n+1) =&amp; \\frac{1}{\\sqrt{2 \\pi\n      \\sigma_w^2}}\\frac{1}{\\sqrt{2 \\pi \\sigma_n^2}} \\int_{-\\infty}^\\infty\n      e^{-\\frac{(x-ax')^2}{2\\sigma_w^2}} e^{-\\frac{(x')^2}{2\\sigma_n^2}} dx',\\\\\n      =&amp; \\frac{1}{\\sqrt{2 \\pi (\\sigma_w^2+a^2 \\sigma_n^2)}}\n      e^{-\\frac{x^2}{2(\\sigma_w^2 + a^2 \\sigma_n^2)}}. \\end{align*} The result\n      is another mean-zero Gaussian with $\\sigma_{n+1}^2 = \\sigma_w^2 + a^2\n      \\sigma_n^2$.  This result generalizes to the multi-variate case, too, and\n      might be familiar to you e.g. from the process update of the <a href=\"https://en.wikipedia.org/wiki/Kalman_filter\">Kalman filter</a>.\n      ",
+              "zh": "现在见证奇迹的时刻到了。让我们将一个均值为零、标准差为 $\\sigma_n$ 的分布 $p_{x}(x;n)$ 代入主方程（master equation）：\\begin{align*} p_{x}(x;n+1) =&amp; \\frac{1}{\\sqrt{2 \\pi\n      \\sigma_w^2}}\\frac{1}{\\sqrt{2 \\pi \\sigma_n^2}} \\int_{-\\infty}^\\infty\n      e^{-\\frac{(x-ax')^2}{2\\sigma_w^2}} e^{-\\frac{(x')^2}{2\\sigma_n^2}} dx',\\\\\n      =&amp; \\frac{1}{\\sqrt{2 \\pi (\\sigma_w^2+a^2 \\sigma_n^2)}}\n      e^{-\\frac{x^2}{2(\\sigma_w^2 + a^2 \\sigma_n^2)}}. \\end{align*} 结果是另一个均值为零的高斯分布（Gaussian），其标准差满足 $\\sigma_{n+1}^2 = \\sigma_w^2 + a^2 \\sigma_n^2$。这一结果也适用于多变量情况，并且你可能对此很熟悉，例如，从 <a href=\"https://en.wikipedia.org/wiki/Kalman_filter\">卡尔曼滤波器（Kalman filter）</a> 的过程更新中。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Taking it a step further, we can see that a stationary distribution for this\n      system is given by a mean-zero Gaussian with \\[ \\sigma_*^2 =\n      \\frac{\\sigma_w^2}{1-a^2}. \\] Note that this distribution is well defined when $-1\n      &lt; a &lt; 1$. In this case, these are the same conditions we have for\n      <i>deterministic</i> stability of this system.",
+              "zh": "更进一步，我们可以看到该系统的平稳分布（stationary distribution）是由一个均值为零的高斯分布（Gaussian）给出的，其中 \\[ \\sigma_*^2 =\n      \\frac{\\sigma_w^2}{1-a^2}. \\] 请注意，当 $-1\n      &lt; a &lt; 1$ 时，该分布是定义良好的。在这种情况下，这些条件与该系统的<i>确定性</i>稳定性条件相同。"
+            }
+          ],
+          "id": "linear_gaussian"
+        },
+        {
+          "type": "paragraph",
+          "en": "The stationary distribution of the linear Gaussian system reveals the\n    fundamental and general balance between two terms in the governing equations\n    of any stochastic dynamical system: the stability of the deterministic\n    system is bringing trajectories together (smaller $a$ means faster\n    convergence of the deterministic system and results in a more narrow\n    distribution), but the noise in the system is forcing trajectories apart\n    (larger $\\sigma$ means larger noise and results in a wider distribution).\n    ",
+          "zh": "线性高斯系统的平稳分布揭示了任何随机动力学系统控制方程中两个项之间的基本且普遍的平衡关系：确定性系统的稳定性将轨迹汇聚在一起（较小的 $a$ 意味着确定性系统更快的收敛，并导致更狭窄的分布），而系统中的噪声则迫使轨迹发散（较大的 $\\sigma$ 意味着更大的噪声，并导致更宽的分布）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Given how rich the dynamics can be for deterministic nonlinear systems, you can\n    probably imagine that the possible long-term dynamics of the probability density are\n    also extremely rich.  If we simply flip the signs in the cubic polynomial dynamics\n    we examined above, we'll get our next example:",
+          "zh": "考虑到确定性非线性系统动力学的丰富程度，你大概可以想象，概率密度可能具有的长期动力学同样极其丰富。如果我们简单地将上面研究过的三次多项式动力学中的符号取反，就会得到下一个例子："
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "The Cubic Polynomial + Noise",
+            "zh": "三次多项式 + 噪声"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Now let's consider the discrete-time approximation of \\[ \\dot{x} = -x + x^3, \\]\n      again with additive noise: \\[ x[n+1] = x[n] + h (-x[n] + x[n]^3 + w[n]). \\] With\n      $w[n]=0$, the system has only a single stable fixed point (at the origin), whose\n      deterministic region of attraction is given by $x \\in (-1,1)$.  If we again\n      simulate the system from a set of random initial conditions and plot the\n      histogram, we will see something like the figure below. ",
+              "zh": "现在让我们考虑 \\[ \\dot{x} = -x + x^3 \\] 的离散时间近似，同样带有加性噪声：\\[ x[n+1] = x[n] + h (-x[n] + x[n]^3 + w[n]). \\] 当 $w[n]=0$ 时，系统仅有一个稳定的不动点（在原点处），其确定性吸引域（region of attraction）由 $x \\in (-1,1)$ 给出。如果我们再次从一组随机初始条件出发模拟该系统并绘制直方图，我们将看到类似于下图的结果。"
+            },
+            {
+              "type": "image",
+              "src": "figures/cubic_histogram.svg",
+              "width": "80%",
+              "caption": {
+                "en": "Histogram of the states of the bistable system with noise\n      ($h=0.1, \\sigma = 1.5$) after simulating from random initial conditions\n      until $t=1$.",
+                "zh": "在从随机初始条件模拟至 $t=1$ 后，带噪声双稳态系统（$h=0.1, \\sigma = 1.5$）状态的直方图。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "Be sure to watch the animation.  Or better yet, run the simulation for\n      yourself by changing the sign of the derivative in the bistability example\n      and re-running:",
+              "zh": "一定要观看动画。或者更好的是，通过在双稳态示例中更改导数的符号并重新运行，亲自运行模拟："
+            },
+            {
+              "type": "paragraph",
+              "en": "You can run this demo for yourself:",
+              "zh": "你可以自己运行这个演示："
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/stochastic/stochastic.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">stochastic notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/stochastic/stochastic.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">随机（stochastic）笔记本</a>"
+            },
+            {
+              "type": "paragraph",
+              "en": "What is the stationary distribution for this system?  In fact, there\n      isn't one.  Although we initially collect probability density around the\n      stable fixed point, you should notice a slow leak -- on every step there\n      is some probability of transitioning past unstable fixed points and\n      getting driven by the unstable dynamics off towards infinity.  If we run\n      the simulation long enough, there won't be any probability density left at\n      $x=0$.",
+              "zh": "该系统的平稳分布（stationary distribution）是什么？事实上，并不存在这样一个分布。尽管我们最初在稳定不动点周围聚集了概率密度，但你应该会注意到一个缓慢的泄漏——在每一步中，都有一定的概率会越过不稳定不动点，并被不稳定动力学驱动走向无穷大。如果我们运行模拟足够长的时间，在 $x=0$处将不会留下任何概率密度。"
+            }
+          ],
+          "id": "cubic"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "The Stochastic Van der Pol Oscillator",
+            "zh": "随机（Stochastic） Van der Pol 振荡器"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "One more example; this is a fun one.  Let's think about one of the\n      simplest examples that we had for a system that demonstrates limit cycle\n      stability -- the Van der Pol oscillator -- but now we'll add Gaussian\n      white noise, $$\\ddot{q} + (q^2 - 1)\\dot{q} + q = w(t),$$ Here's the\n      question: if we start with a small set of initial conditions centered\n      around one point on the limit cycle, then what is the long-term behavior\n      of this distribution? ",
+              "zh": "再举一个例子；这是一个有趣的例子。让我们思考一下我们拥有的最简单的展示极限环（limit cycle）稳定性的系统例子之一——Van der Pol 振荡器——但现在我们将添加高斯白噪声（Gaussian white noise），$$\\ddot{q} + (q^2 - 1)\\dot{q} + q = w(t),$$ 问个问题：如果我们从集中在极限环上某一点周围的一小组初始条件开始，那么这种分布的长期行为是什么？"
+            },
+            {
+              "type": "image",
+              "src": "figures/vanderpol_particles.svg",
+              "width": "80%",
+              "caption": {
+                "en": "Randomly sampled initial conditions pictured with the stable\n      limit cycle of the Van der Pol oscillator.",
+                "zh": "随机采样的初始条件，图中配有 Van der Pol 振荡器的稳定极限环（limit cycle）。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "Since the long-term behavior of the deterministic system is periodic,\n      it would be very logical to think that the state distribution for this\n      stochastic system would fall into a stable periodic solution, too.  But\n      think about it a little more, and then watch the animation (or run the\n      simulation yourself).",
+              "zh": "由于确定性系统的长期行为是周期性的，因此很自然地会认为这个随机（stochastic）系统的状态分布也会陷入稳定的周期解。但再仔细想想，然后观看动画（或自己运行模拟）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/stochastic/stochastic.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">stochastic notebook</a>\n\n      <todo>improve the visualization</todo>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/stochastic/stochastic.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">随机（stochastic）笔记本</a>\n\n      <todo>improve the visualization</todo>"
+            },
+            {
+              "type": "paragraph",
+              "en": "The explanation is simple: the periodic solution of the system is only\n       <i>orbitally stable</i>; there is no stability along the limit cycle.  So\n       any disturbances that push the particles along the limit cycle will go\n       unchecked.  Eventually, the distribution will \"mix\" along the entire\n       cycle. Perhaps surprisingly, this system that has a limit cycle stability\n       when $w=0$ eventually reaches a stationary distribution (fixed point) in\n       the master equation.",
+              "zh": "解释很简单：系统的周期解仅是<i>轨道稳定的（orbitally stable）</i>；在极限环（limit cycle）上没有稳定性。因此，任何沿着极限环推送粒子的扰动都将不受控制。最终，分布将沿着整个环“混合”。也许令人惊讶的是，这个在 $w=0$ 时具有极限环稳定性的系统最终在主方程（master equation）中达到了平稳分布（stationary distribution）（不动点）。"
+            },
+            {
+              "type": "image",
+              "src": "data/vdp_particles.svg",
+              "width": "420px",
+              "caption": {
+                "en": "Sampled approximation of the stationary distribution of the stochastic Van der Pol oscillator.",
+                "zh": "随机（stochastic） Van der Pol 振荡器的平稳分布（stationary distribution）的采样近似。"
+              }
+            }
+          ],
+          "id": "the_stochastic_van_der_pol_oscillator"
+        }
+      ]
+    },
+    {
+      "id": "finite_markov_decision_processes",
+      "title": {
+        "en": "Finite Markov Decision Processes",
+        "zh": "有限马尔可夫决策过程"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "In a setting where the state space and action spaces are finite, we can write the\n    dynamics completely in terms of the transition probabilities \\[p(s' | s, a) = P(s[n+1] = s' | s[n] = s, a[n] = a). \\] Conveniently, we can represent the entire state probability\n    distribution as a vector, ${\\bf b}[n],$ where ${\\bf b}_i[n] = p_s(s_i;n),$ and write\n    the dynamics as a transition matrix for each action: $$T_{ij}(a) = p(s_i | s_j,\n    a).$$ The stochastic dynamics of the master equation are then given by $${\\bf\n    b}[n+1] = {\\bf T}({\\bf a}[n]) {\\bf b}[n].$$ Note that\n    ${\\bf T}$ is not an arbitrary matrix of real numbers but rather a (left) \"<a href=\"https://en.wikipedia.org/wiki/Stochastic_matrix\">stochastic matrix</a>\": we\n    always have that $T_{ij} \\in [0, 1]$ and $\\sum_{i}T_{ij} = 1.$ ",
+          "zh": "在状态空间和动作空间都是有限的情况下，我们可以完全用转移概率 \\[p(s' | s, a) = P(s[n+1] = s' | s[n] = s, a[n] = a)\\] 来描述动力学。方便的是，我们可以将整个状态概率分布表示为一个向量 ${\\bf b}[n],$ 其中 ${\\bf b}_i[n] = p_s(s_i;n),$ 并将每个动作下的动力学写成一个转移矩阵：$$T_{ij}(a) = p(s_i | s_j, a).$$ 主方程的随机（stochastic）动力学则由下式给出：$${\\bf b}[n+1] = {\\bf T}({\\bf a}[n]) {\\bf b}[n].$$ 注意，${\\bf T}$ 并非任意的实数矩阵，而是一个（左）“<a href=\"https://en.wikipedia.org/wiki/Stochastic_matrix\">随机矩阵（stochastic matrix）</a>”：我们始终有 $T_{ij} \\in [0, 1]$ 且 $\\sum_{i}T_{ij} = 1.$"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "dynamics_of_a_markov_chain",
+          "title": {
+            "en": "Dynamics of a Markov chain",
+            "zh": "马尔可夫链（Markov chain）的动力学"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The dynamics of a closed-loop system (e.g. with no action inputs, or a fixed\n      policy, $\\pi$), then the MDP equations reduce back to the simpler form of a Markov\n      chain: $${\\bf b}[n+1] = {\\bf T} {\\bf b}[n].$$ We've already\n      pointed out that the dynamics of the probability distribution are\n      (action-dependent) linear; this form makes it particularly clear. To evaluate the long-term dynamics\n      of a Markov chain, we have $${\\bf b}[n] = {\\bf T}^n {\\bf b}[0].$$ The eigenvalues\n      of a stochastic matrix are also bounded: $\\forall i, \\lambda_i \\in [0, 1].$\n      Moreover, it can be shown that every stochastic matrix has at least one eigenvalue\n      of $1$; any eigenvector corresponding to an eigenvalue of 1 is a <i>stationary\n      distribution</i> (a fixed point of the master equation) of the Markov chain. If\n      the Markov chain is \"irreducible\" and \"aperiodic\", then the stationary\n      distribution is unique and the Markov chain converges to it from any initial\n      condition.",
+              "zh": "带随机性的模型系统——马尔可夫链（Markov chain）的动力学\n\n一个闭环系统（例如没有动作输入，或具有固定策略（policy）$\\pi$）的动力学，使得MDP（马尔可夫决策过程）方程退化为更简单的马尔可夫链形式：$${\\bf b}[n+1] = {\\bf T} {\\bf b}[n].$$ 我们已经指出，概率分布的动力学是（依赖于动作的）线性的；这种形式使其尤为清晰。为了评估马尔可夫链的长期动力学，我们有 $${\\bf b}[n] = {\\bf T}^n {\\bf b}[0].$$ 随机矩阵的特征值也有界：$\\forall i, \\lambda_i \\in [0, 1].$ 此外，可以证明每个随机矩阵至少有一个特征值为 $1$；对应于特征值 $1$ 的任何特征向量都是该马尔可夫链的一个<i>平稳分布</i>（主方程的一个不动点）。如果马尔可夫链是“不可约”且“非周期”的，那么平稳分布是唯一的，并且马尔可夫链会从任意初始条件收敛到该分布。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Discretized cubic polynomial w/ noise",
+                "zh": "带噪声的离散三次多项式"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "I used the discrete-time approximation of <a href=\"stochastic.html#cubic\">cubic polynomial with Gaussian noise</a> as an\n        example when we were first building our intuition about stochastic dynamics.\n        Let's now make a finite-state Markov chain approximation of those dynamics, by\n        discretizing the state space in 100 bins over the domain $x \\in [-2, 2].$",
+                  "zh": "在最初建立对随机（stochastic）动力学的直觉时，我使用了<a href=\"stochastic.html#cubic\">带有高斯噪声的三次多项式</a>的离散时间近似作为例子。现在，让我们通过在定义域 $x \\in [-2, 2]$ 上将状态空间离散化为 100 个区间，来对该动力学进行有限状态马尔可夫链（Markov chain）近似。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Let's examine the eigenvalues of this stochastic transition matrix...",
+                  "zh": "让我们来研究这个随机（stochastic）转移矩阵的特征值……"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<todo>Finish coding up the example...</todo>",
+                  "zh": "<todo>完成该示例的代码编写……</todo>"
+                }
+              ],
+              "id": "discretized_cubic_polynomial_w_noise"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extended_example_the_rimless_wheel_on_rough_terrain",
+      "title": {
+        "en": "Extended Example: The Rimless Wheel on Rough\n  Terrain",
+        "zh": "扩展示例：崎岖地形上的无轮缘轮（Rimless Wheel）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "One of my favorite examples of a meaningful source of randomness on a model\n    underactuated system is the <a href=\"simple_legs.html#rimless_wheel\">rimless\n    wheel</a> rolling down stochastically \"rough\" terrain<a href=\"#ref-Byl08f\" class=\"citation\">[Byl08f]</a>. Generating\n    interesting/relevant probabilistic models of terrain in general can be quite\n    complex, but the rimless wheel makes it easy -- since the robot only contacts that\n    ground at the point foot, we can model almost arbitrary rough terrain by simply\n    taking the ramp angle, $\\gamma$, to be a random variable. If we restrict our\n    analysis to rolling only in one direction (e.g. only downhill), then we can even\n    consider this ramp angle to be i.i.d.; after each footstep we will independently\n    draw a new ramp angle $\\gamma[n]$ for the next step.",
+          "zh": "在欠驱动（underactuated）模型系统上，我最喜欢的有意义的随机性来源示例之一是<a href=\"simple_legs.html#rimless_wheel\">无辐条轮</a>在随机（stochastic）“崎岖”地面上滚下<a href=\"#ref-Byl08f\" class=\"citation\">[Byl08f]</a>。一般来说，生成有趣且相关的地面概率模型可能相当复杂，但无辐条轮使其变得简单——由于机器人仅在点足处与地面接触，我们只需将斜坡角度 $\\gamma$ 设为随机变量，即可模拟几乎任意崎岖的地面。如果我们将分析限制在仅朝一个方向滚动（例如仅向山下），我们甚至可以认为这个斜坡角度是独立同分布（i.i.d.）的；在每一步之后，我们将独立地为下一步抽取一个新的斜坡角度 $\\gamma[n]$。"
+        },
+        {
+          "type": "image",
+          "src": "figures/rimlessWheel.svg",
+          "width": "40%",
+          "caption": {
+            "en": "The rimless wheel. The orientation of the stance leg,\n      $\\theta$, is measured clockwise from the vertical axis.",
+            "zh": "具有随机性的模型系统——扩展示例：粗糙地形上的无轮缘轮\n\n无轮缘轮。支撑腿的方向角 $\\theta$ 是从垂直轴顺时针测量的。"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": "In our original analysis of the rimless wheel, we derived the \"post-collision\" return map -- mapping the angular velocity from the beginning of the stance phase to the (post-collision) angular velocity at the next stance phase.  But now that the relative location of the ground is changing on every step, we instead write the \"apex-to-apex\" return map, which maps the angular velocity from one apex (the moment that the leg is vertical) to the next, which is given by: $$\\dot\\theta[n+1] = \\sqrt{\\cos^2\\alpha \\left( \\dot\\theta^2[n] + \\frac{2g}{l}\\left(1-\\cos(\\alpha + \\gamma[n])\\right)\\right) - \\frac{2g}{l}(1 - \\cos(\\alpha - \\gamma[n]))}.$$ ",
+          "zh": "在我们对无轮缘轮（rimless wheel）的原始分析中，我们推导了“碰撞后”返回映射——将角速度从支撑相（stance phase）开始时刻映射到下一个支撑相的（碰撞后）角速度。但现在由于每一步地面相对位置都在变化，我们转而写出“顶点到顶点”返回映射，它将角速度从一个顶点（腿垂直的时刻）映射到下一个顶点，由下式给出：\n$$\\dot\\theta[n+1] = \\sqrt{\\cos^2\\alpha \\left( \\dot\\theta^2[n] + \\frac{2g}{l}\\left(1-\\cos(\\alpha + \\gamma[n])\\right)\\right) - \\frac{2g}{l}(1 - \\cos(\\alpha - \\gamma[n]))}.$$"
+        },
+        {
+          "type": "paragraph",
+          "en": "More coming soon.  Read the paper <a href=\"#ref-Byl08f\" class=\"citation\">[Byl08f]</a> and/or watch the <a href=\"https://youtu.be/TaaJgvjYBQc\">video</a>.",
+          "zh": "更多内容即将推出。请阅读论文 <a href=\"#ref-Byl08f\" class=\"citation\">[Byl08f]</a> 和/或观看 <a href=\"https://youtu.be/TaaJgvjYBQc\">视频</a>。"
+        }
+      ]
+    },
+    {
+      "id": "randomized_smoothing_of_contact_dynamics",
+      "title": {
+        "en": "Randomized smoothing of contact dynamics",
+        "zh": "接触动力学的随机平滑"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "It is interesting to think more generally about how stochastic dynamics interact\n    with the contact dynamics that we have begun to study in these notes. For the\n    stochastic rimless wheel we studied the dynamics on the apex-to-apex map, but now\n    we'd like to consider a more typical (discrete-time, with a small, fixed, time step)\n    model of contact dynamics.",
+          "zh": "更广泛地思考随机动力学（stochastic dynamics）如何与我们在这些笔记中已开始研究的接触动力学相互作用，是一件有趣的事情。对于随机无框轮（stochastic rimless wheel），我们曾研究其顶点到顶点映射（apex-to-apex map）上的动力学，但现在我们希望考虑一个更典型的（离散时间，具有小的、固定的时间步长）接触动力学模型。"
+        },
+        {
+          "type": "paragraph",
+          "en": "First we have to think about a simplest reasonable model for the process\n    noise/dynamics. In the multibody appendix, we develop the time-stepping dynamic\n    models of contact as the solution to an optimization problem, which strictly\n    enforces contact constraints (e.g. non-penetration) at the end of every time step.\n    Let's use that idea again here, following the ideas developed in\n    <a href=\"#ref-Suh22a+Pang22\" class=\"citation\">[Suh22a+Pang22]</a>.",
+          "zh": "首先，我们必须考虑一个关于过程噪声/动力学最简且合理的模型。在多体附录中，我们将接触的时间步进动力学模型构建为一个优化问题的解，该问题在每个时间步结束时严格执行接触约束（例如，无穿透）。让我们在这里再次应用这个想法，遵循 <a href=\"#ref-Suh22a+Pang22\" class=\"citation\">[Suh22a+Pang22]</a> 中阐述的思路。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "A (stochastic) block near a wall",
+            "zh": "墙附近的（随机（stochastic））滑块"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider the dynamics of an unactuated 1D block with a wall occupying $q\n      \\leq 0$, such that the physical dynamics is identity <i>if</i> the block is in a\n      non-penetrating configuration, $q[n+1] = f(q[n])=q[n]$ if $q[n]\\geq 0$. The\n      dynamics within the penetrating regime is not well-defined physically; yet,\n      applying the quasi-dynamic equations of motions from\n      <a href=\"#ref-Pang20b\" class=\"citation\">[Pang20b]</a> gives us a model that defines a minimal projection $\\delta q$\n      which gets applied to the system to project it back out of collision via:\n      \\begin{align} \\underset{\\delta q}{\\minimize} \\; &amp;\\frac{1}{2} m (\\delta q)^2, \\;\n      \\text{subject to} \\\\ &amp; q + \\delta q \\geq 0. \\end{align} which leads to the\n      following deterministic dynamics: \\begin{equation}\n      \\label{eq:1d_projection_solution} f(q) = q + \\delta q = \\begin{cases} q &amp; \\text{\n      if } q \\geq 0,  \\text{ (no penetration) }\\\\ 0 &amp; \\text{ otherwise. } \\text{\n      (penetration) } \\end{cases} \\end{equation} This model extends naturally to more\n      complicated contact systems.",
+              "zh": "考虑一个无驱动一维滑块的动力学，其中墙壁占据 $q\n      \\leq 0$ 的区域，因此当滑块处于无穿透位形<i>时</i>，其物理动力学为恒等映射，即当 $q[n]\\geq 0$ 时，$q[n+1] = f(q[n])=q[n]$。穿透区域内的动力学在物理上并未明确定义；然而，应用来自\n      <a href=\"#ref-Pang20b\" class=\"citation\">[Pang20b]</a> 的拟动力学运动方程，可以为我们提供一个模型，该模型定义了一个最小投影 $\\delta q$\n      并将其应用于系统，以通过以下方式将系统投射回无碰撞状态：\n      \\begin{align} \\underset{\\delta q}{\\minimize} \\; &amp;\\frac{1}{2} m (\\delta q)^2, \\;\n      \\text{subject to} \\\\ &amp; q + \\delta q \\geq 0. \\end{align} 从而得到以下确定性动力学： \\begin{equation}\n      \\label{eq:1d_projection_solution} f(q) = q + \\delta q = \\begin{cases} q &amp; \\text{\n      if } q \\geq 0,  \\text{ (no penetration) }\\\\ 0 &amp; \\text{ otherwise. } \\text{\n      (penetration) } \\end{cases} \\end{equation} 该模型自然地推广到更复杂的接触系统。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This now gives us a natural model for adding noise while respecting the\n      non-penetration conditions. On each time step, we will apply a Gaussian\n      perturbation (e.g. Brownian motion), $w[n]$, and apply the dynamics $q[n+1] =\n      f(q[n] + w[n]).$ In this model, if we start the system from a known initial\n      condition, $p_0(q) = \\delta(q-q_0),$ then after one step we obtain the\n      distribution pictured in the bottom left:",
+              "zh": "这为我们在遵守无穿透条件的同时添加噪声提供了一个自然模型。在每个时间步，我们将施加一个高斯扰动（例如布朗运动）$w[n]$，并应用动力学 $q[n+1] =\n      f(q[n] + w[n])。在此模型中，如果我们从已知的初始条件 $p_0(q) = \\delta(q-q_0)$ 启动系统，那么在一步之后，我们将获得左下方所示的分布："
+            },
+            {
+              "type": "image",
+              "src": "figures/stochastic_force_field_pang22.png",
+              "width": "90%",
+              "caption": {
+                "en": "(a) The block near a wall. (b) The distribution $q+w$ (green) and\n        $f(q+w)$ (pink). (c) The expected value of the one-step stochastic dynamics\n        looks like a \"smoothed\" version of the deterministic dynamics. (d) This has\n        important implications for gradient-based optimization [Suh22b].",
+                "zh": "(a) 墙附近的滑块。(b) 分布 $q+w$（绿色）和\n        $f(q+w)$（粉色）。(c) 单步随机（stochastic）动力学的期望值看起来像确定性动力学的“平滑”版本。(d) 这对基于梯度的优化具有重要意义 [Suh22b]。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "In some stochastic optimal control frameworks (and almost all reinforcement\n      learning algorithms), the optimization objective is specified in terms of the\n      expected value of the cost/reward. So it is very interesting to think about the\n      effect that the stochasticity has on the expected value of simulation roll-outs.\n      Here we see that, even after a single step, the stochasticity has the effect of\n      \"smoothing\" the hard contact dynamics, and giving a form of \"contact forces at a\n      distance\". <a href=\"#ref-Suh22b\" class=\"citation\">[Suh22b]</a> studied the effect that this can have on the\n      optimization landscape.",
+              "zh": "在某些随机（stochastic）最优控制框架（以及几乎所有的强化学习算法）中，优化目标是根据代价/回报的期望值来指定的。因此，思考随机性对仿真展开（roll-out）期望值的影响是非常有趣的。在这里我们看到，即使在仅仅一步之后，随机性也会起到“平滑”硬接触动力学的作用，并产生一种“超距接触力”的形式。<a href=\"#ref-Suh22b\" class=\"citation\">[Suh22b]</a> 研究了这可能对优化景观产生的影响。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<todo>What is the stationary distribution of this system?</todo>",
+              "zh": "<todo>该系统的平稳分布是什么？</todo>"
+            }
+          ],
+          "id": "a_stochastic_block_near_a_wall"
+        },
+        {
+          "type": "paragraph",
+          "en": "Interestingly, reinforcement learning (RL) algorithms often <i>explicitly\n    inject</i> random perturbations (typically in the policy outputs) as a mechanism for\n    exploring the policy parameters. When coupled with a deterministic contact\n    simulation engine, the resulting dynamics look like the simple stochastic example\n    illustrated above. This is one explanation for why RL has performed surprisingly\n    well in problems involving contact dynamics.",
+          "zh": "有趣的是，强化学习（RL）算法通常会<i>显式注入</i>随机扰动（通常施加在策略输出中），作为探索策略参数的一种机制。当与确定性的接触仿真引擎结合时，所产生的动力学表现类似于上面展示的简单随机示例。这解释了为何 RL 在涉及接触动力学的问题中表现得出奇地好。"
+        }
+      ]
+    },
+    {
+      "id": "noise_models_for_real_robots_systems",
+      "title": {
+        "en": "Noise models for real robots/systems.",
+        "zh": "真实机器人/系统的噪声模型。"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Sensor models.  Beam model from probabilistic robotics.  RGB-D\n    dropouts.",
+          "zh": "传感器模型。概率机器人学中的波束模型。RGB-D 数据丢失。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Perception subsystem.  Output of a\n    perception system is not Gaussian noise, it's missed\n    detections/drop-outs...",
+          "zh": "感知子系统（Perception subsystem）。感知系统的输出不是高斯噪声（Gaussian noise），而是漏检/丢失……"
+        },
+        {
+          "type": "paragraph",
+          "en": "Distributions over tasks/environments. Domain randomization in RL.",
+          "zh": "任务/环境上的分布。RL（强化学习）中的领域随机化（Domain randomization）。"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Byl08f",
+      "author": "Katie Byl and Russ Tedrake",
+      "title": "\"Metastable Walking Machines\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "2009"
+    },
+    {
+      "id": "Lasota13",
+      "author": "Andrzej Lasota and Michael C Mackey",
+      "title": "\"Chaos, fractals, and noise: stochastic aspects of dynamics\"",
+      "year": "2013"
+    },
+    {
+      "id": "Suh22a",
+      "author": "H.J. Terry Suh and Tao Pang and Russ Tedrake",
+      "title": "\"Bundled Gradients through Contact via Randomized Smoothing\"",
+      "publisher": "IEEE Robotics and Automation Letters",
+      "year": "2022"
+    },
+    {
+      "id": "Pang22",
+      "author": "Tao Pang and H.J. Terry Suh and Lujie Yang and Russ Tedrake.",
+      "title": "\"Global Planning for Contact-Rich Manipulation via Local Smoothing of Quasi-dynamic Contact Models\"",
+      "publisher": "Transactions of Robotics",
+      "year": "2023"
+    },
+    {
+      "id": "Pang20b",
+      "author": "Tao Pang and Russ Tedrake",
+      "title": "\"A Convex Quasistatic Time-stepping Scheme for Rigid Multibody Systems with Contact and Friction\"",
+      "publisher": "IEEE International Conference on Robotics and Automation (ICRA)",
+      "year": "2021"
+    },
+    {
+      "id": "Suh22b",
+      "author": "H. J. Terry Suh and Max Simchowitz and Kaiqing Zhang and Russ Tedrake",
+      "title": "\"Do Differentiable Simulators Give Better Policy Gradients?\"",
+      "publisher": "Proceedings of the 39th International Conference on Machine Learning",
+      "year": "2022"
+    }
+  ]
+}

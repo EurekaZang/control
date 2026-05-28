@@ -1,0 +1,486 @@
+{
+  "id": "pend",
+  "title": {
+    "en": "The Simple Pendulum",
+    "zh": "单摆"
+  },
+  "sections": [
+    {
+      "id": "introduction",
+      "title": {
+        "en": "Introduction",
+        "zh": "引言"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " Our goals for this chapter are modest: we'd like to understand the\n    dynamics of a pendulum.",
+          "zh": "本章的目标很简单：我们希望理解摆（pendulum）的动力学特性。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Why a pendulum?  In part, because the dynamics of a majority of our\n    multi-link robotics manipulators are simply the dynamics of a large number\n    of coupled pendula.  Also, the dynamics of a single pendulum are rich enough\n    to introduce most of the concepts from nonlinear dynamics that we will use\n    in this text, but tractable enough for us to (mostly) understand in the next\n    few pages. ",
+          "zh": "为什么要研究摆（pendulum）？部分原因在于，我们大多数多连杆机器人操作臂的动力学本质上就是大量耦合摆的动力学。此外，单个摆的动力学足够丰富，足以引出我们在本书中将使用的大多数非线性动力学（nonlinear dynamics）概念，同时又足够易于处理，使我们（大体上）能够在接下来的几页中理解它。"
+        },
+        {
+          "type": "image",
+          "src": "figures/simple_pend.svg",
+          "width": "30%",
+          "caption": {
+            "en": "The simple pendulum",
+            "zh": "单摆（Simple Pendulum）"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": " The Lagrangian derivation of the equations of motion (as described in\n    the appendix) of the simple pendulum yields: \\begin{equation*} m l^2\n    \\ddot\\theta(t) + mgl\\sin{\\theta(t)} = Q. \\end{equation*} We'll consider the\n    case where the generalized force, $Q$, models a damping torque (from\n    friction) plus a control torque input, $u(t)$: $$Q = -b\\dot\\theta(t) +\n    u(t).$$ ",
+          "zh": "按照附录所述，简单摆（simple pendulum）的运动方程的拉格朗日推导得出：\\begin{equation*} m l^2 \\ddot\\theta(t) + mgl\\sin{\\theta(t)} = Q. \\end{equation*} 我们将考虑广义力（generalized force）$Q$ 用于描述来自摩擦的阻尼力矩（damping torque）加上控制力矩输入（control torque input）$u(t)$ 的情况：$$Q = -b\\dot\\theta(t) + u(t).$$"
+        }
+      ]
+    },
+    {
+      "id": "nonlinear_dynamics_with_a_constant_torque",
+      "title": {
+        "en": "Nonlinear dynamics with a\n    constant\n    torque",
+        "zh": "带恒定扭矩的非线性动力学"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " Let us first consider the dynamics of the pendulum if it is driven in a\n    particular simple way: a torque which does not vary with time:\n    \\begin{equation} ml^2 \\ddot\\theta + b\\dot\\theta + mgl \\sin\\theta = u_0.\n      \\end{equation} ",
+          "zh": "让我们首先考虑摆（pendulum）在一种特定简单驱动方式下的动力学：一个不随时间变化的力矩：\n\\begin{equation} ml^2 \\ddot\\theta + b\\dot\\theta + mgl \\sin\\theta = u_0.\n\\end{equation}"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Simple Pendulum in Python",
+            "zh": "Python 中的单摆（simple pendulum）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "You can experiment with this system in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> using",
+              "zh": "你可以通过以下方式在 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 中对该系统进行实验："
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">pend notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">pend 笔记本</a>"
+            }
+          ],
+          "id": "simple_pendulum_in_python"
+        },
+        {
+          "type": "paragraph",
+          "en": " These are relatively simple differential equations, so if I give you\n    $\\theta(0)$ and $\\dot\\theta(0)$, then you should be able to integrate them\n    to obtain $\\theta(t)$... right?  Although it is possible, integrating even\n    the simplest case ($b = u = 0$) involves elliptic integrals of the first\n    kind; there is relatively little intuition to be gained here. ",
+          "zh": "这些是相对简单的微分方程，所以如果我给你 $\\theta(0)$ 和 $\\dot\\theta(0)$，你应当能够对它们进行积分以获得 $\\theta(t)$……对吗？虽然可以做到，但即使是对最简单的情况（$b = u = 0$）进行积分也会涉及到第一类椭圆积分；从中能获得的直观理解相对较少。"
+        },
+        {
+          "type": "paragraph",
+          "en": " This is in stark contrast to the case of linear systems, where much of\n    our understanding comes from being able to explicitly integrate the\n    equations. For instance, for a simple linear system we have $$\\dot{q} = a q\n    \\quad \\rightarrow \\quad q(t) = q(0) e^{at},$$ and we can immediately\n    understand that the long-term behavior of the system is a (stable) decaying\n    exponential if $a&lt;0$, an (unstable) growing exponential if $a&gt;0$, and that\n    the system does nothing if $a=0$. Here we are with certainly one of the\n    simplest nonlinear systems we can imagine, and we can't even solve this\n    system? ",
+          "zh": "这与线性系统的情况形成鲜明对比——我们对线性系统的理解很大程度上源于能够显式地对这些方程进行积分。例如，对于一个简单的线性系统，我们有 $$\\dot{q} = a q \\quad \\rightarrow \\quad q(t) = q(0) e^{at},$$ 我们可以立即看出系统的长期行为：若 $a&lt;0$，是指数衰减的（稳定）方式；若 $a&gt;0$，是指数增长的（不稳定）方式；而若 $a=0$，系统则无所作为。现在，我们面对的无疑是我们能想象得到的最简单的非线性系统之一，却甚至无法求解这个系统？"
+        },
+        {
+          "type": "paragraph",
+          "en": " All is not lost.  If what we care about is the long-term behavior of the\n    system, then there are a number of techniques we can apply.  In this\n    chapter, we will start by investigating graphical solution methods. These\n    methods are described beautifully in a book by Steve\n    Strogatz<a href=\"#ref-Strogatz94\" class=\"citation\">[Strogatz94]</a>.",
+          "zh": " 并不是毫无办法。如果我们关心的是系统的长期行为，那么有许多技术可以应用。在本章中，我们将首先研究图解解法（graphical solution methods）。史蒂夫·斯特罗加茨（Steve Strogatz）的书<a href=\"#ref-Strogatz94\" class=\"citation\">[Strogatz94]</a>中对这些方法进行了优美的描述。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "the_overdamped_pendulum",
+          "title": {
+            "en": "The overdamped pendulum",
+            "zh": "过阻尼摆"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " Let's start by studying a special case -- intuitively when\n      $b\\dot\\theta \\gg ml^2\\ddot\\theta$ -- which via <a href=\"https://en.wikipedia.org/wiki/Dimensionless_quantity\">dimensional\n      analysis</a> (using the natural frequency $\\sqrt{\\frac{g}{l}}$ to match\n      units) occurs when $b \\sqrt\\frac{l}{g} \\gg ml^2$. This is the case of\n      heavy damping, for instance if the pendulum was moving in molasses.  In\n      this case, the damping term dominates the acceleration term, and we have:\n      $$ml^2 \\ddot\\theta + b\\dot\\theta \\approx b\\dot\\theta = u_0 -\n      mgl\\sin\\theta.$$ In other words, in the case of heavy damping, the system\n      looks approximately first order. This is a general property of\n      heavily-damped systems, such as fluids at very low Reynolds number. ",
+              "zh": "让我们先研究一种特殊情况——直观上，当 $b\\dot\\theta \\gg ml^2\\ddot\\theta$ 时——通过<a href=\"https://en.wikipedia.org/wiki/Dimensionless_quantity\">量纲分析（dimensional analysis）</a>（利用自然频率（natural frequency） $\\sqrt{\\frac{g}{l}}$ 来匹配量纲），这种情况发生在 $b \\sqrt\\frac{l}{g} \\gg ml^2$ 时。这就是强阻尼（heavy damping）情形，例如摆（pendulum）在糖浆中运动时。这种情况下，阻尼项主导了加速度项，我们有：$$ml^2 \\ddot\\theta + b\\dot\\theta \\approx b\\dot\\theta = u_0 - mgl\\sin\\theta.$$换句话说，在强阻尼情况下，系统近似为一阶系统。这是一般强阻尼系统的特性，例如极低雷诺数（Reynolds number）下的流体。"
+            },
+            {
+              "type": "paragraph",
+              "en": " I'd like to ignore one detail for a moment: the fact that $\\theta$\n      wraps around on itself every $2\\pi$.  To be clear, let's write the system\n      without the wrap-around as: \\begin{equation}b\\dot{x} = u_0 -\n      mgl\\sin{x}.\\label{eq:overdamped_pend_ct}\\end{equation} Our goal is to\n      understand the long-term behavior of this system: to find $x(\\infty)$\n      given $x(0)$.  Let's start by plotting $\\dot{x}$ vs $x$ for the case when\n      $u_0=0$:",
+              "zh": "暂时忽略一个细节：$\\theta$ 每隔 $2\\pi$ 就会自行卷绕。为明确起见，让我们将去掉卷绕的系统写为：\n\\begin{equation}b\\dot{x} = u_0 - mgl\\sin{x}.\\label{eq:overdamped_pend_ct}\\end{equation}\n我们的目标是理解该系统的长期行为：在给定 $x(0)$ 的情况下求解 $x(\\infty)$。首先，让我们绘制 $u_0=0$ 情况下 $\\dot{x}$ 随 $x$ 变化的曲线："
+            },
+            {
+              "type": "image",
+              "src": "figures/pend_sinx.svg",
+              "width": "70%"
+            },
+            {
+              "type": "paragraph",
+              "en": " The first thing to notice is that the system has a number of <em>fixed\n      points</em> or <em>steady states</em>, which occur whenever $\\dot{x} = 0$.\n      In this simple example, the zero-crossings are $x^* = \\{..., -\\pi, 0, \\pi,\n      2\\pi, ...\\}$. When the system is in one of these states, it will never\n      leave that state.  If the initial conditions are at a fixed point, we know\n      that $x(\\infty)$ will be at the same fixed point.",
+              "zh": "首先需要注意的是，该系统具有多个<em>不动点</em>或<em>稳态</em>，它们出现在满足 $\\dot{x} = 0$ 的位置。在这个简单的例子中，这些零点为 $x^* = \\{..., -\\pi, 0, \\pi, 2\\pi, ...\\}$。当系统处于这些状态之一时，它永远不会离开该状态。如果初始条件位于一个不动点，我们知道 $x(\\infty)$ 也将处于该不动点。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Next let's investigate the behavior of the system in the local vicinity\n      of the fixed points.  Examining the fixed point at $x^* = \\pi$, if the\n      system starts just to the right of the fixed point, then $\\dot{x}$ is\n      positive, so the system will move away from the fixed point.  If it starts\n      to the left, then $\\dot{x}$ is negative, and the system will move away in\n      the opposite direction.  We'll call fixed-points which have this property\n      <em>unstable</em>.  If we look at the fixed point at $x^* = 0$, then the\n      story is different: trajectories starting to the right or to the left will\n      move back towards the fixed point.  We will call this fixed point\n      <em>locally stable</em>.  More specifically, we'll distinguish between\n      multiple types of stability (where $\\epsilon$ is used to denote an arbitrary <em>small</em> scalar quantity):\n\n      ",
+              "zh": "接下来我们来研究系统在不动点局部邻域内的行为。先考察 $x^* = \\pi$ 处的不动点：如果系统刚好从不动点的右侧出发，那么 $\\dot{x}$ 为正，因此系统会远离该不动点。如果从左侧出发，则 $\\dot{x}$ 为负，系统将朝相反方向远离。我们把具有这种性质的不动点称为<em>不稳定</em>的。再来观察 $x^* = 0$ 处的不动点，情况则不同：从右侧或左侧出发的轨迹都会朝不动点返回。我们将这类不动点称为<em>局部稳定</em>的。更具体地，我们将区分多种不同类型的稳定性（其中 $\\epsilon$ 用于表示任意一个<em>很小</em>的标量）："
+            },
+            {
+              "type": "paragraph",
+              "en": "An initial condition near a fixed point that is stable in the sense of\n      Lyapunov may never reach the fixed point (but it won't diverge), near an\n      asymptotically stable fixed point will reach the fixed point as $t\n      \\rightarrow \\infty$, and near an exponentially stable fixed point will\n      reach the fixed point with a bounded rate.  An exponentially stable fixed\n      point is also an asymptotically stable fixed point, but the converse is\n      not true.  Attractivity does not actually imply Lyapunov\n      stability<sup>†</sup><sidenote><sup>†</sup> we can't see that in one dimension so\n      will have to hold that example for a moment</sidenote>, which is why we\n      require i.s.L. specifically for the definition of asymptotic stability.\n      Systems which are stable i.s.L. but not asymptotically stable are easy to\n      construct (e.g. $\\dot{x} = 0$). Interestingly, it is also possible to have\n      nonlinear systems that converge (or diverge) in finite-time; a so-called\n      <em>finite-time stability</em>; we will see examples of this later in the\n      book, but it is a difficult topic to penetrate with graphical analysis.\n      Rigorous nonlinear system analysis is rich with subtleties and surprises.\n      Moreover, these differences actually matter -- the code that we will write\n      to stabilize the systems will be subtly different depending on what type\n      of stability we want, and it can make or break the success of our\n      methods.",
+              "zh": "在**李雅普诺夫稳定性（Lyapunov stability）**意义下稳定的不动点附近，初值可能永远无法到达不动点（但也不会发散）；在渐近稳定的不动点附近，随着 $t \\rightarrow \\infty$ 会到达不动点；在指数稳定的不动点附近，则会以有界的速率到达不动点。指数稳定的不动点一定是渐近稳定的不动点，但反之不然。吸引性实际上并不蕴含李雅普诺夫稳定性<sup>†</sup><sidenote><sup>†</sup> 在一维情形下我们无法看到这一点，所以暂时需要保留这个例子</sidenote>，这就是为什么我们在定义渐近稳定性时特别要求**i.s.L.**（在李雅普诺夫意义下稳定）。构造i.s.L.稳定但非渐近稳定的系统很容易（例如 $\\dot{x} = 0$）。有趣的是，还可能存在在有限时间内收敛（或发散）的非线性系统，即所谓的<em>有限时间稳定性（finite-time stability）</em>；我们将在本书后面看到这方面的例子，但这很难用图形分析来深入研究。严谨的非线性系统分析充满了微妙之处和意想不到的情况。此外，这些差异在实际中确实很重要——我们为镇定系统所编写的代码，会因我们期望达到的稳定性类型不同而有细微差别，这可能会决定我们所用方法的成败。"
+            },
+            {
+              "type": "paragraph",
+              "en": " Our graph of $\\dot{x}$ vs. $x$ can be used to convince ourselves of\n      i.s.L. and asymptotic stability by visually inspecting $\\dot{x}$ in the\n      vicinity of a fixed point.  Even exponential stability can be inferred if\n      we can find a negatively-sloped line passing through the equilibrium point\n      which separates the graph of $f(x)$ from the horizontal axis. The existence of this separating line\n      implies that the nonlinear system will converge at least as fast as the\n      linear system represented by the straight line.  I will graphically\n      illustrate unstable fixed points with open circles and stable fixed points\n      (i.s.L.) with filled circles. ",
+              "zh": "我们可以利用 $\\dot{x}$ 与 $x$ 的关系图，通过目视检查不动点邻域内的 $\\dot{x}$ 来说服自己关于李雅普诺夫意义下稳定（Lyapunov stability, i.s.L.）和渐近稳定。如果我们能找到一条通过平衡点的负斜率直线，将 $f(x)$ 的图形与水平轴分隔开来，甚至可以推断出指数稳定性。这条分隔线的存在意味着，该非线性系统至少会以这条直线所代表的线性系统的速度收敛。我将用空心圆圈图形化地表示不稳定的不动点，用实心圆圈表示稳定的不动点（i.s.L.）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Next, we need to consider what happens to initial conditions which\n      begin farther from the fixed points.  If we think of the dynamics of the\n      system as a flow on the $x$-axis, then we know that anytime $\\dot{x} &gt; 0$,\n      the flow is moving to the right, and $\\dot{x} &lt; 0$, the flow is moving to\n      the left.  If we further annotate our graph with arrows indicating the\n      direction of the flow, then the entire (long-term) system behavior becomes\n      clear:",
+              "zh": "接下来，我们需要考虑从距离不动点（fixed points）较远处开始的初始条件会发生什么。如果我们将系统动力学（dynamics）视为 $x$ 轴上的流（flow），那么我们知道每当 $\\dot{x} > 0$ 时，流向右移动，而 $\\dot{x} < 0$ 时，流向左移动。如果我们在图上进一步用箭头标注流的方向，那么整个（长期）系统行为就变得清晰了："
+            },
+            {
+              "type": "image",
+              "src": "figures/pend_sinx_annotated.svg",
+              "width": "70%"
+            },
+            {
+              "type": "paragraph",
+              "en": " For instance, we can see that any initial condition $x(0) \\in\n      (-\\pi,\\pi)$ will result in $\\lim_{t\\rightarrow \\infty} x(t) = 0$.  This\n      region is called the <em>region of attraction</em> (or <em>basin of\n      attraction</em>) of the fixed point at $x^* = 0$. Basins of attraction of\n      two fixed points cannot overlap, and the manifold separating two basins\n      of attraction is called the <em>separatrix</em>. Here the unstable fixed\n      points, at $x^* = \\{.., -\\pi, \\pi, 3\\pi, ...\\}$ form the separatrix\n      between the basins of attraction of the stable fixed points. In general,\n      regions of attraction are always open, connected, invariant sets, with\n      boundaries formed by trajectories. ",
+              "zh": "例如，我们可以看到任何初始条件 $x(0) \\in (-\\pi,\\pi)$ 都会导致 $\\lim_{t\\rightarrow \\infty} x(t) = 0$。这个区域称为不动点（fixed point）$x^* = 0$ 的<em>吸引域（region of attraction）</em>（或<em>吸引域（basin of attraction）</em>）。两个不动点的吸引域不能重叠，而分隔两个吸引域的流形称为<em>分界线（separatrix）</em>。在此，位于 $x^* = \\{.., -\\pi, \\pi, 3\\pi, ...\\}$ 处的不稳定不动点构成了稳定不动点的吸引域之间的分界线。一般来说，吸引域总是开集、连通集和不变集，其边界由轨迹构成。"
+            },
+            {
+              "type": "paragraph",
+              "en": " As these plots demonstrate, the behavior of a first-order one\n      dimensional system on a line is relatively constrained.  The system will\n      either monotonically approach a fixed-point or monotonically move toward\n      $\\pm \\infty$. There are no other possibilities.  Oscillations, for\n      example, are impossible. Graphical analysis is a fantastic analysis tool\n      for many first-order nonlinear systems (not just pendula); as illustrated\n      by the following example: ",
+              "zh": "正如图形所示，一阶一维系统在线上的行为相对受限。系统要么单调趋近一个不动点（fixed-point），要么单调移向 $\\pm \\infty$。别无其他可能。例如，振荡不可能发生。对于许多一阶非线性系统（不仅仅是摆（pendulum）），图形分析是一种极好的分析工具；如下例所示："
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Nonlinear autapse",
+                "zh": "非线性自突触（nonlinear autapse）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider the following system: \\begin{equation} \\dot{x} + x =\n        \\tanh(w x), \\end{equation} which is plotted below for two values of $w$.\n        It's convenient to note that $\\tanh(z) \\approx z$ for small $z$.  For $w\n        \\le 1$ the system has only a single fixed point.  For $w &gt; 1$ the system\n        has three fixed points : two stable and one unstable.",
+                  "zh": "考虑以下系统：\\begin{equation} \\dot{x} + x =\n        \\tanh(w x), \\end{equation} 下图绘制了两个 $w$ 值下的系统。值得注意的是，对于较小的 $z$，$\\tanh(z) \\approx z$。对于 $w\n        \\le 1$，该系统只有一个不动点（fixed point）。对于 $w &gt; 1$，该系统有三个不动点：两个稳定，一个不稳定。"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/pend_autapse.svg",
+                  "width": "80%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "These equations are not arbitrary - they are actually a model for one\n        of the simplest neural networks, and one of the simplest models of\n        persistent memory<a href=\"#ref-Seung00\" class=\"citation\">[Seung00]</a>.  In the equation $x$ models the\n        firing rate of a single neuron, which has a feedback connection to\n        itself.  $\\tanh$ is the activation (sigmoidal) function of the neuron,\n        and $w$ is the weight of the synaptic feedback.",
+                  "zh": "这些方程并非凭空捏造——它们实际上是最简单的神经网络（neural networks）之一的模型，也是持久记忆（persistent memory）最简单的模型之一<a href=\"#ref-Seung00\" class=\"citation\">[Seung00]</a>。在方程中，$x$ 模拟了单个神经元的放电率（firing rate），该神经元具有指向自身的反馈连接。$\\tanh$ 是神经元的激活（S 型）函数（activation (sigmoidal) function），而 $w$ 是突触反馈（synaptic feedback）的权重。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Experiment with it for yourself:",
+                  "zh": "自己动手实验一下："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/autapse.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">autapse notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/autapse.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">autapse 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "As I've also provided the equations of an <a href=\"https://en.wikipedia.org/wiki/Long_short-term_memory\">LSTM</a>\n        unit that you can also experiment with.  See if you can figure it\n        out!",
+                  "zh": "同时，我也提供了一个 <a href=\"https://en.wikipedia.org/wiki/Long_short-term_memory\">LSTM</a> 单元的方程，你同样可以对其进行实验。看看你能不能搞懂它！"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/lstm.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">lstm notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/lstm.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">lstm 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Architectures like the <a href=\"https://en.wikipedia.org/wiki/Transformer_(machine_learning_model)\">Transformer</a>\n        for sequence modeling can also be understood through the lens of\n        dynamical systems theory (as autoregressive models), but we will defer\n        that discussion until later in the notes.\n        ",
+                  "zh": "用于序列建模（sequence modeling）的 <a href=\"https://en.wikipedia.org/wiki/Transformer_(machine_learning_model)\">Transformer</a> 等架构也可以通过动力系统理论（dynamical systems theory）的角度（作为自回归模型（autoregressive models））来理解，但我们将该讨论推迟到本书后面的内容中。\n        "
+                }
+              ],
+              "id": "nonlinear_autapse"
+            },
+            {
+              "type": "paragraph",
+              "en": " One last piece of terminology.  In the neuron example, and in many\n      dynamical systems, the dynamics were parameterized; in this case by a\n      single parameter, $w$.  As we varied $w$, the fixed points of the system\n      moved around.  In fact, if we increase $w$ through $w=1$, something\n      dramatic happens - the system goes from having one fixed point to having\n      three fixed points.  This is called a <em>bifurcation</em>.  This\n      particular bifurcation is called a pitchfork bifurcation.  We often draw\n      bifurcation diagrams which plot the fixed points of the system as a\n      function of the parameters, with solid lines indicating stable fixed\n      points and dashed lines indicating unstable fixed points, as seen in the\n      figure:",
+              "zh": "最后一个术语。在神经元示例以及许多动力学系统中，动力学是参数化的；在此情况下由一个参数 $w$ 参数化。当我们改变 $w$ 时，系统的不动点（fixed points）会移动。事实上，如果我们将 $w$ 增大通过 $w=1$，会发生剧烈变化——系统从具有一个不动点变为具有三个不动点。这称为<em>分岔（bifurcation）</em>。这种特殊的分岔称为音叉分岔（pitchfork bifurcation）。我们经常绘制分岔图（bifurcation diagrams），这些图将系统的不动点绘制为参数的函数，其中实线表示稳定的不动点，虚线表示不稳定的不动点，如图所示："
+            },
+            {
+              "type": "image",
+              "src": "figures/pend_autapse_bifurcation.svg",
+              "width": "80%",
+              "caption": {
+                "en": "Bifurcation diagram of the nonlinear autapse.",
+                "zh": "非线性自突触的分岔图。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": " Our pendulum equations also have a (saddle-node) bifurcation when we\n      change the constant torque input, $u_0$.  <!-- This is the subject of\n      exercise pend_bifurcation.-->  Finally, let's return to the\n      original equations in $\\theta$, instead of in $x$.  Only one point to\n      make: because of the wrap-around, this system will <em>appear</em> to have\n      oscillations.  In fact, the graphical analysis reveals that the pendulum\n      will turn forever whenever $|u_0| &gt; mgl$, but now you understand\n      that this is not an oscillation, but an instability with $\\theta\n      \\rightarrow \\pm \\infty$. ",
+              "zh": "我们的摆方程在改变恒定转矩输入 $u_0$ 时也会出现（鞍结）分岔。<!-- 这是练习 pend_bifurcation 的主题。--> 最后，让我们回到以 $\\theta$ 而非 $x$ 表示的原方程。只需说明一点：由于角度环绕，该系统将<em>看起来</em>存在振荡。实际上，图形分析表明，只要 $|u_0| > mgl$，摆就会永远旋转下去，但现在你明白这并不是振荡，而是一种不稳定性，此时 $\\theta \\rightarrow \\pm \\infty$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "You can find another beautiful example of these concepts (fixed points, basins of attraction, bifurcations) from recurrent neural networks in the exercise below on <a href=\"#hopfield\">Hopfield networks</a>.",
+              "zh": "您可以在下面关于<a href=\"#hopfield\">Hopfield 网络</a>的练习中，找到循环神经网络中这些概念（不动点、吸引域、分岔）的另一个优美示例。"
+            }
+          ]
+        },
+        {
+          "id": "the_undamped_pendulum_with_zero_torque",
+          "title": {
+            "en": "The undamped pendulum with zero torque",
+            "zh": "零力矩下的无阻尼摆"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " Consider again the system $$ml^2 \\ddot\\theta = u_0 - mgl \\sin\\theta -\n      b\\dot\\theta,$$ this time with $b = 0$.  This time the system dynamics are\n      truly second-order.  We can always think of any second-order system, $$\\ddot{\\theta} = f(\\theta,\\dot\\theta),$$ as\n      (coupled) first-order system with twice as many variables. This system is equivalent to the\n      two-dimensional first-order system \\begin{align*} \\dot x_1 =&amp; x_2 \\\\ \\dot\n      x_2 =&amp; f(x_1,x_2), \\end{align*} where $x_1 = \\theta$ and $x_2 = \\dot \\theta$.\n      Therefore, the graphical depiction of this system is not a line, but a\n      vector field where the vectors $[\\dot x_1, \\dot x_2]^T$ are plotted over\n      the domain $(x_1,x_2)$.  This vector field is known as the <em>phase\n      portrait</em> of the system.",
+              "zh": "再次考虑系统 $$ml^2 \\ddot\\theta = u_0 - mgl \\sin\\theta - b\\dot\\theta,$$ 此次设 $b = 0$。在这种情况下，系统动力学是真正的二阶系统。我们总是可以将任何二阶系统 $$\\ddot{\\theta} = f(\\theta,\\dot\\theta)$$ 视为变量数量加倍的（耦合的）一阶系统。该系统等价于二维一阶系统 \\begin{align*} \\dot x_1 =&amp; x_2 \\\\ \\dot x_2 =&amp; f(x_1,x_2), \\end{align*} 其中 $x_1 = \\theta$，$x_2 = \\dot \\theta$。因此，该系统的图形描述不再是一条线，而是一个向量场（vector field），其中向量 $[\\dot x_1, \\dot x_2]^T$ 绘制在区域 $(x_1,x_2)$ 上。这个向量场被称为系统的<em>相图（phase portrait）</em>。"
+            },
+            {
+              "type": "paragraph",
+              "en": " In this section we restrict ourselves to the simplest case when $u_0 =\n      0$. Let's sketch the phase portrait.  First sketch along the\n      $\\theta$-axis. The $x$-component of the vector field here is zero, the\n      $y$-component is $-\\frac{g}{l}\\sin\\theta.$ As expected, we have fixed\n      points at $\\pm \\pi, ...$ Now sketch the rest of the vector field.  Can you\n      tell me which fixed points are stable? Some of them are stable i.s.L.,\n      none are asymptotically stable.",
+              "zh": "在本节中，我们限定在最简单的情况 $u_0 = 0$。让我们先大致绘制出相图（phase portrait）。首先沿 $\\theta$ 轴进行绘制。此处向量场（vector field）的 $x$ 分量为零，$y$ 分量为 $-\\frac{g}{l}\\sin\\theta$。正如所料，我们在 $\\pm \\pi, ...$ 处拥有不动点（fixed points）。现在绘制向量场的其余部分。你能告诉我哪些不动点是稳定的吗？其中有些是李雅普诺夫意义下稳定的（Lyapunov stable），但没有一个是渐近稳定的（asymptotically stable）。"
+            },
+            {
+              "type": "image",
+              "src": "figures/pend_undamped_phase.svg",
+              "width": "80%"
+            }
+          ]
+        },
+        {
+          "id": "the_undamped_pendulum_with_a_constant_torque",
+          "title": {
+            "en": "The undamped pendulum with a constant\n    torque",
+            "zh": "常值力矩作用下的无阻尼摆"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " Now what happens if we add a constant torque?  If you visualize the\n      bifurcation diagram, you'll see that the fixed points come together,\n      towards $q = \\frac{\\pi}{2}, \\frac{5\\pi}{2}, ...$, until they disappear.\n      One fixed-point is unstable, and one is stable.",
+              "zh": "现在，如果我们施加一个恒定的扭矩会发生什么？如果你想象一下分岔图，你会看到不动点汇聚到一起，趋向于 $q = \\frac{\\pi}{2}, \\frac{5\\pi}{2}, ...$，直到它们消失。其中一个不动点是不稳定的，而另一个是稳定的。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_torque_limited_simple_pendulum",
+      "title": {
+        "en": "The torque-limited simple pendulum",
+        "zh": "力矩受限的简单摆"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "The simple pendulum is fully actuated.  Given enough torque, we can\n    produce any number of control solutions to stabilize the originally\n    unstable fixed point at the top (such as designing a feedback controller to\n    effectively invert gravity).",
+          "zh": "简单摆（simple pendulum）是完全驱动（fully actuated）的。只要提供足够的力矩，我们就能产生任意数量的控制方案来稳定顶部原本不稳定的不动点（例如，设计一个反馈控制器来有效反转重力）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The problem begins to get interesting (a.k.a. becomes underactuated)\n    if we impose a torque-limit constraint, $|u|\\le u_{max}$.  Looking at the\n    phase portraits again, you can now visualize the control problem.  Via\n    feedback, you are allowed to change the direction of the vector field at\n    each point, but only by a fixed amount.  Clearly, if the maximum torque is\n    small (smaller than $mgl$), then there are some states which cannot be\n    driven directly to the goal, but must pump up energy to reach the goal.\n    Furthermore, if the torque-limit is too severe and the system has damping,\n    then it may be impossible to swing up to the top.  The existence of a\n    solution, and number of pumps required to reach the top, is a non-trivial\n    function of the initial conditions and the torque-limits.",
+          "zh": "该问题在施加力矩限制约束 $|u|\\le u_{max}$ 时开始变得有趣（也就是变为欠驱动（underactuated））。再次观察相图，你现在可以直观地看到控制问题。通过反馈，你可以改变每个点处向量场的方向，但只能改变一个固定的量。显然，如果最大力矩很小（小于 $mgl$），那么有些状态无法直接驱动到目标，而必须通过积蓄能量才能到达目标。此外，如果力矩限制过于严格且系统存在阻尼，那么可能无法实现向上摆动到顶部。解的存在性以及到达顶部所需的积蓄次数，是初始条件和力矩限制的一个非平凡函数。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Although this system is very simple, obtaining a solution with\n    general-purpose algorithms requires much of the same reasoning necessary for\n    controlling much more complex underactuated systems; this problem will be a\n    work-horse for us as we introduce new algorithms throughout this book.",
+          "zh": "虽然这个系统非常简单，但用通用算法求解它所需的推理过程，与控制远为复杂的欠驱动（underactuated）系统所需的推理大致相同；在贯穿本书介绍各种新算法的过程中，这个问题将始终作为我们手中的一个主力案例。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "energy_shaping_control",
+          "title": {
+            "en": "Energy-shaping control",
+            "zh": "能量整形控制（Energy-shaping control）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In the specific case of the pendulum, we can give a satisfying\n      hand-designed nonlinear controller based on our intuition of pumping\n      energy into the system.  We have already observed that the total energy of\n      the pendulum is given by $$E = \\frac{1}{2} m l^2 \\dot\\theta^2 -\n      mgl\\cos\\theta.$$  To understand how to control the energy, let us examine\n      how that energy changes with time: \\begin{align*} \\dot{E} =&amp;\n      ml^2\\dot\\theta \\ddot\\theta + \\dot\\theta mgl\\sin\\theta \\\\ =&amp; \\dot\\theta\n      \\left[ u - mgl\\sin\\theta \\right] + \\dot\\theta mgl\\sin\\theta \\\\ =&amp;\n      u\\dot\\theta. \\end{align*} In words, adding energy to the system is simple\n      - apply torque in the same direction as $\\dot\\theta$.  To remove\n      energy, apply torque in the opposite direction (e.g., damping).",
+              "zh": "单摆——能量整形控制（energy-shaping control）\n\n在摆（pendulum）的具体情况下，我们可以根据向系统中泵入能量的直觉，给出一个令人满意的手动设计的非线性控制器。我们已经观察到，摆的总能量由下式给出 $$E = \\frac{1}{2} m l^2 \\dot\\theta^2 - mgl\\cos\\theta.$$ 为了理解如何控制能量，让我们考察该能量如何随时间变化：\\begin{align*} \\dot{E} =&amp; ml^2\\dot\\theta \\ddot\\theta + \\dot\\theta mgl\\sin\\theta \\\\ =&amp; \\dot\\theta \\left[ u - mgl\\sin\\theta \\right] + \\dot\\theta mgl\\sin\\theta \\\\ =&amp; u\\dot\\theta. \\end{align*} 简而言之，向系统添加能量很简单——施加与 $\\dot\\theta$ 同方向的力矩。要移除能量，则施加相反方向的力矩（例如，阻尼）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "To swing up the pendulum, even with torque limits, let us use this\n      observation to drive the system to its homoclinic orbit, and then let the\n      dynamics of the pendulum carry us to the upright equilibrium.  Recall that\n      the homoclinic orbit has energy $mgl$ -- let's call this our\n      <i>desired</i> energy:$$E^d = mgl.$$  Furthermore, let's define the\n      difference between our current energy and this desired energy as\n      $\\tilde{E} = E - E^d$, and note that we still have $$\\dot{\\tilde{E}} =\n      \\dot{E} = u\\dot\\theta.$$  Now consider the feedback controller of the form\n      $$u = -k \\dot\\theta \\tilde{E},\\quad k&gt;0.$$ I admit that this looks a bit\n      strange; it was chosen for the simple reason that it turns the resulting\n      \"error dynamics\" into something simple: $$\\dot{\\tilde{E}} = - k\n      \\dot\\theta^2 \\tilde{E}.$$  Think about the graphical analysis of this\n      system if you were to draw $\\dot{\\tilde{E}}$ vs. $\\tilde{E}$ for any fixed\n      $\\dot\\theta$ -- it's a straight line separated from the horizontal axis\n      which would imply an exponential convergence: $\\tilde{E} \\rightarrow 0.$\n      This is true for any $\\dot\\theta$, except for $\\dot\\theta=0$ (so it will\n      not actually swing us up from the downright fixed point... but if you\n      nudge the system just a bit, then it will start pumping energy and will\n      swing all of the way up).  The essential property is that when $E &gt; E^d$,\n      we should remove energy from the system (damping) and when $E &lt; E^d$, we\n      should add energy (negative damping).  Even if the control actions are\n      bounded, the convergence is easily preserved.",
+              "zh": "要将摆荡起，即使存在力矩限制，我们也可以利用这一观察将系统驱动到其同宿轨道（homoclinic orbit），然后让摆的动力学将我们带到竖直向上的平衡点。回想一下，同宿轨道的能量为 $mgl$——我们将其称为<i>期望</i>能量：$$E^d = mgl.$$ 此外，将当前能量与期望能量之差定义为 $\\tilde{E} = E - E^d$，并注意到我们仍有 $$\\dot{\\tilde{E}} = \\dot{E} = u\\dot\\theta.$$ 现在考虑如下形式的反馈控制器： $$u = -k \\dot\\theta \\tilde{E},\\quad k>0.$$ 我承认这看起来有点奇怪；选择它的简单理由是，它能使得到的“误差动力学”变得简单：$$\\dot{\\tilde{E}} = - k \\dot\\theta^2 \\tilde{E}.$$ 试想，如果对于任意固定的 $\\dot\\theta$，绘制 $\\dot{\\tilde{E}}$ 关于 $\\tilde{E}$ 的图形来分析此系统——它是一条与横轴分离的直线，这意味着指数收敛：$\\tilde{E} \\rightarrow 0.$ 这对任意 $\\dot\\theta$ 都成立，除了 $\\dot\\theta=0$（因此它实际上并不能将我们从正下方的固定点摆起……但如果你稍微推动一下系统，它就会开始注入能量，并将一路摆起到顶端）。其核心性质是：当 $E > E^d$ 时，应从系统中移走能量（阻尼）；而当 $E < E^d$ 时，应注入能量（负阻尼）。即使控制作用是有界的，收敛性也很容易保持。"
+            },
+            {
+              "type": "paragraph",
+              "en": " This is a nonlinear controller that will push all system trajectories\n      to the unstable equilibrium.  But does it make the unstable equilibrium\n      locally stable?  With only this controller, the fixed point is <em>\n      attractive, but is not stable</em> -- just like our example above.   Small\n      perturbations may cause the system to drive all of the way around the\n      circle in order to once again return to the unstable equilibrium.  For\n      this reason, to actually balance the system, we'll have to switch to a\n      different controller once we get near the fixed point (an idea that we'll\n      discuss more in the next chapter).",
+              "zh": "这是一种非线性控制器（nonlinear controller），它将所有系统轨迹推至不稳定平衡点（unstable equilibrium）。但这是否使不稳定平衡点变得局部稳定（locally stable）呢？仅凭该控制器，这个不动点（fixed point）是<em>吸引的，但并非稳定的（attractive, but is not stable）</em>——正如我们上面的例子一样。微小的扰动可能会使系统绕整个圆周运动，然后再次回到不稳定平衡点。因此，为了真正实现系统的平衡，一旦我们接近不动点，就必须切换至另一种控制器（我们将在下一章进一步讨论这一想法）。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Energy Shaping for the Pendulum",
+                "zh": "摆（pendulum）的能量整形（energy shaping）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Take a minute to play around with the energy-shaping controller for\n      swinging up the pendulum",
+                  "zh": "花几分钟时间体验一下用于摆（pendulum）起摆（swinging up）的能量整形控制器（energy-shaping controller）"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/energy_shaping.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">energy_shaping notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/energy_shaping.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">energy_shaping 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Make sure that you take a minute to look at the code which runs during\n      these examples.  Note the somewhat arbitrary threshold for switching to\n      the balancing controller.  We'll give a much more satisfying answer for\n      that in the <a href=\"lyapunov.html\">chapter on Lyapunov methods</a>.",
+                  "zh": "请务必花几分钟时间看看在这些示例中运行的代码。注意切换到平衡控制器（balancing controller）时那有些随意的阈值。我们将在 <a href=\"lyapunov.html\">关于李雅普诺夫方法（Lyapunov methods）的章节</a>中给出一个更令人满意的解答。"
+                }
+              ],
+              "id": "pendulum_energy_shaping"
+            },
+            {
+              "type": "paragraph",
+              "en": "There are a few things that are extremely nice about this controller.\n      Not only is it simple, but it is actually incredibly robust to errors we\n      might have in our estimate of the model parameters, $m,$ $l,$ and $g.$ In\n      fact, the only place that the model enters our control equation is in the\n      calculation of $\\tilde{E} = \\frac{1}{2} m l^2 \\dot\\theta^2 - mgl(1 +\n      \\cos\\theta)$, and the only property of this estimate that impacts\n      stability is the location of the orbit when $\\tilde{E} = 0$, which is\n      $\\frac{1}{2}l\\dot\\theta^2 = g(\\cos\\theta + 1).$ Therefore, we could have\n      used $\\frac{E - E_d}{m} = \\frac{1}{2} l^2 \\dot\\theta^2 - gl(1 +\n      \\cos\\theta)$ in our controller and obtained the same result. This doesn't\n      depend at all on our estimate of the mass, and only linearly on our\n      estimates of the length and gravity (and if one cannot measure the length\n      of the pendulum accurately, then a proper measuring device would make an\n      excellent investment).  This is somewhat amazing; we will develop many\n      optimization-based algorithms capable of swinging up the pendulum, but it\n      will take a lot of work to find one that is as insensitive to the model\n      parameters.",
+              "zh": "该控制器有几点极为出色之处。它不仅简单，而且实际上对于我们可能存在的模型参数（$m,$ $l,$ 和 $g$）的估计误差具有极强的鲁棒性。事实上，模型进入我们控制律的唯一地方在于 $\\tilde{E} = \\frac{1}{2} m l^2 \\dot\\theta^2 - mgl(1 + \\cos\\theta)$ 的计算，而这一估计影响稳定性的唯一属性是当 $\\tilde{E} = 0$ 时的轨道位置，即 $\\frac{1}{2}l\\dot\\theta^2 = g(\\cos\\theta + 1)。$ 因此，我们本可以在控制器中使用 $\\frac{E - E_d}{m} = \\frac{1}{2} l^2 \\dot\\theta^2 - gl(1 + \\cos\\theta)$ 并获得相同的结果。这完全与我们对质量的估计无关，而仅与长度和重力的估计成线性关系（如果无法准确测量摆的长度，那么购买一把合适的测量工具将是非常值得的投资）。这多少有些令人惊叹；我们将会开发许多能够实现摆起摆的基于优化的算法，但要找到一个对模型参数如此不敏感的算法，需要付出大量的努力。"
+            },
+            {
+              "type": "paragraph",
+              "en": "If there is damping in the original system, of course we can cancel\n      this out, too, using $u = -k \\dot\\theta \\tilde{E} + b\\dot\\theta.$  And\n      once again, the controller is quite robust if we have errors in the\n      estimated damping ratio.",
+              "zh": "如果在原始系统中存在阻尼，我们当然也可以将其抵消，使用 $u = -k \\dot\\theta \\tilde{E} + b\\dot\\theta.$ 并且，即使我们对阻尼系数的估计存在误差，该控制器仍然具有很强的鲁棒性。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Graphical Analysis",
+            "zh": "图解分析（graphical analysis）"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "figures/exercises/graphical_analysis.svg",
+              "width": "60%",
+              "caption": {
+                "en": "First-order systems with multiple equilibria.",
+                "zh": "具有多个平衡点（equilibria）的一阶系统（first-order systems）。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "Consider the first-order system $$\\dot x = \\begin{cases} - x^5 + 2 x^3 - x &amp; \\text{if} \\quad x \\leq 1, \\\\ 0 &amp; \\text{if} \\quad 1 &lt; x \\leq 2, \\\\ - x + 2 &amp; \\text{if} \\quad x &gt; 2, \\end{cases}$$ whose dynamics is represented in the figure above.  Notice that, together with $x^*=-1$ and $x^*=0$, all the points in the closed interval $[1,2]$ are equilibria for this system.  For each equilibrium point, determine whether it is unstable, stable i.s.L., asymptotically stable, or exponentially stable.",
+              "zh": "考虑一阶系统（first-order system） $$\\dot x = \\begin{cases} - x^5 + 2 x^3 - x &amp; \\text{if} \\quad x \\leq 1, \\\\ 0 &amp; \\text{if} \\quad 1 &lt; x \\leq 2, \\\\ - x + 2 &amp; \\text{if} \\quad x &gt; 2, \\end{cases}$$ 其动力学（dynamics）如上图所示。请注意，与 $x^*=-1$ 和 $x^*=0$ 一起，闭区间 $[1,2]$ 中的所有点都是该系统的平衡点（equilibria）。对于每个平衡点，判断其是不稳定、李雅普诺夫意义下稳定（stable i.s.L.）、渐近稳定（asymptotically stable）还是指数稳定（exponentially stable）。"
+            }
+          ],
+          "id": "graphical_analysis"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Basin of Attraction and Bifurcation Diagram",
+            "zh": "吸引域（basin of attraction）与分岔图（bifurcation diagram）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider the first-order system with polynomial dynamics $$\\dot x = f(x) = - x^3 + 4x^2 +11x - 30.$$\n\n      <ol type=\"a\">\n\n        <li> Sketch the graph of the function $f(x)$, and identify all the equilibrium points.  (Feel free to plot this with a tool of your choice to check your work.)</li>\n\n        <li> For each equilibrium point, determine whether it is stable (i.s.L.) or unstable.  For each one of the stable equilibria, identify the basin of attraction.</li>\n\n        <li> Consider an additive term $w$ in the system dynamics: $\\dot x = f(x) + w$.  As $w$ ranges from $0$ to $\\infty$, determine how many stable and unstable equilibrium points the system has. Support your answer with a sketch of the bifurcation diagram for nonnegative values of $w$.</li>\n\n      </ol>",
+              "zh": "考虑具有多项式动力学（polynomial dynamics）的一阶系统（first-order system） $$\\dot x = f(x) = - x^3 + 4x^2 +11x - 30.$$\n\n      <ol type=\"a\">\n\n        <li> 绘制函数 $f(x)$ 的图像，并识别所有的平衡点（equilibrium points）。（你可以随意使用自己选择的工具来绘制此图以检查你的作业。）</li>\n\n        <li> 对于每个平衡点，确定它是李雅普诺夫意义下稳定（stable (i.s.L.)）还是不稳定。对于每个稳定平衡点，确定其吸引域（basin of attraction）。</li>\n\n        <li> 考虑系统动力学中的一个加性项 $w$：$\\dot x = f(x) + w$。随着 $w$ 在 $0$ 到 $\\infty$ 之间变化，确定该系统具有多少个稳定和不稳定的平衡点。画出非负 $w$ 值下的分岔图（bifurcation diagram）草图来支持你的回答。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "basin_of_attraction_and_bifurcation_diagram"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Enumerate Unstable Equilibria",
+            "zh": "列举不稳定平衡点（unstable equilibria）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We are given a dynamical system $\\dot x = f(x)$ with a scalar state $x$.  The dynamics $f(x)$ is unknown, but we are given two pieces of information:\n\n      <ul>\n\n        <li>the function $f(x)$ is continuous;</li>\n\n        <li>the system has exactly three stable (i.s.L.) equilibrium points.</li>\n\n      </ul>\n\n      Identify the minimum $n_{\\text{min}}$ and the maximum $n_{\\text{max}}$ number of unstable equilibria that the system can have.  Support your answer with the sketch of two functions $f_{\\text{min}}(x)$ and $f_{\\text{max}}(x)$ that verify the requirements above and have, respectively, $n_{\\text{min}}$ and $n_{\\text{max}}$ unstable equilibria.",
+              "zh": "我们给定了一个具有标量状态（scalar state） $x$ 的动力系统（dynamical system） $\\dot x = f(x)$。其动力学（dynamics） $f(x)$ 是未知的，但我们已知以下两条信息：\n\n      <ul>\n\n        <li>函数 $f(x)$ 是连续的；</li>\n\n        <li>该系统恰好有三个李雅普诺夫意义下稳定（stable (i.s.L.)）的平衡点（equilibrium points）。</li>\n\n      </ul>\n\n      确定该系统可能具有的不稳定平衡点（unstable equilibria）的最小值 $n_{\\text{min}}$ 和最大值 $n_{\\text{max}}$。画出两个满足上述要求并分别具有 $n_{\\text{min}}$ 和 $n_{\\text{max}}$ 个不稳定平衡点的函数 $f_{\\text{min}}(x)$ 和 $f_{\\text{max}}(x)$ 的草图，以支持你的回答。"
+            }
+          ],
+          "id": "enumerate_unstable_equilibria"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Attractivity vs Stability",
+            "zh": "吸引性（attractivity）与稳定性（stability）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider the dynamical system given by \n      \\begin{align*} \n      \\dot x_1 &amp;= \\begin{cases} \n      x_1 (1-|\\bx|) + x_2 \\frac{x_1-|\\bx|}{2|\\bx|}, &amp; \\text{if }\\ |\\bx| \\neq 0, \\\\   \n      0, &amp; \\text{if }\\ |\\bx| = 0,  \n      \\end{cases}\\\\\n      \\dot x_2 &amp;= \\begin{cases} \n      x_2 (1-|\\bx|) - x_1 \\frac{x_1-|\\bx|}{2|\\bx|}, &amp; \\text{if }\\ |\\bx| \\neq 0, \\\\   \n      0, &amp; \\text{if }\\ |\\bx| = 0,  \n      \\end{cases}\\\\, \n      \\end{align*}\n      where $|\\bx| = \\sqrt{x_1^2+x_2^2}$. To help you with the analysis of this system, we\n      set up <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>.  Take your time to understand\n      the code in it, and then answer the following questions.\n\n      <ol type=\"a\">\n\n        <li>Find all the equilibrium points of this system (no need to look outside the portion of state space depicted above).  Use the notebook to double check your answer: simulate the evolution of the system setting the equilibrium points you identified as initial conditions.</li>\n\n        <li>Determine whether the equilibria you identified at the previous point are attractive and/or stable i.s.L.  Explain briefly your reasoning, and feel free to include some plots generated with the notebook in your written answer.</li>\n\n        <li>This dynamical system is a (very) close relative of one of the systems we analyzed in this chapter.  Can you guess which one is it?  What is the connection between the two?  Extra points: support your claim with a mathematical derivation.</li>\n\n      </ol>",
+              "zh": "考虑由下式给出的动力系统（dynamical system）： \n      \\begin{align*} \n      \\dot x_1 &amp;= \\begin{cases} \n      x_1 (1-|\\bx|) + x_2 \\frac{x_1-|\\bx|}{2|\\bx|}, &amp; \\text{if }\\ |\\bx| \\neq 0, \\\\   \n      0, &amp; \\text{if }\\ |\\bx| = 0,  \n      \\end{cases}\\\\\n      \\dot x_2 &amp;= \\begin{cases} \n      x_2 (1-|\\bx|) - x_1 \\frac{x_1-|\\bx|}{2|\\bx|}, &amp; \\text{if }\\ |\\bx| \\neq 0, \\\\   \n      0, &amp; \\text{if }\\ |\\bx| = 0,  \n      \\end{cases}\\\\, \n      \\end{align*}\n      其中 $|\\bx| = \\sqrt{x_1^2+x_2^2}$。为了帮助你分析该系统，我们准备了 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个 Python 笔记本</a>。花些时间理解其中的代码，然后回答以下问题。\n\n      <ol type=\"a\">\n\n        <li>找出该系统的所有平衡点（equilibrium points）（无需寻找上面描绘的状态空间（state space）部分之外的区域）。使用笔记本双击检查你的答案：将你识别出的平衡点设置为初始条件（initial conditions）来模拟系统的演化。</li>\n\n        <li>确定你在前一步中识别出的平衡点是吸引的（attractive）和/或李雅普诺夫意义下稳定（stable i.s.L.）的。简要解释你的理由，并欢迎在你的书面解答中包含一些使用笔记本生成的图表。</li>\n\n        <li>该动力系统与我们在本章中分析的其中一个系统非常相似。你能猜出是哪一个吗？这两者之间有什么联系？加分项：通过数学推导（mathematical derivation）来支持你的论点。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "attractivity_vs_stability"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Pendulum with Vibrating Base",
+            "zh": "带振动基座的摆（pendulum with vibrating base）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Identify some dynamics function $\\dot q = f(q)$ whose unique equilibrium point is stable and is located in $q = 1$.</li>\n\n        <li>Consider an actuated pendulum whose base (pivot of the rod) is forced to oscillate horizontally according to the harmonic law $h \\sin(\\omega t)$, where $h$ denotes the amplitude of the oscillation and $\\omega$ the frequency.  The equation of motion for this system is $$m l^2 \\ddot \\theta + m g l \\sin \\theta = m l \\omega^2 h \\sin (\\omega t) \\cos \\theta + u.$$  (If this equation seems obscure to you, try to derive it using the <a href=\"multibody.html\">Lagrangian approach</a>; but be careful, the kinetic energy $T(\\theta, \\dot \\theta, t)$ of this system depends explicitly on time.)  Our goal is to design a time-dependent control law $u = \\pi (\\theta, \\dot \\theta, t)$ that makes the pendulum spin at constant velocity $\\dot \\theta = 1$.\n          <br>\n          Use feedback cancellation to design a control law $u=\\pi(\\theta,\\dot\\theta, t)$ that results in the closed-loop dynamics $\\ddot \\theta = f(\\dot\\theta)$, where $f(\\cdot)$ is the function you found in part (a).\n        </li>\n\n        <li><a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this python notebook</a>, we set up a simulation environment to test your control law.  Try to understand the structure of the code: this workflow is quite general, and it could be a good starting point for your future Drake projects.  Implement your control law in the dedicated cell, and check your work using the animation and the plots at the end of the notebook.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>确定某个动力学函数（dynamics function） $\\dot q = f(q)$，其唯一的平衡点（equilibrium point）是稳定的，且位于 $q = 1$。</li>\n\n        <li>考虑一个被驱动的摆（actuated pendulum），其基座（摆杆的支点）被迫根据谐波规律（harmonic law） $h \\sin(\\omega t)$ 进行水平振荡，其中 $h$ 表示振荡的振幅（amplitude），$\\omega$ 表示频率（frequency）。该系统的运动方程（equation of motion）为 $$m l^2 \\ddot \\theta + m g l \\sin \\theta = m l \\omega^2 h \\sin (\\omega t) \\cos \\theta + u.$$ （如果你觉得这个方程很晦涩，可以尝试使用 <a href=\"multibody.html\">拉格朗日方法（Lagrangian approach）</a> 来推导它；但要小心，该系统的动能（kinetic energy） $T(\\theta, \\dot \\theta, t)$ 显式地取决于时间。）我们的目标是设计一个与时间相关的控制律（control law） $u = \\pi (\\theta, \\dot \\theta, t)$，使摆以恒定速度 $\\dot \\theta = 1$ 旋转。\n          <br>\n          利用反馈抵消（feedback cancellation）设计一个控制律 $u=\\pi(\\theta,\\dot\\theta, t)$，从而产生闭环动力学（closed-loop dynamics） $\\ddot \\theta = f(\\dot\\theta)$，其中 $f(\\cdot)$ 是你在 (a) 部分中找到的函数。\n        </li>\n\n        <li><a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">在这个 Python 笔记本中</a>，我们建立了一个仿真环境（simulation environment）来测试你的控制律。试着理解代码的结构：这个工作流程非常通用，它可以作为你未来 Drake 项目的一个很好起点。在专用单元格中实现你的控制律，并使用笔记本末尾的动画和图表检查你的工作。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "pendulum_with_vibrating_base"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Hopfield Networks",
+            "zh": "Hopfield 网络（Hopfield Networks）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider the following dynamical system\n\n      \\begin{equation}\n      \\dot{x} = A^T\\,\\text{softmax}(\\beta\\, A\\, x) - x\n      \\end{equation}\n      where $A\\in\\mathbb{R}^{m\\times n}$ and $\\beta\\in\\mathbb{R}$ are a constant matrix and a scalar, respectively, and the softmax function is given by $\\text{softmax}(z)_i = \\frac{e^{z_i}}{\\sum_k e^{z_k}}$. \n      \n      <ol type=\"a\">\n        <li> Draw the phase portrait of the system with constants $\\beta=5$ and $A=\\begin{bmatrix}1&amp;0 \\\\ 0&amp;1 \\\\ -1&amp;-1\\end{bmatrix}$. </li>\n        <li> Identify (approximately by looking at the phase portrait) equilibriums of the above system. What are the stable and unstable equilibriums? </li>\n        <li> How are the stable equilibriums related to the matrix $A$? </li>\n        <li> Using <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>, implement an image recovery algorithm using Hopfield network. Modify the dynamical system above to memorize a subset of MNIST data set. Using a corrupted image as the initial condition, simulate the dynamical system to restore images. </li>\n      </ol>",
+              "zh": "考虑以下动力系统（dynamical system）\n\n      \\begin{equation}\n      \\dot{x} = A^T\\,\\text{softmax}(\\beta\\, A\\, x) - x\n      \\end{equation}\n      其中 $A\\in\\mathbb{R}^{m\\times n}$ 和 $\\beta\\in\\mathbb{R}$ 分别是常数矩阵和标量，且 softmax 函数（softmax function）由 $\\text{softmax}(z)_i = \\frac{e^{z_i}}{\\sum_k e^{z_k}}$ 给出。\n      \n      <ol type=\"a\">\n        <li> 绘制常数 $\\beta=5$ 且 $A=\\begin{bmatrix}1&amp;0 \\\\ 0&amp;1 \\\\ -1&amp;-1\\end{bmatrix}$ 时该系统的相图（phase portrait）。 </li>\n        <li> 识别上述系统的平衡点（equilibriums）（通过观察相图进行近似估算）。哪些是稳定平衡点，哪些是不稳定平衡点？ </li>\n        <li> 稳定平衡点与矩阵 $A$ 有何关系？ </li>\n        <li> 使用 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个 Python 笔记本</a>，实现一个使用 Hopfield 网络（Hopfield network）的图像恢复算法（image recovery algorithm）。修改上述动力系统以记忆 MNIST 数据集（MNIST data set）的一个子集。使用损坏的图像作为初始条件（initial condition），模拟该动力系统以恢复图像。 </li>\n      </ol>"
+            }
+          ],
+          "id": "hopfield"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Strogatz94",
+      "author": "Steven H. Strogatz",
+      "title": "\"Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering\"",
+      "year": "1994"
+    },
+    {
+      "id": "Seung00",
+      "author": "H. Sebastian Seung and Daniel D. Lee and Ben Y. Reis and David W. Tank",
+      "title": "\"The autapse: a simple illustration of short-term analog memory storage by tuned synaptic feedback\"",
+      "publisher": "Journal of Computational Neuroscience",
+      "year": "2000"
+    }
+  ]
+}

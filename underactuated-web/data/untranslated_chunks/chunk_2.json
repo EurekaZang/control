@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "ded9445f1019fec5",
+    "en": "Dynamics of the Cart-Pole System",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Equations of motion",
+    "type": "custom-title"
+  },
+  {
+    "hash": "a88554f94c7c3276",
+    "en": "You can experiment with the Cart-Pole dynamics in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>\n        using, e.g.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Equations of motion",
+    "type": "paragraph"
+  },
+  {
+    "hash": "22785d72d4661aa5",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/cartpole.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">cartpole notebook</a>",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Equations of motion",
+    "type": "paragraph"
+  },
+  {
+    "hash": "056f2b626dd3f804",
+    "en": "Linearization of the Acrobot",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Linearizing the manipulator equations",
+    "type": "custom-title"
+  },
+  {
+    "hash": "d9cb2d2cb2a9a800",
+    "en": "Linearizing around the (unstable) upright point, we have:\n\n        \\begin{gather}\n        \\left[\\pd{\\bf \\tau_g}{\\bq}\\right]_{\\bx=\\bx^*} = \\begin{bmatrix} g (m_1 l_{c1}\n            + m_2 l_1 + m_2 l_{c2}) &amp; m_2 g l_{c2} \\\\ m_2 g l_{c2} &amp; m_2 g l_{c2}\n        \\end{bmatrix}\n        \\end{gather}\n\n        The linear dynamics follow directly from these equations and the manipulator\n        form of the Acrobot equations.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Linearizing the manipulator equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "be533a5cda34802e",
+    "en": "Linearization of the Cart-Pole System",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Linearizing the manipulator equations",
+    "type": "custom-title"
+  },
+  {
+    "hash": "0d6fb10146607993",
+    "en": "Linearizing around the unstable fixed point in this system, we have:\n\n        \\begin{gather}\n        \\left[\\pd{\\btau_g}{\\bq}\\right]_{\\bx=\\bx^*} = \\begin{bmatrix} 0 &amp; 0 \\\\ 0\n          &amp; m_p g l \\end{bmatrix}\n        \\end{gather}\n\n        Again, the linear dynamics follow simply.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Linearizing the manipulator equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ec424e380e008db6",
+    "en": "Studying the properties of the linearized system can tell us some\n      things about the (local) properties of the nonlinear system.  For\n      instance, having a strictly stable linearization implies local exponential\n      stability of the nonlinear system <a href=\"#ref-Khalil01\" class=\"citation\">[Khalil01]</a> (Theorem 4.15).\n      It's worth noting that having an unstable linearization also implies that\n      the system is locally unstable, but if the linearization is marginally\n      stable then one cannot conclude whether the nonlinear system is\n      asymptotically stable, stable i.s.L., or unstable (only that it is not\n      exponentially stable)<a href=\"#ref-Slotine90\" class=\"citation\">[Slotine90]</a>.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Linearizing the manipulator equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a1508d6d108c6ddc",
+    "en": "Controllability",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Controllability of linear systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "2cc13e80cac1b347",
+    "en": "A control system\n      of the form $$\\dot{\\bx} = {\\bf f}(\\bx,\\bu)$$ is called\n      <em>controllable</em> if it is possible to construct an unconstrained\n      input signal, $\\bu(t)$, $t \\in [0,t_f],$ which will move the system from\n      any initial state to any final state in a finite interval of time, $0 &lt; t\n      &lt; t_f$ <a href=\"#ref-Ogata96\" class=\"citation\">[Ogata96]</a>.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Controllability of linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b8aca1070dac740c",
+    "en": " The tools for controller design in linear systems are very advanced.\n      In particular, as we describe in the <a href=\"lqr.html\">linear\n      optimal control chapter</a>, one can easily design an optimal feedback\n      controller for a regulation task like balancing, so long as we are\n      willing to linearize the system around the operating point and define\n      optimality in terms of a quadratic cost function: $$J(\\bx_0) =\n      \\int_0^\\infty \\left[ \\bx^T(t) \\bQ \\bx(t) + \\bu^T(t) \\bR \\bu(t) \\right]dt,\n      \\quad \\bx(0)=\\bx_0, \\bQ=\\bQ^T&gt;0, \\bR=\\bR^T&gt;0.$$ The linear feedback\n      matrix $\\bK$ used as $$\\bu(t) = - \\bK\\bx(t),$$ is the so-called optimal\n      linear quadratic regulator (LQR).  Even without understanding the\n      detailed derivation, we can quickly become practitioners of LQR.\n      <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> provides a function, ",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f74af791aac5fadd",
+    "en": "LQR for the Acrobot and Cart-Pole",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "custom-title"
+  },
+  {
+    "hash": "e316ede1d838eb73",
+    "en": "Take a minute to play around with the LQR controller for the\n        Acrobot and the Cart-Pole",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "946a724da7e5e3c1",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">acrobot notebook</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/cartpole.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">cartpole notebook</a>",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3d5089d541de1444",
+    "en": "Make sure that you take a minute to look at the code which runs\n        during these examples.  Can you set the ${\\bf Q}$ and ${\\bf R}$ matrices\n        differently, to improve the performance?",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ba8aea58583266f6",
+    "en": "LQR for Quadrotors",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "custom-title"
+  },
+  {
+    "hash": "76de0d21bd705651",
+    "en": "LQR works essentially out of the box for Quadrotors, if linearized\n        around a nominal fixed point (where the non-zero thrust from the\n        propellers is balancing gravity).",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1f2cb2420a183e1f",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/planar_quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">planar_quadrotor notebook</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">quadrotor notebook</a>",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f60a6de169cb668a",
+    "en": "or <a target=\"_blank\" href=\"data/quadrotor2d_lqr.html\">Click here for\n        the animation</a>.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b01e387352d252cb",
+    "en": " Note that LQR, although it is optimal for the linearized system, is\n      not necessarily the best linear control solution for maximizing basin of\n      attraction of the fixed-point.  The theory of <em>robust\n      control</em>(e.g., <a href=\"#ref-Zhou97\" class=\"citation\">[Zhou97]</a>), which explicitly takes into\n      account the differences between the linearized model and the nonlinear\n      model, will produce controllers which outperform our LQR solution in this\n      regard.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "LQR feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ac9f9f3ed7c7474e",
+    "en": " We'll use the term <em>collocated</em> partial feedback linearization to\n    describe a controller which linearizes the dynamics of the actuated joints.\n    What's more surprising is that it is often possible to achieve\n    <em>non-collocated</em> partial feedback linearization - a controller which\n    linearizes the dynamics of the unactuated joints. The treatment presented\n    here follows from <a href=\"#ref-Spong94a\" class=\"citation\">[Spong94a]</a>.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Partial feedback linearization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a492c90693cc1d22",
+    "en": " Although a large variety of swing-up controllers have been proposed\n      for these model systems (c.f. <a href=\"#ref-Fantoni02\" class=\"citation\">[Fantoni02]</a>,\n      <a href=\"#ref-Araki05\" class=\"citation\">[Araki05]</a>, <a href=\"#ref-Xin04\" class=\"citation\">[Xin04]</a>, <a href=\"#ref-Spong94\" class=\"citation\">[Spong94]</a>,\n      <a href=\"#ref-Mahindrakar05\" class=\"citation\">[Mahindrakar05]</a>, <a href=\"#ref-Berkemeier99\" class=\"citation\">[Berkemeier99]</a>,\n      <a href=\"#ref-Murray91\" class=\"citation\">[Murray91]</a>, <a href=\"#ref-Lai06\" class=\"citation\">[Lai06]</a>), the energy shaping controllers\n      tend to be the most natural to derive and perhaps the most well-known.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Energy shaping",
+    "type": "paragraph"
+  },
+  {
+    "hash": "02af267b6cd4c2b3",
+    "en": " Let's try to apply the energy-shaping ideas to the cart-pole system.\n      The basic idea, from <a href=\"#ref-Chung95\" class=\"citation\">[Chung95]</a>, is to use collocated PFL to\n      simplify the dynamics, use energy shaping to regulate the pendulum to its\n      homoclinic orbit, then to add a few terms to make sure that the cart\n      stays near the origin.  This is a bit surprising... if we want to control\n      the pendulum, shouldn't we use the non-collocated version?  Actually, we\n      ultimately want to control both the cart and the pole, and we will build\n      on the collocated version both because it avoids inverting the\n      $\\cos\\theta$ term that can go to zero and because (when all parameters\n      are set to 1) we were left with a particularly simple form of the\n      equations: \\begin{gather} \\ddot{x} = u \\\\ \\ddot\\theta = - u c -\n      s.\\end{gather} The first equation is clearly simple, but even the second\n      equation is exactly the equations of a\n      <i>decoupled</i> pendulum, just with a slightly odd control input that is\n      modulated by $\\cos\\theta$.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Cart-Pole",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f89e7f5657f88906",
+    "en": " Now we return to the full system dynamics (which includes the cart).\n      <a href=\"#ref-Chung95\" class=\"citation\">[Chung95]</a> and <a href=\"#ref-Spong96\" class=\"citation\">[Spong96]</a> use the simple pendulum\n      energy controller with an addition PD controller designed to regulate the\n      cart: $$\\ddot{x}^d = k_E \\dot\\theta \\cos\\theta \\tilde{E} - k_p x - k_d\n      \\dot{x}.$$ <a href=\"#ref-Chung95\" class=\"citation\">[Chung95]</a> provides a proof of convergence for this\n      controller with some nominal parameters.  <a href=\"#ref-Fantoni02\" class=\"citation\">[Fantoni02]</a> provides\n      a slightly different controller derived directly from a Lyapunov\n      argument.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Cart-Pole",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3982951ce7a34a6a",
+    "en": " Swing-up control for the acrobot can be accomplished in much the same\n      way.  <a href=\"#ref-Spong94\" class=\"citation\">[Spong94]</a> - pump energy.  Clean and simple.  No proof.\n      Slightly modified version (uses arctan instead of sat) in\n      <a href=\"#ref-Spong95\" class=\"citation\">[Spong95]</a>. Clearest presentation in <a href=\"#ref-Spong96\" class=\"citation\">[Spong96]</a>.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Acrobot",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f7aae94068528773",
+    "en": " Extra PD terms prevent proof of asymptotic convergence to homoclinic\n      orbit.  Proof of another energy-based controller in\n      <a href=\"#ref-Xin04\" class=\"citation\">[Xin04]</a>.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Acrobot",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7fcf480ec5c0b651",
+    "en": "Cart-Pole: Linearization and Balancing",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "66c16254e8dbce04",
+    "en": "For this exercise you will work exclusively in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a>.  You will be asked to complete the following steps.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d4ca36ef52b1b7b9",
+    "en": "<ol type=\"a\">\n\n        <li>Derive the state-space dynamics $\\dot{\\bx} = f(\\bx, \\bu)$ of <a href=\"#cart_pole\">the cart-pole system</a>.</li>\n\n        <li>Linearize the dynamics from point (a) around the unstable equilibrium point.</li>\n\n        <li>Analyze the linearization error for different values of the state $\\bx$ and the control $\\bu$.</li>\n\n        <li>Among the states from point (c), identify which ones are stabilized to the origin by the LQR controller.</li>\n\n      </ol>",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "87574b1e5ffce052",
+    "en": "Cart-Poles: Writing URDFs and balancing with LQR",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "21a644f02fcf31ee",
+    "en": "For this exercise you will work in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a>.  You will complete the following steps.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9d0249a2e6615286",
+    "en": "<ol type=\"a\">\n\n        <li>Construct the cart-pole pendulum URDF structure for the <a href=\"#cart_pole\">single pendulum cart-pole.</a>.</li>\n\n        <li>Extend the single pendulum cart-pole to a double pendulum cart-pole by modifying the URDF model of the robot and testing LQR's ability to control it.</li>\n\n      </ol>",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "df3b2f831d51c2a2",
+    "en": "Controllability of Discrete and Continuous LTI Systems",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "b1348e728c89ddc9",
+    "en": "<ol type=\"a\">\n        <li> (2-D grid with discrete double integrator) Consider a discretized\n        grid world where $$\\bx = \\begin{bmatrix}x_1 \\\\ x_2\\end{bmatrix}, \\text{\n        and } x_1[n], x_2[n] \\in \\mathbb{Z}.$$ The dynamics of $x[n]$ is a\n        discrete-time version of double integrator, $$ \\bx[n+1] =\n        \\begin{bmatrix} x_1[n] + x_2[n] \\\\ x_2[n] + u[n] \\end{bmatrix},$$ where\n        the control input $u[n] \\in \\mathbb{Z}$ is also an integer.\n          <ol>\n            <li> Suppose we represent the discretized double integrator\n            dynamics on the following graph, where the nodes $s_{i, j}$\n            represent state vector values ($\\bx = s_{i, j}$ means $x_1 = i, x_2\n            = j$) and edges are state transitions defined by a control law. In\n            the following truncated graph, draw the edges when $u = -1$, $u=0$,\n            and $u=1$. (Please draw edges for all the nine nodes in\n            the truncated graph. If a node trainsitions to another node outside\n            the graph, please draw the destination node as well.)\n              <figure>\n                <img src=\"figures/exercises/2d_grid_double_integrator.svg\">\n              </figure>\n\n            </li> \n            <li>\n              Suppose we start from $s_{0, 0}$, construct a control input\n              sequence ($u[n]$ could be a function of time step and can take\n              any arbitrary intger values) to reach an arbitrary state\n              $s_{i, j}$ that satisfies $j &gt; i &gt; 0$. What would be the minimal\n              number of time steps needed to reach any $s_{i,j}$ that satisfies\n              $j &gt; i &gt; 0$? Show that the number you've chosen is indeed minimum.\n            </li>\n            <li>\n              Now consider a more general case, from an arbitrary initial state\n              $s_{i_1, j_1}$, can you find a control input sequence $u[n]$ with\n              the same number of time steps as in (2) that allows the state to\n              reach any final state $s_{i_2, j_2}$? Also show that the number\n              you've chosen is minimum.\n            </li>\n          </ol>\n\n        </li>\n        <li>\n          <ol>\n            <li>\n              Considering linear systems $$\\dot{\\bx} = {\\bf A} \\bx + {\\bf B} \\bu,$$\n              are the following linear systems controllable? \n              \\begin{align*}\n                {\\bf A}_1 = \\begin{bmatrix}\n                    1 &amp; 0 \\\\ 0 &amp; 1\n                \\end{bmatrix}, {\\bf B}_1 = \\begin{bmatrix}\n                    0 \\\\ 1\n                \\end{bmatrix};\\qquad {\\bf A}_2 = \\begin{bmatrix}\n                    1 &amp; 0 \\\\ 0 &amp; 1\n                \\end{bmatrix}, {\\bf B}_2 = \\begin{bmatrix}\n                    1\\\\ 1\n                \\end{bmatrix}; \\\\ \\\\\n                {\\bf A}_3 = \\begin{bmatrix}\n                    0 &amp; 1 \\\\ 0 &amp; 0\n                \\end{bmatrix}, {\\bf B}_3 = \\begin{bmatrix}\n                    0 \\\\ 1\n                \\end{bmatrix};\\qquad {\\bf A}_4 = \\begin{bmatrix}\n                    0 &amp; 0 &amp; 1 &amp; 0 \\\\ 0 &amp; 0 &amp; 0 &amp; 1 \\\\ 0 &amp; 1 &amp; 0 &amp; 0 \\\\ 0 &amp; 2 &amp; 0 &amp; 0\n                \\end{bmatrix}, {\\bf B}_4 = \\begin{bmatrix}\n                    0 \\\\ 0 \\\\ 1 \\\\ 1\n                \\end{bmatrix}.\n              \\end{align*}\n              <p>You should only need the conditions described in <a href=\"#controllability_def\">the definition of controllability</a> to\n                explain your conclusion. You can also use the more general tools found in <a href=\"#controllability_matrix\">this collapsable section</a>; these will prove\n                especially for the $({\\bf A}_4, {\\bf B}_4)$ matrix pair.</p>\n            </li>\n            <li>\n              <p>Consider the two systems, $({\\bf A}_3, {\\bf B}_3)$ and $({\\bf A}_4, {\\bf B}_4)$.\n                Can you make a conclusion whether these two systems are underactuated? (Note that the\n                definition of underactuation requires the system to be interpreted as a second-order\n                system, i.e., $\\bx = [\\bq, \\dot{\\bq}]^T$)</p>\n            </li>\n          </ol>\n        </li>\n      </ol>",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8f5bbdcfd7071bc3",
+    "en": "Comparison between stability of nonlinear system and linearization",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  }
+]

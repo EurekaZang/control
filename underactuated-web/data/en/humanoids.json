@@ -1,0 +1,606 @@
+{
+  "id": "humanoids",
+  "title": {
+    "en": "Highly-articulated Legged\nRobots",
+    "zh": "高度铰接的腿足机器人"
+  },
+  "sections": [
+    {
+      "id": "a_thought_experiment",
+      "title": {
+        "en": "A thought experiment",
+        "zh": "一个思想实验"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Let's start the discussion with a model that might seem quite far from\n    the world of legged robots, but I think it's a very useful way to think\n    about the problem.",
+          "zh": "让我们从一个看似与腿足机器人世界相去甚远的模型开始讨论，但我认为这是思考该问题的一种非常有用的方式。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "a_spacecraft_model",
+          "title": {
+            "en": "A spacecraft model",
+            "zh": "航天器模型"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "figures/zmp_thrusters.svg",
+              "width": "50%"
+            },
+            {
+              "type": "paragraph",
+              "en": "Imagine you have a flying vehicle modeled as a single rigid body in a gravity\n      field with some number of force \"thrusters\" attached.  We'll describe the pose of\n      the body in the world frame, ${}^WX^B$, parameterized by its position $(x,z)$ and\n      orientation $\\theta$, and take the center of mass to be at the origin of this body\n      frame. The vector from the center of mass to thruster $i$ in the world frame is\n      given by ${}^Bp^{B_i}_W$, yielding the equations of motion: \\begin{align}\n      m\\ddot{x} =&amp; \\sum_i f^{B_i}_{i, W_x}, \\label{eq:spacecraft_x} \\\\ m\\ddot{z} =&amp;\n      \\sum_i f^{B_i}_{i,W_z} - mg,\\label{eq:spacecraft_z}\\\\ I\\ddot\\theta =&amp; \\sum_i\n      \\left[ {}^Bp^{B_i}_W(\\theta) \\times f^{B_i}_{i,W} \\right]_y,\n      \\label{eq:spacecraft_theta}\\end{align} where I've used $f^{B_i}_{i,W_x}$ to\n      represent the $x$-component of the force applied to $B$ at the location of\n      thruster $i$, expressed in the world frame, and we take the $y$-axis component of\n      the cross product on the last line. You might compare this to the equations of\n      motion for the <a href=\"acrobot.html#planar_quadrotor\">planar quadrotor</a>; the\n      only difference is that I've written the force inputs here in world coordinates\n      instead of body coordinates.\n      ",
+              "zh": "想象一下，你有一个飞行器，它被建模为重力场中的单个刚体（rigid body），并连接有若干产生力的“推进器”。我们将用世界坐标系描述该刚体的位姿（pose）${}^WX^B$，由其位置 $(x,z)$ 和方向 $\\theta$ 参数化，并假设质心（center of mass）位于该体坐标系的原点。在体坐标系中从质心指向第 $i$ 个推进器的矢量在世界坐标系中表示为 ${}^Bp^{B_i}_W$，由此得到运动方程（equations of motion）：\\begin{align} m\\ddot{x} =& \\sum_i f^{B_i}_{i, W_x}, \\label{eq:spacecraft_x} \\\\ m\\ddot{z} =& \\sum_i f^{B_i}_{i,W_z} - mg,\\label{eq:spacecraft_z}\\\\ I\\ddot\\theta =& \\sum_i \\left[ {}^Bp^{B_i}_W(\\theta) \\times f^{B_i}_{i,W} \\right]_y, \\label{eq:spacecraft_theta}\\end{align} 其中，我用 $f^{B_i}_{i,W_x}$ 表示在推进器 $i$ 所在位置作用于 $B$ 的力在世界坐标系下的 $x$ 分量，最后一行取的是叉积（cross product）的 $y$ 轴分量。你可以将其与 <a href=\"acrobot.html#planar_quadrotor\">平面四旋翼</a> 的运动方程进行比较；唯一的区别在于，此处我将力输入写在了世界坐标系中，而非体坐标系中。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Our goal is to move the spacecraft to a desired position/orientation and to\n      keep it there.  If we take the inputs to be $f^{B_i}_{i,W}$, then the\n      translational dynamics are affine (linear plus a constant term). The rotational\n      dynamics are nonlinear assuming that the positions of the thrusters rotate with\n      the spacecraft. But for small angles, we can stabilize a stabilizable fixed point\n      using linearization plus a change of coordinates then LQR, or even plan/track a\n      desired trajectory using time-varying LQR.  If I were to add additional linear\n      constraints, for instance constraining $f_{min} \\le f^{B_i}_{i,W} \\le f_{max}$,\n      then I can still use linear model-predictive control (MPC) to plan and stabilize a\n      desired motion. By most accounts, this is a relatively easy control problem. (If\n      we do consider the nonlinear dynamics in $\\theta$, then we will resort to\n      nonlinear optimization, but this still feels fairly managable).",
+              "zh": "我们的目标是使航天器移动到期望的位置/姿态并保持在那里。如果我们将输入取为 $f^{B_i}_{i,W}$，那么平移动力学是仿射的（线性加常数项）。假设推进器的位置随航天器一起旋转，则旋转动力学是非线性的。但对于小角度，我们可以通过线性化加坐标变换，然后利用 LQR（线性二次调节器）来镇定一个可镇定的不动点，甚至可以利用时变 LQR 来规划/跟踪一条期望轨迹。如果要添加额外的线性约束，例如约束 $f_{min} \\le f^{B_i}_{i,W} \\le f_{max}$，那么我仍然可以使用线性模型预测控制（MPC）来规划和镇定一个期望运动。在大多数情况下，这是一个相对简单的控制问题。（如果我们确实考虑 $\\theta$ 中的非线性动力学，那么我们将求助于非线性优化，但这仍然感觉相当可控）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Now imagine that you have just a small number of thrusters (let's say\n      two) each with severe input constraints.  To make things more\n      interesting, let us say that you're allowed to move the thrusters, so\n      ${}^B\\text{v}^{B_i} = \\frac{d}{dt} {}^Bp^{B_i}$ becomes an additional\n      control input, but with some important limitations:  you have to turn the\n      thrusters off when they are moving (e.g. $f^{B_i}_i = 0$ <i>or</i> ${}^B\n      \\text{v}^{B_i} = 0$) and there is a limit to how quickly you can\n      move the thrusters $|{}^B\\text{v}^{B_i}| \\le \\text{v}_{max}$.  This\n      problem is now a lot more difficult, due especially to the fact that\n      constraints of the form \"$x=0$ or $y=0$\"\" are non-convex.",
+              "zh": "现在想象一下，你只有少量的推进器（thrusters）（比如两个），每个都有严格的输入约束（input constraints）。为了让问题更有趣，假设你被允许移动这些推进器，因此 ${}^B\\text{v}^{B_i} = \\frac{d}{dt} {}^Bp^{B_i}$ 成为一个额外的控制输入，但有一些重要的限制：你必须在推进器移动时将其关闭（例如 $f^{B_i}_i = 0$ <i>或</i> ${}^B \\text{v}^{B_i} = 0$），并且你能移动推进器的速度有限制 $|{}^B\\text{v}^{B_i}| \\le \\text{v}_{max}$。这个问题现在困难得多，尤其是由于形如 \"$x=0$ 或 $y=0$\" 的约束是非凸（non-convex）的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "I find this a very useful thought exercise; somehow our controller needs to\n      make an effectively discrete decision to turn off a thruster and move it.  The\n      framework of optimal control should support this - you are sacrificing a\n      short-term loss of control authority for the long-term benefit of having the\n      thruster positioned where you would like, but we haven't developed tools yet that\n      deal well with this discrete plus continuous decision making.  We'll need to\n      address that here.",
+              "zh": "我觉得这是一个非常有用的思维练习；不知何故，我们的控制器必须做出一个有效的离散（discrete）决策来关闭一个推进器并移动它。最优控制（optimal control）的框架应该能支持这一点——你为了将推进器放置在你想要的位置的长期利益，而牺牲了短期的控制权限损失，但我们还没有开发出能够很好处理这种离散加连续（continuous）决策的工具。我们在这里需要解决这个问题。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Unfortunately, although the problem is already difficult, we need a few more\n      constraints to make it relevant for legged robots.  Now let's say additionally,\n      that the thrusters can only be turned on in certain locations (in the world\n      frame), as cartooned here:",
+              "zh": "不幸的是，尽管问题已经相当困难，我们还需要添加更多约束，以使其适用于腿式机器人。现在让我们进一步假设，推进器只能在特定位置（在世界坐标系中）开启，如下图所示："
+            },
+            {
+              "type": "image",
+              "src": "figures/zmp_thrusters_w_regions.svg",
+              "width": "70%",
+              "caption": {
+                "en": "What if we can\n      only apply thrust when the thrusters are in a certain (world)\n      position?",
+                "zh": "高自由度腿足机器人——一个航天器模型\n\n如果我们只能在推进器处于某个特定（世界）位置时施加推力，会怎样？"
+              },
+              "id": "zmp_thrusters_w_regions"
+            },
+            {
+              "type": "paragraph",
+              "en": "Even if the individual regions are convex, the union of these regions\n      need not form a convex set.  Furthermore, these locations are often\n      expressed in the world frame, not the robot frame, e.g. $${\\bf A}\\, {}^W\n      p^{B_i}_W(\\theta) \\le {\\bf b}.$$",
+              "zh": "即使单个区域是凸的，这些区域的并集不一定构成凸集。此外，这些位置通常在世界坐标系（world frame）中表示，而非机器人坐标系（robot frame），例如 $${\\bf A}\\, {}^W p^{B_i}_W(\\theta) \\le {\\bf b}$$。"
+            }
+          ]
+        },
+        {
+          "id": "robots_with_massless_legs",
+          "title": {
+            "en": "Robots with (massless) legs",
+            "zh": "具有（无质量）腿的机器人"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In my view, the spacecraft with thrusters problem above is a central\n      component of the walking problem.  If we consider a walking robot as our\n      single rigid body, $B$, with massless legs, then the feet are exactly\n      like movable thrusters.  As above, they are highly constrained - they can\n      only produce force when they are touching the ground, and (typically)\n      they can only produce forces in certain directions, for instance as\n      described by a \"friction cone\" (you can push on the ground but not pull\n      on the ground, and with Coulomb friction the forces tangential to the\n      ground must be smaller than the forces normal to the ground, as described\n      by a coefficient of friction, e.g. $f^{B_i}_{i,C_z} \\ge 0, |f^{B_i}_{i,C_x}|\n      &lt; \\mu f^{B_i}_{i,C_z}$) where $C$ is the <a href=\"multibody.html#contact\">contact frame</a>.",
+              "zh": "在我看来，上面带推进器（thrusters）的航天器（spacecraft）问题是行走（walking）问题的核心组成部分。如果我们把行走机器人（walking robot）视为我们的单个刚体（rigid body）$B$，并带有无质量腿（massless legs），那么足端（feet）就如同可移动的推进器。如上所述，它们受到很强的约束——只能在接触地面时产生力，并且（通常）只能沿某些方向产生力，例如由“摩擦锥（friction cone）”所描述的那样（你可以推地面但不能拉地面，并且在库仑摩擦（Coulomb friction）条件下，切向于地面的力必须小于法向于地面的力，这由摩擦系数（coefficient of friction）描述，例如 $f^{B_i}_{i,C_z} \\ge 0, |f^{B_i}_{i,C_x}| < \\mu f^{B_i}_{i,C_z}$），其中 $C$ 是<a href=\"multibody.html#contact\">接触坐标系（contact frame）</a>。"
+            },
+            {
+              "type": "image",
+              "src": "figures/hovercraftLegs.svg",
+              "width": "50%"
+            },
+            {
+              "type": "paragraph",
+              "en": "The constraints on where you can put your feet / thrusters will depend on the\n      kinematics of your leg, and the speed at which you can move them will depend on\n      the full dynamics of the leg -- these are difficult constraints to deal with.  But\n      the actual dynamics of the rigid body, $B$, are actually still just the spacecraft\n      dynamics, and are still simple!",
+              "zh": "脚/推进器可以放置的位置约束将取决于腿的运动学（kinematics），移动它们的速度将取决于腿的完整动力学（dynamics）——这些是难以处理的约束。但刚体（rigid body）$B$ 的实际动力学实际上仍然只是航天器动力学（spacecraft dynamics），并且仍然简单！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "center_of_pressure_cop_and_zero_moment_point_zmp",
+      "title": {
+        "en": "Center of pressure (CoP) and Zero-moment point (ZMP)",
+        "zh": "压力中心（Center of Pressure, CoP）和零力矩点（Zero-Moment Point, ZMP）"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "the_special_case_of_flat_terrain",
+          "title": {
+            "en": "The special case of flat terrain",
+            "zh": "平坦地形的特殊情况"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "While not the only important case, it is extremely common for our robots\n      to be walking over flat, or nearly flat terrain.  In this situation, even if\n      the robot is touching the ground in a number of places (e.g., two heels and\n      two toes), the constraints on the center of mass dynamics can be summarized\n      very efficiently.",
+              "zh": "虽然这不是唯一重要的情况，但我们的机器人在平坦或近乎平坦的地形上行走极为常见。在这种情况下，即使机器人与地面有多处接触（例如两个脚跟和两个脚趾），对质心动力学的约束也可以非常高效地进行总结。"
+            },
+            {
+              "type": "image",
+              "src": "figures/flat_terrain.svg",
+              "width": "80%",
+              "caption": {
+                "en": "External forces acting on a robot pushing on a flat ground",
+                "zh": "作用在平地推行机器人上的外力"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "First, on flat terrain $f^{B_i}_{i,W_z}$ represents the normal component of the\n      force contact point $i$.  If we assume that the robot can only push on the ground\n      (and not pull), then this implies $$\\forall i, f^{B_i}_{i,W_z} \\ge 0 \\Rightarrow\n      \\sum_i f^{B_i}_{i,W_z} \\ge 0 \\Rightarrow \\ddot{z} \\ge -g.$$  In\n      other words, if I cannot pull on the ground, then my center of mass cannot\n      accelerate towards the ground faster than gravity.",
+              "zh": "首先，在平坦地形上，$f^{B_i}_{i,W_z}$ 表示接触点 $i$ 的法向力分量。 如果我们假设机器人只能向下推地面（而不能拉），则这意味着 $$\\forall i, f^{B_i}_{i,W_z} \\ge 0 \\Rightarrow \\sum_i f^{B_i}_{i,W_z} \\ge 0 \\Rightarrow \\ddot{z} \\ge -g.$$ 换句话说，如果我不能拉地面，那我质心向地面方向的加速度就不能大于重力加速度。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Furthermore, if we use a Coulomb model of friction on the ground, with\n      friction coefficient $\\mu$, then $$\\forall i, |f^{B_i}_{i,W_x}| \\le \\mu\n      f^{B_i}_{i,W_z} \\Rightarrow \\sum_i |f^{B_i}_{i,W_x}| \\le \\mu \\sum_i\n      f^{B_i}_{i,W_z} \\Rightarrow |\\ddot{x}| \\le \\mu (\\ddot{z} + g).$$  For\n      instance, if I keep my center of mass height at a constant velocity, then\n      $\\ddot{z}=0$ and $|\\ddot{x}| \\le \\mu g$; this is a nice reminder of just\n      how important friction is if you want to be able to move around in the\n      world.",
+              "zh": "此外，如果我们在地面上使用 Coulomb 摩擦模型（Coulomb model of friction），摩擦系数为 $\\mu$，那么 $$\\forall i, |f^{B_i}_{i,W_x}| \\le \\mu f^{B_i}_{i,W_z} \\Rightarrow \\sum_i |f^{B_i}_{i,W_x}| \\le \\mu \\sum_i f^{B_i}_{i,W_z} \\Rightarrow |\\ddot{x}| \\le \\mu (\\ddot{z} + g).$$ 举个例子，如果我的质心高度保持恒定速度，则 $\\ddot{z}=0$ 且 $|\\ddot{x}| \\le \\mu g$；这很好地提醒我们，若想在世界中四处移动，摩擦是多么的重要。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Even better, let us define the \"center of pressure\" (CoP) as the point on the\n      ground where $$\\begin{bmatrix} x_{cp} \\\\ z_{cp}\\end{bmatrix} \\equiv\n      \\,{}^Wp^{R_{cp}}_W = \\frac{\\sum_i {}^Wp^{B_i}_{W}\\, f^{B_i}_{W_z}}{\\sum_i\n      f^{B_i}_{W_z}}.$$ Since all ${}^Wp^{B_i}_{W_z}$ are equal on flat terrain,\n      $z_{cp}$ is just the height of the terrain.  It turns out that the center of\n      pressure is a \"zero-moment point\" (ZMP) -- a property that we will demonstrate\n      below -- and a moment-balance equation (see below) gives us a very important\n      relationship between the location of the CoP and the dynamics of the CoM:\n      \\begin{equation} (m\\ddot{z} + mg) (x_{cp} - x) = (z_{cp} - z) m\\ddot{x} -\n      I\\ddot\\theta. \\label{eq:cop} \\end{equation} If $\\ddot{z} = \\ddot{\\theta} = 0$, or\n      more generally if the rate of change in vertical and angular momentum about the\n      center of mass is small, then the result is the famous \"ZMP equations\":\n      \\begin{equation} \\ddot{x} = g \\frac{(x - x_{cp})}{(z - z_{cp})}. \\label{eq:zmp}\n      \\end{equation} So the location of the center of pressure completely determines the\n      acceleration of the center of mass, and vice versa!  What's more, when $z -\n      z_{cp}$ is a constant (the center of mass remains at a constant height relative to\n      the ground) or following a predetermined schedule, the remaining relationship is\n      affine -- a property that we can exploit in a number of ways.",
+              "zh": "更妙的是，让我们将“压力中心（center of pressure, CoP）”定义为地面上的点，满足 $$\\begin{bmatrix} x_{cp} \\\\ z_{cp}\\end{bmatrix} \\equiv \\,{}^Wp^{R_{cp}}_W = \\frac{\\sum_i {}^Wp^{B_i}_{W}\\, f^{B_i}_{W_z}}{\\sum_i f^{B_i}_{W_z}}.$$ 由于所有 ${}^Wp^{B_i}_{W_z}$ 在平坦地形上相等，$z_{cp}$ 就是地形的高度。事实证明，压力中心是一个“零力矩点（zero-moment point, ZMP）”——这一性质我们将在下文中证明——而力矩平衡方程（见下文）为我们揭示了压力中心的位置与质心（center of mass, CoM）动力学之间一个非常重要的关系：\n\\begin{equation} (m\\ddot{z} + mg) (x_{cp} - x) = (z_{cp} - z) m\\ddot{x} - I\\ddot\\theta. \\label{eq:cop} \\end{equation}\n如果 $\\ddot{z} = \\ddot{\\theta} = 0$，或者更一般地，如果关于质心的垂直动量与角动量的变化率很小，那么我们就得到著名的“ZMP 方程”：\n\\begin{equation} \\ddot{x} = g \\frac{(x - x_{cp})}{(z - z_{cp})}. \\label{eq:zmp} \\end{equation}\n因此，压力中心的位置完全决定了质心的加速度，反之亦然！更重要的是，当 $z - z_{cp}$ 是常数（质心相对于地面保持恒定高度）或遵循预定的时间轨迹时，剩下的关系是仿射的——我们可以在许多方面利用这一性质。"
+            },
+            {
+              "type": "paragraph",
+              "en": " As an example, we can easily relate constraints on the CoP to\n      constraints on $\\ddot{x}$. It is easy to verify from the definition that\n      the CoP must live inside the <a href=\"http://en.wikipedia.org/wiki/Convex_hull\">convex hull</a> of the\n      ground contact points.  Therefore, if we use the $\\ddot{z}=\\ddot\\theta=0$\n      strategy, then this directly implies strict bounds on the possible\n      accelerations of the center of mass given the locations of the ground\n      contacts.",
+              "zh": "例如，我们可以轻易地将压力中心（Center of Pressure, CoP）的约束与 $\\ddot{x}$ 的约束联系起来。从定义中容易验证，CoP 必须位于地面接触点的<a href=\"http://en.wikipedia.org/wiki/Convex_hull\">凸包（convex hull）</a>内部。因此，如果我们采用 $\\ddot{z}=\\ddot\\theta=0$ 策略，那么根据地面接触点的位置，这将直接对质心（center of mass）可能的加速度施加严格界限。"
+            }
+          ]
+        },
+        {
+          "id": "an_aside_zero_moment_point_derivation",
+          "title": {
+            "en": "An aside: Zero-moment point derivation",
+            "zh": "高阶腿式机器人 — 附注：零力矩点（Zero-moment point）推导"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The zero-moment point (ZMP) is discussed very frequently in the current\n      literature on legged robots.  It also has an unfortunate tendency to be\n      surrounded by some confusion; a number of people have defined the ZMP is\n      slightly different ways (see e.g. <a href=\"#ref-Goswami99\" class=\"citation\">[Goswami99]</a> for a summary).\n      Therefore, it makes sense to provide a simple derivation here.",
+              "zh": "零力矩点（zero-moment point, ZMP）在当前关于足式机器人（legged robots）的文献中经常被讨论。不幸的是，它也容易引起一些混淆；许多人对 ZMP 的定义略有不同（例如，参见 <a href=\"#ref-Goswami99\" class=\"citation\">[Goswami99]</a> 的总结）。因此，在此提供一个简单的推导是有意义的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "First let us recall that for rigid body systems I can always summarize\n      the contributions from many external forces as a single <i>wrench</i>\n      (force and torque) on the object -- this is simply because the $F_i$ terms\n      enter our equations of motion linearly.  Specifically, the position $p^A$ of an arbitrary point $A$:",
+              "zh": "首先让我们回顾一下，对于刚体系统，我总可以将来自多个外力的贡献总结为作用在物体上的单个<i>力旋量（wrench）</i>（力和力矩）——这仅仅是因为 $F_i$ 项以线性方式进入我们的运动方程。具体来说，任意点 $A$ 的位置 $p^A$："
+            },
+            {
+              "type": "image",
+              "src": "figures/zmp_derivation.svg",
+              "width": "50%"
+            },
+            {
+              "type": "paragraph",
+              "en": "I can re-write the equations of motion as \\begin{align*} m\\ddot{x} =&amp;\n      \\sum_i f^{B_i}_{W_x} = f^A_{net,W_x},\\\\ m\\ddot{z} =&amp; \\sum_i f^{B_i}_{W_z}\n      - mg = f^A_{net,W_z} - mg,\\\\ I\\ddot\\theta =&amp; \\sum_i \\left[ {}^Bp^{B_i}_W\n      \\times f^{B_i}_W \\right]_y = [{}^Bp^A_W \\times f^A_{net,W}]_y +\n      \\tau^A_{net,W}, \\end{align*} where $f^A_{net} = \\sum_i f^{B_i}$ and the\n      value of $\\tau^A_{net}$ depends on the position, $p^A$. For some choices\n      of $p^A$, we can make $\\tau^A_{net}=0$. We'll call these points\n      $\\text{ZMP}$, for which we have \\begin{equation} \\left[\n      {}^Bp^{\\text{ZMP}}_W \\times f^{\\text{ZMP}}_{net,W} \\right]_y =\n      {}^Bp^{\\text{ZMP}}_{W_z} f^{\\text{ZMP}}_{net,W_x} -\n      {}^Bp^{\\text{ZMP}}_{W_x} f^{\\text{ZMP}}_{net,W_z} = \\sum_i \\left[\n      {}^Bp^{B_i}_W \\times f^{B_i}_W \\right]_y. \\label{eq:zmp_def}\n      \\end{equation} We can see that whenever we have ground reaction forces\n      ($f^{\\text{ZMP}}_{net,W_z} \\ne 0$) there is an entire line of solutions,\n      ${}^Bp^{\\text{ZMP}}_{W_x} = a\\, {}^Bp^{\\text{ZMP}}_{W_z} + b$, including\n      one that will intercept the terrain.  For walking robots, it is this\n      point on the ground from which the external wrench can be described by a\n      single force vector (and no moment) that is the famous \"zero-moment\n      point\" (ZMP).",
+              "zh": "我可以将运动方程重新写为 \\begin{align*} m\\ddot{x} =& \\sum_i f^{B_i}_{W_x} = f^A_{net,W_x},\\\\ m\\ddot{z} =& \\sum_i f^{B_i}_{W_z} - mg = f^A_{net,W_z} - mg,\\\\ I\\ddot\\theta =& \\sum_i \\left[ {}^Bp^{B_i}_W \\times f^{B_i}_W \\right]_y = [{}^Bp^A_W \\times f^A_{net,W}]_y + \\tau^A_{net,W}, \\end{align*} 其中 $f^A_{net} = \\sum_i f^{B_i}$，且 $\\tau^A_{net}$ 的值取决于位置 $p^A$。对于 $p^A$ 的某些选择，我们可以使 $\\tau^A_{net}=0$。我们将这些点称为零力矩点（zero-moment point, ZMP），记作 $\\text{ZMP}$，对此我们有以下方程 \\begin{equation} \\left[ {}^Bp^{\\text{ZMP}}_W \\times f^{\\text{ZMP}}_{net,W} \\right]_y = {}^Bp^{\\text{ZMP}}_{W_z} f^{\\text{ZMP}}_{net,W_x} - {}^Bp^{\\text{ZMP}}_{W_x} f^{\\text{ZMP}}_{net,W_z} = \\sum_i \\left[ {}^Bp^{B_i}_W \\times f^{B_i}_W \\right]_y. \\label{eq:zmp_def} \\end{equation} 我们可以看到，只要存在地面反作用力（ground reaction forces）（$f^{\\text{ZMP}}_{net,W_z} \\ne 0$），就存在一整条直线解 ${}^Bp^{\\text{ZMP}}_{W_x} = a\\, {}^Bp^{\\text{ZMP}}_{W_z} + b$，其中包括一个会与地形相交的解。对于行走机器人，正是地面上这个可以用单个力向量（而无矩）来描述外部力螺旋（external wrench）的点，成为了著名的“零力矩点”（zero-moment point, ZMP）。"
+            },
+            {
+              "type": "custom",
+              "label": "definition",
+              "title": {
+                "en": "Zero-moment point (ZMP)",
+                "zh": "零力矩点（Zero-moment point, ZMP）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "The total contribution of external forces on our robot can always be summarized as\n      a single <a href=\"https://manipulation.csail.mit.edu/clutter.html#spatial_force\">spatial\n      force</a> applied at any point $P$. We call $P$ a \"zero-moment point\" if at $P$,\n      the rotational component of the total spatial force (e.g. the torque or moment) is\n      zero.",
+                  "zh": "外力对我们机器人的总贡献总可以总结为施加在任意点 $P$ 上的单个 <a href=\"https://manipulation.csail.mit.edu/clutter.html#spatial_force\">空间力（spatial force）</a>。如果在 $P$ 点，总空间力的旋转分量（例如转矩或力矩）为零，我们就称 $P$ 为“零力矩点（zero-moment point）”。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "For walking on flat terrain, by convection we denote \"the ZMP\" as the unique\n      zero-moment point on the terrain.",
+                  "zh": "对于在平坦地面上的步行，按照惯例，我们将“ZMP”表示为地面上唯一的零力矩点（zero-moment point）。"
+                }
+              ],
+              "id": "zmp_def"
+            },
+            {
+              "type": "paragraph",
+              "en": "We can rewrite the equations of motion in terms of the ZMP.\n      Substituting the equations of motion into equation \\ref{eq:zmp_def},\n      to replace the individual terms of $f^{\\text{ZMP}}_{net}$, we have \\[\n      {}^Bp^{\\text{ZMP}}_{W_z} m\\ddot{x} - {}^Bp^{\\text{ZMP}}_{W_x}\n      (m\\ddot{z} + mg) = I \\ddot{\\theta}. \\] But this is precisely the\n      equation \\ref{eq:cop} presented above.",
+              "zh": "我们可以用零力矩点（ZMP）重写运动方程。将运动方程代入方程 \\ref{eq:zmp_def}，替换 $f^{\\text{ZMP}}_{net}$ 的各个分量，得到 \\[ {}^Bp^{\\text{ZMP}}_{W_z} m\\ddot{x} - {}^Bp^{\\text{ZMP}}_{W_x} (m\\ddot{z} + mg) = I \\ddot{\\theta}. \\] 但这正是上文给出的方程 \\ref{eq:cop}。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Furthermore, since \\[\\sum_i \\left[ {}^Bp^{B_i}_W \\times f^{B_i}_W\n      \\right]_y = \\sum_i \\left( {}^Bp^{B_i}_{W_z} f^{B_i}_{W_x} -\n      {}^Bp^{B_i}_{W_x} f^{B_i}_{W_z} \\right), \\] and for <i>flat terrain</i>\n      we have \\[ \\sum_i {}^Bp^{B_i}_{W_z} f^{B_i}_{W_x} =\n      {}^Bp^{\\text{ZMP}}_{W_z} \\sum_i f^{B_i}_{W_x} = {}^Bp^\\text{ZMP}_{W_z}\n      f^\\text{ZMP}_{net, W_x}, \\] then we can see that this ZMP is exactly the\n      CoP: \\[ {}^Bp^\\text{ZMP}_{W_x} = \\frac{\\sum_i {}^Bp^{B_i}_{W_x}\n      f^{B_i}_{W_z}}{\\sum_i f^{B_i}_{W_z} }. \\] ",
+              "zh": "此外，由于 \\[\\sum_i \\left[ {}^Bp^{B_i}_W \\times f^{B_i}_W\n      \\right]_y = \\sum_i \\left( {}^Bp^{B_i}_{W_z} f^{B_i}_{W_x} -\n      {}^Bp^{B_i}_{W_x} f^{B_i}_{W_z} \\right), \\] 且对于<i>平坦地形</i>\n      我们有 \\[ \\sum_i {}^Bp^{B_i}_{W_z} f^{B_i}_{W_x} =\n      {}^Bp^{\\text{ZMP}}_{W_z} \\sum_i f^{B_i}_{W_x} = {}^Bp^\\text{ZMP}_{W_z}\n      f^\\text{ZMP}_{net, W_x}, \\] 那么我们可以看到这个 ZMP（零力矩点）恰好就是 CoP（压力中心）：\\[ {}^Bp^\\text{ZMP}_{W_x} = \\frac{\\sum_i {}^Bp^{B_i}_{W_x}\n      f^{B_i}_{W_z}}{\\sum_i f^{B_i}_{W_z} }. \\]"
+            },
+            {
+              "type": "paragraph",
+              "en": "In three dimensions, we solve for the point on the ground where\n      $\\tau^\\text{ZMP}_{net,W_y} = \\tau^\\text{ZMP}_{net,W_x} = 0$, but allow $\\tau^\\text{ZMP}_{net,W_z} \\ne 0$ to\n      extract the analogous equations in the $y$-axis:  \\[\n      {}^Bp^{\\text{ZMP}}_{W_z} m\\ddot{y} - {}^Bp^{\\text{ZMP}}_{W_y} (m\\ddot{z}\n      + mg) = I \\ddot{\\theta}. \\] ",
+              "zh": "高自由度腿足机器人——附注：零力矩点（Zero-moment point）推导\n\n在三维情况下，我们求解地面上满足 $\\tau^\\text{ZMP}_{net,W_y} = \\tau^\\text{ZMP}_{net,W_x} = 0$ 的点，但允许 $\\tau^\\text{ZMP}_{net,W_z} \\ne 0$，以提取 $y$ 轴方向的类似方程：\\[ {}^Bp^{\\text{ZMP}}_{W_z} m\\ddot{y} - {}^Bp^{\\text{ZMP}}_{W_y} (m\\ddot{z} + mg) = I \\ddot{\\theta}. \\]"
+            }
+          ]
+        },
+        {
+          "id": "a_note_about_impact_dynamics",
+          "title": {
+            "en": "A note about impact dynamics",
+            "zh": "关于碰撞动力学的一点说明"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In the previous chapter we devoted relatively a lot of attention to\n      dynamics of impact, characterized for instance by a guard that resets\n      dynamics in a hybrid dynamical system.  In those models we used impulsive\n      ground-reaction forces (these forces are instantaneously infinite, but\n      doing finite work) in order to explain the discontinuous change in\n      velocity required to avoid penetration with the ground.  This story can be\n      extended naturally to the dynamics of the center of mass.",
+              "zh": "在前一章中，我们相对较多地关注了冲击动力学（dynamics of impact），其特征例如由混合动态系统（hybrid dynamical system）中重置动力学的守卫条件（guard）来表征。在这些模型中，我们使用脉冲式地面反作用力（impulsive ground-reaction forces）（这些力瞬间无穷大，但产生有限功）来解释避免穿透地面所需的速度不连续变化。这一描述可以自然地推广到质心动力学。"
+            },
+            {
+              "type": "paragraph",
+              "en": "For an articulated robot, though, there are a number of possible\n      strategies for the legs which can affect the dynamics of the center of\n      mass.  For example, if the robot hits the ground with a stiff leg like the\n      rimless wheel, then the angular momentum about the point of collision will\n      be conserved, but any momentum going into the ground will be lost.\n      However, if the robot has a spring leg and a massless toe like the SLIP\n      model, then no energy need be lost.",
+              "zh": "对于关节型机器人（articulated robot）而言，腿部存在多种可能的策略，这些策略会影响质心的动力学行为。例如，如果机器人像无轮缘轮（rimless wheel）那样以刚性腿撞击地面，那么关于碰撞点的角动量将被守恒，但传入地面的动量则会损失掉。然而，如果机器人像 SLIP（弹簧负载倒立摆，Spring-Loaded Inverted Pendulum）模型那样具有弹簧腿和无质量脚趾，那么就不必损失能量。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One strategy that many highly-articulated legged robots use is to keep the\n      vertical component of their <i>center of mass</i> at a constant velocity,\n      $$\\dot{z} = c \\quad \\Rightarrow \\quad \\ddot{z} = 0,$$  and minimize their angular\n      momentum about the center of mass (here $I\\dot\\theta=0 \\Rightarrow I\\ddot\\theta =\n      0$).  Using this strategy, if the swinging foot lands roughly below the center of\n      mass, then even with a stiff leg there is no energy dissipated in the collision -\n      all of the momentum is conserved.  This the common approach/justification for most\n      of the humanoid literature ignoring the impact dynamics when reasoning about the\n      centroidal dynamics.",
+              "zh": "许多高度关节化的腿式机器人采用的一种策略是，保持其<i>质心（center of mass）</i>的垂直分量以恒定速度运动，\n$$\\dot{z} = c \\quad \\Rightarrow \\quad \\ddot{z} = 0,$$\n并最小化其绕质心的角动量（angular momentum）（这里 $I\\dot\\theta=0 \\Rightarrow I\\ddot\\theta = 0$）。采用这种策略，如果摆动脚大致落在质心下方，那么即使腿部具有很高的刚性，碰撞中也不会耗散能量——所有的动量都守恒。这是大多数人形机器人（humanoid）文献在推导质心动力学（centroidal dynamics）时忽略碰撞动力学（impact dynamics）的常用方法/理由。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zmp_based_planning",
+      "title": {
+        "en": "ZMP-based planning",
+        "zh": "基于ZMP的规划"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Understanding the relationship between the center of pressure and the\n    center of mass motion gives us a number of important tools for planning\n    motions of our complex robots. I'll describe one of the most common\n    pipeline for planning these motions, which decomposes the problem into:\n    ",
+          "zh": "理解压力中心（center of pressure）与质心（center of mass）运动之间的关系，为我们规划复杂机器人的运动提供了许多重要工具。我将描述规划这些运动最常用的流程之一，该流程将问题分解为："
+        },
+        {
+          "type": "paragraph",
+          "en": "Most notable here is the decision to separate the complicated planning\n    problem into a sequence of simpler planning problems. Of course, one pays\n    some price for the decomposition -- footstep plans tend to be conservative\n    and kinematic because they do not reason directly about the dynamics of the\n    robot. And the centroidal planning cannot accurately account for\n    joint-level constraints, such as joint-position limits or effort limits.\n    But these approximations enable dramatically simpler planning solutions.\n    ",
+          "zh": "这里最值得注意的决策是将复杂的规划问题分解为一系列更简单的规划问题。当然，这种分解是需要付出一定代价的——落脚点规划（footstep plans）由于不直接考虑机器人的动力学，往往趋于保守且基于运动学。而质心规划（centroidal planning）无法精确地考虑关节级约束（joint-level constraints），例如关节位置限制（joint-position limits）或力矩限制（effort limits）。但这些近似极大地简化了规划求解。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "heuristic_footstep_planning",
+          "title": {
+            "en": "Heuristic footstep planning",
+            "zh": "启发式足迹规划"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Coming soon.  For a description of our approach with Atlas, see\n    <a href=\"#ref-Deits14a+Kuindersma14\" class=\"citation\">[Deits14a+Kuindersma14]</a>.",
+              "zh": "敬请期待。关于我们在 Atlas 上所用方法的描述，请参见 <a href=\"#ref-Deits14a+Kuindersma14\" class=\"citation\">[Deits14a+Kuindersma14]</a>。"
+            }
+          ]
+        },
+        {
+          "id": "planning_trajectories_for_the_center_of_mass",
+          "title": {
+            "en": "Planning trajectories for the center of mass",
+            "zh": "规划质心（center of mass）轨迹"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "figures/zmp_planning.svg",
+              "width": "80%"
+            },
+            {
+              "type": "paragraph",
+              "en": "The implementation that we used in the DARPA Robotics Challenge is described in\n      <a href=\"#ref-Tedrake15\" class=\"citation\">[Tedrake15]</a> and is available in Drake as <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1planning_1_1_zmp_planner.html\"><code>ZmpPlanner</code></a>.",
+              "zh": "我们在 DARPA 机器人挑战赛（DARPA Robotics Challenge）中使用的实现描述在 <a href=\"#ref-Tedrake15\" class=\"citation\">[Tedrake15]</a> 中，并且可以在 Drake 中作为 <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1planning_1_1_zmp_planner.html\"><code>ZmpPlanner</code></a> 使用。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "The ZMP Planner",
+                "zh": "ZMP 规划器（ZMP Planner）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "I've coded up a simple example calling the planner with nominal footstep positions, generating a nominal zmp trajectory as a simple trajectory moving between the foot centers, and then calling <code>ZmpPlanner</code> to generate the center of mass trajectory.",
+                  "zh": "我编写了一个简单的示例，通过使用标称足迹位置（nominal footstep positions）调用规划器，生成在足中心之间移动的简单标称 ZMP 轨迹（nominal ZMP trajectory），然后调用 <code>ZmpPlanner</code> 来生成质心（center of mass）轨迹。"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/zmp_planner.svg",
+                  "width": "90%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/zmp_planner.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">zmp_planner notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/zmp_planner.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">zmp_planner notebook</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Please take it for a spin! In particular, I recommend changing the footstep timing to see the impact on the center of mass trajectory.",
+                  "zh": "请动手尝试一下！特别是，我建议改变落脚时间（footstep timing），以观察对质心（center of mass）轨迹的影响。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Note that the <code>ZmpPlanner</code> also produces a feedback policy (on\n        the center of mass position and velocity) in addition to the nominal plan.",
+                  "zh": "请注意，除了标称计划（nominal plan）之外，<code>ZmpPlanner</code> 还会生成一个反馈策略（feedback policy）（针对质心（center of mass）的位置和速度）。"
+                }
+              ],
+              "id": "the_zmp_planner"
+            }
+          ]
+        },
+        {
+          "id": "from_a_com_plan_to_a_whole_body_plan",
+          "title": {
+            "en": "From a CoM plan to a whole-body\n    plan",
+            "zh": "从质心（CoM）规划到全身规划"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "centroidal_dynamics",
+      "title": {
+        "en": "Centroidal dynamics",
+        "zh": "质心动力学（Centroidal dynamics）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "It turns out the specific equations that we used in our thought experiment and\n    ZMP derivation aren't restricted to a single body and massless legs. Although the\n    equations of motion for a full humanoid are indeed complicated, if we write the\n    equations of motion <i>of the center of mass</i>, then those dynamics are\n    essentially the same as the single body case we've derived above.",
+          "zh": "事实证明，我们在思想实验和 ZMP 推导中使用的特定方程并不局限于单个物体和无质量腿。尽管完整仿人机器人的运动方程确实很复杂，但如果我们写出<i>质心的</i>运动方程，那么这些动力学本质上与我们上面推导的单个物体情况相同。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "spatial_momentum",
+          "title": {
+            "en": "Spatial momentum",
+            "zh": "空间动量（Spatial momentum）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's generalize our notation for a single rigid body a bit more before we make\n      things more complex.",
+              "zh": "在我们将问题变得更复杂之前，先稍微推广一下单个刚体的符号表示。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In the simple model above, we chose to use the generalized positions $\\bq =\n      [\\theta, x, z]$, where $x$ and $z$ were taken to be the position of the center of\n      mass, ${}^Wp^{B_{cm}}$. Let's observe that this particular choice of generalized\n      velocity actually corresponds to an important physical quantity -- the <a href=\"https://manipulation.csail.mit.edu/pick.html#jacobian\">spatial velocity</a>\n      (the concatenation of the angular velocity and the translational velocity). Using\n      the full monogram notation, we can write the spatial velocity of the center of\n      mass of body B, relative to the world frame, as $${}^WV^{B_{cm}} = \\begin{bmatrix}\n      {}^W\\dot\\theta^B \\\\ {}^W\\dot{p}^{B_{cm}} \\end{bmatrix}.$$  We can similarly define\n      a <a href=\"https://manipulation.csail.mit.edu/clutter.html#spatial_force\">spatial\n      force</a>, $F^{B_{cm}}_i$, by concatenating the moment and forces, and <i>spatial\n      inertia</i> of the body taken around the center of mass: $$M^{B/B_{cm}} =\n      \\begin{bmatrix} I &amp; 0 &amp; 0\\\\ 0 &amp; m &amp; 0 \\\\ 0 &amp; 0 &amp; m \\end{bmatrix},$$ and the\n      <i>spatial momentum</i> vector (the concatenation of angular momentum +\n      linear/translational momentum) as $${}^W L^{B/B_{cm}}(\\dot\\bq) = \\begin{bmatrix} I\n      \\dot\\theta \\\\ m \\dot{x} \\\\ m \\dot{z} \\end{bmatrix} = M^{B/B_{cm}}\n      {}^WV^{B_{cm}}.$$ Now recognize that the left-hand side of equations\n      (\\ref{eq:spacecraft_x}-\\ref{eq:spacecraft_theta}) can be written simply as\n      \\begin{equation}{}^W\\dot{L}^{B/B_{cm}}(\\ddot\\bq) = \\sum_i\n      F^{B_{cm}}_i,\\label{eq:Ldot}\\end{equation} the rate of change of the spatial\n      momentum is just the sum of the spatial forces applied applied at $B_{cm}$.",
+              "zh": "在上述简单模型中，我们选择使用广义位置 $\\bq = [\\theta, x, z]$，其中 $x$ 和 $z$ 被视为质心 ${}^Wp^{B_{cm}}$ 的位置。我们注意到，这种特定的广义速度选择实际上对应着一个重要的物理量——<a href=\"https://manipulation.csail.mit.edu/pick.html#jacobian\">空间速度（spatial velocity）</a>（角速度与平移速度的串联）。使用完整的字母符号体系，我们可以将物体 B 的质心相对于世界坐标系的空间速度写为 $${}^WV^{B_{cm}} = \\begin{bmatrix} {}^W\\dot\\theta^B \\\\ {}^W\\dot{p}^{B_{cm}} \\end{bmatrix}.$$ 类似地，我们可以通过串联力矩和力来定义<a href=\"https://manipulation.csail.mit.edu/clutter.html#spatial_force\">空间力（spatial force）</a> $F^{B_{cm}}_i$，以及绕质心定义的物体<i>空间惯性（spatial inertia）</i>：$$M^{B/B_{cm}} = \\begin{bmatrix} I &amp; 0 &amp; 0\\\\ 0 &amp; m &amp; 0 \\\\ 0 &amp; 0 &amp; m \\end{bmatrix},$$ 以及<i>空间动量（spatial momentum）</i>向量（角动量 + 线性/平移动量的串联）为 $${}^W L^{B/B_{cm}}(\\dot\\bq) = \\begin{bmatrix} I \\dot\\theta \\\\ m \\dot{x} \\\\ m \\dot{z} \\end{bmatrix} = M^{B/B_{cm}} {}^WV^{B_{cm}}.$$ 现在可以认识到，方程 (\\ref{eq:spacecraft_x}-\\ref{eq:spacecraft_theta}) 的左侧可以简单地写为 \\begin{equation}{}^W\\dot{L}^{B/B_{cm}}(\\ddot\\bq) = \\sum_i F^{B_{cm}}_i,\\label{eq:Ldot}\\end{equation} 即空间动量的变化率正是作用在 $B_{cm}$ 上的空间力的总和。"
+            }
+          ]
+        },
+        {
+          "id": "generalization_to_multibody",
+          "title": {
+            "en": "Generalization to multibody",
+            "zh": "向多体系统的推广"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We can write the <i>configuration-dependent</i> center of mass of the entire\n      robot, $R,$ as the (weighted) sum of the center of masses of the individual links:\n      $$\\begin{bmatrix} x_{cm} \\\\ z_{cm} \\end{bmatrix} \\equiv {}^Wp^{R_{cm}}(\\bq) = \\frac{\\sum_i {}^W p^{B_{i,cm}}(\\bq) \\, m_i}{\\sum_i m_i} =\n      \\frac{\\sum_i {}^WX^{B_i}(\\bq) \\,{}^B_i p^{B_{i,cm}} \\, m_i}{\\sum_i m_i}.$$",
+              "zh": "我们可以将整个机器人 $R$ 的<i>构型依赖（configuration-dependent）</i>质心写为各连杆质心的（加权）和：\n$$\\begin{bmatrix} x_{cm} \\\\ z_{cm} \\end{bmatrix} \\equiv {}^Wp^{R_{cm}}(\\bq) = \\frac{\\sum_i {}^W p^{B_{i,cm}}(\\bq) \\, m_i}{\\sum_i m_i} =\n\\frac{\\sum_i {}^WX^{B_i}(\\bq) \\,{}^B_i p^{B_{i,cm}} \\, m_i}{\\sum_i m_i}.$$"
+            },
+            {
+              "type": "paragraph",
+              "en": "One can define the spatial momentum of the entire robot, $R,$ about this point.\n      It is now configuration dependent, but takes a particularly simple form: $${}^W\n      L^{R/R_{cm}}(\\bq, \\dot\\bq) = {\\bf A}(\\bq)\\dot\\bq,$$ it can be computed in Drake for\n      a <code>MultibodyPlant</code> using the\n      <code>CalcSpatialMomentumInWorldAboutPoint()</code> method. The matrix ${\\bf\n      A}(\\bq)$ is known as the centroidal momentum matrix<a href=\"#ref-Orin13\" class=\"citation\">[Orin13]</a>. The rate of\n      change of this whole-body spatial momentum is still given by the sum of the forces\n      (once the spatial tranforms are properly applied):\n      \\begin{equation}{}^W\\dot{L}^{R/R_{cm}}(\\bq, \\dot\\bq, \\ddot\\bq) = {\\bf\n      A}(\\bq)\\ddot{\\bq} + \\dot{\\bf A}(\\bq, \\dot\\bq)\\dot\\bq = \\sum_i\n      F^{B_{cm}}_i.\\label{eq:centroidal} \\end{equation}",
+              "zh": "人们可以定义整个机器人 $R$ 绕该点的空间动量（spatial momentum）。它现在依赖于构型（configuration dependent），但具有一种特别简单的形式：$${}^W\n      L^{R/R_{cm}}(\\bq, \\dot\\bq) = {\\bf A}(\\bq)\\dot\\bq,$$ 在 Drake 中，对于一个 <code>MultibodyPlant</code>（多体动力学系统），可以使用 <code>CalcSpatialMomentumInWorldAboutPoint()</code> 方法来计算它。矩阵 ${\\bf\n      A}(\\bq)$ 被称为质心动量矩阵（centroidal momentum matrix）<a href=\"#ref-Orin13\" class=\"citation\">[Orin13]</a>。在正确应用空间变换（spatial transform）之后，该全身空间动量（whole-body spatial momentum）的变化率仍然由力之和给出：\n      \\begin{equation}{}^W\\dot{L}^{R/R_{cm}}(\\bq, \\dot\\bq, \\ddot\\bq) = {\\bf\n      A}(\\bq)\\ddot{\\bq} + \\dot{\\bf A}(\\bq, \\dot\\bq)\\dot\\bq = \\sum_i\n      F^{B_{cm}}_i.\\label{eq:centroidal} \\end{equation}"
+            },
+            {
+              "type": "paragraph",
+              "en": "I suspect you already know this intuitively. Imagine you are an astronaut\n      experiencing (effectively) zero-gravity. If you are not applying external forces,\n      then your center of mass acceleration will be zero, and your total angular momentum\n      will be conserved. Equation (\\ref{eq:centroidal}) simply generalizes to the case\n      where forces are still applied.",
+              "zh": "我猜想你凭直觉已经知道这一点。想象你是一名宇航员，正经历（有效的）零重力（zero-gravity）。如果你不施加外力，那么你的质心（center of mass）加速度将为零，且总角动量（angular momentum）守恒。方程 (\\ref{eq:centroidal}) 简单地推广到了仍然施加力的情况。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let me make one important point very clear: <b>this is not an\n      approximation</b>. This equations exactly describe the motion of the center of\n      mass (and angular momentum about the center of mass). The simplification here is\n      not because we are approximating the dynamics, but rather because we have not yet\n      captured all of the constraints we might need to put on the forces we can produce\n      with our limbs (due to kinematic constraints) and our actuators (due to e.g.\n      torque limits).",
+              "zh": "让我非常清楚地说明一点：<b>这并不是一种近似</b>。该方程精确描述了质心（center of mass）的运动（以及关于质心的角动量（angular momentum））。此处的简化并非因为我们近似了动力学，而是因为我们还未捕捉到必须对我们能用肢体产生的力（由于运动学约束（kinematic constraints））和执行器（由于例如力矩限制（torque limits））所施加的全部约束。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whole_body_control",
+      "title": {
+        "en": "Whole-Body Control",
+        "zh": "全身控制"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Coming soon.  See, for instance,\n    <a href=\"#ref-Kuindersma13+Kuindersma14\" class=\"citation\">[Kuindersma13+Kuindersma14]</a>.",
+          "zh": "敬请期待。例如，参见 <a href=\"#ref-Kuindersma13+Kuindersma14\" class=\"citation\">[Kuindersma13+Kuindersma14]</a>。"
+        }
+      ]
+    },
+    {
+      "id": "footstep_planning_and_push_recovery",
+      "title": {
+        "en": "Footstep planning and push recovery",
+        "zh": "落脚点规划与推搡恢复"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Coming soon.  See, for instance,\n    <a href=\"#ref-Deits14a+Kuindersma14\" class=\"citation\">[Deits14a+Kuindersma14]</a>.  For nice geometric insights on push\n    recovery, see <a href=\"#ref-Koolen12\" class=\"citation\">[Koolen12]</a>.",
+          "zh": "敬请期待。例如，参见 <a href=\"#ref-Deits14a+Kuindersma14\" class=\"citation\">[Deits14a+Kuindersma14]</a>。关于推跌恢复（push recovery）的精彩几何见解，参见 <a href=\"#ref-Koolen12\" class=\"citation\">[Koolen12]</a>。"
+        }
+      ]
+    },
+    {
+      "id": "beyond_zmp_planning",
+      "title": {
+        "en": "Beyond ZMP planning",
+        "zh": "超越 ZMP 规划"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Coming soon.  See, for instance, \n    <a href=\"#ref-Dai14+Kuindersma14\" class=\"citation\">[Dai14+Kuindersma14]</a>.",
+          "zh": "敬请期待。例如，参见 <a href=\"#ref-Dai14+Kuindersma14\" class=\"citation\">[Dai14+Kuindersma14]</a>。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "LittleDog gait optimization",
+            "zh": "LittleDog 步态优化（gait optimization）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/littledog.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">littledog notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/littledog.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">littledog notebook</a>"
+            }
+          ],
+          "id": "littledog_gait_optimization"
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Footstep Planning via Mixed-Integer Optimization",
+            "zh": "通过混合整数优化的足迹规划（Footstep Planning via Mixed-Integer Optimization）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise we implement a simplified version of the footstep\n      planning method proposed in <a href=\"#ref-Deits14a\" class=\"citation\">[Deits14a]</a>.  You will find all the\n      details <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/humanoids.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>.\n      Your goal is to code most of the components of the mixed-integer program\n      at the core of the footstep planner:",
+              "zh": "在本练习中，我们实现了 <a href=\"#ref-Deits14a\" class=\"citation\">[Deits14a]</a> 中提出的足迹规划（footstep planning）方法的简化版本。你将在 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/humanoids.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个 python notebook</a> 中找到所有细节。你的目标是编写作为足迹规划器核心的混合整数规划（mixed-integer program）的大部分组件："
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>The constraint that limits the maximum step length.</li>\n\n        <li>The constraint for which a foot cannot be in two stepping stones at\n        the same time.</li>\n\n        <li>The constraint that assigns each foot to a stepping stone, for each\n        step of the robot.</li>\n\n        <li>The objective function that minimizes the sum of the squares of the\n        step lengths.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>限制最大步长（maximum step length）的约束。</li>\n\n        <li>一只脚不能同时在两个踏脚石（stepping stones）上的约束。</li>\n\n        <li>在机器人的每一步中，将每只脚分配给一个踏脚石的约束。</li>\n\n        <li>使步长平方和最小化的目标函数（objective function）。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "MIQP_footstep_planning"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Understanding the zero-moment point",
+            "zh": "理解零力矩点（zero-moment point）"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "figures/exercises/foot_on_ground.svg",
+              "width": "50%",
+              "caption": {
+                "en": "Model of a simplified legged robot on flat ground.",
+                "zh": "平坦地面上简化足式机器人（legged robot）的模型。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "Consider an abstracted legged robot.\n      The foot (enclosed by points HTP) and the leg of length $l$ are assumed to be massless.\n      The point mass $m$ at the end of the leg represents the robot's body.\n      The foot and the leg are connected via a pin joint at P.\n      For parts (a,b,c,d), assume that there is no actuator at the pin joint P.\n    <ol type=\"a\">\n      <li> \n        Please draw separate free body diagrams for the bob, the leg, and the foot. \n        For the foot, assume that the ground reaction forces are only applied at the heel and at the toe.\n      </li>\n\n      <li> \n          Is the system stable at $\\theta = \\pi/2 + 10^{-3}$?\n      </li>\n\n      <li>\n        For the foot, compute the zero-moment point (ZMP) on the ground as a function of $\\theta$ and the constants $m, h, g, l, L_{1}, L_{2}$ (as needed).\n      </li>\n\n      <li>\n        <ol type=\"i\">\n          <li>\n            For what value of $\\theta$ does the ZMP reach the toe $T$?\n          </li>\n          <li>\n            For what value of $\\theta$ does the heel $H$ of the robot begin to lift?\n          </li>\n        </ol>\n      </li>\n\n      \n      <li>\n        For the rest of this problem, assume that there is an actuator at the ankle with a controller that perfectly cancels out the gravitational torque due to the bob around $P$, so that $\\ddot{\\theta} = 0$. \n        Suppose that the robot is about to fall down.\n        What can you say about the ground reaction forces at the heel and at the toe?\n      </li>\n\n      <li>\n        What range of values of $\\theta$ can you achieve without falling down? \n        Express your answer in terms of the constants $m, h, l, L_{1}, L_{2}$ (as needed).\n      </li>\n\n      <li>\n        Suppose you are designing a (massless) foot that maximizes the range of postures that the robot can assume without falling down. \n        Suppose we can apply a torque at the ankle without torque limits.<ol type=\"i\">\n          <li>\n            Would you want a taller or a flatter foot (bigger or smaller $h$)?\n          </li>\n          <li>\n            Would you want a longer or a shorter foot (bigger or smaller $L_1 + L_2$)?\n          </li>\n          <li>\n            Where would you put the ankle with respect to the heel and toe?\n          </li>  \n        </ol>\n      </li>\n\n      <li>\n        Suppose you are designing a (massless) foot for a robot that will only walk forward.\n        You thus wish to make it easier for the robot's heel to lift off the ground.\n        Suppose we can apply a torque at the ankle without torque limits.\n          <ol type=\"i\">\n          <li>\n            Would a taller or a flatter foot (bigger or smaller $h$) make it easier to walk forward?\n          </li>\n          <li>\n            Would a longer and a shorter $L_{1}$ make it it easier to walk forward?\n          </li>\n          <li>\n            Would a longer and a shorter $L_{2}$ make it it easier to walk forward?\n          </li>  \n        </ol>\n      </li>\n    </ol>",
+              "zh": "考虑一个抽象的足式机器人（legged robot）。假设脚（由点 HTP 包围）和长度为 $l$ 的腿是无质量（massless）的。在腿末端的质点（point mass） $m$ 代表机器人的身体。脚和腿通过位于 P 的销轴关节（pin joint）连接。对于部分 (a,b,c,d)，假设销轴关节 P 处没有驱动器（actuator）。\n    <ol type=\"a\">\n      <li> \n        请分别画出摆锤（bob）、腿和脚的受力图（free body diagram）。\n        对于脚，假设地面反作用力（ground reaction force）仅施加在脚后跟（heel）和脚尖（toe）上。\n      </li>\n\n      <li> \n          系统在 $\\theta = \\pi/2 + 10^{-3}$ 处稳定吗？\n      </li>\n\n      <li>\n        对于脚，计算地面上的零力矩点（zero-moment point, ZMP），表示为 $\\theta$ 以及常数 $m, h, g, l, L_{1}, L_{2}$ 的函数（根据需要）。\n      </li>\n\n      <li>\n        <ol type=\"i\">\n          <li>\n            $\\theta$ 为何值时，ZMP 达到脚尖 $T$？\n          </li>\n          <li>\n            $\\theta$ 为何值时，机器人的脚后跟 $H$ 开始抬起？\n          </li>\n        </ol>\n      </li>\n\n      \n      <li>\n        对于本题的其余部分，假设在踝关节（ankle）处有一个驱动器，其控制器完美地抵消了由于摆锤绕 P 点产生的重力矩（gravitational torque），从而使 $\\ddot{\\theta} = 0$。\n        假设机器人即将跌倒。\n        关于脚后跟和脚尖处的地面反作用力，你能得出什么结论？\n      </li>\n\n      <li>\n        在不跌倒的情况下，你可以达到什么样的 $\\theta$ 值范围？\n        用常数 $m, h, l, L_{1}, L_{2}$（根据需要）来表示你的答案。\n      </li>\n\n      <li>\n        假设你在设计一个无质量的脚，以最大化机器人可以在不跌倒的情况下达到的姿态范围（range of postures）。\n        假设我们可以在踝关节施加力矩且没有力矩限制（torque limit）。<ol type=\"i\">\n          <li>\n            你想要一个更高还是更平的脚（更大还是更小的 $h$）？\n          </li>\n          <li>\n            你想要一个更长还是更短的脚（更大还是更小的 $L_1 + L_2$）？\n          </li>\n          <li>\n            相对于脚后跟和脚尖，你会把踝关节放在哪里？\n          </li>  \n        </ol>\n      </li>\n\n      <li>\n        假设你在为仅向前行走的机器人设计一个无质量的脚。\n        因此，你希望让机器人的脚后跟更容易抬离地面。\n        假设我们可以在踝关节施加力矩且没有力矩限制。\n          <ol type=\"i\">\n          <li>\n            更高还是更平的脚（更大还是更小的 $h$）会让向前行走更容易？\n          </li>\n          <li>\n            更长还是更短的 $L_{1}$ 会让向前行走更容易？\n          </li>\n          <li>\n            更长还是更短的 $L_{2}$ 会让向前行走更容易？\n          </li>  \n        </ol>\n      </li>\n    </ol>"
+            }
+          ],
+          "id": "understanding_the_zero_moment_point"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Footstep Planning via Graph of\n    Convex Sets (GCS)",
+            "zh": "基于凸集图（GCS）的足迹规划（Footstep Planning via Graph of Convex Sets, GCS）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise we implement a simplified version of the footstep\n      planning problem formulated as a shortest path problem (SPP) in GCS\n      (proposed in <a href=\"#ref-Marcucci21\" class=\"citation\">[Marcucci21]</a>). Compared to the MIQP formulation\n      seen in <a href=\"humanoids.html#MIQP_footstep_planning\">this\n      exercise</a>, the convex relaxation problem using GCS reduces to a linear\n      program (LP) -- it is much more computationally efficient and\n      consequently scales better. You will find all the\n      details in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/humanoids.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>.\n      Your goal is to code most of the components that transcribe the planning\n      task as a shortest path problem in GCS at the core of the footstep\n      planner:",
+              "zh": "在本练习中，我们实现了将足迹规划问题（footstep planning problem）表述为 GCS 中的最短路径问题（shortest path problem, SPP）的简化版本（在 <a href=\"#ref-Marcucci21\" class=\"citation\">[Marcucci21]</a> 中提出）。与在 <a href=\"humanoids.html#MIQP_footstep_planning\">这个练习</a> 中看到的 MIQP 建模（MIQP formulation）相比，使用 GCS 的凸松弛问题（convex relaxation problem）简化为了一个线性规划（linear program, LP）——它的计算效率要高得多，因此具有更好的可扩展性。你将在 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/humanoids/humanoids.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个 python notebook</a> 中找到所有细节。你的目标是编写将规划任务转化为 GCS 中的最短路径问题的大部分组件，这是足迹规划器的核心："
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Construct vertices of the GCS based on the stepping stones.</li>\n\n        <li>Construct valid edges of the GCS between vertices.</li>\n\n        <li>Add constraints associated with each edge that reflect the\n        kinematic constraints of the robot.</li>\n\n        <li>Add edge costs that reflect the optimization objective: minimizes\n        the total number of steps.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>基于踏脚石构建 GCS 的顶点（vertices）。</li>\n\n        <li>在顶点之间构建 GCS 的有效边（edges）。</li>\n\n        <li>添加与每条边相关联的约束，以反映机器人的运动学约束（kinematic constraint）。</li>\n\n        <li>添加反映优化目标（optimization objective）的边代价（edge cost）：使总步数最小化。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "GCS_footstep_planning"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Goswami99",
+      "author": "A. Goswami",
+      "title": "\"Postural stability of biped robots and the foot rotation indicator (FRI) point\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "1999"
+    },
+    {
+      "id": "Deits14a",
+      "author": "Robin Deits and Russ Tedrake",
+      "title": "\"Footstep Planning on Uneven Terrain with Mixed-Integer Convex Optimization\"",
+      "publisher": "Proceedings of the 2014 IEEE/RAS International Conference on Humanoid Robots (Humanoids 2014)",
+      "year": "2014"
+    },
+    {
+      "id": "Kuindersma14",
+      "author": "Scott Kuindersma and Robin Deits and Maurice Fallon and Andrés Valenzuela and Hongkai Dai and Frank Permenter and Twan Koolen and Pat Marion and Russ Tedrake",
+      "title": "\"Optimization-based Locomotion Planning, Estimation, and Control Design for the Atlas Humanoid Robot\"",
+      "publisher": "Autonomous Robots",
+      "year": "2016"
+    },
+    {
+      "id": "Tedrake15",
+      "author": "Russ Tedrake and Scott Kuindersma and Robin Deits and Kanako Miura",
+      "title": "\"A closed-form solution for real-time ZMP gait generation and feedback stabilization\"",
+      "publisher": "Proceedings of the International Conference on Humanoid Robotics",
+      "year": "2015"
+    },
+    {
+      "id": "Orin13",
+      "author": "David E. Orin and Ambarish Goswami and Sung-Hee Lee",
+      "title": "\"Centroidal dynamics of a humanoid robot\"",
+      "publisher": "Autonomous Robots",
+      "year": "2013"
+    },
+    {
+      "id": "Kuindersma13",
+      "author": "Scott Kuindersma and Frank Permenter and Russ Tedrake",
+      "title": "\"An Efficiently Solvable Quadratic Program for Stabilizing Dynamic Locomotion\"",
+      "publisher": "Proceedings of the International Conference on Robotics and Automation",
+      "year": "2014"
+    },
+    {
+      "id": "Koolen12",
+      "author": "Twan Koolen and Tomas de Boer and John Rebula and Ambarish Goswami and Jerry Pratt",
+      "title": "\"Capturability-based analysis and control of legged locomotion, Part 1: Theory and application to three simple gait models\"",
+      "publisher": "The International Journal of Robotics Research",
+      "year": "2012"
+    },
+    {
+      "id": "Dai14",
+      "author": "Hongkai Dai and Andrés Valenzuela and Russ Tedrake",
+      "title": "\"Whole-body Motion Planning with Centroidal Dynamics and Full Kinematics\"",
+      "publisher": "IEEE-RAS International Conference on Humanoid Robots",
+      "year": "2014"
+    },
+    {
+      "id": "Marcucci21",
+      "author": "Tobia Marcucci and Jack Umenberger and Pablo A. Parrilo and Russ Tedrake",
+      "title": "\"Shortest Paths in Graphs of Convex Sets\"",
+      "publisher": "arxiv",
+      "year": "2023"
+    }
+  ]
+}

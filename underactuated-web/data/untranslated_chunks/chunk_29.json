@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "b79060f8c32a17d2",
+    "en": "Modeling stochasticity",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Modeling stochasticity",
+    "type": "section-title"
+  },
+  {
+    "hash": "fb39b0b6e388a792",
+    "en": "Control design for neural network models",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Control design for neural network models",
+    "type": "section-title"
+  },
+  {
+    "hash": "fe8c90deb10f29e5",
+    "en": "Alternatives for nonlinear system identification",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Alternatives for nonlinear system identification",
+    "type": "section-title"
+  },
+  {
+    "hash": "ccba51516fd9b503",
+    "en": "Identification of hybrid systems",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Identification of hybrid systems",
+    "type": "section-title"
+  },
+  {
+    "hash": "e624b1c1ff0364b3",
+    "en": "Task-relevant models",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "section-title"
+  },
+  {
+    "hash": "6a799e229b6840d5",
+    "en": "As discussed briefly in the introduction, the standard objective for\n  system identification is to match the input-output behavior of a dynamical\n  system. Certainly if we can find a model that predicts all outputs perfectly,\n  then this model should be sufficient for making optimal decisions. But when\n  we cannot make perfect predictions, due to limited data and/or limited model\n  representation power, then the relative cost placed on predicting different\n  outputs becomes important. This feels particularly important when the\n  observations come from a camera -- in most cases predicting every pixel in\n  the scene accurately is not the right objective for a robot trying to use the\n  camera to accomplish a particular task.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d9221ba5af8f9f87",
+    "en": "Fortunately, the problem of learning task-relevant models or \"learning\n  state representations\" has become a darling of the machine learning\n  community. There are a lot of smart people thinking about the problem and the\n  field has made considerable progress in the last years. In the immense volume\n  of papers, I think there are a few really core ideas.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d60a26f4e21f4da5",
+    "en": "What makes a good state representation for control? Two defining\n  properties are: 1) it should be observable, and 2) it should be sufficient\n  for making optimal decisions. In other words, if $\\bz[n]$ is the state of the\n  dynamic controller (which we can think of as an observer of the learned state\n  representation), then we would like that the optimal policy given this state\n  to take the same action as an optimal policy which uses the entire available\n  history: $$\\pi^*(\\bz[n]) \\approx \\bar\\pi^*(\\by[n], \\by[n-1], \\by[n-2], ...,\n  \\bu[n-1], \\bu[n-2], ...).$$ Certainly the <i><a href=\"belief.html\">belief\n  state</a></i>, which is by definition a sufficient statistic for predicting\n  future observations, has this property. But much more minimal representations\n  may also be sufficient. So a third, slightly more tenuous property of a good\n  state representation is that we would like it to be tractable for learning,\n  representation, and decision making.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c8eb87c4d9e3706c",
+    "en": "Being sufficient for making optimal control decisions is a difficult\n  objective because it couples the problem of representation learning / system\n  identification with the problem of control design. How can we know what the\n  optimal action is without solving the optimal control problem? This is one\n  reason that imitation learning <a href=\"#ref-Florence20+Florence22\" class=\"citation\">[Florence20+Florence22]</a> is a\n  potentially valuable undertaking -- by providing demonstrations of an\n  \"optimal\" policy, it reduces representation learning back to classical system\n  identification and allows us to focus on the question of state representation\n  without simultaneously solving control design. Other works like\n  <a href=\"#ref-Srinivas18\" class=\"citation\">[Srinivas18]</a> attempt use a planner on the learned representation\n  even during learning, and take a loss function requesting that the actions\n  taken from a policy using the current state matches the actions taken from a\n  planner using the representation to optimize multiple steps into the\n  future.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "aef97d465fbadc1c",
+    "en": "A closely related idea would ask for the representation to be sufficient\n  to predict the optimal value function (rather than the optimal action).\n  Certainly if we have a model and a value function that is consistent with\n  that model, then this would be sufficient for making optimal decisions. But\n  it should be noted that there are cases where predicting the optimal\n  cost-to-go is actually harder than predicting the optimal action. Imagine an\n  agent in a grid world that can traverse one of two corridors and has learned\n  that the left corridor always has more reward than the right. Predicting the\n  precise amount of reward that will be obtained when moving down the left\n  corridor is not needed to choose the optimal action. Predicting optimal\n  values also does not break the \"chicken-and-the-egg\" problem (how can you\n  know the optimal values until you have an optimal policy?), but may have more\n  subtle merits in terms of representation or learning efficiency.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c07375799573c284",
+    "en": "One proposal which <i>does</i> fundamentally break the chicken-and-the-egg\n  problem is given by <a href=\"#ref-Subramanian19\" class=\"citation\">[Subramanian19]</a> and called \"approximate\n  information states\" (AIS). The key idea in this work is that if a state\n  representation, $\\bz[n]$ is 1) sufficient to predict the one-step reward, and\n  2) sufficient to predict $\\bz[n+1]$, then it is sufficient for making optimal\n  decisions. This motivates their notion of an <i>approximate</i> information\n  state, as a representation that approximately accomplishes these two goals.\n  They provide one particular bound for the suboptimality of the resulting\n  policy, based on worst case errors in the one-step reward and next state\n  predictions. In my group, we've been studying this approach, trying to\n  understand the implications for the two cases we can deeply understand:\n  finite (tabular) Markov decision processes <a href=\"#ref-Yang22\" class=\"citation\">[Yang22]</a> and\n  linear-Gaussian systems <a href=\"#ref-Tian22\" class=\"citation\">[Tian22]</a>. In particular,\n  <a href=\"#ref-Yang22\" class=\"citation\">[Yang22]</a> gives an algorithm for solving the AIS conditions to\n  optimality for a class of POMDPs; it provides evidence that representations\n  which are optimal by the AIS metric are not necessarily optimal for\n  reproducing the optimal actions, and that the AIS bounds on performance can\n  be very loose.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ac31c6bd0e9578e1",
+    "en": "Approximate information states are themselves closely related to prior\n  work on \"state aggregation\" in MDPs via the so-called \"bisimulation metrics\".\n  The basic idea is that if the future outcomes from two states are\n  indistinguishable, then these states can be aggregated into a single state,\n  thus reducing the state space. See <a href=\"#ref-Givan03\" class=\"citation\">[Givan03]</a> for the original work\n  on exact bisimulation, <a href=\"#ref-Ferns04\" class=\"citation\">[Ferns04]</a> for approximate bisimulation, \n  <a href=\"#ref-Castro09\" class=\"citation\">[Castro09]</a> for an extension to POMDPs, and <a href=\"#ref-Zhang20a\" class=\"citation\">[Zhang20a]</a>\n  for a more modern version using neural networks.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "90a28bec590423aa",
+    "en": "Interestingly, the famous work by DeepMind on MuZero\n  <a href=\"#ref-Schrittwieser20\" class=\"citation\">[Schrittwieser20]</a> learns a task-relevant state representation\n  using a combination of all of these ideas: the loss function for the state\n  combines a loss for predicting the action, the value function, and the\n  one-step reward. But I have seen a few projects that struggled to reproduce\n  its success in robotics domains.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0c073e0b16ffb52d",
+    "en": "This area is moving fast; I will try to update this section as results\n  appear, and will give some worked out examples soon.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Task-relevant models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f133d046b9dca8f2",
+    "en": "Linear System Identification with different objective functions",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "9873192a52cb3343",
+    "en": "Consider a discrete-time linear system of the form\n        $$x[n+1] = Ax[n]+Bu[n]$$\n        where $x[n]\\in\\mathbf{R}^p$ and $u[n]\\in\\mathbf{R}^q$ are state and control at step $n$.\n        The system matrix $A\\in\\mathbf{R}^{p\\times p}$ and $B\\in\\mathbf{R}^{p\\times q}$ are unknown parameters of the model, and your task is to identify the parameters given a simulated trajectory. Using the trajectory simulation provided in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/linear_sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>, implement the solution for the following problems.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bc30dc8993d2d40b",
+    "en": "<ol type=\"a\">\n\n        <li>Identify the model parameters by solving $$\\min_{A, B}\\sum_{n=0}^{N-1}\\lVert x[n+1] - Ax[n] -Bu[n] \\rVert_2^2.$$</li>\n\n        <li>Identify the model parameters by solving $$\\min_{A, B}\\sum_{n=0}^{N-1}\\lVert x[n+1] - Ax[n] -Bu[n] \\rVert_{\\infty}.$$</li>\n\n        <li>Identify the model parameters by solving $$\\min_{A, B}\\sum_{n=0}^{N-1}\\lVert x[n+1] - Ax[n] -Bu[n] \\rVert_1.$$</li>\n      </ol>",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f2895257701d8472",
+    "en": "System Identification for the Perching Glider",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "4bf95407fc110ad1",
+    "en": "In this exercise we will use physically-inspired basis functions to fit the nonlinear dynamics of a perching glider.   <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/glider_sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this python notebook</a>, you will need to implement least-squares fitting and find the best set of basis functions that describe the dynamics of the glider.  Take the time to go through the notebook and understand the code in it, and then answer the following questions.  The written question will also be listed in the notebook for your convenience.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0d6851e3b37daa05",
+    "en": "<ol type=\"a\">\n\n        <li>Work through the coding sections in the notebook.</li>\n\n        <li>All of the basis configurations we tested used at most 3 basis functions to compute a single acceleration. If we increase the number of basis functions used to compute a single acceleration to 4, the least-squares residual goes down. Why would we limit ourselves to 3 basis functions if by using more we can generate a better fit?</li>\n\n      </ol>",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "96096e749b8f41c0",
+    "en": "State Estimation",
+    "chapterId": "state_estimation",
+    "chapterTitle": "State Estimation",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "f11274c7ce985897",
+    "en": "Observers and the Kalman Filter",
+    "chapterId": "state_estimation",
+    "chapterTitle": "State Estimation",
+    "sectionTitle": "Observers and the Kalman Filter",
+    "type": "section-title"
+  },
+  {
+    "hash": "6ea94529fd59764a",
+    "en": "Recursive Bayesian Filters",
+    "chapterId": "state_estimation",
+    "chapterTitle": "State Estimation",
+    "sectionTitle": "Recursive Bayesian Filters",
+    "type": "section-title"
+  },
+  {
+    "hash": "fcae13f0e231ac7c",
+    "en": "Smoothing",
+    "chapterId": "state_estimation",
+    "chapterTitle": "State Estimation",
+    "sectionTitle": "Smoothing",
+    "type": "section-title"
+  },
+  {
+    "hash": "f1d0aedeac9a146f",
+    "en": "Model-Free Policy Search",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "ff2dea280be79374",
+    "en": "Policy Gradient Methods",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Policy Gradient Methods",
+    "type": "section-title"
+  },
+  {
+    "hash": "40b4dc81040e9218",
+    "en": "One of the standard approaches to policy search in RL is to estimate the\n    gradient of the expected long-term cost with respect to the policy\n    parameters by evaluating some number of sample trajectories, then performing\n    (stochastic) gradient descent.  Many of these so-called \"policy gradient\"\n    algorithms leverage a derivation called the <em>likelihood ratio method</em>\n    that was perhaps first described in <a href=\"#ref-Glynn90\" class=\"citation\">[Glynn90]</a> then popularized in\n    the the REINFORCE algorithm <a href=\"#ref-Williams92\" class=\"citation\">[Williams92]</a>.  It is based on what\n    looks like a trick with logarithms to estimate the gradient; I feel like\n    this trick is often presented with an air of mystery about it.  Let's try to\n    make sure we understand it.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Policy Gradient Methods",
+    "type": "paragraph"
+  },
+  {
+    "hash": "988075967eaf5ba5",
+    "en": "The Likelihood Ratio Method (aka\n      REINFORCE)",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "The Likelihood Ratio Method (aka\n      REINFORCE)",
+    "type": "section-title"
+  },
+  {
+    "hash": "be30478bf8527229",
+    "en": "Let's start with a simpler optimization over a stochastic function:\n      $$\\min_\\alpha E\\left[ g(\\bx) \\right] \\text{ with } \\bx \\sim p_\\alpha(\\bx)\n      $$  I hope the notation is clear?  $\\bx$ is a random vector, drawn from\n      the distribution $p_\\alpha(\\bx)$, with the subscript indicating that the\n      distribution depends on the parameter vector $\\alpha$.  What is the\n      gradient of this function?  The REINFORCE derivation is \\begin{align*}\n      \\frac{\\partial}{\\partial \\alpha} E \\left[ g(\\bx) \\right] =&amp;\n      \\frac{\\partial}{\\partial \\alpha} \\int d\\bx ~ g(\\bx) p_\\alpha(\\bx) \\\\ =&amp;\n      \\int  d\\bx ~ g(\\bx) \\frac{\\partial}{\\partial \\alpha} p_\\alpha(\\bx)  \\\\ =&amp;\n      \\int d\\bx ~ g(\\bx) p_\\alpha(\\bx) \\frac{\\partial}{\\partial \\alpha}  \\log\n      p_\\alpha(\\bx)   \\\\ =&amp; E\\left[ g(\\bx) \\frac{\\partial}{\\partial \\alpha} \\log\n      p_\\alpha(\\bx) \\right]. \\end{align*} To achieve this, we used the\n      derivative of the logarithm: \\begin{gather*} y = \\log u \\\\ \\frac{\\partial\n      y}{\\partial u} = \\frac{1}{u} \\frac{\\partial u}{\\partial x} \\end{gather*}\n      to write $$\\frac{\\partial}{\\partial \\alpha} p_\\alpha(\\bx) = p_\\alpha(\\bx)\n      \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bx).$$ This suggests a\n      simple Monte Carlo algorithm for estimating the policy gradient: draw $N$\n      random samples $\\bx_i$ then estimate the gradient as $$\n      \\frac{\\partial}{\\partial \\alpha} E \\left[ g(\\bx) \\right] \\approx\n      \\frac{1}{N} \\sum_i g(\\bx_i) \\frac{\\partial}{\\partial \\alpha} \\log\n      p_\\alpha(\\bx_i).$$",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "The Likelihood Ratio Method (aka\n      REINFORCE)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4aa5be7cfa7607d2",
+    "en": "This trick is even more potent in the optimal control case.  For a\n      finite-horizon problem we have \\begin{align*} \\frac{\\partial}{\\partial\n      \\alpha} E \\left[ \\sum_{n=0}^N \\ell(\\bx[n], \\bu[n]) \\right] =&amp; \\int\n      d\\bx[\\cdot] d\\bu[\\cdot] \\left[ \\sum_{n=0}^N \\ell(\\bx[n],\\bu[n]) \\right]\n      \\frac{\\partial}{\\partial \\alpha} p_\\alpha(\\bx[\\cdot], \\bu[\\cdot]) \\\\ =&amp;\n      E\\left[ \\left(\\sum_{n=0}^N \\ell(\\bx[n],\\bu[n])\\right)\n      \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bx[\\cdot],\\bu[\\cdot])\n      \\right], \\end{align*} where $\\bx[\\cdot]$ is shorthand for the entire\n      trajectory $\\bx[0], ..., \\bx[N]$, and $$ p_\\alpha(\\bx[\\cdot],\\bu[\\cdot]) =\n      p_0(\\bx[0]) \\left(\\prod_{k=1}^N p\\left(\\bx[k] \\Big{|} \\bx[k-1],\\bu[k-1]\\right) \\right)\n      \\left(\\prod_{k=0}^N p_\\alpha(\\bu[k] \\Big{|} \\bx[k]) \\right).$$ Taking the $\\log$\n      we have $$\\log p_\\alpha\\left(\\bx[\\cdot],\\bu[\\cdot]\\right) = \\log p_0(\\bx[0]) +\n      \\sum_{k=1}^N \\log p(\\bx[k] \\Big{|} \\bx[k-1],\\bu[k-1]) + \\sum_{k=0}^N \\log\n      p_\\alpha(\\bu[k] \\Big{|} \\bx[k]).$$  Only the last terms depend on $\\alpha$,\n      which yields \\begin{align*} \\frac{\\partial}{\\partial \\alpha} E \\left[\n      \\sum_{n=0}^N \\ell(\\bx[n], \\bu[n]) \\right] &amp;= E\\left[ \\left( \\sum_{n=0}^N\n      \\ell(\\bx[n],\\bu[n]) \\right) \\left(\\sum_{k=0}^N \\frac{\\partial}{\\partial\n      \\alpha} \\log p_\\alpha\\left(\\bu[k]\\Big{|}\\bx[k]\\right) \\right) \\right] \\\\ &amp;= E\\left[\n      \\sum_{n=0}^N \\left( \\ell(\\bx[n],\\bu[n]) \\sum_{k=0}^n\n      \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bu[k]\\Big{|}\\bx[k]) \\right)\n      \\right], \\end{align*} where the last step uses the fact that\n      $E\\left[\\ell(\\bx[n],\\bu[n])\\frac{\\partial}{\\partial \\alpha} \\log\n      p_\\alpha(\\bu[k]\\Big{|}\\bx[k]) \\right] = 0$ for all $k &gt; n$.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "The Likelihood Ratio Method (aka\n      REINFORCE)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fbcd7ed5b7e6f18a",
+    "en": "This update should surprise you.  It says that I can find the gradient\n      of the long-term cost by taking only the gradient of the policy... but not\n      the gradient of the plant, nor the cost!  The intuition is that one can\n      obtain the gradient by evaluating the policy along a number of (random)\n      trajectory roll-outs of the closed-loop system, evaluating the cost on\n      each, then increasing the probability in the policy of taking the actions\n      correlated with lower long-term costs.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "The Likelihood Ratio Method (aka\n      REINFORCE)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ee5e610af795f8a2",
+    "en": "This derivation is often presented as <b>the</b> policy gradient\n      derivation.  The identity is certainly correct, but I'd prefer that you\n      think of this as just one way to obtain the policy gradient. It's a\n      particularly clever one in that it uses exactly the information that we\n      have available in reinforcement learning -- we have access to the\n      instantaneous costs, $\\ell(\\bx[n], \\bu[n])$, and to the policy -- so are\n      allowed to take gradients of the policy -- but does not require any\n      understanding whatsoever of the plant model.   Although it's clever, it is\n      not particularly efficient -- the Monte Carlo approximations of the\n      expected value have a high variance, so many samples are required for an\n      accurate estimate.  Other derivations are possible, some even simpler, and\n      others that <b>do</b> make use of the plant gradients if you have access\n      to them, and these will perform differently in the finite-sample\n      approximations.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "The Likelihood Ratio Method (aka\n      REINFORCE)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fcdabc3d7a33a669",
+    "en": "For the remainder of this section, I'd like to dig in and try to\n      understand the nature of the stochastic update a little better, to help\n      you understand what I mean. ",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "The Likelihood Ratio Method (aka\n      REINFORCE)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e4b01c3126a43c13",
+    "en": "Sample efficiency",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Sample efficiency",
+    "type": "section-title"
+  },
+  {
+    "hash": "872c8fd18c8175e5",
+    "en": "Let's take a step back and think more generally about how one can use\n      gradient descent in black-box (unconstrained) optimization. Imagine you\n      have a simple optimization problem: $$\\min_\\alpha g(\\alpha),$$ and you can\n      directly evaluate $g()$, but not $\\frac{\\partial g}{\\partial \\alpha}$.\n      How can you perform gradient descent?",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Sample efficiency",
+    "type": "paragraph"
+  }
+]

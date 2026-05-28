@@ -1,0 +1,287 @@
+{
+  "id": "rl_policy_search",
+  "title": {
+    "en": "Model-Free Policy Search",
+    "zh": "无模型策略搜索"
+  },
+  "sections": [
+    {
+      "id": "policy_gradient_methods",
+      "title": {
+        "en": "Policy Gradient Methods",
+        "zh": "策略梯度方法"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "One of the standard approaches to policy search in RL is to estimate the\n    gradient of the expected long-term cost with respect to the policy\n    parameters by evaluating some number of sample trajectories, then performing\n    (stochastic) gradient descent.  Many of these so-called \"policy gradient\"\n    algorithms leverage a derivation called the <em>likelihood ratio method</em>\n    that was perhaps first described in <a href=\"#ref-Glynn90\" class=\"citation\">[Glynn90]</a> then popularized in\n    the the REINFORCE algorithm <a href=\"#ref-Williams92\" class=\"citation\">[Williams92]</a>.  It is based on what\n    looks like a trick with logarithms to estimate the gradient; I feel like\n    this trick is often presented with an air of mystery about it.  Let's try to\n    make sure we understand it.",
+          "zh": "强化学习中策略搜索的一种标准方法是，通过评估一定数量的样本轨迹，估计期望长期成本（expected long-term cost）相对于策略参数（policy parameters）的梯度，然后执行（随机）梯度下降（stochastic gradient descent）。许多这类所谓的“策略梯度”（policy gradient）算法都利用了一个称为<em>似然比方法</em>（likelihood ratio method）的推导，该方法最早可能在<a href=\"#ref-Glynn90\" class=\"citation\">[Glynn90]</a>中被描述，随后在REINFORCE算法<a href=\"#ref-Williams92\" class=\"citation\">[Williams92]</a>中得到普及。它基于一种看似是对数技巧的方法来估计梯度；我感觉这个技巧在介绍时常被蒙上一层神秘的面纱。让我们试着确保理解它。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "the_likelihood_ratio_method_aka_reinforce",
+          "title": {
+            "en": "The Likelihood Ratio Method (aka\n      REINFORCE)",
+            "zh": "似然比方法（亦称 REINFORCE）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's start with a simpler optimization over a stochastic function:\n      $$\\min_\\alpha E\\left[ g(\\bx) \\right] \\text{ with } \\bx \\sim p_\\alpha(\\bx)\n      $$  I hope the notation is clear?  $\\bx$ is a random vector, drawn from\n      the distribution $p_\\alpha(\\bx)$, with the subscript indicating that the\n      distribution depends on the parameter vector $\\alpha$.  What is the\n      gradient of this function?  The REINFORCE derivation is \\begin{align*}\n      \\frac{\\partial}{\\partial \\alpha} E \\left[ g(\\bx) \\right] =&amp;\n      \\frac{\\partial}{\\partial \\alpha} \\int d\\bx ~ g(\\bx) p_\\alpha(\\bx) \\\\ =&amp;\n      \\int  d\\bx ~ g(\\bx) \\frac{\\partial}{\\partial \\alpha} p_\\alpha(\\bx)  \\\\ =&amp;\n      \\int d\\bx ~ g(\\bx) p_\\alpha(\\bx) \\frac{\\partial}{\\partial \\alpha}  \\log\n      p_\\alpha(\\bx)   \\\\ =&amp; E\\left[ g(\\bx) \\frac{\\partial}{\\partial \\alpha} \\log\n      p_\\alpha(\\bx) \\right]. \\end{align*} To achieve this, we used the\n      derivative of the logarithm: \\begin{gather*} y = \\log u \\\\ \\frac{\\partial\n      y}{\\partial u} = \\frac{1}{u} \\frac{\\partial u}{\\partial x} \\end{gather*}\n      to write $$\\frac{\\partial}{\\partial \\alpha} p_\\alpha(\\bx) = p_\\alpha(\\bx)\n      \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bx).$$ This suggests a\n      simple Monte Carlo algorithm for estimating the policy gradient: draw $N$\n      random samples $\\bx_i$ then estimate the gradient as $$\n      \\frac{\\partial}{\\partial \\alpha} E \\left[ g(\\bx) \\right] \\approx\n      \\frac{1}{N} \\sum_i g(\\bx_i) \\frac{\\partial}{\\partial \\alpha} \\log\n      p_\\alpha(\\bx_i).$$",
+              "zh": "让我们从优化一个随机函数（stochastic function）的更简单情形开始：\n      $$\\min_\\alpha E\\left[ g(\\bx) \\right] \\text{ with } \\bx \\sim p_\\alpha(\\bx)\n      $$ 我相信符号表示是清晰的？ $\\bx$ 是一个随机向量，从分布 $p_\\alpha(\\bx)$ 中抽取，下标表明该分布依赖于参数向量 $\\alpha$。这个函数的梯度是什么？REINFORCE 的推导过程如下 \\begin{align*}\n      \\frac{\\partial}{\\partial \\alpha} E \\left[ g(\\bx) \\right] =&amp;\n      \\frac{\\partial}{\\partial \\alpha} \\int d\\bx ~ g(\\bx) p_\\alpha(\\bx) \\\\ =&amp;\n      \\int  d\\bx ~ g(\\bx) \\frac{\\partial}{\\partial \\alpha} p_\\alpha(\\bx)  \\\\ =&amp;\n      \\int d\\bx ~ g(\\bx) p_\\alpha(\\bx) \\frac{\\partial}{\\partial \\alpha}  \\log\n      p_\\alpha(\\bx)   \\\\ =&amp; E\\left[ g(\\bx) \\frac{\\partial}{\\partial \\alpha} \\log\n      p_\\alpha(\\bx) \\right]. \\end{align*} 为了实现这一点，我们使用了对数（logarithm）的导数（derivative）： \\begin{gather*} y = \\log u \\\\ \\frac{\\partial\n      y}{\\partial u} = \\frac{1}{u} \\frac{\\partial u}{\\partial x} \\end{gather*}\n      从而写出\n      $$\\frac{\\partial}{\\partial \\alpha} p_\\alpha(\\bx) = p_\\alpha(\\bx)\n      \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bx).$$ 这表明了一种用于估计策略梯度（policy gradient）的简单蒙特卡洛算法（Monte Carlo algorithm）：抽取 $N$\n      个随机样本 $\\bx_i$，然后将梯度估计为 $$\n      \\frac{\\partial}{\\partial \\alpha} E \\left[ g(\\bx) \\right] \\approx\n      \\frac{1}{N} \\sum_i g(\\bx_i) \\frac{\\partial}{\\partial \\alpha} \\log\n      p_\\alpha(\\bx_i).$$"
+            },
+            {
+              "type": "paragraph",
+              "en": "This trick is even more potent in the optimal control case.  For a\n      finite-horizon problem we have \\begin{align*} \\frac{\\partial}{\\partial\n      \\alpha} E \\left[ \\sum_{n=0}^N \\ell(\\bx[n], \\bu[n]) \\right] =&amp; \\int\n      d\\bx[\\cdot] d\\bu[\\cdot] \\left[ \\sum_{n=0}^N \\ell(\\bx[n],\\bu[n]) \\right]\n      \\frac{\\partial}{\\partial \\alpha} p_\\alpha(\\bx[\\cdot], \\bu[\\cdot]) \\\\ =&amp;\n      E\\left[ \\left(\\sum_{n=0}^N \\ell(\\bx[n],\\bu[n])\\right)\n      \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bx[\\cdot],\\bu[\\cdot])\n      \\right], \\end{align*} where $\\bx[\\cdot]$ is shorthand for the entire\n      trajectory $\\bx[0], ..., \\bx[N]$, and $$ p_\\alpha(\\bx[\\cdot],\\bu[\\cdot]) =\n      p_0(\\bx[0]) \\left(\\prod_{k=1}^N p\\left(\\bx[k] \\Big{|} \\bx[k-1],\\bu[k-1]\\right) \\right)\n      \\left(\\prod_{k=0}^N p_\\alpha(\\bu[k] \\Big{|} \\bx[k]) \\right).$$ Taking the $\\log$\n      we have $$\\log p_\\alpha\\left(\\bx[\\cdot],\\bu[\\cdot]\\right) = \\log p_0(\\bx[0]) +\n      \\sum_{k=1}^N \\log p(\\bx[k] \\Big{|} \\bx[k-1],\\bu[k-1]) + \\sum_{k=0}^N \\log\n      p_\\alpha(\\bu[k] \\Big{|} \\bx[k]).$$  Only the last terms depend on $\\alpha$,\n      which yields \\begin{align*} \\frac{\\partial}{\\partial \\alpha} E \\left[\n      \\sum_{n=0}^N \\ell(\\bx[n], \\bu[n]) \\right] &amp;= E\\left[ \\left( \\sum_{n=0}^N\n      \\ell(\\bx[n],\\bu[n]) \\right) \\left(\\sum_{k=0}^N \\frac{\\partial}{\\partial\n      \\alpha} \\log p_\\alpha\\left(\\bu[k]\\Big{|}\\bx[k]\\right) \\right) \\right] \\\\ &amp;= E\\left[\n      \\sum_{n=0}^N \\left( \\ell(\\bx[n],\\bu[n]) \\sum_{k=0}^n\n      \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bu[k]\\Big{|}\\bx[k]) \\right)\n      \\right], \\end{align*} where the last step uses the fact that\n      $E\\left[\\ell(\\bx[n],\\bu[n])\\frac{\\partial}{\\partial \\alpha} \\log\n      p_\\alpha(\\bu[k]\\Big{|}\\bx[k]) \\right] = 0$ for all $k &gt; n$.",
+              "zh": "这个技巧在最优控制场景下甚至更为有效。对于一个有限时域问题，我们有\n\n\\begin{align*} \\frac{\\partial}{\\partial \\alpha} E \\left[ \\sum_{n=0}^N \\ell(\\bx[n], \\bu[n]) \\right] =& \\int d\\bx[\\cdot] d\\bu[\\cdot] \\left[ \\sum_{n=0}^N \\ell(\\bx[n],\\bu[n]) \\right] \\frac{\\partial}{\\partial \\alpha} p_\\alpha(\\bx[\\cdot], \\bu[\\cdot]) \\\\ =& E\\left[ \\left(\\sum_{n=0}^N \\ell(\\bx[n],\\bu[n])\\right) \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bx[\\cdot],\\bu[\\cdot]) \\right], \\end{align*}\n\n其中 $\\bx[\\cdot]$ 是整个轨迹 $\\bx[0], ..., \\bx[N]$ 的简写，并且\n\n$$ p_\\alpha(\\bx[\\cdot],\\bu[\\cdot]) = p_0(\\bx[0]) \\left(\\prod_{k=1}^N p\\left(\\bx[k] \\Big{|} \\bx[k-1],\\bu[k-1]\\right) \\right) \\left(\\prod_{k=0}^N p_\\alpha(\\bu[k] \\Big{|} \\bx[k]) \\right).$$\n\n取对数，我们得到\n\n$$\\log p_\\alpha\\left(\\bx[\\cdot],\\bu[\\cdot]\\right) = \\log p_0(\\bx[0]) + \\sum_{k=1}^N \\log p(\\bx[k] \\Big{|} \\bx[k-1],\\bu[k-1]) + \\sum_{k=0}^N \\log p_\\alpha(\\bu[k] \\Big{|} \\bx[k]).$$\n\n只有最后一项依赖于 $\\alpha$，这得出\n\n\\begin{align*} \\frac{\\partial}{\\partial \\alpha} E \\left[ \\sum_{n=0}^N \\ell(\\bx[n], \\bu[n]) \\right] &= E\\left[ \\left( \\sum_{n=0}^N \\ell(\\bx[n],\\bu[n]) \\right) \\left(\\sum_{k=0}^N \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha\\left(\\bu[k]\\Big{|}\\bx[k]\\right) \\right) \\right] \\\\ &= E\\left[ \\sum_{n=0}^N \\left( \\ell(\\bx[n],\\bu[n]) \\sum_{k=0}^n \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bu[k]\\Big{|}\\bx[k]) \\right) \\right], \\end{align*}\n\n其中最后一步使用了对于所有 $k > n$， $E\\left[\\ell(\\bx[n],\\bu[n])\\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bu[k]\\Big{|}\\bx[k]) \\right] = 0$ 这一事实。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This update should surprise you.  It says that I can find the gradient\n      of the long-term cost by taking only the gradient of the policy... but not\n      the gradient of the plant, nor the cost!  The intuition is that one can\n      obtain the gradient by evaluating the policy along a number of (random)\n      trajectory roll-outs of the closed-loop system, evaluating the cost on\n      each, then increasing the probability in the policy of taking the actions\n      correlated with lower long-term costs.",
+              "zh": "这个更新应该让你感到惊讶。它表明，只需取策略（policy）的梯度就能找到长期成本的梯度……而不需要系统的梯度，也不需要成本的梯度！直觉上，可以通过评估闭环系统在多条（随机）轨迹展开（trajectory roll-outs）上的策略，评估每条轨迹的成本，然后增加策略中采取与较低长期成本相关的动作的概率，来获得该梯度。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This derivation is often presented as <b>the</b> policy gradient\n      derivation.  The identity is certainly correct, but I'd prefer that you\n      think of this as just one way to obtain the policy gradient. It's a\n      particularly clever one in that it uses exactly the information that we\n      have available in reinforcement learning -- we have access to the\n      instantaneous costs, $\\ell(\\bx[n], \\bu[n])$, and to the policy -- so are\n      allowed to take gradients of the policy -- but does not require any\n      understanding whatsoever of the plant model.   Although it's clever, it is\n      not particularly efficient -- the Monte Carlo approximations of the\n      expected value have a high variance, so many samples are required for an\n      accurate estimate.  Other derivations are possible, some even simpler, and\n      others that <b>do</b> make use of the plant gradients if you have access\n      to them, and these will perform differently in the finite-sample\n      approximations.",
+              "zh": "这种推导通常被呈现为<b>策略梯度（policy gradient）</b>的推导。这个恒等式当然是正确的，但我希望你只将其视为获得策略梯度的一种方式。它特别巧妙之处在于，它恰好利用了我们在强化学习（reinforcement learning）中可用的信息——我们能够获得瞬时成本 $\\ell(\\bx[n], \\bu[n])$，以及策略（policy）——因此可以对策略求梯度——但完全不需要对被控对象模型（plant model）有任何理解。尽管它很巧妙，但并不特别高效——期望值的蒙特卡洛近似（Monte Carlo approximations）具有高方差，因此需要许多样本才能获得准确的估计。其他推导也是可能的，有些甚至更简单，而另一些则<b>确实</b>利用了被控对象梯度（plant gradients）——如果你能够获得它们——这些在有限样本近似中会有不同的表现。"
+            },
+            {
+              "type": "paragraph",
+              "en": "For the remainder of this section, I'd like to dig in and try to\n      understand the nature of the stochastic update a little better, to help\n      you understand what I mean. ",
+              "zh": "在本节剩余部分，我想深入探讨并尝试更好地理解随机（stochastic）更新的本质，以帮助您理解我的意思。"
+            }
+          ]
+        },
+        {
+          "id": "sample_efficiency",
+          "title": {
+            "en": "Sample efficiency",
+            "zh": "样本效率"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's take a step back and think more generally about how one can use\n      gradient descent in black-box (unconstrained) optimization. Imagine you\n      have a simple optimization problem: $$\\min_\\alpha g(\\alpha),$$ and you can\n      directly evaluate $g()$, but not $\\frac{\\partial g}{\\partial \\alpha}$.\n      How can you perform gradient descent?",
+              "zh": "让我们退一步更一般地思考，如何将梯度下降（gradient descent）应用于黑箱（无约束）优化问题。设想一个简单的优化问题：$$\\min_\\alpha g(\\alpha),$$ 其中你可以直接计算 $g()$，但无法获得 $\\frac{\\partial g}{\\partial \\alpha}$。那么如何执行梯度下降呢？"
+            },
+            {
+              "type": "paragraph",
+              "en": "A standard technique for estimating the gradients, in lieu of\n      analytical gradient information, is the method of finite\n      differences<a href=\"#ref-Press92\" class=\"citation\">[Press92]</a>. The finite differences approach to\n      estimating the gradient involves making the same small perturbation,\n      $\\epsilon$ to the input parameters in every dimension independently, and\n      using: $$\\pd{g}{\\alpha_i} \\approx \\frac{g(\\balpha+{\\bf \\epsilon}_i) -\n      g(\\alpha)}{\\epsilon},$$ where ${\\bf \\epsilon_i}$ is the column vector with\n      $\\epsilon$ in the $i$th row, and zeros everywhere else.  Finite difference\n      methods can be computationally very expensive, requiring $n+1$ evaluations\n      of the function for every gradient step, where $n$ is the length of the\n      input vector.",
+              "zh": "在缺乏解析梯度信息的情况下，估计梯度的标准技术是有限差分法<a href=\"#ref-Press92\" class=\"citation\">[Press92]</a>。通过有限差分法估计梯度涉及对输入参数在每个维度上独立施加相同的小扰动 $\\epsilon$，并使用以下公式：$$\\pd{g}{\\alpha_i} \\approx \\frac{g(\\balpha+{\\bf \\epsilon}_i) - g(\\alpha)}{\\epsilon}$$，其中 ${\\bf \\epsilon_i}$ 是第 $i$ 行为 $\\epsilon$、其余元素全为零的列向量。有限差分法在计算上可能非常耗时，因为每次梯度计算需要对函数进行 $n+1$ 次评估，其中 $n$ 是输入向量的长度。"
+            },
+            {
+              "type": "paragraph",
+              "en": "What if each function evaluation is expensive?  Perhaps it means\n      picking up a physical robot and running it for 10 seconds for each\n      evaluation of $g()$.  Suddenly there is a premium on trying to optimize\n      the cost function with the fewest number of evaluations on $g()$.  This is\n      the name of the game in reinforcement learning -- it's often called RL's\n      <i>sample complexity</i>.  Can we perform gradient descent using less\n      evaluations?",
+              "zh": "如果每次函数评估的成本很高怎么办？也许这意味着每次评估 $g()$ 都需要拿起一个物理机器人并运行10秒钟。突然间，以最少的 $g()$ 评估次数来优化成本函数变得至关重要。这正是强化学习（Reinforcement Learning）中的核心问题——通常被称为强化学习的<i>样本复杂度（Sample Complexity）</i>。我们能否用更少的评估次数来执行梯度下降（Gradient Descent）？"
+            }
+          ]
+        },
+        {
+          "id": "stochastic_gradient_descent",
+          "title": {
+            "en": "Stochastic Gradient Descent",
+            "zh": "随机梯度下降法"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "This leads us to the question of doing approximate gradient descent, or\n      \"stochastic\" gradient descent.  Thinking of the cost landscape as a\n      Lyapunov function<sup>†</sup><sidenote><sup>†</sup> the Lyapunov function $V\n      (\\alpha) = g(\\alpha) - g(\\alpha^*)$ is commonly used in\n      convergence/stability analysis of optimization algorithms. <todo>cite e.g.\n      Ben Recht?</todo></sidenote>, then any update that moves downhill on each\n      step will eventually reach the optimal.  More generally, any update that\n      moves downhill on average will eventually reach a minimum... and sometimes\n      \"stochastic\" gradient descent updates that occassionally go uphill but go\n      downhill on average can even have desirable properties like bouncing out\n      of small local minima.  The figure below gives some graphical intuition;\n      for a formal treatment of stochastic gradient methods, see e.g.\n      <a href=\"#ref-Bertsekas99\" class=\"citation\">[Bertsekas99]</a>.",
+              "zh": "这引出了近似梯度下降，或称为“随机（stochastic）”梯度下降的问题。将代价景观想象为一个李雅普诺夫函数（Lyapunov function）<sup>†</sup><sidenote><sup>†</sup> 李雅普诺夫函数 $V(\\alpha) = g(\\alpha) - g(\\alpha^*)$ 通常用于优化算法的收敛/稳定性分析。<todo>引用例如 Ben Recht？</todo></sidenote>，那么任何在每一步都沿下坡方向更新的方法最终都将达到最优。更一般地，任何平均而言沿下坡方向更新的方法最终都将达到最小值...有时，那些偶尔上坡但平均下坡的“随机”梯度下降更新，甚至可能具有理想的特性，比如能跳出小的局部极小值。下图提供了一些直观的图形解释；关于随机梯度方法的正式论述，请参见例如 <a href=\"#ref-Bertsekas99\" class=\"citation\">[Bertsekas99]</a>。"
+            },
+            {
+              "type": "image",
+              "src": "figures/weight_perturbation_quadratic_a.jpg",
+              "width": "90%",
+              "caption": {
+                "en": "Stochastic gradient descent of a quadratic cost function .",
+                "zh": "二次成本函数的随机梯度下降。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "the_weight_pertubation_algorithm",
+          "title": {
+            "en": "The Weight Pertubation Algorithm",
+            "zh": "无模型策略搜索 - 权重扰动算法"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Instead of sampling each dimension independently, consider making a\n      single small random change, $\\bbeta$, to the parameter vector, $\\balpha$.\n      Now consider the update of the form: $$\\Delta \\balpha= -\\eta [ g(\\balpha +\n      \\bbeta) - g(\\balpha)]\\bbeta.$$  The intuition here is that if\n      $g(\\balpha+\\bbeta) &lt; g(\\balpha)$, then $\\bbeta$ was a good change and\n      we'll move in the direction of $\\bbeta$.  If the cost increased, then\n      we'll move in the opposite direction.  Assuming the function is smooth and\n      $\\bbeta$ is small, then we will always move downhill on the Lyapunov\n      function.",
+              "zh": "与其独立采样每个维度，不如考虑对参数向量 $\\balpha$ 进行单一的小随机扰动 $\\bbeta$。现在考虑如下形式的更新规则：$$\\Delta \\balpha= -\\eta [ g(\\balpha +\n\\bbeta) - g(\\balpha)]\\bbeta.$$ 其直观理解是：若 $g(\\balpha+\\bbeta) &lt; g(\\balpha)$，则 $\\bbeta$ 是一个有益的扰动，我们将沿 $\\bbeta$ 方向移动；若代价增加，则我们将向相反方向移动。假设函数光滑且 $\\bbeta$ 足够小，那么我们将始终沿着李雅普诺夫函数（Lyapunov function）的下降方向移动。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Even more interesting, on average, the update is actually in the\n      direction of the true gradient.  To see this, again we can assume the\n      function is locally smooth and $\\bbeta$ is small to write the Taylor\n      expansion: $$g(\\balpha + \\bbeta) \\approx g(\\balpha) +\n      \\pd{g}{\\balpha}\\bbeta.$$  Now we have \\begin{align*}\\Delta \\balpha\n      \\approx&amp; -\\eta \\left[ \\pd{g}{\\alpha} \\bbeta \\right] \\bbeta = -\\eta \\bbeta\n      \\bbeta^T \\pd{g}{\\balpha}^T \\\\ \\avg{\\Delta \\balpha} \\approx&amp; -\\eta\n      \\avg{\\bbeta \\bbeta^T} \\pd{g}{\\balpha}^T \\end{align*} If we select each\n      element of $\\bbeta$ independently from a distribution with zero mean and\n      variance $\\sigma_\\beta^2$, or $\\avg{ \\beta_i } = 0, \\avg{ \\beta_i \\beta_j\n      } = \\sigma_\\beta^2 \\delta_{ij}$, then we have $$\\avg{\\Delta \\balpha}\n      \\approx -\\eta \\sigma_\\beta^2 \\pd{g}{\\balpha}^T.$$ Note that the\n      distribution $p_{\\alpha}(\\bx)$ need not be Gaussian, but it is the\n      variance of the distribution which determines the scaling on the\n      gradient.",
+              "zh": "更有趣的是，平均而言，更新实际上是在真实梯度的方向上。为了理解这一点，我们再次可以假设函数在局部是光滑的，且 $\\bbeta$ 很小，从而写出泰勒展开：$$g(\\balpha + \\bbeta) \\approx g(\\balpha) +\n      \\pd{g}{\\balpha}\\bbeta.$$ 现在我们有 \\begin{align*}\\Delta \\balpha\n      \\approx& -\\eta \\left[ \\pd{g}{\\alpha} \\bbeta \\right] \\bbeta = -\\eta \\bbeta\n      \\bbeta^T \\pd{g}{\\balpha}^T \\\\ \\avg{\\Delta \\balpha} \\approx& -\\eta\n      \\avg{\\bbeta \\bbeta^T} \\pd{g}{\\balpha}^T \\end{align*} 如果我们独立地从均值为零、方差为 $\\sigma_\\beta^2$ 的分布中选取 $\\bbeta$ 的每个元素，即 $\\avg{ \\beta_i } = 0, \\avg{ \\beta_i \\beta_j\n      } = \\sigma_\\beta^2 \\delta_{ij}$，那么我们有 $$\\avg{\\Delta \\balpha}\n      \\approx -\\eta \\sigma_\\beta^2 \\pd{g}{\\balpha}^T.$$ 注意，分布 $p_{\\alpha}(\\bx)$ 不必是高斯分布，但决定梯度缩放因子的是该分布的方差。"
+            }
+          ]
+        },
+        {
+          "id": "weight_perturbation_with_an_estimated_baseline",
+          "title": {
+            "en": "Weight Perturbation with an Estimated\n      Baseline",
+            "zh": "带估计基线的权值扰动法"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The weight perturbation update above requires us to evaluate the\n      function $g$ twice for every update of the parameters.  This is low\n      compared to the method of finite differences, but let us see if we can do\n      better.  What if, instead of evaluating the function twice per update\n      [$g(\\balpha+\\bbeta)$ and $g(\\balpha)$], we replace the evaluation of\n      $g(\\balpha)$ with an estimator, $b = \\hat{g}(\\balpha)$, obtained from\n      previous trials?  In other words, consider an update of the form:\n      \\begin{equation} \\Delta \\balpha= - \\frac{\\eta}{\\sigma_\\beta^2}\n      [ g(\\balpha + \\bbeta) - b]\\bbeta\n      \\label{eq:weight_perturbation_baseline} \\end{equation} The estimator can\n      take any of a number of forms, but perhaps the simplest is based on the\n      update (after the $n$th trial): $$b[n+1] = \\gamma g[n] + (1 -\n      \\gamma)b[n],\\quad b[0] = 0, 0\\le\\gamma\\le1,$$ where $\\gamma$ parameterizes\n      the moving average.  Let's compute the expected value of the update, using\n      the same Taylor expansion that we used above: \\begin{align*} E[\\Delta\n      \\balpha] =&amp; -\\frac{\\eta}{\\sigma_\\beta^2}  \\avg{ [g(\\balpha) +\n      \\pd{g}{\\balpha}\\bbeta - b]\\bbeta} \\\\ =&amp; -\\frac{\\eta}{\\sigma_\\beta^2}\n      \\avg{[g(\\balpha)-b]\\bbeta} -\\frac{\\eta}{\\sigma_\\beta^2} \\avg{\\bbeta\n        \\bbeta^T}\\pd{g}{\\balpha}^T \\\\\n      =&amp; - \\eta \\pd{g}{\\balpha}^T \\end{align*} In other words, the baseline does\n      not effect our basic result - that the expected update is in the direction\n      of the gradient.  Note that this computation works for any baseline\n      estimator which is uncorrelated with $\\bbeta$, as it should be if the\n      estimator is a function of the performance in previous trials.",
+              "zh": "上述权重扰动（weight perturbation）更新要求我们每次更新参数时评估两次函数 $g$。与有限差分法（finite differences）相比，这已经算是较低的评估次数，但让我们看看能否进一步优化。如果我们每次更新时不评估两次函数 [$g(\\balpha+\\bbeta)$ 和 $g(\\balpha)$]，而是用来自先前试验的估计器 $b = \\hat{g}(\\balpha)$ 来替代 $g(\\balpha)$ 的评估，会怎样呢？换句话说，考虑如下形式的更新：\n\n$$ \\Delta \\balpha= - \\frac{\\eta}{\\sigma_\\beta^2}\n      [ g(\\balpha + \\bbeta) - b]\\bbeta\n      \\label{eq:weight_perturbation_baseline} $$\n\n该估计器（estimator）可以有多种形式，但最简单的形式可能基于（第 $n$ 次试验后的）更新：$$b[n+1] = \\gamma g[n] + (1 -\n      \\gamma)b[n],\\quad b[0] = 0, 0\\le\\gamma\\le1,$$ 其中 $\\gamma$ 参数化了移动平均。让我们使用之前用过的泰勒展开来计算该更新的期望值：\n\n$$ \\begin{align*} E[\\Delta\n      \\balpha] =& -\\frac{\\eta}{\\sigma_\\beta^2}  \\avg{ [g(\\balpha) +\n      \\pd{g}{\\balpha}\\bbeta - b]\\bbeta} \\\\ =& -\\frac{\\eta}{\\sigma_\\beta^2}\n      \\avg{[g(\\balpha)-b]\\bbeta} -\\frac{\\eta}{\\sigma_\\beta^2} \\avg{\\bbeta\n        \\bbeta^T}\\pd{g}{\\balpha}^T \\\\\n      =& - \\eta \\pd{g}{\\balpha}^T \\end{align*} $$\n\n换句话说，基线（baseline）并不影响我们的基本结果——即期望更新方向是梯度方向。注意，这个推导对任何与 $\\bbeta$ 不相关的基线估计器都成立，正如该估计器若是先前试验性能的函数时应有的那样。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Although using an estimated baseline doesn't effect the average update,\n      it can have a dramatic effect on the performance of the algorithm.\n        As we will see in a later section, if the evaluation of $g$ is\n      stochastic, then the update with a baseline estimator can actually\n      outperform an update using straight function evaluations.",
+              "zh": "尽管使用估计的基线不影响平均更新，但它可以对算法的性能产生显著影响。正如我们将在后续部分中看到的，如果 $g$ 的评估是随机（stochastic）的，那么使用基线估计器的更新实际上可以优于使用直接函数评估的更新。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let's take the extreme case of $b=0$.  This seems like a very bad\n      idea... on each step we will move in the direction of every random\n      perturbation, but we will move more or less in that direction based on the\n      evaluated cost. In average, we will still move in the direction of the\n      true gradient, but only because we will eventually move more downhill than\n      we move uphill.  It feels very naive.",
+              "zh": "让我们考虑$b=0$这个极端情况。这似乎是个很糟糕的想法...每一步我们都将沿着每个随机扰动方向移动，但移动幅度会根据评估的代价大小而有所不同。平均而言，我们仍然会朝着真实梯度方向移动，但这只是因为我们最终下坡移动的步数会多于上坡移动的步数。这似乎非常天真。"
+            }
+          ]
+        },
+        {
+          "id": "reinforce_w_additive_gaussian_noise",
+          "title": {
+            "en": "REINFORCE w/ additive Gaussian noise",
+            "zh": "带加性高斯噪声的REINFORCE"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Now let's consider the simple form of the REINFORCE update:\n      \\begin{align*} \\frac{\\partial}{\\partial \\alpha} E \\left[ g(\\bx) \\right] =\n      E\\left[ g(\\bx) \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bx)\n      \\right]. \\end{align*}  It turns out that weight perturbation is a\n      REINFORCE algorithm.  To see this, take $\\bx = \\balpha + \\bbeta$, $\\bbeta\n      \\in N(0,\\sigma^2)$, to have \\begin{gather*} p_{\\balpha}(\\bx) =\n      \\frac{1}{(2\\pi\\sigma^2)^N} e^{\\frac{-(\\bx-\\balpha)^T(\\bx -\n      \\balpha)}{2\\sigma^2}} \\\\ \\log p_{\\balpha}(\\bx) =\n      \\frac{-(\\bx-\\balpha)^T(\\bx - \\balpha)}{2\\sigma^2} + \\text{terms that don't\n      depend on }\\balpha \\\\ \\pd{}{\\balpha} \\log p_{\\balpha}(\\bx) =\n      \\frac{1}{\\sigma^2} (\\balpha - \\bx)^T = \\frac{1}{\\sigma^2} \\bbeta^T. \\\\\n      \\end{gather*} If we use only a single trial for each Monte-Carlo\n      evaluation, then the REINFORCE update is $$\\Delta \\balpha =\n      -\\frac{\\eta}{\\sigma^2} g(\\balpha + \\bbeta) \\bbeta,$$ which is precisely\n      the weight perturbation update (the crazy version with $b=0$ discussed\n      above).  Although it will move in the direction of the gradient on\n      average, it can be highly inefficient.  In practice, people use many more than one sample to estimate the poilicy gradient.",
+              "zh": "现在考虑REINFORCE更新的简单形式：\n      \\begin{align*} \\frac{\\partial}{\\partial \\alpha} E \\left[ g(\\bx) \\right] =\n      E\\left[ g(\\bx) \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bx)\n      \\right]. \\end{align*} 实际上，权重扰动（weight perturbation）就是一种REINFORCE算法。为证明这一点，设 $\\bx = \\balpha + \\bbeta$，其中 $\\bbeta \\in N(0,\\sigma^2)$，则有 \\begin{gather*} p_{\\balpha}(\\bx) =\n      \\frac{1}{(2\\pi\\sigma^2)^N} e^{\\frac{-(\\bx-\\balpha)^T(\\bx -\n      \\balpha)}{2\\sigma^2}} \\\\ \\log p_{\\balpha}(\\bx) =\n      \\frac{-(\\bx-\\balpha)^T(\\bx - \\balpha)}{2\\sigma^2} + \\text{terms that don't\n      depend on }\\balpha \\\\ \\pd{}{\\balpha} \\log p_{\\balpha}(\\bx) =\n      \\frac{1}{\\sigma^2} (\\balpha - \\bx)^T = \\frac{1}{\\sigma^2} \\bbeta^T. \\\\\n      \\end{gather*} 如果每次蒙特卡洛评估（Monte-Carlo evaluation）只使用单次试验，那么REINFORCE更新为 $$\\Delta \\balpha =\n      -\\frac{\\eta}{\\sigma^2} g(\\balpha + \\bbeta) \\bbeta,$$ 这恰好就是权重扰动更新（即上文讨论的 $b=0$ 的\"疯狂\"版本）。尽管它在平均意义上沿梯度方向移动，但效率可能非常低下。在实践中，人们会使用远多于一个样本点来估计策略梯度（policy gradient）。"
+            }
+          ]
+        },
+        {
+          "id": "summary",
+          "title": {
+            "en": "Summary",
+            "zh": "小结"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The policy gradient \"trick\" from REINFORCE using log probabilities\n      provides one means of estimating the true policy gradient.  It is not the\n      only way to obtain the policy gradient... in fact the trivial\n      weight-perturbation update obtains the same gradient for the case of a\n      policy with a mean linear in $\\alpha$ and a fixed diagonal covariance.\n      It's cleverness lies in the fact that it makes use of the information we\n      do have (instantaneous cost values and the gradients of the policy), and\n      that it provides an unbiased estimate of the gradient (note that taking\n      the gradients of a model that is only slightly wrong might not have this\n      virtue).  But its inefficiency comes from having a potentially very high\n      variance. Variance reduction for policy gradient, often through baseline\n      estimation, continues to be an active area of research.",
+              "zh": "REINFORCE 算法中使用对数概率的策略梯度（policy gradient）\"技巧\"，为估计真实策略梯度提供了一种方法。这并非获取策略梯度的唯一途径……事实上，对于策略均值关于 $\\alpha$ 呈线性关系且具有固定对角协方差矩阵的情况，简单的权重扰动（weight-perturbation）更新也能获得相同的梯度。其巧妙之处在于，它利用了我们已有的信息（瞬时代价值和策略的梯度），并且它提供了梯度的无偏估计（注意，对一个仅有轻微误差的模型取梯度可能不具备这一优点）。但其低效性源于可能存在的高方差。策略梯度的方差缩减（通常通过基线估计实现）仍然是一个活跃的研究领域。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sample_performance_via_the_signal_to_noise_ratio",
+      "title": {
+        "en": "Sample performance via the signal-to-noise\n  ratio.",
+        "zh": "基于信噪比的样本性能评估"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "performance_of_weight_perturbation",
+          "title": {
+            "en": "Performance of Weight Perturbation",
+            "zh": "权重扰动的性能"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The simplicity of the REINFORCE / weight perturbation updates makes it\n      tempting to apply them to problems of arbitrary complexity.  But a major\n      concern for the algorithm is its performance - although we have shown that\n      the update is in the direction of the true gradient <i>on average</i>, it\n      may still require a prohibitive number of computations to obtain a local\n      minima.",
+              "zh": "REINFORCE/权重扰动（weight perturbation）更新规则的简洁性，使其容易让人想将其应用于任意复杂度的问题。但该算法的一个主要关注点是其性能——尽管我们已经证明该更新方向<i>平均而言</i>是真实梯度的方向，但要获得局部最小值（local minima），可能仍需付出极大的计算代价。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In this section, we will investigate the performance of the weight\n      perturbation algorithm by investigating its <i>signal-to-noise</i> ratio\n      (SNR).   This idea was explored in <a href=\"#ref-Roberts09a\" class=\"citation\">[Roberts09a]</a> -- my goal is\n      just to give you a taste here. The SNR is the ratio of the power in the\n      signal (here desired update in the direction of the true gradient) and the\n      power in the noise (the remaining component of the update, so that\n      $\\Delta\\balpha = -\\eta\\pd{g}{\\balpha}^T + $\n      noise)<sup>†</sup><sidenote><sup>†</sup> SNR could alternatively be defined as the\n      ratio of the power of the component of the update in the direction of the\n      signal and the component orthogonal to the signal (does not penalize the\n      magnitudes of the updates): $$\\frac{E[a^2]}{E\\left[\\left|\\Delta\\balpha -\n      a{\\bf v} \\right|^2\\right]},$$ where ${\\bf v} =\n      \\frac{\\pd{g}{\\balpha}^T}{\\left|\\pd{g}{\\balpha}^T\\right|},$ $a = \\Delta\n      \\balpha \\cdot {\\bf v}$.  This form is probably a better definition, but is\n      more difficult to work with.</sidenote> $$\\text{SNR} = \\frac{\\left|-\\eta\n      \\pd{g}{\\balpha}^T\\right|^2}{\\avg{\\left|\\Delta \\balpha + \\eta\n      \\pd{g}{\\balpha}^T \\right|^2}}.$$ In the special case of the unbiased\n      update, the equation reduces to: $$\\text{SNR} =\n      \\frac{\\avg{\\Delta\\balpha}^T\\avg{\\Delta\\balpha}}\n      {\\avg{(\\Delta\\balpha)^T(\\Delta\\balpha)} -\n      \\avg{\\Delta\\balpha}^T\\avg{\\Delta\\balpha}}.$$",
+              "zh": "在本节中，我们将通过研究权值扰动算法的<i>信噪比</i>（signal-to-noise ratio, SNR）来探究其性能。这一思路在 <a href=\"#ref-Roberts09a\" class=\"citation\">[Roberts09a]</a> 中有所探讨——我的目标在此仅是简要介绍。信噪比是信号功率（此处指沿真实梯度方向的理想更新）与噪声功率（更新的剩余分量，即 $\\Delta\\balpha = -\\eta\\pd{g}{\\balpha}^T + $ 噪声）的比值<sup>†</sup><sidenote><sup>†</sup> 信噪比也可定义为更新在信号方向的分量功率与正交于信号方向的分量功率之比（不惩罚更新的大小）：$$\\frac{E[a^2]}{E\\left[\\left|\\Delta\\balpha -\n      a{\\bf v} \\right|^2\\right]},$$ 其中 ${\\bf v} =\n      \\frac{\\pd{g}{\\balpha}^T}{\\left|\\pd{g}{\\balpha}^T\\right|},$ $a = \\Delta\n      \\balpha \\cdot {\\bf v}$。这种形式可能是更好的定义，但更难以处理。</sidenote> $$\\text{SNR} = \\frac{\\left|-\\eta\n      \\pd{g}{\\balpha}^T\\right|^2}{\\avg{\\left|\\Delta \\balpha + \\eta\n      \\pd{g}{\\balpha}^T \\right|^2}}.$$ 在无偏更新的特殊情况下，该方程可简化为：$$\\text{SNR} =\n      \\frac{\\avg{\\Delta\\balpha}^T\\avg{\\Delta\\balpha}}\n      {\\avg{(\\Delta\\balpha)^T(\\Delta\\balpha)} -\n      \\avg{\\Delta\\balpha}^T\\avg{\\Delta\\balpha}}.$$"
+            },
+            {
+              "type": "paragraph",
+              "en": "For the weight perturbation update we have: $$\\avg{\\Delta\n      \\balpha}^T\\avg{\\Delta \\balpha} = \\eta^2 \\pd{g}{\\balpha} \\pd{g}{\\balpha}^T\n      = \\eta^2 \\sum_{i=1}^{N} \\left( \\pd{g}{\\alpha_i} \\right)^2,$$\n      \\begin{align*} \\avg{(\\Delta \\balpha)^T(\\Delta \\balpha)} =&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{\\left[g(\\balpha+\\bbeta) -\n      g(\\balpha)\\right]^2 \\bbeta^T\\bbeta} \\\\ \\approx&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{ \\left[ \\pd{g}{\\balpha} \\bbeta\n      \\right]^2 \\bbeta^T\\bbeta } \\\\ =&amp; \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{\n      \\left(\\sum_i \\pd{g}{\\alpha_i}\\beta_i\\right) \\left( \\sum_j \\pd{g}{\\alpha_j}\n      \\beta_j\\right) \\left(\\sum_k \\beta_k^2 \\right) } \\\\ =&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{ \\sum_i \\pd{g}{\\alpha_i}\\beta_i \\sum_j\n      \\pd{g}{\\alpha_j} \\beta_j \\sum_k \\beta_k^2 } \\\\ =&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\sum_{i,j,k} \\pd{g}{\\alpha_i}\n      \\pd{g}{\\alpha_j} \\avg{ \\beta_i \\beta_j \\beta_k^2 }\\\\ \\avg{\\beta_i \\beta_j\n      \\beta_k^2} = \\begin{cases} 0 &amp; i \\neq j \\\\ \\sigma_\\beta^4 &amp; i=j\\neq k \\\\\n      \\mu_4(\\beta) &amp; i = j =k \\end{cases}&amp; \\\\ =&amp; \\eta^2 (N-1) \\sum_i \\left(\n      \\pd{g}{\\alpha_i} \\right)^2 +  \\frac{\\eta^2 \\mu_4(z)}{\\sigma_\\beta^4}\n      \\sum_i \\left(\\pd{g}{\\alpha_i}\\right)^2 \\end{align*} where $\\mu_n(z)$ is\n      the $n$th central moment of $z$: $$\\mu_n(z) = \\avg{(z - \\avg{z})^n}.$$\n      Putting it all together, we have: $$\\text{SNR} = \\frac{1}{N - 2 +\n      \\frac{\\mu_4(\\beta_i)}{\\sigma_\\beta^4}}.$$",
+              "zh": "对于权值扰动（weight perturbation）更新，我们有：$$\\avg{\\Delta\n      \\balpha}^T\\avg{\\Delta \\balpha} = \\eta^2 \\pd{g}{\\balpha} \\pd{g}{\\balpha}^T\n      = \\eta^2 \\sum_{i=1}^{N} \\left( \\pd{g}{\\alpha_i} \\right)^2,$$\n      \\begin{align*} \\avg{(\\Delta \\balpha)^T(\\Delta \\balpha)} =&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{\\left[g(\\balpha+\\bbeta) -\n      g(\\balpha)\\right]^2 \\bbeta^T\\bbeta} \\\\ \\approx&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{ \\left[ \\pd{g}{\\balpha} \\bbeta\n      \\right]^2 \\bbeta^T\\bbeta } \\\\ =&amp; \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{\n      \\left(\\sum_i \\pd{g}{\\alpha_i}\\beta_i\\right) \\left( \\sum_j \\pd{g}{\\alpha_j}\n      \\beta_j\\right) \\left(\\sum_k \\beta_k^2 \\right) } \\\\ =&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{ \\sum_i \\pd{g}{\\alpha_i}\\beta_i \\sum_j\n      \\pd{g}{\\alpha_j} \\beta_j \\sum_k \\beta_k^2 } \\\\ =&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\sum_{i,j,k} \\pd{g}{\\alpha_i}\n      \\pd{g}{\\alpha_j} \\avg{ \\beta_i \\beta_j \\beta_k^2 }\\\\ \\avg{\\beta_i \\beta_j\n      \\beta_k^2} = \\begin{cases} 0 &amp; i \\neq j \\\\ \\sigma_\\beta^4 &amp; i=j\\neq k \\\\\n      \\mu_4(\\beta) &amp; i = j =k \\end{cases}&amp; \\\\ =&amp; \\eta^2 (N-1) \\sum_i \\left(\n      \\pd{g}{\\alpha_i} \\right)^2 +  \\frac{\\eta^2 \\mu_4(z)}{\\sigma_\\beta^4}\n      \\sum_i \\left(\\pd{g}{\\alpha_i}\\right)^2 \\end{align*} 其中 $\\mu_n(z)$ 是\n      $z$ 的 $n$ 阶中心矩（central moment）：$$\\mu_n(z) = \\avg{(z - \\avg{z})^n}.$$\n      综合起来，我们得到：$$\\text{SNR} = \\frac{1}{N - 2 +\n      \\frac{\\mu_4(\\beta_i)}{\\sigma_\\beta^4}}.$$"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Signal-to-noise ratio for additive Gaussian\n        noise",
+                "zh": "加性高斯噪声下的信噪比"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "For $\\beta_i$ drawn from a Gaussian distribution, we have $\\mu_1 = 0,\n        \\mu_2 = \\sigma^2_\\beta, \\mu_3 = 0, \\mu_4 = 3 \\sigma^4_\\beta,$\n        simplifying the above expression to: $$\\text{SNR} = \\frac{1}{N+1}.$$",
+                  "zh": "当 $\\beta_i$ 从高斯分布中抽取时，我们有 $\\mu_1 = 0,\n        \\mu_2 = \\sigma^2_\\beta, \\mu_3 = 0, \\mu_4 = 3 \\sigma^4_\\beta,$\n        从而简化上述表达式为： $$\\text{SNR} = \\frac{1}{N+1}.$$"
+                }
+              ],
+              "id": "signal_to_noise_ratio_for_additive_gaussian_noise"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Signal-to-noise ratio for additive uniform\n        noise",
+                "zh": "加性均匀噪声的信噪比"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "For $\\beta_i$ drawn from a uniform distribution over [-a,a], we have\n        $\\mu_1 = 0, \\mu_2 = \\frac{a^2}{3} = \\sigma_\\beta^2, \\mu_3 = 0, \\mu_4 =\n        \\frac{a^4}{5} = \\frac{9}{5}\\sigma_\\beta^4,$ simplifying the above to:\n        $$\\text{SNR} = \\frac{1}{N-\\frac{1}{5}}.$$",
+                  "zh": "对于从均匀分布 $[-a, a]$ 中抽取的 $\\beta_i$，我们有\n        $\\mu_1 = 0, \\mu_2 = \\frac{a^2}{3} = \\sigma_\\beta^2, \\mu_3 = 0, \\mu_4 =\n        \\frac{a^4}{5} = \\frac{9}{5}\\sigma_\\beta^4,$ 这将上述公式简化为：\n        $$\\text{SNR} = \\frac{1}{N-\\frac{1}{5}}.$$"
+                }
+              ],
+              "id": "signal_to_noise_ratio_for_additive_uniform_noise"
+            },
+            {
+              "type": "paragraph",
+              "en": "Performance calculations using the SNR can be used to design the\n      parameters of the algorithm in practice.  For example, based on these\n      results it is apparent that noise added through a uniform distribution\n      yields better gradient estimates than the Gaussian noise case for very\n      small $N$, but that these differences are neglibile for large $N$.",
+              "zh": "使用信噪比（SNR）进行的性能计算可用于实践中算法参数的设计。例如，基于这些结果可以明显看出，对于非常小的$N$，通过均匀分布（uniform distribution）添加的噪声相比高斯噪声（Gaussian noise）情况能产生更优的梯度估计（gradient estimates），但当$N$较大时，这些差异变得可以忽略不计。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Similar calculations can yield insight into picking the size of the\n      additive noise (scaled by $\\sigma_\\beta$).  The calculations in this\n      section seem to imply that larger $\\sigma_\\beta$ can only reduce the\n      variance, overcoming errors or noise in the baseline estimator,\n      $\\tilde{b}$; this is a short-coming of our first-order Taylor expansion.\n      If the cost function is not linear in the parameters, then an examination\n      of higher-order terms reveals that large $\\sigma_\\beta$ can increase the\n      SNR.  The derivation with a second-order Taylor expansion is left for an\n      exercise.",
+              "zh": "类似的计算有助于理解如何选择加性噪声（由 $\\sigma_\\beta$ 缩放）的大小。本节的计算似乎表明，增大 $\\sigma_\\beta$ 只能降低方差，克服基线估计器 $\\tilde{b}$ 中的误差或噪声；这是我们一阶泰勒展开（first-order Taylor expansion）的局限。如果成本函数并非参数的线性函数，则考察高阶项会发现，较大的 $\\sigma_\\beta$ 能够提高信噪比（SNR）。包含二阶泰勒展开的推导留作习题。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Roberts09a",
+      "author": "John W. Roberts",
+      "title": "\"Motor Learning on a Heaving Plate via Improved-SNR Algorithms\"",
+      "year": "2009"
+    },
+    {
+      "id": "Glynn90",
+      "author": "Peter W. Glynn",
+      "title": "\"Likelihood ratio gradient estimation for stochastic systems\"",
+      "publisher": "Communications of the ACM",
+      "year": "1990"
+    },
+    {
+      "id": "Williams92",
+      "author": "R.J. Williams",
+      "title": "\"Simple statistical gradient-following algorithms for connectionist reinforcement learning\"",
+      "publisher": "Machine Learning",
+      "year": "1992"
+    },
+    {
+      "id": "Press92",
+      "author": "William H. Press and Saul A. Teukolsky and William T. Vetterling and Brian P. Flannery",
+      "title": "\"Numerical Recipes in C: The Art of Scientific Computing\"",
+      "year": "1992"
+    },
+    {
+      "id": "Bertsekas99",
+      "author": "Dimitri P Bertsekas",
+      "title": "\"Nonlinear programming\"",
+      "year": "1999"
+    }
+  ]
+}

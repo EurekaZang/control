@@ -1,0 +1,116 @@
+{
+  "id": "misc",
+  "title": {
+    "en": "Miscellaneous",
+    "zh": "杂项（Miscellaneous）"
+  },
+  "sections": [
+    {
+      "id": "how_to_cite_these_notes",
+      "title": {
+        "en": "How to cite these notes",
+        "zh": "如何引用本讲义（How to cite these notes）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Thank you for citing these notes in your work.  Please use the following\n    citation:",
+          "zh": "感谢您在您的工作中引用本讲义。请使用以下引用格式："
+        },
+        {
+          "type": "paragraph",
+          "en": "Russ Tedrake. <em>Underactuated Robotics:\n    Algorithms for Walking, Running, Swimming, Flying, and Manipulation (Course\n    Notes for MIT 6.832).</em> Downloaded on [date] from\n    https://underactuated.csail.mit.edu/",
+          "zh": "Russ Tedrake. <em>欠驱动（Underactuated）机器人学：行走、跑步、游泳、飞行和操纵算法（MIT 6.832 课程讲义）。</em>于 [date] 下载自 https://underactuated.csail.mit.edu/"
+        },
+        {
+          "type": "code",
+          "language": "unknown",
+          "source": "@book{underactuated,\n  title        = \"Underactuated Robotics\",\n  subtitle     = \"Algorithms for Walking, Running, Swimming, Flying, and Manipulation\",\n  howpublished = \"Course Notes for MIT 6.832\",\n  author       = \"Tedrake, Russ\",\n  year         = 2023,\n  url          = \"https://underactuated.csail.mit.edu\",\n}"
+        }
+      ]
+    },
+    {
+      "id": "annotation_tool_etiquette",
+      "title": {
+        "en": "Annotation tool etiquette",
+        "zh": "批注工具礼仪（Annotation tool etiquette）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "My primary goal for the annotation tool is to host a completely open\n  dialogue on the intellectual content of the text.  However, it has turned out\n  to serve an additional purpose: it's a convenient way to point out my\n  miscellaneous typos and grammatical blips.  The only problem is that if you\n  highlight a typo, and I fix it 10 minutes later, your highlight will persist\n  forevermore.  Ultimately this pollutes the annotation content.",
+          "zh": "我开发批注工具（annotation tool）的主要目的是就本讲义的知识内容进行完全开放的对话。然而，事实证明它还有另一个用途：方便大家指出我各种各样的拼写错误和语法瑕疵。唯一的问题是，如果您高亮显示了一个拼写错误，而我在 10 分钟后将其修复了，您的高亮显示将永远保留下去。这最终会污染批注内容。"
+        },
+        {
+          "type": "paragraph",
+          "en": "\n  I highly value both the discussions and the corrections.  Please keep them coming, and thank you!\n  ",
+          "zh": "\n  我非常珍视这些讨论和指正。请继续提出，谢谢！\n  "
+        }
+      ]
+    },
+    {
+      "id": "some_great_final_projects",
+      "title": {
+        "en": "Some great final projects",
+        "zh": "一些优秀的期末项目（final projects）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Each semester students put together a final project using the tools from this class.  Many of them are fantastic!  Here is a small sample.",
+          "zh": "每个学期，学生们都会使用本课程的工具来完成一个期末项目（final project）。其中许多项目都非常棒！这里是一小部分示例。"
+        },
+        {
+          "type": "paragraph",
+          "en": "<b>Spring 2024 Outstanding Project Awards:</b>\n    ",
+          "zh": "<b>2024 年春季杰出项目奖：</b>\n    "
+        },
+        {
+          "type": "paragraph",
+          "en": "<b>Spring 2023:</b>\n    ",
+          "zh": "<b>2023 年春季：</b>\n    "
+        },
+        {
+          "type": "paragraph",
+          "en": "<b>Spring 2022:</b>\n    ",
+          "zh": "<b>2022 年春季：</b>\n    "
+        },
+        {
+          "type": "paragraph",
+          "en": "<b>Spring 2021:</b>\n    ",
+          "zh": "<b>2021 年春季：</b>\n    "
+        },
+        {
+          "type": "paragraph",
+          "en": "<b>Spring 2020:</b>\n    ",
+          "zh": "<b>2020 年春季：</b>\n    "
+        },
+        {
+          "type": "paragraph",
+          "en": "Even before we started posting project presentations on YouTube, some great projects from class have turned into full publications.  Here are a few examples:\n    ",
+          "zh": "甚至在我们开始在 YouTube 上发布项目展示（project presentations）之前，课程中一些优秀的期末项目（projects）就已经转化为了正式发表的学术论文。以下是几个例子：\n    "
+        }
+      ]
+    },
+    {
+      "id": "please_give_me_feedback",
+      "title": {
+        "en": "Please give me feedback!",
+        "zh": "请给我反馈！"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "I'm very interested in your feedback.  The annotation tool is one\n  mechanism, but you can also comment directly on the YouTube lectures, or even\n  add issues to the <a href=\"https://github.com/RussTedrake/underactuated\">github repo</a> that\n  hosts these course notes.",
+          "zh": "我对您的反馈非常感兴趣。批注工具（annotation tool）是一种反馈机制，但您也可以直接在 YouTube 讲座视频下发表评论，甚至在托管这些课程讲义的 <a href=\"https://github.com/RussTedrake/underactuated\">GitHub 仓库</a> 中提交 issue。"
+        },
+        {
+          "type": "paragraph",
+          "en": "I've also created <a target=\"_blank\" href=\"https://docs.google.com/forms/d/e/1FAIpQLSesAhROfLRfexrRFebHWLtRpjhqtb8k_iEagWMkvc7xau08iQ/viewform?usp=sf_link\">\n    this simple survey</a> to collect your general comments/feedback.",
+          "zh": "我还创建了 <a target=\"_blank\" href=\"https://docs.google.com/forms/d/e/1FAIpQLSesAhROfLRfexrRFebHWLtRpjhqtb8k_iEagWMkvc7xau08iQ/viewform?usp=sf_link\">\n    这个简单的调查问卷</a> 来收集您的总体意见/反馈。"
+        }
+      ]
+    }
+  ],
+  "references": []
+}

@@ -1,0 +1,683 @@
+{
+  "id": "lqr",
+  "title": {
+    "en": "Linear Quadratic Regulators",
+    "zh": "线性二次调节器（Linear Quadratic Regulators）"
+  },
+  "sections": [
+    {
+      "id": "basic_derivation",
+      "title": {
+        "en": "Basic Derivation",
+        "zh": "基本推导"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Consider a linear time-invariant system in state-space form, $$\\dot{\\bx}\n    = {\\bf A}\\bx + \\bB\\bu,$$ with the infinite-horizon cost function given by\n    $$J = \\int_0^\\infty \\left[ \\bx^T {\\bf Q} \\bx + \\bu^T {\\bf R} \\bu \\right] dt,\n    \\quad {\\bf Q} = {\\bf Q}^T \\succeq {\\bf 0}, {\\bf R} = {\\bf R}^T \\succ 0.$$\n    Our goal is to find the optimal cost-to-go function $J^*(\\bx)$ which\n    satisfies the HJB: $$\\forall \\bx, \\quad 0 = \\min_\\bu \\left[ \\bx^T {\\bf Q}\n    \\bx + \\bu^T {\\bf R} \\bu + \\pd{J^*}{\\bx} \\left( {\\bf A}\\bx + \\bB\\bu \\right)\n    \\right].$$",
+          "zh": "考虑一个状态空间形式的线性时不变系统，$$\\dot{\\bx}\n    = {\\bf A}\\bx + \\bB\\bu,$$ 其无限时域代价函数（infinite-horizon cost function）由下式给出\n    $$J = \\int_0^\\infty \\left[ \\bx^T {\\bf Q} \\bx + \\bu^T {\\bf R} \\bu \\right] dt,\n    \\quad {\\bf Q} = {\\bf Q}^T \\succeq {\\bf 0}, {\\bf R} = {\\bf R}^T \\succ 0.$$\n    我们的目标是找到最优代价函数（optimal cost-to-go function）$J^*(\\bx)$，它满足 HJB（Hamilton-Jacobi-Bellman）方程：\n    $$\\forall \\bx, \\quad 0 = \\min_\\bu \\left[ \\bx^T {\\bf Q}\n    \\bx + \\bu^T {\\bf R} \\bu + \\pd{J^*}{\\bx} \\left( {\\bf A}\\bx + \\bB\\bu \\right)\n    \\right].$$"
+        },
+        {
+          "type": "paragraph",
+          "en": " There is one important step here -- it is well known that for this\n    problem the optimal cost-to-go function is quadratic.  This is easy to\n    verify. Let us choose the form: $$J^*(\\bx) = \\bx^T {\\bf S} \\bx, \\quad {\\bf\n    S} = {\\bf S}^T \\succeq 0.$$ The gradient of this function is $$\\pd{J^*}{\\bx}\n      = 2 \\bx^T {\\bf S}.$$  ",
+          "zh": "这里有一个重要的步骤——众所周知，对于这个问题，最优代价函数（optimal cost-to-go function）是二次型的。这很容易验证。我们选择如下形式：$$J^*(\\bx) = \\bx^T {\\bf S} \\bx, \\quad {\\bf S} = {\\bf S}^T \\succeq 0.$$ 该函数的梯度为 $$\\pd{J^*}{\\bx} = 2 \\bx^T {\\bf S}.$$"
+        },
+        {
+          "type": "paragraph",
+          "en": " Since we have guaranteed, by construction, that the terms inside the\n    $\\min$ are quadratic and convex (because ${\\bf R} \\succ 0$), we can take the\n    minimum explicitly by finding the solution where the gradient of those terms\n    vanishes: $$\\pd{}{\\bu} = 2\\bu^T {\\bf R} + 2 \\bx^T {\\bf S} \\bB = 0.$$ This\n    yields the optimal policy $$\\bu^* = \\pi^*(\\bx) = - {\\bf R}^{-1} \\bB^T {\\bf\n    S} \\bx = - \\bK \\bx.$$",
+          "zh": "由于我们通过构造保证了 $\\min$ 内部的项是二次且凸的（因为 ${\\bf R} \\succ 0$），我们可以通过找到这些项梯度为零的点来显式地求得最小值：$$\\pd{}{\\bu} = 2\\bu^T {\\bf R} + 2 \\bx^T {\\bf S} \\bB = 0.$$ 这就得到了最优策略（policy） $$\\bu^* = \\pi^*(\\bx) = - {\\bf R}^{-1} \\bB^T {\\bf S} \\bx = - \\bK \\bx.$$"
+        },
+        {
+          "type": "paragraph",
+          "en": "Inserting this back into the HJB and simplifying yields $$0 = \\bx^T\n    \\left[ {\\bf Q} - {\\bf S B R}^{-1}\\bB^T{\\bf S} + 2{\\bf SA} \\right]\\bx.$$ All\n    of the terms here are symmetric except for the $2{\\bf SA}$, but since\n    $\\bx^T{\\bf SA}\\bx = \\bx^T{\\bf A}^T{\\bf S}\\bx$, we can write $$0 = \\bx^T\n    \\left[ {\\bf Q} - {\\bf S B R}^{-1}\\bB^T{\\bf S} + {\\bf SA} + {\\bf A}^T{\\bf S}\n    \\right]\\bx.$$ and since this condition must hold for all $\\bx$, it is\n    sufficient to consider the matrix equation $$0 = {\\bf S} {\\bf A} + {\\bf\n    A}^T {\\bf S} - {\\bf S} \\bB {\\bf R}^{-1} \\bB^T {\\bf S} + {\\bf Q}.$$ This\n    extremely important equation is a version of the <em>algebraic Riccati\n    equation</em>. Note that it is quadratic in ${\\bf S}$, making its solution\n    non-trivial, but it is well known that the equation has a single\n    positive-definite solution if and only if the system is <a href=\"acrobot.html#stabilizable\">stabilizable</a>. Moreover, there are good\n    numerical methods for finding that solution, even in high-dimensional\n    problems.  Both the optimal policy and optimal cost-to-go function are\n    available from <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> by calling <code> (K,S) =\n    LinearQuadraticRegulator(A,B,Q,R)</code>.",
+          "zh": "将此代入 Hamilton-Jacobi-Bellman（HJB）方程并进行简化，得到 $$0 = \\bx^T\n    \\left[ {\\bf Q} - {\\bf S B R}^{-1}\\bB^T{\\bf S} + 2{\\bf SA} \\right]\\bx.$$ 此处除了 $2{\\bf SA}$ 之外所有项都是对称的，但由于 $\\bx^T{\\bf SA}\\bx = \\bx^T{\\bf A}^T{\\bf S}\\bx$，我们可以写作 $$0 = \\bx^T\n    \\left[ {\\bf Q} - {\\bf S B R}^{-1}\\bB^T{\\bf S} + {\\bf SA} + {\\bf A}^T{\\bf S}\n    \\right]\\bx.$$ 并且由于该条件必须对所有 $\\bx$ 成立，考虑以下矩阵方程便足够了：$$0 = {\\bf S} {\\bf A} + {\\bf\n    A}^T {\\bf S} - {\\bf S} \\bB {\\bf R}^{-1} \\bB^T {\\bf S} + {\\bf Q}.$$ 这个极其重要的方程是<em>代数 Riccati 方程（algebraic Riccati equation）</em>的一个形式。请注意，它对 ${\\bf S}$ 是二次的，这使得其求解并非易事，但众所周知，当且仅当系统是 <a href=\"acrobot.html#stabilizable\">可稳定的（stabilizable）</a> 时，该方程存在唯一一个正定解。此外，即使在高维问题中，也有很好的数值方法来求解这个解。最优策略（optimal policy）和最优成本函数（optimal cost-to-go function）都可以通过调用 <code> (K,S) =\n    LinearQuadraticRegulator(A,B,Q,R)</code> 从 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 获得。"
+        },
+        {
+          "type": "paragraph",
+          "en": "If the appearance of the quadratic form of the cost-to-go seemed\n    mysterious, consider that the solution to the linear system $\\dot\\bx = (\\bA\n    - \\bB\\bK)\\bx$ takes the form $\\bx(t) = e^{(\\bA-\\bB\\bK)t}\\bx(0)$, and try\n    inserting this back into the integral cost function.  You'll see that the\n    cost takes the form $J=\\bx^T(0) {\\bf S} \\bx(0)$.",
+          "zh": "如果代价剩余函数的二次型形式显得有些神秘，不妨考虑线性系统 $\\dot\\bx = (\\bA - \\bB\\bK)\\bx$ 的解为 $\\bx(t) = e^{(\\bA-\\bB\\bK)t}\\bx(0)$，并尝试将其代回积分型代价函数中。你将看到代价的形式为 $J=\\bx^T(0) {\\bf S} \\bx(0)$。"
+        },
+        {
+          "type": "paragraph",
+          "en": "It is worth examining the form of the optimal policy more closely. Since\n    the value function represents cost-to-go, the optimal actions will move\n    down this landscape as quickly as possible.  Indeed, $-{\\bf S}\\bx$ is in\n    the direction of steepest descent of the value function. However, not all\n    directions are possible to achieve in state-space. $-\\bB^T {\\bf S} \\bx$\n    represents precisely the projection of the steepest descent onto the action\n    space, and is the steepest descent achievable with the control inputs\n    $\\bu$. Finally, the pre-scaling by the matrix ${\\bf R}^{-1}$ biases the\n    direction of descent to account for relative cost weightings that we have\n    placed on the different control inputs.  Note that although this\n    interpretation is straight-forward, the slope that we are descending (in\n    the value function, ${\\bf S}$) is a function that takes into account the\n    <i>long-term</i> dynamics and cost.",
+          "zh": "值得更仔细地审视最优策略（optimal policy）的形式。由于值函数（value function）代表代价-to-go（cost-to-go），最优动作将尽可能快地沿着这一曲面下降。事实上，$-{\\bf S}\\bx$ 指向值函数的最速下降（steepest descent）方向。然而，并非所有方向在状态空间（state-space）中都可实现。$-\\bB^T {\\bf S} \\bx$ 精确地表示了最速下降在动作空间（action space）上的投影，并且是可以通过控制输入（control inputs）$\\bu$ 实现的最速下降。最后，通过矩阵 ${\\bf R}^{-1}$ 进行的预缩放（pre-scaling），使下降方向发生偏置，以考虑我们对不同控制输入所施加的相对代价权重。请注意，尽管这一解释直观明了，但我们所下降的斜率（在值函数中即 ${\\bf S}$）是一个考虑了 <i>长期</i> 动力学和代价的函数。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "LQR for the Double Integrator",
+            "zh": "双积分器的LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Now we can use LQR to reproduce our <a href=\"dp.html#hjb_double_integrator\">HJB example</a> from the previous\n      chapter:",
+              "zh": "现在我们可以使用LQR（线性二次调节器）来重现上一章中的<a href=\"dp.html#hjb_double_integrator\">HJB示例</a>："
+            },
+            {
+              "type": "paragraph",
+              "en": "<div><pre><code class=\"python\">import numpy as np\nfrom pydrake.all import LinearQuadraticRegulator\n\n# Define the double integrator's state space matrices.\nA = np.array([[0, 1], [0, 0]])\nB = np.array([[0], [1]])\nQ = np.eye(2)\nR = np.eye(1)\n\n(K, S) = LinearQuadraticRegulator(A, B, Q, R)\nprint(\"K = \" + str(K))\nprint(\"S = \" + str(S))</code></pre></div>",
+              "zh": "<div><pre><code class=\"python\">import numpy as np\nfrom pydrake.all import LinearQuadraticRegulator\n\n# Define the double integrator's state space matrices.\nA = np.array([[0, 1], [0, 0]])\nB = np.array([[0], [1]])\nQ = np.eye(2)\nR = np.eye(1)\n\n(K, S) = LinearQuadraticRegulator(A, B, Q, R)\nprint(\"K = \" + str(K))\nprint(\"S = \" + str(S))</code></pre></div>"
+            },
+            {
+              "type": "paragraph",
+              "en": "As in the hand-derived example, our numerical solution returns $${\\bf\n      K} = [ 1, \\sqrt{3} ], \\qquad{\\bf S} = \\begin{bmatrix} \\sqrt{3} &amp; 1 \\\\ 1 &amp;\n      \\sqrt{3} \\end{bmatrix}.$$",
+              "zh": "正如手推导的示例所示，我们的数值解返回$${\\bf K} = [ 1, \\sqrt{3} ], \\qquad{\\bf S} = \\begin{bmatrix} \\sqrt{3} & 1 \\\\ 1 & \\sqrt{3} \\end{bmatrix}.$$"
+            }
+          ],
+          "id": "lqr_for_the_double_integrator"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "local_stabilization_of_nonlinear_systems",
+          "title": {
+            "en": "Local stabilization of nonlinear systems",
+            "zh": "非线性系统的局部镇定"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "LQR is extremely relevant to us even though our primary interest is in\n      nonlinear dynamics, because it can provide a local approximation of the\n      optimal control solution for the nonlinear system.  Given the nonlinear\n      system $\\dot{\\bx} = f(\\bx,\\bu)$, and a stabilizable operating point,\n      $(\\bx_0,\\bu_0)$, with $f(\\bx_0,\\bu_0) = 0.$  We can define a relative\n      coordinate system $$\\bar\\bx = \\bx - \\bx_0, \\quad \\bar\\bu = \\bu - \\bu_0,$$\n      and observe that $$\\dot{\\bar\\bx} = \\dot{\\bx} = f(\\bx,\\bu),$$ which we can\n      approximate with a first-order Taylor expansion to $$\\dot{\\bar\\bx} \\approx\n      f(\\bx_0,\\bu_0) + \\pd{f(\\bx_0,\\bu_0)}{\\bx} (\\bx - \\bx_0) +\n      \\pd{f(\\bx_0,\\bu_0)}{\\bu} (\\bu - \\bu_0) = {\\bf A}\\bar{\\bx} +\n      \\bB\\bar\\bu.$$",
+              "zh": "LQR 与我们密切相关，尽管我们主要关注的是非线性动力学，因为它可以为非线性系统的最优控制解提供局部近似。 给定非线性系统 $\\dot{\\bx} = f(\\bx,\\bu)$，以及一个可镇定的工作点 $(\\bx_0,\\bu_0)$，满足 $f(\\bx_0,\\bu_0) = 0$。 我们可以定义相对坐标系 $$\\bar\\bx = \\bx - \\bx_0, \\quad \\bar\\bu = \\bu - \\bu_0,$$ 并注意到 $$\\dot{\\bar\\bx} = \\dot{\\bx} = f(\\bx,\\bu),$$ 我们可以用一阶泰勒展开将其近似为 $$\\dot{\\bar\\bx} \\approx f(\\bx_0,\\bu_0) + \\pd{f(\\bx_0,\\bu_0)}{\\bx} (\\bx - \\bx_0) + \\pd{f(\\bx_0,\\bu_0)}{\\bu} (\\bu - \\bu_0) = {\\bf A}\\bar{\\bx} + \\bB\\bar\\bu.$$"
+            },
+            {
+              "type": "paragraph",
+              "en": "Similarly, we can define a quadratic cost function in the error\n      coordinates, or take a (positive-definite) second-order approximation of a\n      nonlinear cost function about the operating point (linear and constant\n      terms in the cost function can be easily incorporated into the derivation\n      by parameterizing a full quadratic form for $J^*$, as seen in the Linear\n      Quadratic Tracking derivation below).",
+              "zh": "类似地，我们可以在误差坐标（error coordinates）中定义一个二次代价函数（quadratic cost function），或者在工作点（operating point）附近取非线性代价函数（nonlinear cost function）的一个（正定（positive-definite））二阶近似（second-order approximation）（代价函数中的线性项（linear terms）和常数项（constant terms）可以通过为 $J^*$ 参数化一个完整的二次型（quadratic form）而方便地融入推导，如下文的线性二次跟踪（Linear Quadratic Tracking）推导所示）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The resulting controller takes the form $\\bar\\bu^* = -{\\bf K}\\bar\\bx$\n      or $$\\bu^* = \\bu_0 - {\\bf K} (\\bx - \\bx_0).$$  For convenience,\n      <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> allows you to call <code>controller =\n      LinearQuadraticRegulator(system, context, Q, R)</code> on most dynamical\n      systems (including block diagrams built up of many subsystems); it will\n      perform the linearization for you.",
+              "zh": "所得到的控制器具有以下形式 $\\bar\\bu^* = -{\\bf K}\\bar\\bx$，或表示为 $$\\bu^* = \\bu_0 - {\\bf K} (\\bx - \\bx_0).$$ 为方便起见，<a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 允许你对大多数动力系统（包括由多个子系统构建的方框图（block diagrams））调用 <code>controller = LinearQuadraticRegulator(system, context, Q, R)</code>；它会为你完成线性化（linearization）过程。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "LQR for Acrobots, Cart-Poles,\n      and Quadrotors",
+                "zh": "用于 Acrobot（欠驱动双摆）、Cart-Pole（车摆系统）和四旋翼飞行器的 LQR（线性二次调节器）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "LQR provides a very satisfying solution to the canonical \"balancing\"\n        problem that we've <a href=\"acrobot.html\">already\n        described for a number of model systems</a>.  Here is the notebook with those examples, again:",
+                  "zh": "LQR（线性二次调节器）为经典的“平衡”问题提供了非常令人满意的解决方案，我们<a href=\"acrobot.html\">已在多个模型系统中描述过该问题</a>。以下是包含这些示例的笔记，再次呈现："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">acrobot notebook</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/cartpole.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">cartpole notebook</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/planar_quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">planar_quadrotor notebook</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">quadrotor notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">Acrobot（欠驱动双摆）笔记本</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/cartpole.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">Cart-Pole（车摆系统）笔记本</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/planar_quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">平面四旋翼（planar_quadrotor）笔记本</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">四旋翼（quadrotor）笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "I find it very compelling that the same derivation (and effectively\n        identical code) can stabilize such a diversity of systems!",
+                  "zh": "我发现同一个推导（以及几乎相同的代码）能够稳定如此多样化的系统，这非常令人信服！"
+                }
+              ],
+              "id": "lqr_for_acrobots_cart_poles_and_quadrotors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finite_horizon_formulations",
+      "title": {
+        "en": "Finite-horizon formulations",
+        "zh": "有限时域（finite-horizon）形式"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Recall that the cost-to-go for finite-horizon problems is time-dependent,\n    and therefore the HJB sufficiency condition requires an additional term for\n    $\\pd{J^*}{t}$. $$ \\forall \\bx, \\forall t\\in[t_0,t_f],\\quad 0 = \\min_\\bu\n    \\left[ \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx}f(\\bx,\\bu) + \\pd{J^*}{t} \\right]. $$",
+          "zh": "回想一下，有限时间范围（finite-horizon）问题的代价函数（cost-to-go）是依赖于时间的，因此 HJB 充分性条件需要为 $\\pd{J^*}{t}$ 增加一项。$$ \\forall \\bx, \\forall t\\in[t_0,t_f],\\quad 0 = \\min_\\bu \\left[ \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx}f(\\bx,\\bu) + \\pd{J^*}{t} \\right]. $$"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "finite_horizon_lqr",
+          "title": {
+            "en": "Finite-horizon LQR",
+            "zh": "有限时域 LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " Consider systems governed by an LTI state-space equation of the form\n      $$\\dot{\\bx} = {\\bf A}\\bx + \\bB\\bu,$$ and a finite-horizon cost function, $J = h(\\bx(t_f)) + \\int_0^{t_f} \\ell(\\bx(t), \\bu(t)) dt,$\n      with\n      \\begin{gather*} h(\\bx) = \\bx^T {\\bf Q}_f \\bx,\\quad {\\bf Q}_f = {\\bf Q}_f^T\n      \\succeq {\\bf 0} \\\\ \\ell(\\bx,\\bu) = \\bx^T {\\bf Q} \\bx + \\bu^T {\\bf R}\n      \\bu, \\quad {\\bf Q} = {\\bf Q}^T \\succeq 0, {\\bf R}={\\bf R}^T \\succ 0\n      \\end{gather*}\n\n      Writing the HJB, we have $$ 0 = \\min_\\bu \\left[\\bx^T {\\bf Q} \\bx + \\bu^T\n      {\\bf R}\\bu + \\pd{J^*}{\\bx} \\left({\\bf A} \\bx + \\bB \\bu \\right) +\n      \\pd{J^*}{t} \\right]. $$  Due to the positive definite quadratic form on\n      $\\bu$, we can find the minimum by setting the gradient to zero:\n\n      \\begin{gather*}\n      \\pd{}{\\bu} = 2 \\bu^T {\\bf R} + \\pd{J^*}{\\bx} \\bB  = 0 \\\\\n      \\bu^* = \\pi^*(\\bx,t) = - \\frac{1}{2}{\\bf R}^{-1} \\bB^T \\pd{J^*}{\\bx}^T\n      \\end{gather*}\n\n      In order to proceed, we need to investigate a particular form for the\n      cost-to-go function, $J^*(\\bx,t)$.  Let's try a solution of the form:\n      $$J^*(\\bx,t) = \\bx^T {\\bf S}(t) \\bx, \\quad {\\bf S}(t) = {\\bf S}^T(t)\\succ\n      {\\bf 0}.$$ In this case we have $$\\pd{J^*}{\\bx} = 2 \\bx^T {\\bf S}(t),\n      \\quad \\pd{J*}{t} = \\bx^T \\dot{\\bf S}(t) \\bx,$$ and therefore\n\n      \\begin{gather*} \\bu^* = \\pi^*(\\bx,t) = - {\\bf R}^{-1} \\bB^T {\\bf S}(t) \\bx\n      \\\\ 0 = \\bx^T \\left[ {\\bf Q} - {\\bf S}(t) \\bB {\\bf R}^{-1} \\bB^T {\\bf S}(t)\n      + {\\bf S}(t) {\\bf A} + {\\bf A}^T {\\bf S}(t) + \\dot{\\bf S}(t) \\right]\n      \\bx.\\end{gather*}\n\n      Therefore, ${\\bf S}(t)$ must satisfy the condition (known as the\n      continuous-time <em>differential Riccati equation</em>): $$-\\dot{\\bf S}(t)\n      = {\\bf S}(t) {\\bf A} + {\\bf A}^T {\\bf S}(t) - {\\bf S}(t) \\bB {\\bf R}^{-1}\n      \\bB^T {\\bf S}(t) + {\\bf Q},$$ and the terminal condition $${\\bf S}(t_f) =\n      {\\bf Q}_f.$$ Since we were able to satisfy the HJB with the minimizing\n      policy, we have met the sufficiency condition, and have found the optimal\n      policy and optimal cost-to-go function.",
+              "zh": "考虑由如下 LTI 状态空间方程描述的系统\n$$\\dot{\\bx} = {\\bf A}\\bx + \\bB\\bu,$$\n以及一个有限时域成本函数 $J = h(\\bx(t_f)) + \\int_0^{t_f} \\ell(\\bx(t), \\bu(t)) dt,$\n其中\n\\begin{gather*} h(\\bx) = \\bx^T {\\bf Q}_f \\bx,\\quad {\\bf Q}_f = {\\bf Q}_f^T\n\\succeq {\\bf 0} \\\\ \\ell(\\bx,\\bu) = \\bx^T {\\bf Q} \\bx + \\bu^T {\\bf R}\n\\bu, \\quad {\\bf Q} = {\\bf Q}^T \\succeq 0, {\\bf R}={\\bf R}^T \\succ 0\n\\end{gather*}\n\n写出 HJB（Hamilton-Jacobi-Bellman）方程，有\n$$ 0 = \\min_\\bu \\left[\\bx^T {\\bf Q} \\bx + \\bu^T\n{\\bf R}\\bu + \\pd{J^*}{\\bx} \\left({\\bf A} \\bx + \\bB \\bu \\right) +\n\\pd{J^*}{t} \\right]. $$\n由于关于 $\\bu$ 的正定二次型，我们可以通过令梯度为零来找到最小值：\n\n\\begin{gather*}\n\\pd{}{\\bu} = 2 \\bu^T {\\bf R} + \\pd{J^*}{\\bx} \\bB  = 0 \\\\\n\\bu^* = \\pi^*(\\bx,t) = - \\frac{1}{2}{\\bf R}^{-1} \\bB^T \\pd{J^*}{\\bx}^T\n\\end{gather*}\n\n为了进一步推导，我们需要研究代价函数（cost-to-go function） $J^*(\\bx,t)$ 的一种特定形式。我们尝试如下形式的解：\n$$J^*(\\bx,t) = \\bx^T {\\bf S}(t) \\bx, \\quad {\\bf S}(t) = {\\bf S}^T(t)\\succ\n{\\bf 0}.$$\n在这种情况下有\n$$\\pd{J^*}{\\bx} = 2 \\bx^T {\\bf S}(t),\n\\quad \\pd{J*}{t} = \\bx^T \\dot{\\bf S}(t) \\bx,$$\n因此\n\n\\begin{gather*} \\bu^* = \\pi^*(\\bx,t) = - {\\bf R}^{-1} \\bB^T {\\bf S}(t) \\bx\n\\\\ 0 = \\bx^T \\left[ {\\bf Q} - {\\bf S}(t) \\bB {\\bf R}^{-1} \\bB^T {\\bf S}(t)\n+ {\\bf S}(t) {\\bf A} + {\\bf A}^T {\\bf S}(t) + \\dot{\\bf S}(t) \\right]\n\\bx.\\end{gather*}\n\n因此，${\\bf S}(t)$ 必须满足以下条件（称为连续时间<em>微分 Riccati 方程</em>）：\n$$-\\dot{\\bf S}(t)\n= {\\bf S}(t) {\\bf A} + {\\bf A}^T {\\bf S}(t) - {\\bf S}(t) \\bB {\\bf R}^{-1}\n\\bB^T {\\bf S}(t) + {\\bf Q},$$\n以及终端条件\n$${\\bf S}(t_f) =\n{\\bf Q}_f.$$\n既然我们能够通过极小化策略来满足 HJB 方程，我们就满足了充分性条件，并找到了最优策略和最优代价函数。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Note that the infinite-horizon LQR solution described in the prequel is\n      exactly the steady-state solution of this equation, defined by $\\dot{\\bf\n      S}(t) = 0$. Indeed, for stabilizable systems this equation is stable\n      (backwards in time), and as expected the finite-horizon solution converges\n      on the infinite-horizon solution as the horizon time limits to infinity.\n      ",
+              "zh": "注意，前篇中描述的无限时域 LQR（线性二次调节器）解正是该方程的稳态解，由 $\\dot{\\bf S}(t) = 0$ 定义。实际上，对于可镇定的系统，该方程是稳定的（在时间上向后），并且正如所预期的，当时域长度趋于无穷时，有限时域解收敛于无限时域解。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The solution ${\\bf S}(t)$ will be the result of numerical integration.\n      On weakly stabilizable systems (like the <a href=\"trajopt.html#perching\">perching airplane</a>), I've found that even\n      error-controlled integration can lead to crippling numerical artifacts\n      such as the loss of symmetry or positive definiteness. For a more robust\n      numerical solution, we can instead integrate a factorization of ${\\bf S}$\n      that ensures these properties are maintained. Taking ${\\bf S}(t) = {\\bf\n      P}(t){\\bf P}^T(t)$, and again using the fact that $\\bx^T{\\bf P}\\dot{\\bf\n      P}^T\\bx = \\bx^T\\dot{\\bf P}{\\bf P}^T \\bx$, we can write the \"square-root\n      form\" of the Riccati differential equation: $$-\\dot{\\bf P}(t) = \\bA^T\n      {\\bf P}(t) - \\frac{1}{2}{\\bf S}(t)\\bB{\\bf R}^{-1}\\bB^T{\\bf P}(t) +\n      \\frac{1}{2}{\\bf Q}{\\bf P}^{-T}(t), \\quad {\\bf P}(t_f) = {\\bf\n      Q}_f^\\frac{1}{2}.$$ This form does require that ${\\bf P}(t)$ is\n      invertible, which in turn requires that ${\\bf Q}_f \\succ 0.$",
+              "zh": "解 ${\\bf S}(t)$ 将是数值积分的结果。在弱可镇定系统（例如<a href=\"trajopt.html#perching\">栖落飞机</a>）上，我发现即使是误差受控的积分也可能导致严重的数值假象，例如对称性或正定性的丧失。为了获得更鲁棒的数值解，我们可以转而对 ${\\bf S}$ 的一个分解进行积分，以确保这些性质得以保持。令 ${\\bf S}(t) = {\\bf P}(t){\\bf P}^T(t)$，并再次利用 $\\bx^T{\\bf P}\\dot{\\bf P}^T\\bx = \\bx^T\\dot{\\bf P}{\\bf P}^T \\bx$ 这一事实，我们可以写出 Riccati 微分方程的“平方根形式”：$$-\\dot{\\bf P}(t) = \\bA^T {\\bf P}(t) - \\frac{1}{2}{\\bf S}(t)\\bB{\\bf R}^{-1}\\bB^T{\\bf P}(t) + \\frac{1}{2}{\\bf Q}{\\bf P}^{-T}(t), \\quad {\\bf P}(t_f) = {\\bf Q}_f^\\frac{1}{2}.$$ 这种形式确实要求 ${\\bf P}(t)$ 可逆，这反过来又要求 ${\\bf Q}_f \\succ 0$。"
+            }
+          ]
+        },
+        {
+          "id": "time_varying_lqr",
+          "title": {
+            "en": "Time-varying LQR",
+            "zh": "时变 LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The derivation above holds even if the dynamics are given by\n      $$\\dot{\\bx} = {\\bf A}(t)\\bx + {\\bf B(t)}\\bu.$$  Similarly, the cost\n      functions ${\\bf Q}$ and ${\\bf R}$ can also be time-varying.  This is\n      quite surprising, as the class of time-varying linear systems is a quite\n      general class of systems. It requires essentially no assumptions on how\n      the time-dependence enters, except perhaps that if ${\\bf A}$ or $\\bB$ is\n      discontinuous in time then one would have to use the proper techniques to\n      accurately integrate the differential equation.",
+              "zh": "上述推导即使当动力学由\n      $$\\dot{\\bx} = {\\bf A}(t)\\bx + {\\bf B(t)}\\bu$$ 给出时也成立。类似地，代价函数 ${\\bf Q}$ 和 ${\\bf R}$ 也可以是时变的。这相当令人惊讶，因为时变线性系统是一类非常广泛的系统。它基本上不对时间依赖性的引入方式做任何假设，除了如果 ${\\bf A}$ 或 $\\bB$ 在时间上不连续，则需要使用适当的技术来精确积分该微分方程。"
+            }
+          ]
+        },
+        {
+          "id": "local_trajectory_stabilization_for_nonlinear_systems",
+          "title": {
+            "en": "Local trajectory stabilization for nonlinear systems",
+            "zh": "非线性系统的局部轨迹镇定"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " One of the most powerful applications of time-varying LQR involves\n      linearizing around a nominal trajectory of a nonlinear system and using\n      LQR to provide a trajectory controller.  This will tie in very nicely\n      with the algorithms we develop in the <a href=\"trajopt.html\">chapter on\n      trajectory optimization</a>.",
+              "zh": "时变 LQR（线性二次调节器）最强大的应用之一，涉及对非线性系统的标称轨迹进行线性化，并利用 LQR 提供轨迹控制器。这将与我们在<a href=\"trajopt.html\">轨迹优化章节</a>中开发的算法很好地衔接。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let us assume that we have a nominal trajectory, $\\bx_0(t), \\bu_0(t)$\n      defined for $t \\in [t_1, t_2]$.  Similar to the time-invariant analysis,\n      we begin by defining a local coordinate system relative to the\n      trajectory: $$\\bar\\bx(t) = \\bx(t) - \\bx_0(t), \\quad \\bar\\bu(t) = \\bu(t) -\n      \\bu_0(t).$$  Now we have $$\\dot{\\bar\\bx} = \\dot{\\bx} - \\dot{\\bx}_0 =\n      f(\\bx,\\bu) - f(\\bx_0, \\bu_0),$$ which we can again approximate with a\n      first-order Taylor expansion to $$\\dot{\\bar\\bx} \\approx f(\\bx_0,\\bu_0) +\n      \\pd{f(\\bx_0,\\bu_0)}{\\bx} (\\bx - \\bx_0) + \\pd{f(\\bx_0,\\bu_0)}{\\bu} (\\bu -\n      \\bu_0) - f(\\bx_0,\\bu_0) = {\\bf A}(t)\\bar{\\bx} + \\bB(t)\\bar\\bu.$$  This\n      is very similar to using LQR to stabilize a fixed-point, but with some\n      important differences.  First, the linearization is time-varying.\n      Second, our linearization is valid for any state along a feasible\n      trajectory (not just fixed-points), because the coordinate system is\n      moving along with the trajectory.",
+              "zh": "假设我们有一条标称轨迹（nominal trajectory）$\\bx_0(t), \\bu_0(t)$，定义在 $t \\in [t_1, t_2]$ 上。与时不变分析类似，我们首先定义一个相对于该轨迹的局部坐标系：$$\\bar\\bx(t) = \\bx(t) - \\bx_0(t), \\quad \\bar\\bu(t) = \\bu(t) - \\bu_0(t).$$ 于是我们有 $$\\dot{\\bar\\bx} = \\dot{\\bx} - \\dot{\\bx}_0 = f(\\bx,\\bu) - f(\\bx_0, \\bu_0),$$ 可以再次用一阶泰勒展开（Taylor expansion）近似为 $$\\dot{\\bar\\bx} \\approx f(\\bx_0,\\bu_0) + \\pd{f(\\bx_0,\\bu_0)}{\\bx} (\\bx - \\bx_0) + \\pd{f(\\bx_0,\\bu_0)}{\\bu} (\\bu - \\bu_0) - f(\\bx_0,\\bu_0) = {\\bf A}(t)\\bar{\\bx} + \\bB(t)\\bar\\bu.$$ 这与使用 LQR（线性二次调节器）稳定一个不动点（fixed-point）非常相似，但有一些重要区别。首先，这里的线性化是时变的。其次，我们的线性化对于一条可行轨迹（feasible trajectory）上的任何状态都是有效的（而不仅仅是不动点），因为该坐标系随着轨迹一起移动。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Similarly, we can define a quadratic cost function in the error\n      coordinates, or take a (positive-definite) second-order approximation of a\n      nonlinear cost function along the trajectory (linear and constant\n      terms in the cost function can be easily incorporated into the derivation\n      by parameterizing a full quadratic form for $J^*$, as seen in the Linear\n      Quadratic Tracking derivation below).",
+              "zh": "类似地，我们可以在误差坐标中定义一个二次代价函数（quadratic cost function），或者沿轨迹对非线性代价函数取（正定）二阶近似（代价函数中的线性项和常数项可以通过将 $J^*$ 参数化为完整二次型来轻松纳入推导，如下文的线性二次跟踪推导所示）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The resulting controller takes the form $\\bar\\bu^* = -{\\bf\n      K}(t)\\bar\\bx$ or $$\\bu^* = \\bu_0(t) - {\\bf K}(t) (\\bx - \\bx_0(t)).$$\n      <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> provides a <a href=\"https://drake.mit.edu/doxygen_cxx/group__control.html#ga58307d2135757a498c434e96d7b99853\"><code>\n        FiniteHorizonLinearQuadraticRegulator</code></a>\n      method; if you pass it a nonlinear systems it will perform the\n      linearization in the proper coordinates for you using automatic\n      differentiation.",
+              "zh": "所得控制器具有 $\\bar\\bu^* = -{\\bf\n      K}(t)\\bar\\bx$ 或 $$\\bu^* = \\bu_0(t) - {\\bf K}(t) (\\bx - \\bx_0(t))$$ 的形式。\n<a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 提供了 <a href=\"https://drake.mit.edu/doxygen_cxx/group__control.html#ga58307d2135757a498c434e96d7b99853\"><code>FiniteHorizonLinearQuadraticRegulator</code></a>（有限时域线性二次调节器）方法；若传入非线性系统，它会利用自动微分技术，在合适的坐标系下为你执行线性化操作。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Remember that stability is a statement about what happens as time goes\n      to infinity.  In order to talk about stabilizing a trajectory, the\n      trajectory must be defined for all $t \\in [t_1, \\infty)$.  This can be\n      accomplished by considering a finite-time trajectory which terminates at\n      a stabilizable fixed-point at a time $t_2 \\ge t_1$, and remains at the\n      fixed point for $t \\ge t_2$.  In this case, the finite-horizon Riccati\n      equation is initialized with the infinite-horizon LQR solution: $S(t_2) =\n      S_\\infty$, and solved backwards in time from $t_2$ to $t_1$ for the\n      remainder of the trajectory.  And <i>now</i> we can say that we have\n      <i>stabilized</i> the trajectory!",
+              "zh": "请记住，稳定性是关于时间趋于无穷时系统行为的描述。为了讨论轨迹的镇定，该轨迹必须对所有 $t \\in [t_1, \\infty)$ 都有定义。这可以通过考虑一条有限时域轨迹来实现：该轨迹在某个时刻 $t_2 \\ge t_1$ 终止于一个可镇定的不动点，并在 $t \\ge t_2$ 时一直保持在该不动点上。在这种情况下，有限时域 Riccati 方程用无限时域 LQR（线性二次调节器）解进行初始化：$S(t_2) = S_\\infty$，并从 $t_2$ 逆向求解到 $t_1$，以得到轨迹的其余部分。因此，<i>现在</i>我们可以说我们已经<i>镇定</i>了该轨迹！"
+            }
+          ]
+        },
+        {
+          "id": "linear_quadratic_optimal_tracking",
+          "title": {
+            "en": "Linear Quadratic Optimal Tracking",
+            "zh": "线性二次最优跟踪"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "For completeness, we consider a slightly more general form of the\n      linear quadratic regulator.  The standard LQR derivation attempts to drive\n      the system to zero.  Consider now the problem:\n\n      \\begin{gather*} \\dot{\\bx} = {\\bf A}\\bx + \\bB\\bu \\\\ h(\\bx) = (\\bx -\n      \\bx_d(t_f))^T {\\bf Q}_f (\\bx - \\bx_d(t_f)), \\quad {\\bf Q}_f = {\\bf Q}_f^T\n      \\succeq 0 \\\\ \\ell(\\bx,\\bu,t) = (\\bx - \\bx_d(t))^T {\\bf Q} (\\bx - \\bx_d(t))\n      + (\\bu - \\bu_d(t))^T {\\bf R} (\\bu - \\bu_d(t)),\\\\ {\\bf Q} = {\\bf Q}^T\n      \\succeq 0, {\\bf R}={\\bf R}^T \\succ 0 \\end{gather*}\n\n      Now, guess a solution\n\n      \\begin{gather*} J^*(\\bx,t) = \\bx^T {\\bf S}_{xx}(t) \\bx + 2\\bx^T {\\bf\n      s}_x(t) + s_0(t), \\quad {\\bf S}_{xx}(t) = {\\bf S}_{xx}^T(t)\\succ {\\bf 0}.\n      \\end{gather*}\n\n      In this case, we have $$\\pd{J^*}{\\bx} = 2 \\bx^T {\\bf S}_{xx}(t) + 2{\\bf\n      s}_{x}^T(t),\\quad \\pd{J^*}{t} = \\bx^T \\dot{\\bf S}_{xx}(t) \\bx + 2\\bx^T\n      \\dot{\\bf s}_x(t) + \\dot{s}_0(t).$$ Using the HJB, $$ 0 = \\min_\\bu\n      \\left[(\\bx - \\bx_d(t))^T {\\bf Q} (\\bx - \\bx_d(t)) + (\\bu - \\bu_d(t))^T\n      {\\bf R} (\\bu - \\bu_d(t)) + \\pd{J^*}{\\bx} \\left({\\bf A} \\bx + \\bB \\bu\n      \\right) + \\pd{J^*}{t} \\right], $$ we have\n\n      \\begin{gather*} \\pd{}{\\bu} = 2 (\\bu - \\bu_d(t))^T{\\bf R} + (2\\bx^T{\\bf\n      S}_{xx}(t) + 2{\\bf s}_x^T(t))\\bB = 0,\\\\ \\bu^*(t) =  \\bu_d(t) - {\\bf\n      R}^{-1} \\bB^T\\left[{\\bf S}_{xx}(t)\\bx + {\\bf s}_x(t)\\right]\n      \\end{gather*}\n\n      The HJB can be satisfied by integrating backwards\n\n      \\begin{align*}\n      -\\dot{\\bf S}_{xx}(t) =&amp; {\\bf Q} - {\\bf S}_{xx}(t) \\bB {\\bf R}^{-1} {\\bf\n      B}^T {\\bf S}_{xx}(t) + {\\bf S}_{xx}(t) {\\bf A} + {\\bf A}^T {\\bf S}_{xx}(t)\\\\\n      -\\dot{\\bf s}_x(t) =&amp; - {\\bf Q} \\bx_d(t) + \\left[{\\bf A}^T - {\\bf S}_{xx}\n        \\bB {\\bf R}^{-1} \\bB^T \\right]{\\bf s}_x(t) + {\\bf\n        S}_{xx}(t) \\bB \\bu_d(t)\\\\\n      -\\dot{s}_0(t) =&amp;  \\bx_d(t)^T {\\bf Q} \\bx_d(t) - {\\bf\n        s}_x^T(t) \\bB {\\bf R}^{-1} \\bB^T {\\bf s}_x(t) + 2{\\bf\n        s}_x(t)^T \\bB \\bu_d(t),\n      \\end{align*}\n\n      from the final conditions\n\n      \\begin{align*}\n      {\\bf S}_{xx}(t_f) =&amp; {\\bf Q}_f\\\\\n      {\\bf s}_{x}(t_f) =&amp; -{\\bf Q}_f \\bx_d(t_f) \\\\\n      s_0(t_f) =&amp; \\bx_d^T(t_f) {\\bf Q}_f \\bx_d(t_f).\n      \\end{align*}\n\n      Notice that the solution for ${\\bf S}_{xx}$ is the same as the simpler LQR\n      derivation, and is symmetric (as we assumed).  Note also that $s_0(t)$ has\n      no effect on control (even indirectly), and so can often be ignored.",
+              "zh": "为完整起见，我们考虑线性二次调节器（Linear Quadratic Regulator，LQR）的一个稍具一般性的形式。标准的LQR推导试图将系统驱动至零。现在考虑以下问题：\n\n\\begin{gather*} \\dot{\\bx} = {\\bf A}\\bx + \\bB\\bu \\\\ h(\\bx) = (\\bx -\n\\bx_d(t_f))^T {\\bf Q}_f (\\bx - \\bx_d(t_f)), \\quad {\\bf Q}_f = {\\bf Q}_f^T\n\\succeq 0 \\\\ \\ell(\\bx,\\bu,t) = (\\bx - \\bx_d(t))^T {\\bf Q} (\\bx - \\bx_d(t))\n+ (\\bu - \\bu_d(t))^T {\\bf R} (\\bu - \\bu_d(t)),\\\\ {\\bf Q} = {\\bf Q}^T\n\\succeq 0, {\\bf R}={\\bf R}^T \\succ 0 \\end{gather*}\n\n现在，猜测一个解\n\n\\begin{gather*} J^*(\\bx,t) = \\bx^T {\\bf S}_{xx}(t) \\bx + 2\\bx^T {\\bf\ns}_x(t) + s_0(t), \\quad {\\bf S}_{xx}(t) = {\\bf S}_{xx}^T(t)\\succ {\\bf 0}.\n\\end{gather*}\n\n在这种情况下，我们有 $$\\pd{J^*}{\\bx} = 2 \\bx^T {\\bf S}_{xx}(t) + 2{\\bf\ns}_{x}^T(t),\\quad \\pd{J^*}{t} = \\bx^T \\dot{\\bf S}_{xx}(t) \\bx + 2\\bx^T\n\\dot{\\bf s}_x(t) + \\dot{s}_0(t).$$ 利用 HJB（Hamilton-Jacobi-Bellman）方程， $$ 0 = \\min_\\bu\n\\left[(\\bx - \\bx_d(t))^T {\\bf Q} (\\bx - \\bx_d(t)) + (\\bu - \\bu_d(t))^T\n{\\bf R} (\\bu - \\bu_d(t)) + \\pd{J^*}{\\bx} \\left({\\bf A} \\bx + \\bB \\bu\n\\right) + \\pd{J^*}{t} \\right], $$ 我们得到\n\n\\begin{gather*} \\pd{}{\\bu} = 2 (\\bu - \\bu_d(t))^T{\\bf R} + (2\\bx^T{\\bf\nS}_{xx}(t) + 2{\\bf s}_x^T(t))\\bB = 0,\\\\ \\bu^*(t) =  \\bu_d(t) - {\\bf\nR}^{-1} \\bB^T\\left[{\\bf S}_{xx}(t)\\bx + {\\bf s}_x(t)\\right]\n\\end{gather*}\n\nHJB 方程可以通过从终端条件向后积分来满足\n\n\\begin{align*}\n-\\dot{\\bf S}_{xx}(t) =& {\\bf Q} - {\\bf S}_{xx}(t) \\bB {\\bf R}^{-1} {\\bf\nB}^T {\\bf S}_{xx}(t) + {\\bf S}_{xx}(t) {\\bf A} + {\\bf A}^T {\\bf S}_{xx}(t)\\\\\n-\\dot{\\bf s}_x(t) =& - {\\bf Q} \\bx_d(t) + \\left[{\\bf A}^T - {\\bf S}_{xx}\n  \\bB {\\bf R}^{-1} \\bB^T \\right]{\\bf s}_x(t) + {\\bf\n  S}_{xx}(t) \\bB \\bu_d(t)\\\\\n-\\dot{s}_0(t) =&  \\bx_d(t)^T {\\bf Q} \\bx_d(t) - {\\bf\n  s}_x^T(t) \\bB {\\bf R}^{-1} \\bB^T {\\bf s}_x(t) + 2{\\bf\n  s}_x(t)^T \\bB \\bu_d(t),\n\\end{align*}\n\n终端条件为\n\n\\begin{align*}\n{\\bf S}_{xx}(t_f) =& {\\bf Q}_f\\\\\n{\\bf s}_{x}(t_f) =& -{\\bf Q}_f \\bx_d(t_f) \\\\\ns_0(t_f) =& \\bx_d^T(t_f) {\\bf Q}_f \\bx_d(t_f).\n\\end{align*}\n\n请注意，${\\bf S}_{xx}$ 的解与更简单的 LQR 推导中的解相同，且为对称矩阵（正如我们所假设的）。另请注意，$s_0(t)$ 对控制没有影响（即使是间接的），因此通常可以忽略。"
+            },
+            {
+              "type": "paragraph",
+              "en": "A quick observation about the quadratic form, which might be helpful\n      in debugging.  We know that $J(\\bx,t)$ must be uniformly positive.  This\n      is true iff ${\\bf S}_{xx}\\succ 0$ and $s_0 &gt; {\\bf s}_x^T {\\bf\n      S}_{xx}^{-1} {\\bf s}_x$, which comes from evaluating the function at\n      $\\bx_{min}(t)$ defined by $\\left[ \\pd{J^*(\\bx,t)}{\\bx}\n      \\right]_{\\bx=\\bx_{min}(t)} = 0$.",
+              "zh": "关于二次型（quadratic form）的一个简短观察，可能对调试有所帮助。我们知道 $J(\\bx,t)$ 必须一致正定（uniformly positive）。当且仅当 ${\\bf S}_{xx}\\succ 0$ 且 $s_0 &gt; {\\bf s}_x^T {\\bf S}_{xx}^{-1} {\\bf s}_x$ 时，该条件成立，这一结果来源于在由 $\\left[ \\pd{J^*(\\bx,t)}{\\bx} \\right]_{\\bx=\\bx_{min}(t)} = 0$ 定义的 $\\bx_{min}(t)$ 处对该函数进行求值。"
+            }
+          ]
+        },
+        {
+          "id": "linear_final_boundary_value_problems",
+          "title": {
+            "en": "Linear Final Boundary Value Problems",
+            "zh": "线性最终边值问题"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " The finite-horizon LQR formulation can be used to impose a strict\n      final boundary value condition by setting an infinite ${\\bf Q}_f$.\n      However, integrating the Riccati equation backwards from an infinite\n      initial condition isn't very practical.  To get around this, let us\n      consider solving for ${\\bf P}(t) = {\\bf S}(t)^{-1}$.  Using the matrix\n      relation $\\frac{d {\\bf S}^{-1}}{dt} = - {\\bf S}^{-1} \\frac{d {\\bf S}}{dt}\n      {\\bf S}^{-1}$, we have: $$-\\dot{\\bf P}(t) = - {\\bf P}(t){\\bf Q P}(t) +\n      {\\bf B R}^{-1} \\bB - {\\bf A P}(t) - {\\bf P}(t){\\bf A}^T,$$ with the final\n      conditions $${\\bf P}(t_f) = 0.$$ This Riccati equation can be integrated\n      backwards in time for a solution.",
+              "zh": "有限时域 LQR（线性二次调节器）的表述可以通过将 ${\\bf Q}_f$ 设为无穷大来施加严格的最终边界值条件。然而，从无穷初始条件出发反向积分 Riccati 方程并不实用。为了解决这个问题，我们考虑求解 ${\\bf P}(t) = {\\bf S}(t)^{-1}$。利用矩阵关系式 $\\frac{d {\\bf S}^{-1}}{dt} = - {\\bf S}^{-1} \\frac{d {\\bf S}}{dt} {\\bf S}^{-1}$，可得：$$-\\dot{\\bf P}(t) = - {\\bf P}(t){\\bf Q P}(t) + {\\bf B R}^{-1} \\bB - {\\bf A P}(t) - {\\bf P}(t){\\bf A}^T,$$ 其终端条件为 $${\\bf P}(t_f) = 0.$$ 该 Riccati 方程可随时间反向积分以求得解。"
+            },
+            {
+              "type": "paragraph",
+              "en": " It is very interesting, and powerful, to note that, if one chooses\n      ${\\bf Q} = 0$, therefore imposing no position cost on the trajectory\n      before time $T$, then this inverse Riccati equation becomes a linear ODE\n      which can be solved explicitly. <todo>% add explicit solution here</todo>\n      These relationships are used in the derivation of the controllability\n      Grammian, but here we use them to design a feedback controller.",
+              "zh": "非常有趣且强大的一点是，如果选择 ${\\bf Q} = 0$，从而在时间 $T$ 之前不对轨迹施加位置代价，那么这个逆 Riccati 方程就变成了一个可以显式求解的线性常微分方程（ODE）。<todo>% add explicit solution here</todo> 这些关系被用于推导能控性格拉姆矩阵（controllability Grammian），但在这里我们利用它们来设计反馈控制器。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "variations_and_extensions",
+      "title": {
+        "en": "Variations and extensions",
+        "zh": "变体与扩展"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "discrete_time_riccati_equations",
+          "title": {
+            "en": "Discrete-time Riccati Equations",
+            "zh": "离散时间 Riccati 方程"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Essentially all of the results above have a natural correlate for\n      discrete-time systems. What's more, the discrete time versions tend to be\n      simpler to think about in the model-predictive control (MPC) setting that\n      we'll be discussing below and in the next chapters.",
+              "zh": "上述几乎所有结果，对于离散时间系统都有自然的对应。而且，在我们下文及后续章节将讨论的模型预测控制（MPC）设定中，离散时间版本往往更易于思考。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Consider the discrete time dynamics: $$\\bx[n+1] = {\\bf A}\\bx[n] + {\\bf\n      B}\\bu[n],$$ and we wish to minimize $$\\min \\sum_{n=0}^{N-1} \\bx^T[n] {\\bf\n      Q} \\bx[n] + \\bu^T[n] {\\bf R} \\bu[n], \\qquad {\\bf Q} = {\\bf Q}^T \\succeq 0,\n      {\\bf R} = {\\bf R}^T \\succ 0.$$  The cost-to-go is given by $$J(\\bx,n-1) =\n      \\min_\\bu \\bx^T {\\bf Q} \\bx + \\bu^T {\\bf R} \\bu + J({\\bf A}\\bx + {\\bf\n      B}\\bu, n).$$ If we once again take $$J(\\bx,n) = \\bx^T {\\bf S[n]} \\bx,\n      \\quad {\\bf S}[n] = {\\bf S}^T[n] \\succ 0,$$ then we have $$\\bu^*[n] = -{\\bf\n      K[n]}\\bx[n] = -({\\bf R} + {\\bf B}^T {\\bf S}[n] {\\bf B})^{-1} {\\bf B}^T\n      {\\bf S}[n] {\\bf A} \\bx[n],$$ yielding $${\\bf S}[n-1] = {\\bf Q} + {\\bf\n      A}^T{\\bf S}[n]{\\bf A} - ({\\bf A}^T{\\bf S}[n]{\\bf B})({\\bf R} + {\\bf B}^T\n      {\\bf S}[n] {\\bf B})^{-1} ({\\bf B}^T {\\bf S}[n]{\\bf A}), \\quad {\\bf S}[N]\n      = 0,$$ which is the famous <i>Riccati difference equation</i>. The\n      infinite-horizon LQR solution is given by the (positive-definite)\n      fixed-point of this equation: $${\\bf S} = {\\bf Q} + {\\bf A}^T{\\bf S}{\\bf\n      A} - ({\\bf A}^T{\\bf S}{\\bf B})({\\bf R} + {\\bf B}^T {\\bf S} {\\bf B})^{-1}\n      ({\\bf B}^T {\\bf S}{\\bf A}).$$  Like in the continuous time case, this\n      equation is so important that we have special numerical recipes for\n      solving this discrete-time algebraic Riccati equation (DARE).  <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> delegates to these numerical methods automatically when you\n      evaluate the <code>LinearQuadraticRegulator</code> method on a system that\n      has only discrete state and a single periodic time step.",
+              "zh": "考虑如下离散时间动力学系统：$$\\bx[n+1] = {\\bf A}\\bx[n] + {\\bf\n      B}\\bu[n],$$ 我们希望最小化 $$\\min \\sum_{n=0}^{N-1} \\bx^T[n] {\\bf\n      Q} \\bx[n] + \\bu^T[n] {\\bf R} \\bu[n], \\qquad {\\bf Q} = {\\bf Q}^T \\succeq 0,\n      {\\bf R} = {\\bf R}^T \\succ 0.$$ 代价函数（cost-to-go）定义为 $$J(\\bx,n-1) =\n      \\min_\\bu \\bx^T {\\bf Q} \\bx + \\bu^T {\\bf R} \\bu + J({\\bf A}\\bx + {\\bf\n      B}\\bu, n).$$ 若我们再次设 $$J(\\bx,n) = \\bx^T {\\bf S[n]} \\bx,\n      \\quad {\\bf S}[n] = {\\bf S}^T[n] \\succ 0,$$ 则我们得到最优控制律 $$\\bu^*[n] = -{\\bf\n      K[n]}\\bx[n] = -({\\bf R} + {\\bf B}^T {\\bf S}[n] {\\bf B})^{-1} {\\bf B}^T\n      {\\bf S}[n] {\\bf A} \\bx[n],$$ 由此导出 $${\\bf S}[n-1] = {\\bf Q} + {\\bf\n      A}^T{\\bf S}[n]{\\bf A} - ({\\bf A}^T{\\bf S}[n]{\\bf B})({\\bf R} + {\\bf B}^T\n      {\\bf S}[n] {\\bf B})^{-1} ({\\bf B}^T {\\bf S}[n]{\\bf A}), \\quad {\\bf S}[N]\n      = 0,$$ 这就是著名的<i>Riccati差分方程</i>（Riccati difference equation）。无限时域线性二次调节器（Linear Quadratic Regulator）的解由该方程的一个（正定）不动点给出：$${\\bf S} = {\\bf Q} + {\\bf A}^T{\\bf S}{\\bf\n      A} - ({\\bf A}^T{\\bf S}{\\bf B})({\\bf R} + {\\bf B}^T {\\bf S} {\\bf B})^{-1}\n      ({\\bf B}^T {\\bf S}{\\bf A}).$$  与连续时间情况类似，此方程至关重要，因此我们发展了专门的数值算法来求解这个离散时间代数Riccati方程（DARE）。当您在一个仅具有离散状态和单一周期时间步长的系统上调用 <code>LinearQuadraticRegulator</code> 方法时，<a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 会自动委托给这些数值方法。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Discrete-time vs Continuous-time LQR",
+                "zh": "离散时间与连续时间 LQR（线性二次调节器）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "You can explore the relationship between the discrete-time and continuous-time formulations in this notebook:",
+                  "zh": "您可以在本笔记本中探索离散时间（discrete-time）与连续时间（continuous-time）公式表述之间的关系："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/continuous_vs_discrete_time.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">continuous_vs_discrete_time notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/continuous_vs_discrete_time.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">连续与离散时间笔记本</a>"
+                }
+              ],
+              "id": "discrete_time_vs_continuous_time_lqr"
+            },
+            {
+              "type": "paragraph",
+              "en": "In reinforcement learning, it is popular to consider the\n      infinite-horizon \"discounted\" cost: $\\min \\sum_{n=0}^\\infty \\gamma^n\n      (\\bx^T[n]{\\bf Q}\\bx[n] + \\bu^T[n]{\\bf R}\\bu[n]).$  The optimal controller\n      is $$\\bu^* = -\\gamma(\\bR + \\gamma \\bB^T {\\bf S} \\bB)^{-1} \\bB^T {\\bf S}\n      \\bA \\bx.$$ and the corresponding Riccati equation is $${\\bf S} = {\\bf Q} +\n      \\gamma {\\bf A}^T{\\bf S}{\\bf A} - \\gamma^2({\\bf A}^T{\\bf S}{\\bf B})({\\bf\n      R} + \\gamma {\\bf B}^T {\\bf S} {\\bf B})^{-1} ({\\bf B}^T {\\bf S}{\\bf A}),$$\n      whose solution can be found using\n        <code>DiscreteAlgebraicRiccatiEquation</code>$(\\sqrt{\\gamma} {\\bf A},\n        {\\bf B}, {\\bf Q}, \\frac{1}{\\gamma} {\\bf R}).$",
+              "zh": "在强化学习（reinforcement learning）中，常考虑无限时域（infinite-horizon）“折扣（discounted）”代价：$\\min \\sum_{n=0}^\\infty \\gamma^n (\\bx^T[n]{\\bf Q}\\bx[n] + \\bu^T[n]{\\bf R}\\bu[n]).$ 对应的最优控制器（optimal controller）为 $$\\bu^* = -\\gamma(\\bR + \\gamma \\bB^T {\\bf S} \\bB)^{-1} \\bB^T {\\bf S} \\bA \\bx.$$ 相应的 Riccati 方程（Riccati equation）为 $${\\bf S} = {\\bf Q} + \\gamma {\\bf A}^T{\\bf S}{\\bf A} - \\gamma^2({\\bf A}^T{\\bf S}{\\bf B})({\\bf R} + \\gamma {\\bf B}^T {\\bf S} {\\bf B})^{-1} ({\\bf B}^T {\\bf S}{\\bf A}),$$ 其解可利用 <code>DiscreteAlgebraicRiccatiEquation</code>$(\\sqrt{\\gamma} {\\bf A}, {\\bf B}, {\\bf Q}, \\frac{1}{\\gamma} {\\bf R})$ 求得。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "LQR via Fitted Value Iteration",
+                "zh": "基于拟合值迭代的LQR（线性二次调节器）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "In the dynamic programming chapter, we developed general purpose\n        tools for <a href=\"dp.html#function_approximation\">approximating value\n        functions with function approximators</a>.  I think it is particularly\n        illustrative to see how these work out for LQR.  Let's consider the\n        discrete-time, infinite-horizon, discounted case.",
+                  "zh": "在动态规划（Dynamic Programming）章节中，我们开发了用于<a href=\"dp.html#function_approximation\">用函数逼近器（Function Approximators）逼近值函数（Value Functions）</a>的通用工具。我认为通过LQR（线性二次调节器）来展示这些工具的运用尤为具有启发性。让我们考虑离散时间（Discrete-time）、无限视野（Infinite-horizon）、折扣（Discounted）情形。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "For LQR, we know that the optimal value function will take a\n        quadratic form, $\\bx^T {\\bf S}\\bx.$ Although it is quadratic in $\\bx$,\n        this form is linear in the parameters, ${\\bf S}$. We can\n        leverage some of the special tools for fitted value iteration with a\n        <i>linear function approximator</i>.",
+                  "zh": "对于LQR（线性二次调节器），我们知道最优值函数将呈现二次形式，$\\bx^T {\\bf S}\\bx.$ 尽管它对$\\bx$是二次的，但这种形式在参数${\\bf S}$上是线性的。我们可以利用一些针对带<i>线性函数逼近器</i>的拟合值迭代的特殊工具。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/value_iteration.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">value_iteration notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/value_iteration.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">值迭代笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "I've included two versions of the value iteration update in the\n        notebook -- one that samples over both $\\bx$ and $\\bu$, and one that\n        samples only over $\\bx$ and uses the LQR policy (given the current\n        estimated cost-to-go) to determine $\\bu$.  The difference is not\n        subtle when $\\gamma \\rightarrow 1$. Take a look!",
+                  "zh": "我在笔记本中包含了两个版本的值迭代（value iteration）更新方法——一种是对状态 $\\bx$ 和控制 $\\bu$ 都进行采样，另一种是仅对 $\\bx$ 采样，并使用LQR策略（基于当前估计的成本-到-目标）来确定 $\\bu$。当 $\\gamma \\rightarrow 1$ 时，其差异并非微不足道。请查看一下！"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "We must remember that there are multiple solutions to the Riccati\n        equation -- the solution to the LQR problem is the (unique) positive\n        definite solution.  But there are non-positive definite solutions, too,\n        which lead to unstable controllers -- these solutions do achieve zero\n        Bellman residual. Every solution to the Riccati equation is a fixed\n        point of the (fitted) value iteration update, but only the\n        positive-definite solution is a stable fixed point of the\n        algorithm.",
+                  "zh": "我们必须记住，Riccati 方程（Riccati equation）有多个解——线性二次调节器（LQR）问题的解是（唯一的）正定解。但是也存在非正定解，它们会导致不稳定的控制器——这些解确实能实现零 Bellman 残差。Riccati 方程的每一个解都是（拟合）值迭代更新的不动点，但只有正定解才是该算法的稳定不动点。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "To see this, write $\\hat{J}(\\bx) = \\bx^{T} ({\\bf S}^* + {\\bf\n        \\Delta})\\bx$, where ${\\bf S}^*$ is any solution to the Riccati\n        equation, and ${\\bf \\Delta}$ is a small deviation matrix. If we write\n        the error dynamics through the fitted value iteration update, we can\n        see that $${\\bf \\Delta}_{i+1} = (\\bA - \\bB\\bK_i)^T {\\bf \\Delta}_i (\\bA\n        - \\bB \\bK_i),$$ where ${\\bf K}_i$ is the optimal controller given ${\\bf\n        S}_i = {\\bf S}^* + {\\bf \\Delta}_i \\approx \\bK^*.$  This error converges\n        to zero if and only if $(\\bA - \\bB\\bK^*)$ is stable, which is only if\n        ${\\bf S}^* \\succ 0$.",
+                  "zh": "为了说明这一点，我们写作 $\\hat{J}(\\bx) = \\bx^{T} ({\\bf S}^* + {\\bf \\Delta})\\bx$，其中 ${\\bf S}^*$ 是 Riccati 方程（Riccati equation）的任意解，而 ${\\bf \\Delta}$ 是一个微小的偏差矩阵。如果我们通过拟合值迭代更新来写入误差动力学，我们可以看到 $${\\bf \\Delta}_{i+1} = (\\bA - \\bB\\bK_i)^T {\\bf \\Delta}_i (\\bA - \\bB \\bK_i),$$ 其中 ${\\bf K}_i$ 是给定 ${\\bf S}_i = {\\bf S}^* + {\\bf \\Delta}_i \\approx \\bK^*$ 时的最优控制器。当且仅当 $(\\bA - \\bB\\bK^*)$ 稳定时，该误差才收敛到零，而这只有在 ${\\bf S}^* \\succ 0$ 时才满足。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<!-- Error dynamics derivation \n          S_{i+1} = Q + K'RK + (A-BK)'S_i(A-BK)\n          S_i = S* + E_i => S_{i+1} = S* + (A-BK)'E_i(A-BK) =>\n          E_i = (A-BK)'E_i(A-BK)\n        -->",
+                  "zh": "<!-- 误差动力学推导 \n          S_{i+1} = Q + K'RK + (A-BK)'S_i(A-BK)\n          S_i = S* + E_i => S_{i+1} = S* + (A-BK)'E_i(A-BK) =>\n          E_i = (A-BK)'E_i(A-BK)\n        -->"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Go ahead and try many different initial ${\\bf S}$ in the code to\n        verify it for yourself.",
+                  "zh": "尽情在代码中尝试许多不同的初始 ${\\bf S}$ 来亲自验证它吧。"
+                }
+              ],
+              "id": "fvi"
+            }
+          ]
+        },
+        {
+          "id": "lqr_with_input_and_state_constraints",
+          "title": {
+            "en": "LQR with input and state constraints",
+            "zh": "带输入和状态约束的LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "A natural extension for linear optimal control is the consideration of\n      strict constraints on the inputs or state trajectory.  Most common are\n      linear inequality constraints, such as $\\forall n, |\\bu[n]| \\le 1$ or\n      $\\forall n, \\bx[n] \\ge -2$ (any linear constraints of the form ${\\bf Cx} +\n      {\\bf Du} \\le {\\bf e}$ can be solved with the same tools).  Much is known\n      about the solution to this problem in the discrete-time case, but it's\n      computation is signficantly harder than the unconstrained case.  Almost\n      always, we give up on solving for the best control policy in closed form,\n      and instead solve for the optimal control trajectory $\\bu[\\cdot]$ from a\n      particular initial condition $\\bx[0]$ over some finite horizon.\n      Fortunately, this problem is a convex optimization and we can often solve\n      it quickly and reliably enough to solve it at every time step, effectively\n      turning a motion planning algorithm into a feedback controller; this idea\n      is famously known as model-predictive control (MPC).  We will provide the\n      details in the <a href=\"trajopt.html\">trajectory\n      optimization chapter</a>.",
+              "zh": "线性最优控制的一个自然扩展是考虑对输入或状态轨迹的严格约束。最常见的是线性不等式约束，例如 $\\forall n, |\\bu[n]| \\le 1$ 或 $\\forall n, \\bx[n] \\ge -2$（任何形如 ${\\bf Cx} + {\\bf Du} \\le {\\bf e}$ 的线性约束都可以用相同的工具求解）。在离散时间情形下，该问题的求解已有诸多成果，但其计算量显著大于无约束情形。在绝大多数情况下，我们不再追求以闭式（closed form）形式求解最佳控制策略（policy），而是针对特定的初始条件 $\\bx[0]$ 在某个有限时域（finite horizon）上求解最优控制轨迹 $\\bu[\\cdot]$。幸运的是，该问题是一个凸优化（convex optimization）问题，我们通常可以足够快速且可靠地求解，从而在每个时间步都进行解算，有效地将运动规划算法转化为反馈控制器；这一思想被称为模型预测控制（MPC）。我们将在<a href=\"trajopt.html\">轨迹优化章节</a>中给出详细内容。"
+            }
+          ]
+        },
+        {
+          "id": "lqr_on_a_manifold",
+          "title": {
+            "en": "LQR on a manifold",
+            "zh": "LQR（线性二次调节器）在流形上"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "One important case that does have closed-form solutions is LQR with\n      linear <i>equality</i> constraints. This is particularly relevant in the\n      case of stabilizing robots with kinematic constraints such as a closed\n      kinematic chain, which appears in four-bar linkages or even for the\n      linearization of a biped robot with two feet on the ground.",
+              "zh": "LQR（线性二次调节器）在具有线性<i>等式</i>约束的情况下是一个能得到闭式解的重要特例。这在稳定具有运动学约束的机器人时尤其相关，例如闭合运动链，它出现在四连杆机构中，甚至也适用于双脚着地双足机器人的线性化。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Our formulation is as follows: in addition to the linear dynamics (in\n      continuous time or discrete time), we have a linear equality constraint\n      of the form ${\\bf F}\\bx = 0,$ with ${\\bf F} \\in \\Re^{(n-d) \\times n}.$\n      Form a matrix ${\\bf P} \\in \\Re^{d \\times n}$ that forms an orthonormal\n      basis for the nullspace of ${\\bf F},$ such that $${\\bf PP}^T = {\\bf I}^{d\n      \\times d}, \\quad {\\bf PF}^T = {\\bf 0}^{d \\times (n-d)}.$$ Then for any\n      $\\bx$ we can write $\\bx = {\\bf P}^T \\by + {\\bf F}^T \\bz,$ form some $\\by\n      \\in \\Re^d$ and $\\bz \\in \\Re^{n-d}.$  However, as the result of the\n      constraints we know that ${\\bf F}\\bx = \\bz = 0.$  Instead of stabilizing\n      $\\bx$ via LQR, we will stabilize $\\by$, using the projected cost and\n      dynamics given by $$\\bA_\\by = {\\bf P}\\bA_\\bx{\\bf P}^T, \\qquad \\bB_\\by =\n      {\\bf P}\\bB_\\bx, \\qquad \\bQ_\\by = {\\bf P}\\bQ_\\bx{\\bf P}^T$$ where\n      $\\bA_\\bx,\\bB_\\bx,$ and $\\bQ_\\bx$ are the matrices from the full coordinates\n      model. I've chosen to write it this way because it is the same in both\n      discrete and continuous time.  The resulting cost-to-go is given by ${\\bf\n      S}_\\bx = {\\bf P}^T{\\bf S}_y{\\bf P}$ and the controller is given by\n      $\\bK_\\bx = \\bK_\\by {\\bf P},$ and the where $\\bK_y, {\\bf S}_y$ are the\n      solutions to the reduced LQR problem in $\\by.$",
+              "zh": "我们的表述如下：除了线性动力学（连续时间或离散时间）外，我们还具有一个线性等式约束，形式为 ${\\bf F}\\bx = 0,$ 其中 ${\\bf F} \\in \\Re^{(n-d) \\times n}.$ 构造一个矩阵 ${\\bf P} \\in \\Re^{d \\times n}$，使其构成 ${\\bf F}$ 的零空间（nullspace）的一个标准正交基（orthonormal basis），满足 $${\\bf PP}^T = {\\bf I}^{d \\times d}, \\quad {\\bf PF}^T = {\\bf 0}^{d \\times (n-d)}.$$ 那么对于任意 $\\bx$，我们都可以将其写为 $\\bx = {\\bf P}^T \\by + {\\bf F}^T \\bz,$ 其中包含某个 $\\by \\in \\Re^d$ 和 $\\bz \\in \\Re^{n-d}.$ 然而，根据约束条件，我们知道 ${\\bf F}\\bx = \\bz = 0.$ 我们将不再通过 LQR（线性二次调节器）稳定 $\\bx$，而是稳定 $\\by$，并采用如下投影代价和动力学：$$\\bA_\\by = {\\bf P}\\bA_\\bx{\\bf P}^T, \\qquad \\bB_\\by = {\\bf P}\\bB_\\bx, \\qquad \\bQ_\\by = {\\bf P}\\bQ_\\bx{\\bf P}^T$$ 其中 $\\bA_\\bx,\\bB_\\bx,$ 和 $\\bQ_\\bx$ 是全坐标模型中的矩阵。我选择这样表达，是因为它在离散时间和连续时间中形式相同。由此得到的代价函数（cost-to-go）由 ${\\bf S}_\\bx = {\\bf P}^T{\\bf S}_y{\\bf P}$ 给出，控制器由 $\\bK_\\bx = \\bK_\\by {\\bf P}$ 给出，而 $\\bK_y, {\\bf S}_y$ 就是在 $\\by$ 中的降阶 LQR 问题的解。"
+            },
+            {
+              "type": "paragraph",
+              "en": "More generally, for a nonlinear system with nonlinear equality\n      constraints, we would linearize both the system dynamics and the\n      constraint, and then apply the derivation above. <a href=\"#ref-Posa15\" class=\"citation\">[Posa15, IIIb]</a>\n      provides the time-varying LQR version, which follows naturally.",
+              "zh": "更一般地，对于具有非线性等式约束的非线性系统，我们将系统动力学和约束都进行线性化，然后应用上述推导。<a href=\"#ref-Posa15\" class=\"citation\">[Posa15, IIIb]</a> 提供了时变线性二次调节器（LQR）版本，这是很自然推导出来的。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Balancing a Segway",
+                "zh": "平衡 Segway"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "A nice example of this is the task of balancing a <a href=\"https://en.wikipedia.org/wiki/Segway\">Segway</a> in the $x-z$\n        plane. In 3D, one could either consider the nonholonomic wheels of the\n        Segway, or turn it into a <a href=\"https://en.wikipedia.org/wiki/Ballbot\">Ballbot</a>.  For the\n        purposes of simulation, one can simply construct the ground, the ball,\n        and the bot with appropriate collision geometry, and drop it into\n        <code>MultibodyPlant</code>. The frictional contact between the ball\n        and the ground generates the expected dynamics.",
+                  "zh": "一个很好的例子是在 $x-z$ 平面内平衡 <a href=\"https://en.wikipedia.org/wiki/Segway\">Segway</a> 的任务。在 3D 中，人们既可以考虑 Segway 的非完整轮子，也可以将其变成一个 <a href=\"https://en.wikipedia.org/wiki/Ballbot\">Ballbot</a>。为了便于仿真，我们只需用适当的碰撞几何体构建地面、球和机器人，然后将其放入多体动力学系统（<code>MultibodyPlant</code>）中。球与地面之间的摩擦接触会产生预期的动力学。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Designing the LQR controller is another story. We will use a\n        <code>PlanarJoint</code> for the floating base, giving us 4 degrees of\n        freedom: $[x, z, \\theta_{ball}, \\theta_{bot-ball}].$  If we linearize\n        this model and call LQR, the LQR call will fail because <i>the system\n        is not stabilizable in the full coordinates</i>.  The first reason is\n        easy to see: there is nothing that the actuators can do to change $z$,\n        the vertical position of the ball. Perhaps the more subtle reason is\n        that there is a (holonomic) constraint from the ball rolling without\n        slip on the ground: $x = -r \\theta_{ball},$ where $r$ is\n        the radius of the ball.",
+                  "zh": "设计线性二次调节器（LQR）控制器则是另一回事。我们将为浮动基座使用 <code>PlanarJoint</code>，从而为我们提供 4 个自由度：$[x, z, \\theta_{ball}, \\theta_{bot-ball}].$ 如果我们对该模型进行线性化并调用 LQR，则 LQR 调用将失败，因为<i>系统在全坐标系下是不可镇定的</i>。第一个原因显而易见：执行器无能为力去改变 $z$（即球的垂直位置）。或许更微妙的原因是存在球在地面上无滑移滚动的（完整）约束：$x = -r \\theta_{ball},$ 其中 $r$ 是球的半径。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "I will use one small implementation \"trick\". In my code, rather than\n        deal with finding the resting penetration of the ball, I decided to\n        remove the vertical degree of freedom completely, and used a prismatic\n        joint for $x$ and a revolute joint for $\\theta_{ball}$ instead of the\n        <code>PlanarJoint</code> for the floating base. I configured it so that\n        the ball was sufficiently in penetration that the normal forces from\n        the ground were substantial enough that the friction cone could support\n        the horizontal frictional forces I needed to roll. This effectively\n        implements the $z$ constraint by construction (completely removing that\n        degree of freedom).",
+                  "zh": "我将使用一个小的实现“技巧”。在我的代码中，我决定完全移除垂直自由度，而不是去解决寻找球的静止穿透问题，并为 $x$ 使用移动关节（prismatic joint）、为 $\\theta_{ball}$ 使用转动关节（revolute joint），而不是浮动基座的 <code>PlanarJoint</code>。我对其进行了配置，使球的穿透足够深，从而使来自地面的法向力足够大，使得摩擦锥可以支撑我滚动所需的水平摩擦力。这在构造上有效地实现了 $z$ 约束（完全移除了该自由度）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "To use LQR, we will write the constraints $x = -r\\theta_{ball}$ and\n        the implied $\\dot{x} = -r\\dot\\theta_{ball}$ as $${\\bf Fx} =\n        \\begin{bmatrix}1 &amp; r &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\\\ 0 &amp; 0 &amp; 0 &amp; 1 &amp; r &amp; 0\n        \\end{bmatrix} \\bx = 0$$  The nullspace matrix ${\\bf P}$ can be obtained\n        numerically, but here it was simple enough to get from inspection,\n        $${\\bf P} = \\begin{bmatrix} \\frac{r}{\\sqrt{1+r^2}} &amp;\n        -\\frac{1}{\\sqrt{1+r^2}} &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 \\\\ 0 &amp;\n        0 &amp; 0 &amp; \\frac{r}{\\sqrt{1+r^2}} &amp; -\\frac{1}{\\sqrt{1+r^2}} &amp; 0 \\\\ 0 &amp; 0 &amp;\n        0 &amp; 0 &amp; 0 &amp; 1 \\end{bmatrix}.$$ We can obtain the matrices $\\bA_x \\in\n        \\Re^{6 \\times 6}, \\bB_x \\in \\Re^{6  \\times 1}$ by linearizing the\n        <code>MultibodyPlant</code> dynamics. Then we will call LQR with the\n        projected matrices.  Note that the we will use the discrete-time\n        dynamics mode of the <code>MultibodyPlant</code> (by passing in a\n        non-zero <code>time_step</code> to the constructor), because\n        discrete-time dynamics engine contains our most advanced and robust\n        algorithms for simulating contact.",
+                  "zh": "为了使用线性二次调节器（LQR），我们将约束 $x = -r\\theta_{ball}$ 及其隐含的 $\\dot{x} = -r\\dot\\theta_{ball}$ 写为 $${\\bf Fx} = \\begin{bmatrix}1 &amp; r &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\\\ 0 &amp; 0 &amp; 0 &amp; 1 &amp; r &amp; 0 \\end{bmatrix} \\bx = 0$$ 零空间矩阵 ${\\bf P}$ 可以通过数值方法获得，但在这里通过观察就可以很简单地得到，$${\\bf P} = \\begin{bmatrix} \\frac{r}{\\sqrt{1+r^2}} &amp; -\\frac{1}{\\sqrt{1+r^2}} &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 \\\\ 0 &amp; 0 &amp; 0 &amp; \\frac{r}{\\sqrt{1+r^2}} &amp; -\\frac{1}{\\sqrt{1+r^2}} &amp; 0 \\\\ 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 \\end{bmatrix}。$$ 我们可以通过对多体动力学系统（<code>MultibodyPlant</code>）动力学进行线性化来获得矩阵 $\\bA_x \\in \\Re^{6 \\times 6}, \\bB_x \\in \\Re^{6 \\times 1}$。然后我们将使用投影后的矩阵调用 LQR。请注意，我们将使用 <code>MultibodyPlant</code> 的离散时间动力学模式（通过向构造函数传入非零的 <code>time_step</code>），因为离散时间动力学引擎包含我们用于模拟接触的最先进且最鲁棒的算法。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Importantly, although we design the LQR controller using the reduced\n        model, we can run this controller directly on the original model.",
+                  "zh": "重要的是，尽管我们使用简化模型设计了线性二次调节器（LQR）控制器，但我们可以直接在原始模型上运行该控制器。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/ballbot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">ballbot notebook</a>\n\n        <todo>Insert segway balancing animation</todo>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/ballbot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">ballbot Notebook</a>\n\n        <todo>插入 Segway 平衡动画</todo>"
+                }
+              ],
+              "id": "segway"
+            }
+          ]
+        },
+        {
+          "id": "lqr_for_linear_systems_in_implicit_form",
+          "title": {
+            "en": "LQR for linear systems in implicit form",
+            "zh": "隐式形式线性系统的 LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider a linear system given by the state-space equations, $${\\bf\n      E}\\dot\\bx = \\bA\\bx + \\bB\\bu,$$ where ${\\bf E}$ may or may not be\n      invertible.  We consider this model to be in \"implicit form\", and will\n      discuss much more about the use of implicit forms, and their strong\n      connections to mechanical systems, <a href=\"lyapunov.html#implicit\">in\n      the next chapter</a>.  Under stabilizability and detectability\n      conditions<a href=\"#ref-Mehrmann91\" class=\"citation\">[Mehrmann91]</a>, the solution for the standard\n      infinite-horizon LQR cost function is given by $$J^*(\\bx) = \\bx^T {\\bf\n      E}^T {\\bf S} {\\bf E} \\bx, \\qquad \\bu^* = -\\bR^{-1} \\bB^T {\\bf S} {\\bf E}\n      \\bx,$$ where ${\\bf S}$ is the positive-definite solution to a generalized\n      Riccati equation: $${\\bf E}^T {\\bf S} \\bA + \\bA {\\bf S} {\\bf E}^T - {\\bf\n      E}^T {\\bf S} \\bB \\bR^{-1} \\bB^T {\\bf S} {\\bf E} + \\bQ = 0.$$ The\n      discrete-time form follows similarly.",
+              "zh": "考虑由状态空间方程给出的线性系统，$${\\bf E}\\dot\\bx = \\bA\\bx + \\bB\\bu,$$ 其中 ${\\bf E}$ 可能是可逆的，也可能不可逆。我们认为该模型处于“隐式形式”，并且我们将在<a href=\"lyapunov.html#implicit\">下一章</a>中更深入地讨论隐式形式的使用及其与机械系统的紧密联系。在可镇定性和可检测性条件下<a href=\"#ref-Mehrmann91\" class=\"citation\">[Mehrmann91]</a>，标准无限时域线性二次调节器（LQR）代价函数的解由 $$J^*(\\bx) = \\bx^T {\\bf E}^T {\\bf S} {\\bf E} \\bx, \\qquad \\bu^* = -\\bR^{-1} \\bB^T {\\bf S} {\\bf E} \\bx,$$ 给出，其中 ${\\bf S}$ 是广义 Riccati 方程（Riccati equation）的正定解：$${\\bf E}^T {\\bf S} \\bA + \\bA {\\bf S} {\\bf E}^T - {\\bf E}^T {\\bf S} \\bB \\bR^{-1} \\bB^T {\\bf S} {\\bf E} + \\bQ = 0.$$ 离散时间形式也类似地得出。"
+            }
+          ]
+        },
+        {
+          "id": "lqr_as_a_convex_optimization",
+          "title": {
+            "en": "LQR as a convex optimization",
+            "zh": "线性二次调节器（LQR）作为一个凸优化问题"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "One can also design the LQR gains using linear matrix inequalities\n      (LMIs). I will defer the derivation til we cover the policy gradient view\n      of LQR, because the LMI formulation is based on a change of variables\n      from the basic policy evaluation criterion.  If you want to look ahead,\n      you can find that formulation <a href=\"policy_search.html#lqr_lmi\">here</a>.",
+              "zh": "人们也可以使用线性矩阵不等式（Linear Matrix Inequalities，LMI）来设计线性二次调节器（Linear Quadratic Regulator，LQR）增益。我将推迟推导，直到我们介绍LQR的策略梯度视角，因为LMI表述是基于对基本策略评估准则进行变量替换而得出的。如果你想提前了解，可以在<a href=\"policy_search.html#lqr_lmi\">此处</a>找到该表述。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Solving the algebraic Riccati equation is still the preferred way of\n      computing the LQR solution.  But it is helpful to know that one could\n      also compute it with convex optimization.  In addition to deepening our\n      understanding, this can be useful for generalizing the basic LQR solution\n      (e.g. for <a href=\"lyapunov.html#common-lyapunov-linear\">robust\n      stabilization</a>) or to solve for the LQR gains jointly as part of a\n      bigger optimization.",
+              "zh": "求解代数 Riccati 方程仍然是计算 LQR（线性二次调节器）解的首选方法。但知道我们也可以使用凸优化来计算它是很有帮助的。除了加深我们的理解之外，这对于泛化基本 LQR 解（例如用于<a href=\"lyapunov.html#common-lyapunov-linear\">鲁棒镇定</a>）或将 LQR 增益作为更大优化的一部分联合求解都是有用的。"
+            }
+          ]
+        },
+        {
+          "id": "finite_horizon_lqr_via_least_squares",
+          "title": {
+            "en": "Finite-horizon LQR via least\n    squares",
+            "zh": "基于最小二乘的有限时域 LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We can also obtain the solution to the discrete-time finite-horizon\n      (including the time-varying or tracking variants) LQR problem using\n      optimization -- in this case it actually reduces to a simple\n      least-squares problem.  The presentation in this section can be viewed as\n      a simple implementation of the <a href=\"https://en.wikipedia.org/wiki/Youla%E2%80%93Kucera_parametrization\">Youla\n      parameterization</a> (sometimes called \"Q-parameterization\") from\n      controls.  Small variations on the formulation here play an important\n      role in the minimax variants of LQR (which optimize a worst-case\n      performance), which we will discuss in the robust control chapter (e.g.\n      <a href=\"#ref-Lofberg03+Sadraddini20\" class=\"citation\">[Lofberg03+Sadraddini20]</a>).",
+              "zh": "我们还可以使用优化方法获得离散时间有限时域（包括时变或跟踪变体）线性二次调节器（LQR）问题的解——在这种情况下，它实际上简化为一个简单的最小二乘问题。本节的介绍可以看作是控制领域中 <a href=\"https://en.wikipedia.org/wiki/Youla%E2%80%93Kucera_parametrization\">Youla 参数化</a>（有时称为“Q 参数化”）的一个简单实现。此处公式的微小变化在 LQR 的极大极小变体（优化最坏情况性能）中起着重要作用，我们将在鲁棒控制（robust control）一章中对此进行讨论（例如 <a href=\"#ref-Lofberg03+Sadraddini20\" class=\"citation\">[Lofberg03+Sadraddini20]</a>）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "First, let us appreciate that the default parameterization is not\n      convex.  Given \\begin{gather*} \\min \\sum_{n=0}^{N-1} \\bx^T[n] {\\bf Q}\n      \\bx[n] + \\bu^T[n] {\\bf R} \\bu[n], \\qquad {\\bf Q} = {\\bf Q}^T \\succeq 0,\n      {\\bf R} = {\\bf R}^T \\succ 0 \\\\ \\subjto \\quad \\bx[n+1] = {\\bf A} \\bx[n] +\n      {\\bf B}\\bu[n], \\\\ \\bx[0] = \\bx_0 \\end{gather*} if we wish to search over\n      controllers of the form $$\\bu[n] = {\\bf K}_n \\bx[n],$$ then we have\n      \\begin{align*}\\bx[1] &amp;= {\\bf A}\\bx_0 + {\\bf B}{\\bf K}_0\\bx_0, \\\\ \\bx[2] &amp;=\n      {\\bf A}({\\bf A} + {\\bf BK}_0)\\bx_0 + {\\bf BK}_1({\\bf A} + {\\bf BK}_0)\\bx_0\n      \\\\ \\bx[n] &amp;= \\left( \\prod_{i=0}^{n-1} ({\\bf A} + {\\bf BK}_i) \\right) \\bx_0\n      \\end{align*} As you can see, the $\\bx[n]$ terms in the cost function\n      include our decision variables multiplied together -- resulting in a\n      non-convex objective.  The trick is to re-parameterize the decision\n      variables, and write the feedback in the form: $$\\bu[n] = \\tilde{\\bf K}_n\n      \\bx_0,$$ leading to \\begin{align*}\\bx[1] &amp;= {\\bf A}\\bx_0 + {\\bf\n      B}\\tilde{\\bf K}_0\\bx_0, \\\\ \\bx[2] &amp;= {\\bf A}({\\bf A} + {\\bf B}\\tilde{\\bf\n      K}_0)\\bx_0 + {\\bf B}\\tilde{\\bf K}_1 \\bx_0 \\\\ \\bx[n] &amp;= \\left( {\\bf A}^n +\n      \\sum_{i=0}^{n-1}{\\bf A}^{n-i-1}{\\bf B}\\tilde{\\bf K}_{i} \\right) \\bx_0\n      \\end{align*}  Now all of the decision variables, $\\tilde{\\bf K}_i$, appear\n      linearly in the solution to $\\bx[n]$ and therefore (convex) quadratically\n      in the objective.",
+              "zh": "首先，让我们注意到默认的参数化方式并非凸的。给定\n\\begin{gather*} \\min \\sum_{n=0}^{N-1} \\bx^T[n] {\\bf Q}\n      \\bx[n] + \\bu^T[n] {\\bf R} \\bu[n], \\qquad {\\bf Q} = {\\bf Q}^T \\succeq 0,\n      {\\bf R} = {\\bf R}^T \\succ 0 \\\\ \\subjto \\quad \\bx[n+1] = {\\bf A} \\bx[n] +\n      {\\bf B}\\bu[n], \\\\ \\bx[0] = \\bx_0 \\end{gather*}\n如果我们希望搜索形如 $$\\bu[n] = {\\bf K}_n \\bx[n]$$ 的控制器，那么我们有\n\\begin{align*}\\bx[1] &amp;= {\\bf A}\\bx_0 + {\\bf B}{\\bf K}_0\\bx_0, \\\\ \\bx[2] &amp;=\n      {\\bf A}({\\bf A} + {\\bf BK}_0)\\bx_0 + {\\bf BK}_1({\\bf A} + {\\bf BK}_0)\\bx_0\n      \\\\ \\bx[n] &amp;= \\left( \\prod_{i=0}^{n-1} ({\\bf A} + {\\bf BK}_i) \\right) \\bx_0\n      \\end{align*}\n正如你所见，代价函数中的 $\\bx[n]$ 项包含相乘的决策变量——导致目标非凸。技巧在于重新参数化决策变量，并将反馈写成如下形式：$$\\bu[n] = \\tilde{\\bf K}_n\n      \\bx_0,$$ 由此得到\n\\begin{align*}\\bx[1] &amp;= {\\bf A}\\bx_0 + {\\bf\n      B}\\tilde{\\bf K}_0\\bx_0, \\\\ \\bx[2] &amp;= {\\bf A}({\\bf A} + {\\bf B}\\tilde{\\bf\n      K}_0)\\bx_0 + {\\bf B}\\tilde{\\bf K}_1 \\bx_0 \\\\ \\bx[n] &amp;= \\left( {\\bf A}^n +\n      \\sum_{i=0}^{n-1}{\\bf A}^{n-i-1}{\\bf B}\\tilde{\\bf K}_{i} \\right) \\bx_0\n      \\end{align*}\n现在所有的决策变量 $\\tilde{\\bf K}_i$ 在 $\\bx[n]$ 的解中都呈线性，因此（凸的）以二次形式出现在目标中。"
+            },
+            {
+              "type": "paragraph",
+              "en": "We still have an objective function that depends on $\\bx_0$, but we\n      would like to find the optimal $\\tilde{\\bf K}_i$ <i>for all</i>\n      $\\bx_0$. To achieve this let us evaluate the optimality conditions of this\n      least squares problem, starting by taking the gradient of the objective\n      with respect to $\\tilde{\\bf K}_i$, which is: $$\\bx_0 \\bx_0^T \\left(\n      \\tilde{\\bf K}_i^T \\left({\\bf R} + \\sum_{m=i+1}^{N-1} {\\bf B}^T ({\\bf\n      A}^{m-i-1})^T {\\bf Q A}^{m-i-1} {\\bf B}\\right) + \\sum_{m=i+1}^{N-1} ({\\bf\n      A}^m)^T {\\bf Q A}^{m-i-1} {\\bf B}\\right).$$  We can satisfy this\n      optimality condition for all $\\bx_0$ by solving the <i>linear</i> matrix\n      equation: $$\\tilde{\\bf K}_i^T \\left({\\bf R} + \\sum_{m=i+1}^{N-1} {\\bf B}^T\n      ({\\bf A}^{m-i-1})^T {\\bf Q A}^{m-i-1} {\\bf B}\\right) + \\sum_{m=i+1}^{N-1}\n      ({\\bf A}^m)^T {\\bf Q A}^{m-i-1} {\\bf B} = 0.$$  We can always solve for\n      $\\tilde{\\bf K}_i$ since it's multiplied by a (symmetric) positive definite\n      matrix (it is the sum of a positive definite matrix and many positive\n      semi-definite matrices), which is always invertible.",
+              "zh": "我们仍有一个依赖于 $\\bx_0$ 的目标函数，但我们希望找到 <i>对所有</i> $\\bx_0$ 都最优的 $\\tilde{\\bf K}_i$。为此，我们来分析此最小二乘问题的最优性条件，首先求目标函数关于 $\\tilde{\\bf K}_i$ 的梯度，得到：$$\\bx_0 \\bx_0^T \\left( \\tilde{\\bf K}_i^T \\left({\\bf R} + \\sum_{m=i+1}^{N-1} {\\bf B}^T ({\\bf A}^{m-i-1})^T {\\bf Q A}^{m-i-1} {\\bf B}\\right) + \\sum_{m=i+1}^{N-1} ({\\bf A}^m)^T {\\bf Q A}^{m-i-1} {\\bf B}\\right).$$  我们可以通过求解下列<i>线性</i>矩阵方程，使该最优化条件对所有 $\\bx_0$ 都成立：$$\\tilde{\\bf K}_i^T \\left({\\bf R} + \\sum_{m=i+1}^{N-1} {\\bf B}^T ({\\bf A}^{m-i-1})^T {\\bf Q A}^{m-i-1} {\\bf B}\\right) + \\sum_{m=i+1}^{N-1} ({\\bf A}^m)^T {\\bf Q A}^{m-i-1} {\\bf B} = 0.$$  我们总能解出 $\\tilde{\\bf K}_i$，因为它乘的是一个（对称的）正定矩阵（它是一个正定矩阵与多个半正定矩阵之和），该矩阵始终可逆。"
+            },
+            {
+              "type": "paragraph",
+              "en": "If you need to recover the original ${\\bf K}_i$ parameters, you can\n      extract them recursively with \\begin{align*} \\tilde{\\bf K}_0 &amp;= {\\bf K}_0,\n      \\\\ \\tilde{\\bf K}_n &amp;= {\\bf K}_n \\prod_{i=0}^{n-1} ({\\bf A} + {\\bf BK}_i),\n      \\qquad 0 &lt; n \\le N-1. \\end{align*}  But often this is not actually\n      necessary.  In some applications it's enough to know the performance cost\n      under LQR control, or to handle the response to disturbances explicitly\n      with the disturbance-based feedback (which I've already promised for the\n      robust control chapter).  After all, the problem formulation that we've\n      written here, which makes no mention of disturbances, assumes the model is\n      perfect and the controls $\\tilde{\\bf K}_n \\bx_0$ are just as suitable for\n      deployment as ${\\bf K}_n\\bx[n]$.",
+              "zh": "如果您需要恢复原始的 ${\\bf K}_i$ 参数，可以利用下式递归地提取它们：\\begin{align*} \\tilde{\\bf K}_0 &amp;= {\\bf K}_0, \\\\ \\tilde{\\bf K}_n &amp;= {\\bf K}_n \\prod_{i=0}^{n-1} ({\\bf A} + {\\bf BK}_i), \\qquad 0 &lt; n \\le N-1. \\end{align*} 但通常这实际上并非必要。在某些应用中，知道 LQR（线性二次调节器）控制下的性能代价就足够了，或者利用基于扰动的反馈来显式地处理对扰动的响应（这一点我已经在鲁棒控制章节中作过承诺）。毕竟，我们在此写出的问题形式没有提及任何扰动，它假设模型是完美的，并且控制量 $\\tilde{\\bf K}_n \\bx_0$ 与 ${\\bf K}_n\\bx[n]$ 一样适合部署。"
+            },
+            {
+              "type": "paragraph",
+              "en": "\"System-Level Synthesis\" (SLS) is the name for an important and\n      slightly different approach, where one optimizes the <i>closed-loop\n      response</i> directly<a href=\"#ref-Anderson19\" class=\"citation\">[Anderson19]</a>. Although SLS is a very\n      general tool, for the particular formulation we are considering here it\n      reduces to creating additional decision variables ${\\bf \\Phi}_i$, such at\n      that $$\\bx[n] = {\\bf \\Phi}_n \\bx[0],$$  and writing the optimization above\n      as \\begin{gather*} \\min_{\\tilde{\\bf K}_*, {\\bf \\Phi}_*} \\sum_{n=0}^{N-1}\n      \\bx^T[0] \\left( {\\bf \\Phi}_n^T {\\bf Q \\Phi}_n + \\tilde{\\bf K}_n^T{\\bf R}\n      \\tilde{\\bf K}_n \\right) \\bx[0], \\\\ \\subjto \\qquad \\forall n, \\quad {\\bf\n      \\Phi}_{n+1} = {\\bf A \\Phi}_n + {\\bf B}\\tilde{\\bf K}_n. \\end{gather*} ",
+              "zh": "“系统级综合”（System-Level Synthesis，简称 SLS）是一种重要且略有不同的方法的名称，其中人们直接优化<i>闭环响应</i><a href=\"#ref-Anderson19\" class=\"citation\">[Anderson19]</a>。虽然 SLS 是一个非常通用的工具，但对于我们在这里考虑的具体公式，它简化为创建额外的决策变量 ${\\bf \\Phi}_i$，使得 $$\\bx[n] = {\\bf \\Phi}_n \\bx[0],$$ 并将上述优化写为 \\begin{gather*} \\min_{\\tilde{\\bf K}_*, {\\bf \\Phi}_*} \\sum_{n=0}^{N-1} \\bx^T[0] \\left( {\\bf \\Phi}_n^T {\\bf Q \\Phi}_n + \\tilde{\\bf K}_n^T{\\bf R} \\tilde{\\bf K}_n \\right) \\bx[0], \\\\ \\subjto \\qquad \\forall n, \\quad {\\bf \\Phi}_{n+1} = {\\bf A \\Phi}_n + {\\bf B}\\tilde{\\bf K}_n. \\end{gather*}"
+            },
+            {
+              "type": "paragraph",
+              "en": "Once again, the algorithms presented here are not as efficient as\n      solving the Riccati equation if we only want the solution to the simple\n      case, but they become very powerful if we want to combine the LQR\n      synthesis with other objectives/constraints.  For instance, if we want to\n      add some sparsity constraints (e.g. enforcing that some elements of\n      $\\tilde{\\bf K}_i$ are zero), then we could solve the quadratic\n      optimization subject to linear equality constraints\n      <a href=\"#ref-Wang14\" class=\"citation\">[Wang14]</a>.",
+              "zh": "再一次，如果我们只需要简单情况的解，这里介绍的算法没有求解 Riccati 方程（Riccati equation）那么高效，但如果我们想将线性二次调节器（LQR）综合与其他目标/约束结合起来，它们就会变得非常强大。例如，如果我们想添加一些稀疏性约束（例如，强制 $\\tilde{\\bf K}_i$ 的某些元素为零），那么我们可以求解服从线性等式约束的二次优化问题 <a href=\"#ref-Wang14\" class=\"citation\">[Wang14]</a>。"
+            }
+          ]
+        },
+        {
+          "id": "minimum_time_lqr",
+          "title": {
+            "en": "Minimum-time LQR",
+            "zh": "最小时间 LQR（线性二次调节器）"
+          },
+          "content": []
+        },
+        {
+          "id": "parameterized_riccati_equations",
+          "title": {
+            "en": "Parameterized Riccati Equations",
+            "zh": "参数化 Riccati 方程"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "When we are designing LQR controllers based on a linearization (around\n      some operating state or trajectory) of a nonlinear system, then it is\n      interesting to ask: how does the LQR solution change as you change the\n      nominal point (or trajectory)? If the nonlinear dynamics are smooth, does\n      the solution also change smoothly?",
+              "zh": "当我们基于非线性系统在某个工作状态或轨迹附近的线性化（linearization）来设计 LQR（线性二次调节器）控制器时，一个有趣的问题是：当你改变标称点（或轨迹）时，LQR 的解会如何变化？如果非线性动力学是平滑的，那么该解是否也会平滑地变化？"
+            },
+            {
+              "type": "paragraph",
+              "en": "The answer is yes -- the Riccati solution does change smoothly, and\n      its local variation can be obtained with a little bit of work by taking\n      Taylor approximation of the $\\bA$ and $\\bB$ matrices\n      <a href=\"#ref-Majumdar12\" class=\"citation\">[Majumdar12]</a>.",
+              "zh": "答案是肯定的——Riccati 解（Riccati solution）确实会平滑地变化，通过对 $\\bA$ 和 $\\bB$ 矩阵进行泰勒近似（Taylor approximation）稍加推导即可获得其局部变化 <a href=\"#ref-Majumdar12\" class=\"citation\">[Majumdar12]</a>。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "LQR on a Drake Diagram",
+            "zh": "Drake 系统图上的线性二次调节器（LQR）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "To help you get a little more familiar with Drake, the exercise in\n      <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/drake_diagrams.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a>\n      will step you through the process of building a Drake Diagram, and\n      designing an LQR controller for it. Systems and Diagrams are the way we\n      write modular code describing dynamical systems, and implementing an\n      algorithm like LQR against the System abstraction becomes very powerful.\n      ",
+              "zh": "为了帮助您进一步熟悉 Drake，<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/drake_diagrams.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">本笔记本</a>中的练习将逐步引导您构建 Drake 系统图（Diagram），并为其设计一个线性二次调节器（LQR）控制器。系统（Systems）和图（Diagrams）是我们编写描述动力学系统的模块化代码的方式，而在系统抽象上实现像 LQR 这样的算法会变得非常强大。"
+            }
+          ],
+          "id": "lqr_on_a_drake_diagram"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "title": {
+        "en": "Notes",
+        "zh": "注释"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "finite_horizon_lqr_derivation_general_form",
+          "title": {
+            "en": "Finite-horizon LQR derivation (general form)",
+            "zh": "有限时域 LQR（线性二次调节器）推导（一般形式）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "For completeness, I've included here the derivation for continuous-time finite-horizon LQR with all of the bells and whistles.",
+              "zh": "为了完整性，我在这里给出了连续时间有限时域 LQR（线性二次调节器）的完备推导。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Consider an time-varying affine (approximation of a) continuous-time\n      dynamical system in state-space form: $$\\dot{\\bx} = {\\bf A}(t)\\bx + {\\bf\n      B}(t)\\bu + {\\bf c}(t),$$ and a running cost function in the general\n      quadratic form: \\begin{gather*} \\ell(t, \\bx,\\bu) = \\begin{bmatrix} \\bx \\\\\n      1 \\end{bmatrix}^T {\\bf Q}(t) \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix} +\n      \\begin{bmatrix} \\bu \\\\ 1 \\end{bmatrix}^T {\\bf R}(t) \\begin{bmatrix} \\bu\n      \\\\ 1 \\end{bmatrix} + 2\\bx^T{\\bf N}(t)\\bu, \\\\ \\forall t\\in[t_0, t_f],\n      \\quad \\bQ = \\begin{bmatrix} \\bQ_{xx} &amp; \\bq_x \\\\ \\bq_x^T &amp; q_0\n      \\end{bmatrix}, \\bQ_{xx} \\succeq 0, \\quad \\bR(t) = \\begin{bmatrix}\n      \\bR_{uu} &amp; {\\bf r}_u \\\\ {\\bf r}_u^T &amp; r_0 \\end{bmatrix}, \\bR_{uu} \\succ\n      0.\\end{gather*} It's tempting to require that the cost is always\n      positive, e.g. with conditions of the form $r_0 - \\bf{r}_u^T\n      \\bR_{uu}^{-1} {\\bf r}_u \\ge 0$, but this is not actually necessary in the\n      finite-horizon case.",
+              "zh": "考虑一个时变仿射（近似）连续时间状态空间形式的动力学系统：$$\\dot{\\bx} = {\\bf A}(t)\\bx + {\\bf B}(t)\\bu + {\\bf c}(t),$$ 以及一般二次型运行代价函数：\\begin{gather*} \\ell(t, \\bx,\\bu) = \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}^T {\\bf Q}(t) \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix} + \\begin{bmatrix} \\bu \\\\ 1 \\end{bmatrix}^T {\\bf R}(t) \\begin{bmatrix} \\bu \\\\ 1 \\end{bmatrix} + 2\\bx^T{\\bf N}(t)\\bu, \\\\ \\forall t\\in[t_0, t_f], \\quad \\bQ = \\begin{bmatrix} \\bQ_{xx} &amp; \\bq_x \\\\ \\bq_x^T &amp; q_0 \\end{bmatrix}, \\bQ_{xx} \\succeq 0, \\quad \\bR(t) = \\begin{bmatrix} \\bR_{uu} &amp; {\\bf r}_u \\\\ {\\bf r}_u^T &amp; r_0 \\end{bmatrix}, \\bR_{uu} \\succ 0.\\end{gather*} 虽然很容易要求代价始终为正，例如通过 $r_0 - \\bf{r}_u^T \\bR_{uu}^{-1} {\\bf r}_u \\ge 0$ 这类条件，但在有限时域（finite-horizon）情况下这实际上并非必要。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Observe that our LQR \"optimal tracking\" derivation fits in this form,\n      as we can always write $$(\\bx - \\bx_d(t))^T \\bQ_t (\\bx - \\bx_d(t)) + (\\bu\n      - \\bu_d(t))^T \\bR_t (\\bu - \\bu_d(t)) + 2 (\\bx - \\bx_d(t))^T {\\bf N}_t\n      (\\bu - \\bu_d(t)),$$ by taking \\begin{gather*} \\bQ_{xx} = \\bQ_t,\\quad\n      \\bq_x = -\\bQ_t \\bx_d - {\\bf N}_t\\bu_d, \\quad q_0 = \\bx_d^T \\bQ_t \\bx_d +\n      2 \\bx_d^T {\\bf N}_t \\bu_d, \\\\ \\bR_{uu} = \\bR_t, \\quad {\\bf r}_u = -\\bR_t\n      \\bu_d - {\\bf N}_t^T \\bx_d, \\quad r_0 = \\bu_d^T \\bR_t \\bu_d, \\quad {\\bf N}\n      = {\\bf N}_t.\\end{gather*} Of course, we can also add a quadratic final\n      cost with $\\bQ_f$. Let's search for a positive quadratic, time-varying\n      cost-to-go function of the form: \\begin{gather*} J(t,\n      \\bx)=\\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}^T {\\bf S}(t) \\begin{bmatrix}\n      \\bx \\\\ 1 \\end{bmatrix}, \\quad {\\bf S}(t) = \\begin{bmatrix} {\\bf S}_{xx} &amp;\n      {\\bf s}_x \\\\ {\\bf s}_x^T &amp; s_0 \\end{bmatrix}, {\\bf S}_{xx} \\succeq\n      0, \\\\ \\frac{\\partial\n      J}{\\partial \\bx} = 2\\bx^T{\\bf S}_{xx} + 2{\\bf s}_x^T, \\quad\n      \\frac{\\partial J}{\\partial t} = \\begin{bmatrix} \\bx \\\\ 1\n      \\end{bmatrix}^T\\dot{\\bf S} \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}.\n      \\end{gather*} Writing out the HJB: \\begin{gather*} \\min_\\bu\n      \\left[\\ell(\\bx,\\bu) + \\frac{\\partial J}{\\partial \\bx} \\left[{\\bf A}(t)\\bx\n      + {\\bf B}(t)\\bu + {\\bf c}(t) \\right] + \\frac{\\partial J}{\\partial t}\n      \\right] = 0, \\end{gather*} we can find the minimizing $\\bu$ with\n      \\begin{gather*} \\frac{\\partial}{\\partial \\bu} = 2\\bu^T{\\bf R}_{uu} +\n      2{\\bf r}_u^T + 2\\bx^T{\\bf N} + (2\\bx^T{\\bf S}_{xx} + 2{\\bf s}_x^T){\\bf B}\n      = 0 \\\\ \\bu^* = -{\\bf R}_{uu}^{-1} \\begin{bmatrix} {\\bf N} + {\\bf S}_{xx}\n      \\bB \\\\ {\\bf r}^T_{u} + {\\bf s}^T_{x}\\bB \\end{bmatrix}^T \\begin{bmatrix}\n      \\bx \\\\ 1 \\end{bmatrix} = -{\\bf K}(t) \\begin{bmatrix} \\bx \\\\ 1\n      \\end{bmatrix} = -{\\bf K}_x(t) \\bx - {\\bf k}_0(t). \\end{gather*} Inserting\n      this back into the HJB gives us the updated Riccati differential\n      equation. Since this must hold for all $\\bx$, we can collect the\n      quadratic, linear, and offset terms and set them each individually equal\n      to zero, yielding: \\begin{align*} -\\dot{\\bf S}_{xx} =&amp; \\bQ_{xx} - ({\\bf\n      N} + {\\bf S}_{xx} \\bB){\\bf R}_{uu}^{-1}({\\bf N} + {\\bf S}_{xx} \\bB)^T +\n      {\\bf S}_{xx}{\\bf A} + {\\bf A}^T{\\bf S}_{xx}, \\\\ -\\dot{\\bf s}_x =&amp; \\bq_x -\n      ({\\bf N} + {\\bf S}_{xx} \\bB){\\bf R}_{uu}^{-1} ({\\bf r}_u + \\bB^T {\\bf\n      s}_x ) + {\\bf A}^T{\\bf s}_x + {\\bf S}_{xx}{\\bf c}, \\\\ -\\dot{s}_0 =&amp; q_0 +\n      r_0 - ({\\bf r}_u + \\bB^T {\\bf s}_x)^T{\\bf R}_{uu}^{-1} ({\\bf r}_u + \\bB^T\n      {\\bf s}_x) + 2{\\bf s}_x^T {\\bf c}, \\end{align*} with the final conditions\n      ${\\bf S}(t_f) = {\\bf Q}_f.$\n      ",
+              "zh": "注意到我们的 LQR（线性二次调节器）“最优跟踪”推导符合这种形式，因为我们总是可以将 $$(\\bx - \\bx_d(t))^T \\bQ_t (\\bx - \\bx_d(t)) + (\\bu - \\bu_d(t))^T \\bR_t (\\bu - \\bu_d(t)) + 2 (\\bx - \\bx_d(t))^T {\\bf N}_t (\\bu - \\bu_d(t)),$$ 写成这种形式，只需取 \\begin{gather*} \\bQ_{xx} = \\bQ_t,\\quad \\bq_x = -\\bQ_t \\bx_d - {\\bf N}_t\\bu_d, \\quad q_0 = \\bx_d^T \\bQ_t \\bx_d + 2 \\bx_d^T {\\bf N}_t \\bu_d, \\\\ \\bR_{uu} = \\bR_t, \\quad {\\bf r}_u = -\\bR_t \\bu_d - {\\bf N}_t^T \\bx_d, \\quad r_0 = \\bu_d^T \\bR_t \\bu_d, \\quad {\\bf N} = {\\bf N}_t.\\end{gather*} 当然，我们也可以用 $\\bQ_f$ 添加一个二次型终端代价。我们来寻找一个正定二次型、时变的代价函数，其形式为： \\begin{gather*} J(t, \\bx)=\\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}^T {\\bf S}(t) \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}, \\quad {\\bf S}(t) = \\begin{bmatrix} {\\bf S}_{xx} &amp; {\\bf s}_x \\\\ {\\bf s}_x^T &amp; s_0 \\end{bmatrix}, {\\bf S}_{xx} \\succeq 0, \\\\ \\frac{\\partial J}{\\partial \\bx} = 2\\bx^T{\\bf S}_{xx} + 2{\\bf s}_x^T, \\quad \\frac{\\partial J}{\\partial t} = \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}^T\\dot{\\bf S} \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}. \\end{gather*} 写出 HJB（Hamilton-Jacobi-Bellman）方程： \\begin{gather*} \\min_\\bu \\left[\\ell(\\bx,\\bu) + \\frac{\\partial J}{\\partial \\bx} \\left[{\\bf A}(t)\\bx + {\\bf B}(t)\\bu + {\\bf c}(t) \\right] + \\frac{\\partial J}{\\partial t} \\right] = 0, \\end{gather*} 我们可以通过下式找到极小化的 $\\bu$： \\begin{gather*} \\frac{\\partial}{\\partial \\bu} = 2\\bu^T{\\bf R}_{uu} + 2{\\bf r}_u^T + 2\\bx^T{\\bf N} + (2\\bx^T{\\bf S}_{xx} + 2{\\bf s}_x^T){\\bf B} = 0 \\\\ \\bu^* = -{\\bf R}_{uu}^{-1} \\begin{bmatrix} {\\bf N} + {\\bf S}_{xx} \\bB \\\\ {\\bf r}^T_{u} + {\\bf s}^T_{x}\\bB \\end{bmatrix}^T \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix} = -{\\bf K}(t) \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix} = -{\\bf K}_x(t) \\bx - {\\bf k}_0(t). \\end{gather*} 将其代回 HJB 方程，就得到了更新后的 Riccati 微分方程。由于这对所有 $\\bx$ 都必须成立，我们可以收集二次项、线性项和常数项，并分别令其等于零，得到： \\begin{align*} -\\dot{\\bf S}_{xx} =& \\bQ_{xx} - ({\\bf N} + {\\bf S}_{xx} \\bB){\\bf R}_{uu}^{-1}({\\bf N} + {\\bf S}_{xx} \\bB)^T + {\\bf S}_{xx}{\\bf A} + {\\bf A}^T{\\bf S}_{xx}, \\\\ -\\dot{\\bf s}_x =& \\bq_x - ({\\bf N} + {\\bf S}_{xx} \\bB){\\bf R}_{uu}^{-1} ({\\bf r}_u + \\bB^T {\\bf s}_x ) + {\\bf A}^T{\\bf s}_x + {\\bf S}_{xx}{\\bf c}, \\\\ -\\dot{s}_0 =& q_0 + r_0 - ({\\bf r}_u + \\bB^T {\\bf s}_x)^T{\\bf R}_{uu}^{-1} ({\\bf r}_u + \\bB^T {\\bf s}_x) + 2{\\bf s}_x^T {\\bf c}, \\end{align*} 终端条件为 ${\\bf S}(t_f) = {\\bf Q}_f.$"
+            },
+            {
+              "type": "paragraph",
+              "en": "In the discrete-time version, we have $$\\bx[n+1] = {\\bf A}[n] \\bx[n] +\n      {\\bf B}[n] \\bu[n] + {\\bf c}[n],$$ and a running cost function of the form\n      \\begin{gather*} \\ell(n, \\bx,\\bu) = <!-- \\begin{bmatrix} \\bx \\\\ \\bu \\\\ 1\n      \\end{bmatrix}^T \\begin{bmatrix} \\bQ_{xx} & {\\bf N} &\\bq_x \\\\ {\\bf N}^T &\n      \\bR_{uu} & {\\bf r}_u \\\\ \\bq_x^T & {\\bf r}_u^T & q_0 + r_0\n      \\end{bmatrix} \\begin{bmatrix} \\bx \\\\ \\bu \\\\ 1 \\end{bmatrix} = -->\n      \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}^T {\\bf Q}[n] \\begin{bmatrix} \\bx\n      \\\\ 1 \\end{bmatrix} + \\begin{bmatrix} \\bu \\\\ 1 \\end{bmatrix}^T {\\bf R}[n]\n      \\begin{bmatrix} \\bu \\\\ 1 \\end{bmatrix} + 2\\bx^T{\\bf N}[n]\\bu, \\\\ \\forall\n      n \\in [n_0, n_f] \\in \\mathbb{Z}, \\quad \\bQ[n] = \\begin{bmatrix} \\bQ_{xx}\n      &amp; \\bq_x \\\\ \\bq_x^T &amp; q_0 \\end{bmatrix}, \\bQ_{xx} \\succeq 0, \\quad \\bR[n]\n      = \\begin{bmatrix} \\bR_{uu} &amp; {\\bf r}_u \\\\ {\\bf r}_u^T &amp; r_0\n      \\end{bmatrix}, \\bR_{uu} \\succ 0. \\end{gather*} and a terminal cost\n      evaluated at $\\bx[n_f]$ of the form $$\\ell_f(\\bx) = \\begin{bmatrix} \\bx\n      \\\\ 1 \\end{bmatrix}^T {\\bf Q}_f \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}.$$\n      Let's search for a positive quadratic, time-varying cost-to-go of the\n      form: \\begin{gather*} J(n,\\bx) = \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}\n      {\\bf S}[n]\\begin{bmatrix}\\bx \\\\ 1 \\end{bmatrix}, \\,{\\bf S}[n] =\n      \\begin{bmatrix} {\\bf S}_{xx} &amp; {\\bf s}_x \\\\ {\\bf s}_x^T &amp; s_0\n      \\end{bmatrix}, \\quad {\\bf S}_{xx} \\succeq 0, s_0 - \\bf{s}_x^T {\\bf\n      S}_{xx}^+ \\bf{s}_x \\ge 0. \\end{gather*} Writing out the HJB: $$J(n, \\bx)\n      = \\min_\\bu \\left[\\ell(n, \\bx,\\bu) + J(n+1, {\\bf A}[n]\\bx + {\\bf B}[n]\\bu\n      + {\\bf c}[n]) \\right],$$ we can find the minimizing $\\bu$ (with the time\n      dependence suppressed for brevity) with \\begin{gather*}\n      \\frac{\\partial}{\\partial \\bu} = 2\\bu^T{\\bf R}_{uu} + 2{\\bf r}_u^T +\n      2\\bx^T{\\bf N} + 2((\\bA\\bx + \\bB\\bu + {\\bf c})^T{\\bf S}_{xx} + {\\bf\n      s}_x^T){\\bf B} = 0 \\\\ \\bu^* = -({\\bf R}_{uu} + \\bB^T{\\bf S}_{xx}\\bB)^{-1}\n      \\begin{bmatrix} {\\bf N} + \\bA^T{\\bf S}_{xx} \\bB, \\\\ {\\bf r}^T_{u} + {\\bf\n      c}^T{\\bf S}_{xx} \\bB + {\\bf s}^T_{x}\\bB \\end{bmatrix}^T \\begin{bmatrix}\n      \\bx \\\\ 1 \\end{bmatrix} = -{\\bf K}[n] \\begin{bmatrix} \\bx \\\\ 1\n      \\end{bmatrix} = -{\\bf K}_x[n] \\bx - {\\bf k}_0[n]. \\end{gather*} Inserting\n      this back into the HJB gives us the updated Riccati difference equation,\n      we obtain: <!-- \\begin{align*} {\\bf S}[n] =& \\bQ + \\begin{bmatrix}\n      \\bK_x^T \\bR_{uu} \\bK_x & \\bK_x^T (\\bR_{uu} {\\bf k}_0 - {\\bf r_u}) \\\\\n      (\\bR_{uu} {\\bf k}_0 - {\\bf r_u})^T \\bK_x & {\\bf k}_0^T \\bR_{uu}{\\bf k}_0\n      - 2 {\\bf k}_0^T {\\bf r}_u + r_0 \\end{bmatrix} - \\begin{bmatrix} {\\bf N}\n      \\\\ {\\bf 0} \\end{bmatrix} {\\bf K} - {\\bf K}^T \\begin{bmatrix} {\\bf N}^T &\n      {\\bf 0} \\end{bmatrix} \\\\ &+ \\begin{bmatrix} (\\bA-\\bB\\bK_x)^T {\\bf S}_{xx}\n      (\\bA - \\bB\\bK) & (\\bA-\\bB\\bK_x)^T\\left({\\bf S}_{xx} ({\\bf c} - \\bB{\\bf\n      k}_0) + {\\bf s}_x \\right) \\\\ \\left(({\\bf c} - \\bB{\\bf k}_0)^T{\\bf S}_{xx}\n      + {\\bf s}_x^T \\right)(\\bA-\\bB\\bK_x) & ({\\bf c} - \\bB {\\bf k}_0)^T {\\bf\n      S}_{xx} ({\\bf c} - \\bB {\\bf k}_0) + 2{\\bf s}_x^T({\\bf c} - \\bB{\\bf k}_0)\n      + s_0\\end{bmatrix}\\end{align*} or -->\\begin{align*} {\\bf S}_{xx}[n] <!--\n      =& \\bQ_{xx} + \\bK_x^T\\bR_{uu}\\bK_x - {\\bf N}\\bK_x - \\bK_x^T{\\bf N}^T +\n      (\\bA - \\bB\\bK_x)^T {\\bf S}_{xx} (\\bA - \\bB\\bK_x) \\\\ --> =&amp; \\, \\bQ_{xx}  +\n      \\bA^T{\\bf S}_{xx}\\bA - ({\\bf N}+\\bA^T{\\bf S}_{xx}\\bB)(\\bR_{uu}+\\bB^T{\\bf\n      S}_{xx}\\bB)^{-1}({\\bf N}+\\bA^T{\\bf S}_{xx}\\bB)^T, \\\\ {\\bf s}_x[n] =&amp;\n      \\,\\bq_x + \\bA^T{\\bf S}_{xx} c + \\bA^T{\\bf s}_x \\\\ &amp;- ({\\bf N}+\\bA^T{\\bf\n      S}_{xx}\\bB)(\\bR_{uu}+\\bB^T{\\bf S}_{xx}\\bB)^{-1}({\\bf r}_u + \\bB^T{\\bf\n      S}_{xx} {\\bf c} + \\bB^T{\\bf s}_x), \\\\ s_0[n] =&amp;\\, q_0 + r_0 + s_0 + {\\bf\n      c}^T{\\bf S}_{xx}{\\bf c} + 2 {\\bf c}^T {\\bf s}_x \\\\ &amp;- ({\\bf r}_u +\n      \\bB^T{\\bf S}_{xx} {\\bf c} + \\bB^T{\\bf s}_x)^T(\\bR_{uu}+\\bB^T{\\bf\n      S}_{xx}\\bB)^{-1}({\\bf r}_u + \\bB^T{\\bf S}_{xx} {\\bf c} + \\bB^T{\\bf s}_x).\n      \\end{align*} where the ${\\bf S}$ terms on the right hand side evaluated\n      at time $n+1$, and all remaining time-dependent terms ($\\bA, \\bB,$ etc)\n      are evaluated at time $n$.\n      ",
+              "zh": "在离散时间版本中，我们有 $$\\bx[n+1] = {\\bf A}[n] \\bx[n] + {\\bf B}[n] \\bu[n] + {\\bf c}[n],$$ 以及如下形式的运行代价函数（running cost function）\n\\begin{gather*} \\ell(n, \\bx,\\bu) = <!-- \\begin{bmatrix} \\bx \\\\ \\bu \\\\ 1 \\end{bmatrix}^T \\begin{bmatrix} \\bQ_{xx} & {\\bf N} &\\bq_x \\\\ {\\bf N}^T & \\bR_{uu} & {\\bf r}_u \\\\ \\bq_x^T & {\\bf r}_u^T & q_0 + r_0 \\end{bmatrix} \\begin{bmatrix} \\bx \\\\ \\bu \\\\ 1 \\end{bmatrix} = --> \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}^T {\\bf Q}[n] \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix} + \\begin{bmatrix} \\bu \\\\ 1 \\end{bmatrix}^T {\\bf R}[n] \\begin{bmatrix} \\bu \\\\ 1 \\end{bmatrix} + 2\\bx^T{\\bf N}[n]\\bu, \\\\ \\forall n \\in [n_0, n_f] \\in \\mathbb{Z}, \\quad \\bQ[n] = \\begin{bmatrix} \\bQ_{xx} &amp; \\bq_x \\\\ \\bq_x^T &amp; q_0 \\end{bmatrix}, \\bQ_{xx} \\succeq 0, \\quad \\bR[n] = \\begin{bmatrix} \\bR_{uu} &amp; {\\bf r}_u \\\\ {\\bf r}_u^T &amp; r_0 \\end{bmatrix}, \\bR_{uu} \\succ 0. \\end{gather*} 以及一个在 $\\bx[n_f]$ 处计算的终端代价（terminal cost），其形式为 $$\\ell_f(\\bx) = \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}^T {\\bf Q}_f \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix}.$$ 我们寻找一个如下形式的正定二次型时变代价函数（cost-to-go）：\n\\begin{gather*} J(n,\\bx) = \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix} {\\bf S}[n]\\begin{bmatrix}\\bx \\\\ 1 \\end{bmatrix}, \\,{\\bf S}[n] = \\begin{bmatrix} {\\bf S}_{xx} &amp; {\\bf s}_x \\\\ {\\bf s}_x^T &amp; s_0 \\end{bmatrix}, \\quad {\\bf S}_{xx} \\succeq 0, s_0 - \\bf{s}_x^T {\\bf S}_{xx}^+ \\bf{s}_x \\ge 0. \\end{gather*}\n写出 Hamilton-Jacobi-Bellman（HJB）方程：\n$$J(n, \\bx) = \\min_\\bu \\left[\\ell(n, \\bx,\\bu) + J(n+1, {\\bf A}[n]\\bx + {\\bf B}[n]\\bu + {\\bf c}[n]) \\right],$$\n我们可以找到使该式最小化的 $\\bu$（为简洁起见省略了时间依赖关系），利用\n\\begin{gather*}\n\\frac{\\partial}{\\partial \\bu} = 2\\bu^T{\\bf R}_{uu} + 2{\\bf r}_u^T + 2\\bx^T{\\bf N} + 2((\\bA\\bx + \\bB\\bu + {\\bf c})^T{\\bf S}_{xx} + {\\bf s}_x^T){\\bf B} = 0 \\\\\n\\bu^* = -({\\bf R}_{uu} + \\bB^T{\\bf S}_{xx}\\bB)^{-1} \\begin{bmatrix} {\\bf N} + \\bA^T{\\bf S}_{xx} \\bB, \\\\ {\\bf r}^T_{u} + {\\bf c}^T{\\bf S}_{xx} \\bB + {\\bf s}^T_{x}\\bB \\end{bmatrix}^T \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix} = -{\\bf K}[n] \\begin{bmatrix} \\bx \\\\ 1 \\end{bmatrix} = -{\\bf K}_x[n] \\bx - {\\bf k}_0[n].\n\\end{gather*}\n将其代回 HJB 方程，即得到更新后的 Riccati 差分方程（Riccati difference equation），我们得到：\n<!-- \\begin{align*} {\\bf S}[n] =& \\bQ + \\begin{bmatrix} \\bK_x^T \\bR_{uu} \\bK_x & \\bK_x^T (\\bR_{uu} {\\bf k}_0 - {\\bf r_u}) \\\\ (\\bR_{uu} {\\bf k}_0 - {\\bf r_u})^T \\bK_x & {\\bf k}_0^T \\bR_{uu}{\\bf k}_0 - 2 {\\bf k}_0^T {\\bf r}_u + r_0 \\end{bmatrix} - \\begin{bmatrix} {\\bf N} \\\\ {\\bf 0} \\end{bmatrix} {\\bf K} - {\\bf K}^T \\begin{bmatrix} {\\bf N}^T & {\\bf 0} \\end{bmatrix} \\\\ &+ \\begin{bmatrix} (\\bA-\\bB\\bK_x)^T {\\bf S}_{xx} (\\bA - \\bB\\bK) & (\\bA-\\bB\\bK_x)^T\\left({\\bf S}_{xx} ({\\bf c} - \\bB{\\bf k}_0) + {\\bf s}_x \\right) \\\\ \\left(({\\bf c} - \\bB{\\bf k}_0)^T{\\bf S}_{xx} + {\\bf s}_x^T \\right)(\\bA-\\bB\\bK_x) & ({\\bf c} - \\bB {\\bf k}_0)^T {\\bf S}_{xx} ({\\bf c} - \\bB {\\bf k}_0) + 2{\\bf s}_x^T({\\bf c} - \\bB{\\bf k}_0) + s_0\\end{bmatrix}\\end{align*} or -->\n\\begin{align*} {\\bf S}_{xx}[n] <!-- =& \\bQ_{xx} + \\bK_x^T\\bR_{uu}\\bK_x - {\\bf N}\\bK_x - \\bK_x^T{\\bf N}^T + (\\bA - \\bB\\bK_x)^T {\\bf S}_{xx} (\\bA - \\bB\\bK_x) \\\\ --> =&amp; \\, \\bQ_{xx}  + \\bA^T{\\bf S}_{xx}\\bA - ({\\bf N}+\\bA^T{\\bf S}_{xx}\\bB)(\\bR_{uu}+\\bB^T{\\bf S}_{xx}\\bB)^{-1}({\\bf N}+\\bA^T{\\bf S}_{xx}\\bB)^T, \\\\ {\\bf s}_x[n] =&amp; \\,\\bq_x + \\bA^T{\\bf S}_{xx} c + \\bA^T{\\bf s}_x \\\\ &amp;- ({\\bf N}+\\bA^T{\\bf S}_{xx}\\bB)(\\bR_{uu}+\\bB^T{\\bf S}_{xx}\\bB)^{-1}({\\bf r}_u + \\bB^T{\\bf S}_{xx} {\\bf c} + \\bB^T{\\bf s}_x), \\\\ s_0[n] =&amp;\\, q_0 + r_0 + s_0 + {\\bf c}^T{\\bf S}_{xx}{\\bf c} + 2 {\\bf c}^T {\\bf s}_x \\\\ &amp;- ({\\bf r}_u + \\bB^T{\\bf S}_{xx} {\\bf c} + \\bB^T{\\bf s}_x)^T(\\bR_{uu}+\\bB^T{\\bf S}_{xx}\\bB)^{-1}({\\bf r}_u + \\bB^T{\\bf S}_{xx} {\\bf c} + \\bB^T{\\bf s}_x). \\end{align*}\n其中右侧的 ${\\bf S}$ 各项在时刻 $n+1$ 取值，而其余所有与时间有关的项（$\\bA, \\bB$ 等）在时刻 $n$ 取值。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Phew!  Numerical solutions to these equations can be obtained by\n      calling the <a href=\"https://drake.mit.edu/doxygen_cxx/group__control.html#ga58307d2135757a498c434e96d7b99853\"><code>FiniteHorizonLinearQuadraticRegulator</code></a>\n      methods in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.  May you never have to type them in and unit\n      test them yourself.",
+              "zh": "呼！这些方程的数值解可以通过调用 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 中的 <a href=\"https://drake.mit.edu/doxygen_cxx/group__control.html#ga58307d2135757a498c434e96d7b99853\"><code>FiniteHorizonLinearQuadraticRegulator</code></a> 方法来获得。愿你永远不需要自己手动输入并对它们进行单元测试。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Posa15",
+      "author": "Michael Posa and Scott Kuindersma and Russ Tedrake",
+      "title": "\"Optimization and stabilization of trajectories for constrained dynamical systems\"",
+      "publisher": "Proceedings of the International Conference on Robotics and Automation (ICRA)",
+      "year": "2016"
+    },
+    {
+      "id": "Mehrmann91",
+      "author": "Volker Mehrmann",
+      "title": "\"The autonomous linear quadratic control problem: theory and numerical solution\"",
+      "year": "1991"
+    },
+    {
+      "id": "Lofberg03",
+      "author": "J. Lofberg",
+      "title": "\"Approximations of closed-loop minimax MPC\"",
+      "publisher": "42nd IEEE International Conference on Decision and Control (IEEE Cat. No.03CH37475)",
+      "year": "2003"
+    },
+    {
+      "id": "Sadraddini20",
+      "author": "Sadra Sadraddini and Russ Tedrake",
+      "title": "\"Robust Output Feedback Control with Guaranteed Constraint Satisfaction\"",
+      "publisher": "In the Proceedings of 23rd ACM International Conference on Hybrid Systems: Computation and Control",
+      "year": "2020"
+    },
+    {
+      "id": "Anderson19",
+      "author": "James Anderson and John C. Doyle and Steven Low and Nikolai Matni",
+      "title": "\"System Level Synthesis\"",
+      "publisher": "arXiv:1904.01634 [cs, math]",
+      "year": "2019"
+    },
+    {
+      "id": "Wang14",
+      "author": "Yuh-Shyang Wang and Nikolai Matni and John C. Doyle",
+      "title": "\"Localized LQR Optimal Control\"",
+      "publisher": "arXiv:1409.6404 [cs, math]",
+      "year": "2014"
+    },
+    {
+      "id": "Verriest91",
+      "author": "E.I. Verriest and F.L. Lewis",
+      "title": "\"On the Linear Quadratic Minimum-Time Problem\"",
+      "publisher": "IEEE Transactions on Automatic Control",
+      "year": "1991"
+    },
+    {
+      "id": "Glassman10",
+      "author": "Elena Glassman and Russ Tedrake",
+      "title": "\"A Quadratic Regulator-Based Heuristic for Rapidly Exploring State Space\"",
+      "publisher": "Under review",
+      "year": "2010"
+    },
+    {
+      "id": "Liu17",
+      "author": "Sikang Liu and Nikolay Atanasov and Kartik Mohta and Vijay Kumar",
+      "title": "\"Search-based motion planning for quadrotors using linear quadratic minimum time control\"",
+      "publisher": "2017 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+      "year": "2017"
+    },
+    {
+      "id": "Marcucci21",
+      "author": "Tobia Marcucci and Jack Umenberger and Pablo A. Parrilo and Russ Tedrake",
+      "title": "\"Shortest Paths in Graphs of Convex Sets\"",
+      "publisher": "arxiv",
+      "year": "2023"
+    },
+    {
+      "id": "Majumdar12",
+      "author": "Anirudha Majumdar and Mark Tobenkin and Russ Tedrake",
+      "title": "\"Algebraic Verification for Parameterized Motion Planning Libraries\"",
+      "publisher": "Proceedings of the 2012 American Control Conference (ACC)",
+      "year": "2012"
+    }
+  ]
+}

@@ -1,0 +1,1298 @@
+{
+  "id": "sysid",
+  "title": {
+    "en": "System Identification",
+    "zh": "系统辨识（system identification）"
+  },
+  "sections": [
+    {
+      "id": "problem_formulation",
+      "title": {
+        "en": "Problem formulation",
+        "zh": "问题描述"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "equation_error_vs_simulation_error",
+          "title": {
+            "en": "Equation error vs simulation error",
+            "zh": "方程误差 vs 模拟误差"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "data/sysid.svg",
+              "width": "80%"
+            },
+            {
+              "type": "paragraph",
+              "en": "Our problem formulation inevitably begins with the data.  In practice,\n    if we have access to a physical system, instrumented using digital\n    electronics, then we have a system in which we can apply input commands,\n    $\\bu_n$, at some discrete rate, and measure the outputs, $\\by_n$ of the\n    system at some discrete rate.  We normally assume these rates our fixed,\n    and often attempt to fit a state-space model of the form \\begin{equation}\n    \\bx[n+1] = f_\\balpha(\\bx[n], \\bu[n]), \\qquad \\by[n] =\n    g_\\balpha(\\bx[n],\\bu[n]), \\label{eq:ss_model}\\end{equation} where I have\n    used $\\balpha$ again here to indicate a vector of parameters.  In this\n    setting, a natural formulation is to minimize a least-squares estimation\n    objective: $$\\min_{\\alpha,\\bx[0]} \\sum_{n=0}^{N-1} \\| \\by[n] - \\by_n\n    \\|^2_2, \\qquad \\subjto \\, (\\ref{eq:ss_model}).$$  I have written purely\n    deterministic models to start, but in general we expect both the state\n    evolution and the measurements to have randomness.  Sometimes, as I\n    have written, we fit a deterministic model to the data and rely on our\n    least-squares objective to capture the errors; more generally we will look\n    at fitting stochastic models to the data.",
+              "zh": "我们的问题陈述不可避免地要从数据开始。在实践中，如果我们能够访问一个使用数字电子设备进行检测的物理系统，那么我们就有了一个系统，可以在其中以某种离散速率施加输入命令 $\\bu_n$，并以某种离散速率测量系统的输出 $\\by_n$。我们通常假设这些速率是固定的，并且经常尝试拟合如下形式的状态空间模型：\\begin{equation}\n    \\bx[n+1] = f_\\balpha(\\bx[n], \\bu[n]), \\qquad \\by[n] =\n    g_\\balpha(\\bx[n],\\bu[n]), \\label{eq:ss_model}\\end{equation} 这里我再次使用 $\\balpha$ 来表示参数矢量。在这种情况下，一个自然的问题描述是最小化最小二乘估计目标：$$\\min_{\\alpha,\\bx[0]} \\sum_{n=0}^{N-1} \\| \\by[n] - \\by_n\n    \\|^2_2, \\qquad \\subjto \\, (\\ref{eq:ss_model}).$$ 首先我写了纯确定性模型，但一般来说，我们期望状态演化和测量都具有随机性。有时，如我所写，我们向数据拟合一个确定性模型，并依靠最小二乘目标来捕获误差；更一般地，我们将研究向数据拟合随机（stochastic）模型。"
+            },
+            {
+              "type": "paragraph",
+              "en": "We often separate the identification procedure into two parts, in which\n    we first estimate the state $\\hat{\\bx}_n$ given the input-output data\n    $\\bu_n, \\by_n$, and then focus on estimating the state-evolution dynamics\n    in a second step.  The dynamics estimation algorithms fall into two main\n    categories: ",
+              "zh": "我们经常将辨识过程分为两个部分，其中我们首先在给定输入-输出数据 $\\bu_n, \\by_n$ 的情况下估计状态 $\\hat{\\bx}_n$，然后在第二步中专注于估计状态演化动力学。动力学估计算法主要分为两类："
+            },
+            {
+              "type": "paragraph",
+              "en": "Within this framework of model learning, we will face all of the\n    standard questions from supervised learning about sample efficiency and\n    generalization.",
+              "zh": "在此模型学习框架下，我们将面临来自监督学习关于样本效率和泛化性的所有标准问题。"
+            }
+          ]
+        },
+        {
+          "id": "online_optimization",
+          "title": {
+            "en": "Online optimization",
+            "zh": "在线优化"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Theoretical machine learning has brought a number of fresh\n      perspectives to this old problem of system identification. Perhaps most\n      relevant is the perspective of online optimization\n      <a href=\"#ref-Rakhlin14+Hazan16+Rakhlin22\" class=\"citation\">[Rakhlin14+Hazan16+Rakhlin22]</a>. In addition to changing the\n      formulation to considering streaming online data (as opposed to offline,\n      batch analysis), this field has (re)popularized the notion of an old idea\n      from decision theory: using <a href=\"https://en.wikipedia.org/wiki/Regret_(decision_theory)\"><i>regret</i></a>\n      as the loss function for identification.",
+              "zh": "理论机器学习为系统辨识（system identification）这一古老问题带来了许多崭新的视角。也许最相关的是在线优化（online optimization）的视角 <a href=\"#ref-Rakhlin14+Hazan16+Rakhlin22\" class=\"citation\">[Rakhlin14+Hazan16+Rakhlin22]</a>。除了将问题描述转为考虑流式在线数据（与离线、批量分析相对）之外，该领域还（重新）推广了决策理论中的一个古老概念：使用 <a href=\"https://en.wikipedia.org/wiki/Regret_(decision_theory)\"><i>遗憾（regret）</i></a> 作为辨识的损失函数。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In the regret formulation, we acknowledge that the class of\n      parameterized models that we are searching over can likely not perfectly\n      represent the input-output data. Rather than score ourselves directly on\n      the prediction error, we can score ourselves relative to the predictions\n      that would be made by best parameters in our model class. For\n      equation-error formulations, the regret $R$ at step $N$ would take the\n      form $$R[N] = \\sum_{n=0}^{N-2} \\| f_\\balpha(\\hat\\bx_n, \\bu_n) -\n      \\hat{\\bx}_{n+1} \\|^2_2 - \\min_{\\alpha^*} \\sum_{n=0}^{N-2} \\|\n      f_{\\alpha^*}(\\hat\\bx_n, \\bu_n) - \\hat{\\bx}_{n+1} \\|^2_2.$$ The goal is to\n      produce an online learning algorithm to select $\\alpha$ at each step in\n      order to drive the regret to zero. This turns out to be an important\n      distinction, as we will see below.",
+              "zh": "在遗憾（regret）形式化描述中，我们承认我们正在搜索的参数化模型类可能无法完美地表示输入-输出数据。我们不直接根据预测误差来给自己评分，而是可以相对于我们模型类中最佳参数所做出的预测来评分。对于方程误差形式，第 $N$ 步的遗憾 $R$ 将具有如下形式：$$R[N] = \\sum_{n=0}^{N-2} \\| f_\\balpha(\\hat\\bx_n, \\bu_n) -\n      \\hat{\\bx}_{n+1} \\|^2_2 - \\min_{\\alpha^*} \\sum_{n=0}^{N-2} \\|\n      f_{\\alpha^*}(\\hat\\bx_n, \\bu_n) - \\hat{\\bx}_{n+1} \\|^2_2.$$ 我们的目标是产生一种在线学习算法，在每一步选择 $\\alpha$，以将遗憾驱动至零。正如我们将在下面看到的，这证明是一个重要的区别。"
+            }
+          ]
+        },
+        {
+          "id": "learning_models_for_control",
+          "title": {
+            "en": "Learning models for control",
+            "zh": "学习用于控制的模型"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "So far we've described the problem purely as capturing\n      the input-output behavior of the system. If our goal is to use this model\n      for control, then that might not be quite the right objective for a\n      number of reasons.",
+              "zh": "到目前为止，我们纯粹将问题描述为捕获系统的输入-输出行为。如果我们的目标是将此模型用于控制，那么由于许多原因，这可能不太是正确的目标。"
+            },
+            {
+              "type": "paragraph",
+              "en": "First of, predicting the observations might be <i>more</i> than we\n      need for making optimal decisions; <a href=\"#ref-Zhang20a\" class=\"citation\">[Zhang20a]</a> tells that story\n      nicely. Imagine you are trying to swing-up and balance a cart-pole\n      system, where the only sensor is a camera. The background images are\n      irrelevant; we know that only the state of the cart-pole should matter.\n      If there was a movie playing on a screen in the background, you don't\n      want to spend all of the representational power of your model predicting\n      the next frame of the movie, at the cost of not predicting as well the\n      next state of the cart-pole.  These challenges have led to a nice active\n      area of research on learning <i>task-relevant</i> models/representations;\n      I'll devote a section to it below after we cover the basics.",
+              "zh": "首先，预测观测值可能<i>超出</i>了我们做出最优决策所需的范围；<a href=\"#ref-Zhang20a\" class=\"citation\">[Zhang20a]</a> 很好地讲述了这个故事。想象一下，你正试图起摆并平衡一个 Cart-Pole（车摆系统），其中唯一的传感器是摄像头。背景图像是无关紧要的；我们知道只有车摆系统的状态才是关键。如果背景屏幕上正在播放电影，你不希望把模型的所有表征能力都花在预测电影的下一帧上，代价是无法同样好地预测车摆系统的下一个状态。这些挑战催生了一个很好的、活跃的研究领域，即学习<i>任务相关</i>的模型/表征；在介绍完基础知识后，我将在下面专门用一节来讨论它。"
+            },
+            {
+              "type": "paragraph",
+              "en": "There are other considerations, as well. To be useful for control,\n      we'll need the state of our model to be observable (from online\n      observations) and controllable. There may also be trade-offs in model\n      complexity. If we learn a just linear model of the dynamics then we have\n      very powerful control design tools available, but we might not capture\n      the rich dynamics of the world. If we learn too complex of a model, then\n      our online planning and control techniques might become a bottleneck.\n      <a href=\"#ref-Watter15\" class=\"citation\">[Watter15]</a> makes that point nicely. At the time of this\n      writing, I think it's broadly fair to say that deep learning models are\n      able to describe incredibly rich dynamics, but that our control tools for\n      making decisions with these models are still painfully weak.",
+              "zh": "还有其他的考虑因素。为了使控制有效，我们需要我们模型的状态是能观（observable）（来自在线观测）且能控（controllable）的。模型复杂度也可能存在权衡。如果我们只学习一个动力学的线性模型，那么我们就有非常强大的控制设计工具可用，但我们可能无法捕获世界丰富的动力学。如果我们学习了过于复杂的模型，那么我们的在线规划和控制技术可能会成为瓶颈。<a href=\"#ref-Watter15\" class=\"citation\">[Watter15]</a> 很好地说明了这一点。在写这本书的时候，我认为大体上可以说，深度学习模型能够描述极其丰富的动力学，但是我们用这些模型做出决策的控制工具仍然令人痛苦地薄弱。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parameter_identification_for_mechanical_systems",
+      "title": {
+        "en": "Parameter Identification for Mechanical Systems",
+        "zh": "机械系统的参数辨识"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "My primary focus throughout these notes is on (underactuated) mechanical\n    systems, but when it comes to identification there is an important\n    distinction to make.  For some mechanical systems we know the structure of\n    the model, including number of state variables and the topology of the\n    kinematic tree.  Legged robots like Spot or Atlas are good examples here --\n    the dynamics are certainly nontrivial, but the general form of the\n    equations are known.  In this case, the task of identification is really\n    the task of estimating the parameters in a structured model.  That is the\n    subject of this section.",
+          "zh": "在整篇讲义中，我主要关注的是（欠驱动（underactuated））机械系统，但谈到辨识时，有一个重要的区别需要说明。对于某些机械系统，我们知道模型的结构，包括状态变量的数量和运动学树的拓扑结构。像 Spot 或 Atlas 这样的足式机器人就是很好的例子——它们的动力学当然是非常复杂的，但方程的一般形式是已知的。在这种情况下，辨识任务实际上是在结构化模型中估计参数的任务。这就是本节的主题。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The examples of folding laundry or making a salad fall into a different\n    category.  In those examples, I might not even know a priori the number of\n    state variables needed to provide a reasonable description of the behavior.\n    That will force a more general examination of the the identification\n    problem, which we will explore in the remaining sections.",
+          "zh": "折叠衣服或制作沙拉的例子属于不同的类别。在这些例子中，我甚至可能无法先验地知道为行为提供合理描述所需的状态变量数量。这将迫使我们对辨识问题进行更一般的检验，我们将在接下来的章节中进行探讨。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Let's start with the problem of identifying a canonical underactuated\n    mechanical system, like an Acrobot, Cart-Pole or Quadrotor, where we know\n    the structure of the equations, but just need to fit the parameters.  We\n    will further assume that we have the ability to directly observe all of the\n    state variables, albeit with noisy measurements (e.g. from joint sensors\n    and/or inertial measurement units).  The stronger <a href=\"state_estimation.html\">state estimation algorithms</a> that we\n    will discuss soon assume a model, so we typically do not use them directly\n    here.",
+          "zh": "让我们从辨识经典的欠驱动（underactuated）机械系统开始，例如 Acrobot（欠驱动双摆）、Cart-Pole（车摆系统）或四旋翼飞行器（Quadrotor），我们知道方程的结构，只需拟合参数。我们进一步假设我们有能力直接观测所有状态变量，尽管测量存在噪声（例如来自关节传感器和/或惯性测量单元）。我们稍后将讨论的更强大的<a href=\"state_estimation.html\">状态估计算法</a>需要假设一个模型，因此我们通常在这里不直接使用它们。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Consider taking a minute to review the <a href=\"multibody.html#double_pendulum\">example of deriving the manipulator\n    equations for the double pendulum</a> before we continue.",
+          "zh": "在继续之前，请花一点时间阅读 <a href=\"multibody.html#double_pendulum\">推导双摆（double pendulum）机械臂方程的示例</a>。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "kinematic_parameters_and_calibration",
+          "title": {
+            "en": "Kinematic parameters and calibration",
+            "zh": "运动学参数与标定"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We can separate the parameters in the multibody equations again into\n      kinematic parameters and dynamic parameters.  The kinematic parameters,\n      like link lengths, describe the coordinate transformation from one joint\n      to another joint in the kinematic tree.  It is certainly possible to\n      write an optimization procedure to calibrate these parameters; you can\n      find a fairly thorough discussion in e.g. Chapter 11 of\n      <a href=\"#ref-Khalil04\" class=\"citation\">[Khalil04]</a>. But I guess I'm generally of the opinion that if\n      you don't have accurate estimates of your link lengths, then you should\n      probably invest in a tape measure before you invest in nonlinear\n      optimization.",
+              "zh": "我们可以将多体方程中的参数再次分为运动学参数和动力学参数。运动学参数（如连杆长度）描述了运动学树中从一个关节到另一个关节的坐标变换。当然，可以编写一个优化程序来标定这些参数；你可以在例如 <a href=\"#ref-Khalil04\" class=\"citation\">[Khalil04]</a> 的第 11 章中找到相当详尽的讨论。但我通常认为，如果你对连杆长度没有准确的估计，那么在投资非线性优化之前，你可能应该先买个卷尺。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One notable exception to this is calibration with respect to joint\n      offsets.  This one can be a real nuisance in practice.  Joint sensors can\n      slip, and some robots even use relative rotary encoders, and rely on\n      driving the joint to some known hard joint limit each time the robot is\n      powered on in order to obtain the offset.  I've worked on one advanced\n      robot that had a quite elaborate and painful kinematic calibration\n      procedure which involve fitting additional hardware over the joints to\n      ensure they were in a known location and then running a script.  Having\n      an expensive and/or unreliable calibration procedure can put a damper on\n      any robotics project.",
+              "zh": "一个显著的例外是针对关节偏移量（offset）的标定。这在实践中可能是一个真正的麻烦。关节传感器可能会发生滑动，有些机器人甚至使用相对旋转编码器，并依赖于在每次机器人上电时将关节驱动到某个已知的硬关节极限位置以获取偏移量。我曾参与过一个先进机器人的工作，该机器人有一个相当复杂且痛苦的运动学标定程序，其中包括在关节上安装额外的硬件以确保它们处于已知位置，然后运行脚本。昂贵和/或不可靠的标定程序可能会给任何机器人项目浇一盆冷水。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Acrobot balancing with calibration error",
+                "zh": "带有标定误差的 Acrobot（欠驱动双摆）平衡"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Small kinematic calibration errors can lead to large steady-state\n        errors when attempting to stabilize a system like the Acrobot.  I've put together a simple notebook to show the effect here:",
+                  "zh": "在试图稳定像 Acrobot（欠驱动双摆）这样的系统时，微小的运动学标定误差可能会导致巨大的稳态误差。我整理了一个简单的 notebook 来展示这里的效果："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid notebook</a>\n\n        <todo>Make a plot of steady-state error as a function of offset error.</todo>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid notebook</a>\n\n        <todo>绘制稳态误差作为偏移误差函数的图表。</todo>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Our tools from robust / stochastic control are well-suited to\n        identifying (and bounding / minimizing) these sensitivities, at least\n        for the linearized model we use in LQR.",
+                  "zh": "我们来自鲁棒控制（robust control）/ 随机控制（stochastic control）的工具非常适合用来识别（以及约束/最小化）这些敏感性，至少对于我们在 LQR（线性二次调节器）（LQR）中使用的线性化模型是如此。"
+                }
+              ],
+              "id": "acrobot_balancing_with_calibration_error"
+            },
+            {
+              "type": "paragraph",
+              "en": "The general approach to estimating joint offsets from data is to write\n      the equations with the joint offset as a parameter, e.g. for the <a href=\"multibody.html#double_pendulum\">double pendulum</a> we would write\n      the forward kinematics as:  $${\\bf p}_1 =l_1\\begin{bmatrix} \\sin(\\theta_1\n      + \\bar\\theta_1) \\\\ - \\cos(\\theta_1 + \\bar\\theta_1) \\end{bmatrix},\\quad\n      {\\bf p}_2  =      {\\bf p}_1 + l_2\\begin{bmatrix} \\sin(\\theta_1 +\n      \\bar\\theta_1 + \\theta_2 + \\bar\\theta_2) \\\\ - \\cos(\\theta_1 + \\bar\\theta_1\n      + \\theta_2 + \\bar\\theta_2) \\end{bmatrix}.$$  We try to obtain independent\n      measurements of the end-effector position (e.g. from motion capture, from\n      perhaps some robot-mounted cameras, or from some mechanical calibration\n      rig) with their corresponding joint measurements, to obtain data points\n      of the form $ \\langle {\\bf p}_2, \\theta_1, \\theta_2 \\rangle$. Then we can\n      solve a small nonlinear optimization problem to estimate the joint\n      offsets to minimize a least-squares residual.",
+              "zh": "从数据中估计关节偏移量（joint offset）的通用方法是将关节偏移量作为参数写入方程中。例如，对于<a href=\"multibody.html#double_pendulum\">双摆（double pendulum）</a>，我们可以将正运动学（forward kinematics）写为：  $${\\bf p}_1 =l_1\\begin{bmatrix} \\sin(\\theta_1 + \\bar\\theta_1) \\\\ - \\cos(\\theta_1 + \\bar\\theta_1) \\end{bmatrix},\\quad {\\bf p}_2  =      {\\bf p}_1 + l_2\\begin{bmatrix} \\sin(\\theta_1 +\\bar\\theta_1 + \\theta_2 + \\bar\\theta_2) \\\\ - \\cos(\\theta_1 + \\bar\\theta_1 + \\theta_2 + \\bar\\theta_2) \\end{bmatrix}.$$ 我们尝试获取末端执行器（end-effector）位置的独立测量值（例如来自动作捕捉、可能来自某些安装在机器人上的相机，或来自某些机械校准装置）及其相应的关节测量值，以获取形如 $ \\langle {\\bf p}_2, \\theta_1, \\theta_2 \\rangle$ 的数据点。然后我们可以求解一个小型非线性优化问题来估计关节偏移量，以最小化最小二乘残差（least-squares residual）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "If independent measurements of the kinematics are not available, it it\n      possible to estimate the offsets along with the dynamic parameters, using\n      the trigonometric identities, e.g. $s_{\\theta + \\bar\\theta} = s_\\theta\n      c_\\bar\\theta + c_\\theta s_\\bar\\theta,$ and then including the\n      $s_\\bar\\theta, c_\\bar\\theta$ terms (separately) in the \"lumped\n      parameters\" we discuss below.",
+              "zh": "如果无法获得运动学（kinematics）的独立测量值，也可以利用三角恒等式（例如 $s_{\\theta + \\bar\\theta} = s_\\theta c_\\bar\\theta + c_\\theta s_\\bar\\theta,$）将偏移量（offset）与动力学参数（dynamic parameter）一起估计，然后将 $s_\\bar\\theta, c_\\bar\\theta$ 项（分别）包含在我们下面讨论的“集总参数（lumped parameter）”中。"
+            }
+          ]
+        },
+        {
+          "id": "estimating_inertial_parameters_and_friction",
+          "title": {
+            "en": "Estimating inertial parameters (and\n    friction)",
+            "zh": "估计惯性参数（inertial parameter）（和摩擦力（friction））"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Now let's think about estimating the inertial parameters of\n      multibody system.  We've been writing the manipulation equations in the\n      form: \\begin{equation}\\bM({\\bq})\\ddot{\\bq} + \\bC(\\bq,\\dot{\\bq})\\dot\\bq =\n      \\btau_g(\\bq) + \\bB\\bu + \\text{friction, etc.}\\end{equation}  Each of the\n      terms in this equation can depend on the parameters $\\balpha$ that we're\n      trying to estimate.  But the parameters enter the multibody equations in\n      a particular structured way: <i>the <b>inverse</b> dynamics equations are\n      affine in the inertial parameters</i> <a href=\"#ref-Atkeson86\" class=\"citation\">[Atkeson86]</a>. Notably,\n      the forward dynamics (solving for $\\ddot{\\bq}$) involves a ${\\bf\n      M}^{-1}(q)$; these dynamics are <i>not</i> affine in the parameters.\n      Generic system identification approaches which treat the multibody\n      dynamics as $\\bx[n+1] = f(\\bx[n], \\bu[n])$ will not be leveraging this\n      convexity directly.",
+              "zh": "现在让我们考虑估计多体系统（multibody system）的惯性参数（inertial parameter）。我们一直将机械臂方程（manipulation equation）写为如下形式： \\begin{equation}\\bM({\\bq})\\ddot{\\bq} + \\bC(\\bq,\\dot{\\bq})\\dot\\bq = \\btau_g(\\bq) + \\bB\\bu + \\text{friction, etc.}\\end{equation} 该方程中的每一项都可能取决于我们试图估计的参数 $\\balpha$。但这些参数以一种特定的结构化方式进入多体方程：<i><b>逆</b>动力学（inverse dynamics）方程关于惯性参数是仿射（affine）的</i> <a href=\"#ref-Atkeson86\" class=\"citation\">[Atkeson86]</a>。值得注意的是，正动力学（forward dynamics）（求解 $\\ddot{\\bq}$）涉及一个 ${\\bf M}^{-1}(q)$；这些动力学关于参数<i>不是</i>仿射的。将多体动力学视为 $\\bx[n+1] = f(\\bx[n], \\bu[n])$ 的通用系统辨识（system identification）方法将无法直接利用这种凸性（convexity）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "To proceed with the inverse dynamics formulation, let us first choose\n      a parameterization for the inertias. <a href=\"#ref-Wensing17a\" class=\"citation\">[Wensing17a]</a> shows that\n      the natural parameterization of the inertial terms for a particular rigid\n      body, $B$, are in terms of the <i>density-weighted moment matrices</i>:\n      \\begin{gather*} m_B &amp;=&amp; \\iiint_{V_B} \\rho(\\bx)dV \\in \\Re \\\\ {\\bf h}_B &amp;=&amp;\n      \\iiint_{V_B} \\bx \\rho(\\bx) dV \\in \\Re^3 \\\\ {\\bf \\Sigma}_B &amp;=&amp;\n      \\iiint_{V_B} \\bx \\bx^T \\rho(\\bx)dV \\in S_3, \\end{gather*} where $V_B$ is\n      the volume of the geometry in body $B$, the integral notation is for the\n      3D volume integral, and $S_3$ is the group of 3x3 (real) symmetric\n      matrices. $m_B$ is the total mass of the body, ${\\bf h}_B$ is simply the\n      mass times the position of the center of mass, and ${\\bf \\Sigma}_B$ is\n      closely related to the more standard form of the inertia matrix. With the\n      integral using $x$ represented in the body frame, $B$, we can extract\n      ${}^B{\\bf p}^{B_{com}} = \\frac{1}{m}{\\bf h}_B$ and ${\\bf I}^{B/Bo} =\n      \\tr({\\bf \\Sigma}_B)\\mathbb{I}_{3 \\times 3} - {\\bf \\Sigma}_B.$ Since ${\\bf\n      \\Sigma}_B$ is symmetric, we can summarize all of the inertial parameters\n      for body $B$ in 10 real numbers: $$\\balpha_B = \\begin{bmatrix} m_B, {\\bf\n      h}_B^T, \\mathrm{vec}_{\\mathrm{sym}}({\\bf \\Sigma}_B) \\end{bmatrix} \\in\n      \\Re^{10},$$ where $\\mathrm{vec}_{\\mathrm{sym}}$ takes the 6 upper\n      triangular elements of the 3x3 symmetric matrices into a vector.\n      Naturally, if we aim to estimate the parameters of many bodies\n      simultaneously, we can compose these into a single parameter vector\n      $\\balpha.$",
+              "zh": "为了继续逆动力学公式（inverse dynamics formulation）的推导，让我们首先为惯性（inertia）选择一种参数化（parameterization）方式。<a href=\"#ref-Wensing17a\" class=\"citation\">[Wensing17a]</a> 表明，对于特定刚体（rigid body） $B$，其惯性项的自然参数化是基于<i>密度加权矩矩阵（density-weighted moment matrix）</i>： \\begin{gather*} m_B &amp;=&amp; \\iiint_{V_B} \\rho(\\bx)dV \\in \\Re \\\\ {\\bf h}_B &amp;=&amp; \\iiint_{V_B} \\bx \\rho(\\bx) dV \\in \\Re^3 \\\\ {\\bf \\Sigma}_B &amp;=&amp; \\iiint_{V_B} \\bx \\bx^T \\rho(\\bx)dV \\in S_3, \\end{gather*} 其中 $V_B$ 是刚体 $B$ 中几何体的体积，积分符号表示三维体积积分，$S_3$ 是 $3\\times 3$ （实）对称矩阵（symmetric matrix）群。$m_B$ 是刚体的总质量（total mass），${\\bf h}_B$ 仅是质量乘以质心（center of mass）的位置，而 ${\\bf \\Sigma}_B$ 与更标准形式的惯性矩阵（inertia matrix）密切相关。通过在刚体系（body frame） $B$ 中表示的 $x$ 进行积分，我们可以提取出 ${}^B{\\bf p}^{B_{com}} = \\frac{1}{m}{\\bf h}_B$ 和 ${\\bf I}^{B/Bo} = \\tr({\\bf \\Sigma}_B)\\mathbb{I}_{3 \\times 3} - {\\bf \\Sigma}_B.$ 由于 ${\\bf \\Sigma}_B$ 是对称的，我们可以用 10 个实数来概括刚体 $B$ 的所有惯性参数： $$\\balpha_B = \\begin{bmatrix} m_B, {\\bf h}_B^T, \\mathrm{vec}_{\\mathrm{sym}}({\\bf \\Sigma}_B) \\end{bmatrix} \\in \\Re^{10},$$ 其中 $\\mathrm{vec}_{\\mathrm{sym}}$ 将 $3\\times 3$ 对称矩阵的 6 个上三角元素提取为一个向量。自然地，如果我们旨在同时估计多个刚体的参数，我们可以将它们组合成一个单一的参数向量 $\\balpha$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Remarkably, the inverse dynamics are affine in these parameters. This\n      means that the manipulator equations above can be refactored into the\n      form \\begin{equation}{\\bf W}(\\bq_n,\\dot{\\bq}_n, \\ddot{\\bq}_n, \\bu_n)\n      \\balpha_B + \\bw_0(\\bq_n,\\dot{\\bq}_n, \\ddot{\\bq}_n, \\bu_n) = 0.\n      \\label{eq:least_squares}\\end{equation}  We sometimes refer to the ${\\bf\n      W}$ which is assembled by vertically stacking these equations evaluated\n      at all time samples, $n$, as the \"data matrix\". Given data trajectories\n      of positions, $\\bq_n,$ and torque measurements, $\\bu_n,$ we can estimate\n      $\\dot{\\bq}_n$ and $\\ddot{\\bq}_n$ with (acausal) filtering. Then we can\n      estimate the parameters using least-squares estimation. As such, we can\n      leverage all of the strong results and variants from linear estimation.\n      For instance, we can add terms to regularize the estimate (e.g. to stay\n      close to an initial guess), and we can write efficient recursive\n      estimators for optimal online estimation of the parameters using\n      recursive least-squares.  My favorite recursive least-squares algorithm\n      uses incremental QR factorization<a href=\"#ref-Kaess08\" class=\"citation\">[Kaess08]</a>.",
+              "zh": "值得注意的是，逆动力学关于这些参数是仿射的。这意味着上述机械臂方程可以重构为如下形式： \\begin{equation}{\\bf W}(\\bq_n,\\dot{\\bq}_n, \\ddot{\\bq}_n, \\bu_n) \\balpha_B + \\bw_0(\\bq_n,\\dot{\\bq}_n, \\ddot{\\bq}_n, \\bu_n) = 0. \\label{eq:least_squares}\\end{equation} 我们有时将通过垂直堆叠在所有时间样本 $n$ 处计算的这些方程而组装成的 ${\\bf W}$ 称为“数据矩阵（data matrix）”。给定位置的数据轨迹 $\\bq_n$ 和力矩（torque）测量值 $\\bu_n$，我们可以通过（非因果）滤波来估计 $\\dot{\\bq}_n$ 和 $\\ddot{\\bq}_n$。然后我们可以使用最小二乘估计（least-squares estimation）来估计参数。因此，我们可以利用线性估计（linear estimation）中的所有强大结果和变体。例如，我们可以添加项来对估计进行正则化（regularize）（例如，使其保持接近初始猜测），并且我们可以编写高效的递推估计器（recursive estimator），以便使用递推最小二乘（recursive least-squares）对参数进行最佳在线估计。我最喜欢的递推最小二乘算法使用的是增量 QR 分解（incremental QR factorization）<a href=\"#ref-Kaess08\" class=\"citation\">[Kaess08]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Not all values of $\\alpha_B$ describe physically-valid inertias. For\n      instance, we know that $m_B$ has to be positive. There are constraints on\n      the inertia matrix itself. <a href=\"#ref-Wensing17a\" class=\"citation\">[Wensing17a]</a> showed that these\n      constraints are exactly transcribed as positive-definiteness of the\n      \"pseudo-inertia\": $${\\bf J}(\\balpha_B) := \\begin{bmatrix} {\\bf \\Sigma}_B\n      &amp; {\\bf h}_B \\\\ {\\bf h}_B^T &amp; m_B \\end{bmatrix} \\succ 0.$$ If we know the\n      geometry of the body, $B$, that we are estimating, then we can optionally\n      write additional convex constraints on these parameters. For instance, we\n      know that the center of mass must lie inside the convex hull of the\n      geometry: $${}^B{\\bf p}^{B_{com}} \\in \\mathrm{conv}(V_B) \\Rightarrow {\\bf\n      h}_B \\in m_B \\, \\mathrm{conv}(V_B).$$ This non-negative scaling of a\n      convex set is still a convex set (known as the \"perspective\" of the set).\n      <a href=\"#ref-Wensing17a\" class=\"citation\">[Wensing17a]</a> also gives a convex constraint on the\n      second-moment matrix based on e.g. the minimum-volume Loewner-John\n      ellipsoid containing the known geometry.",
+              "zh": "并非所有的 $\\alpha_B$ 值都描述了物理上有效的惯性。例如，我们知道 $m_B$ 必须为正。惯性矩阵本身也存在约束（constraint）。<a href=\"#ref-Wensing17a\" class=\"citation\">[Wensing17a]</a> 表明，这些约束被精确地转写为“伪惯性（pseudo-inertia）”的正定性（positive-definiteness）： $${\\bf J}(\\balpha_B) := \\begin{bmatrix} {\\bf \\Sigma}_B &amp; {\\bf h}_B \\\\ {\\bf h}_B^T &amp; m_B \\end{bmatrix} \\succ 0.$$ 如果我们知道正在估计的刚体 $B$ 的几何形状，那么我们还可以选择对这些参数写入额外的凸约束（convex constraint）。例如，我们知道质心必须位于几何形状的凸包（convex hull）内： $${}^B{\\bf p}^{B_{com}} \\in \\mathrm{conv}(V_B) \\Rightarrow {\\bf h}_B \\in m_B \\, \\mathrm{conv}(V_B).$$ 这种凸集（convex set）的非负缩放仍然是一个凸集（被称为该集合的“透视（perspective）”）。<a href=\"#ref-Wensing17a\" class=\"citation\">[Wensing17a]</a> 还根据包含已知几何形状的最小体积 Loewner-John 椭球（Loewner-John ellipsoid）等，给出了关于二阶矩矩阵（second-moment matrix）的凸约束。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Do these additional constraints matter?  In the limit of infinite\n      data, then one might hope that the least-squares estimator would obtain\n      the correct values without the constraints. But their are two foils to\n      this ideal. First, we often wish to operate in a relatively low-data\n      regime. Second, it is important to understand that <i>not all of the\n      inertial parameters will be identifiable.</i> For instance, if you\n      imagine a robotic arm bolted to a table where the first link is a\n      rotation about the $z$ axis. Then no amount of data obtained from this\n      robot will given any information about the moments of inertia of the\n      first link about the $x$ and $y$ axes. Naively including these parameters\n      in the estimation problem could not only lead to poor estimates of the\n      unidentifiable parameters, but can even render the physical-validity\n      constraints on the inertial parameters vacuous.",
+              "zh": "这些额外的约束重要吗？在无限数据的极限下，人们可能希望最小二乘估计器（least-squares estimator）在没有约束的情况下也能获得正确的值。但这个理想有两个阻碍。首先，我们通常希望在相对低数据量的情况下进行操作。其次，理解<i>并非所有的惯性参数都是可辨识的（identifiable）</i>非常重要。例如，如果你设想一个固定在桌子上的机械臂，其第一个连杆（link）是绕 $z$ 轴旋转的。那么，从这个机器人获得的任何数据量都无法提供关于第一个连杆绕 $x$ 和 $y$ 轴的转动惯量（moment of inertia）的任何信息。天真地将这些参数包含在估计问题中，不仅可能导致对不可辨识参数（unidentifiable parameter）的估计很差，甚至可能使惯性参数的物理有效性约束变得毫无意义。"
+            },
+            {
+              "type": "paragraph",
+              "en": "There are two general approaches to dealing with the unidentifiable\n      parameters. First, we can exclude them from the optimization. There are a\n      number of algorithms for symbolically extracting the identifiable\n      parameters, but it is more common (and likely just as effective) to\n      simply evaluate the null-space of a sufficiently rich data matrix, $W$,\n      to find the unidentifiable parameters by using, e.g., $\\bR_1\\alpha_l$\n      from the QR factorization: $${\\bf W} = \\begin{bmatrix} \\bQ_1 &amp; \\bQ_2\n      \\end{bmatrix} \\begin{bmatrix} \\bR_1 \\\\ 0 \\end{bmatrix}, \\quad \\Rightarrow\n      \\quad {\\bf W}\\balpha_B = \\bQ_1 (\\bR_1 \\balpha_B) = \\bQ_1\n      \\bar{\\balpha}_{B},$$ where $\\bar{\\balpha}_B$ are the identifiable\n      parameters. To implement the physical-validity constraints, we would need\n      to use estimates of the unidentifiable parameters.  Alternatively, one\n      can formulate the optimization directly on the full parameters and add a\n      regularization term which (ideally) operates in the nullspace of the\n      primary objective to drive the unidentifiable parameters towards a prior\n      estimate. <a href=\"#ref-Lee19\" class=\"citation\">[Lee19]</a> gives a thorough treatment of this approach\n      and provides a convex formulation of a geometrically consistent\n      regularizer, which they call the <i>entropic divergence.</i>",
+              "zh": "处理不可辨识参数有两种通用方法。首先，我们可以将它们排除在优化之外。有许多算法可以符号化地提取可辨识参数（identifiable parameter），但更常见（且可能同样有效）的方法是，通过使用例如 QR 分解（QR factorization）中的 $\\bR_1\\alpha_l$，简单地评估足够丰富的数据矩阵 $W$ 的零空间（null-space）来找到不可辨识参数： $${\\bf W} = \\begin{bmatrix} \\bQ_1 &amp; \\bQ_2 \\end{bmatrix} \\begin{bmatrix} \\bR_1 \\\\ 0 \\end{bmatrix}, \\quad \\Rightarrow \\quad {\\bf W}\\balpha_B = \\bQ_1 (\\bR_1 \\balpha_B) = \\bQ_1 \\bar{\\balpha}_{B},$$ 其中 $\\bar{\\balpha}_B$ 是可辨识参数。为了实现物理有效性约束，我们需要使用不可辨识参数的估计值。或者，可以直接对完整参数进行优化公式建模，并添加一个（理想情况下）在主目标函数的零空间中运行的正则化项（regularization term），以驱动不可辨识参数趋向于先验估计（prior estimate）。<a href=\"#ref-Lee19\" class=\"citation\">[Lee19]</a> 对这种方法进行了彻底的探讨，并提供了一个几何一致的正则化器的凸表述，他们称之为<i>熵散度（entropic divergence）</i>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The least-squares inverse-dynamics formulation also allows one to\n      simultaneously fit a number of other relevant dynamic parameters which\n      enter linearly into the equations. These include reflected inertial (as a\n      diagonal matrix times $\\ddot{\\bq}$), joint friction (as a constant torque\n      multiplied by the sign of $\\dot{\\bq}$), and damping (as a linear multiple\n      of $\\dot{\\bq}$).",
+              "zh": "最小二乘逆动力学公式（least-squares inverse-dynamics formulation）还允许人们同时拟合许多其他以线性方式进入方程的相关动力学参数。这些包括折算惯量（reflected inertia）（表示为对角矩阵乘以 $\\ddot{\\bq}$）、关节摩擦力（joint friction）（表示为常数力矩乘以 $\\dot{\\bq}$ 的符号）以及阻尼（damping）（表示为 $\\dot{\\bq}$ 的线性倍数）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Allow me to mention one subtle point about numerical scaling. All of\n      the equations in the least-squares inverse-dynamics formulation\n      (\\ref{eq:least_squares}) have units of torque. But the torques used on\n      the base link of a robotic arm might be numerically much larger than the\n      torques corresponding to the more distal joints. <a href=\"#ref-Lee19\" class=\"citation\">[Lee19]</a>\n      addresses this by solving the unconstrained least-squares problem once,\n      then taking the error covariance of this solution into the objective\n      function for the constrained least-squares optimization. This serves to\n      make the least-squares objective coordinate independent.",
+              "zh": "请允许我提一下关于数值缩放（numerical scaling）的一个微妙之处。最小二乘逆动力学公式 (\\ref{eq:least_squares}) 中的所有方程都以力矩为单位。但是，机械臂基座连杆（base link）上使用的力矩在数值上可能比对应于更远端关节（distal joint）的力矩大得多。<a href=\"#ref-Lee19\" class=\"citation\">[Lee19]</a> 通过先求解一次无约束最小二乘问题，然后将该解的误差协方差（error covariance）代入带约束的最小二乘优化（constrained least-squares optimization）的目标函数（objective function）中来解决这个问题。这使得最小二乘目标函数与坐标无关。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Inertial identification for a Kuka iiwa",
+                "zh": "Kuka iiwa 的惯性辨识（inertial identification）"
+              },
+              "content": [],
+              "id": "inertial_identification_for_a_kuka_iiwa"
+            },
+            {
+              "type": "paragraph",
+              "en": "Solving the least-squares optimizations described here subject to\n      convex (semidefinite) constraints requires solving small semidefinite\n      programs. There has been some nice work on parameterizations which lead\n      to unconstrained, smooth, but nonconvex, optimization problems which can\n      be solved with e.g. gradient descent <a href=\"#ref-Rucker22\" class=\"citation\">[Rucker22]</a>. In some\n      cases, one can still guarantee that all local minima are global minima.\n      But my impression from talking to the authors is that numerics of the\n      semidefinite programming formulation can be notable better, and that it\n      should be preferred if SDP solvers are available.",
+              "zh": "在满足凸（半正定）约束的情况下求解此处描述的最小二乘优化，需要求解小型半正定规划（semidefinite program）。有一些关于参数化的优秀工作，它们导出了无约束的、平滑的但非凸的优化问题，这些问题可以通过例如梯度下降（gradient descent）来求解 <a href=\"#ref-Rucker22\" class=\"citation\">[Rucker22]</a>。在某些情况下，人们仍然可以保证所有局部极小值（local minimum）都是全局极小值（global minimum）。但通过与作者交流，我的印象是半正定规划表述的数值性能可以明显更好，如果 SDP 求解器（SDP solver）可用，应该优先选择它。"
+            }
+          ]
+        },
+        {
+          "id": "simultaneous_kinematic_and_inertial_identification_via_lumped_parameters",
+          "title": {
+            "en": "Simultaneous kinematic and inertial identification via\n    lumped parameters.",
+            "zh": "基于集总参数的运动学与惯性同时辨识（kinematic and inertial identification）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Although it is highly recommended to separate kinematic an inertial\n      estimation, some amount of joint estimation is possible when needed. We\n      know that the inverse dynamics are affine in the inertial parameters. But\n      it turns out the can also be written as affine in the \"lumped\n      parameters\": nonlinear combinations of inertial and kinematic which do\n      not depend on the data. I feel this is best explained with a few simple\n      examples.",
+              "zh": "尽管强烈建议将运动学与惯性估计（kinematic and inertial estimation）分开，但在需要时进行一定程度的关节估计（joint estimation）也是可能的。我们知道逆动力学关于惯性参数是仿射的。但事实证明，它们也可以写成关于“集总参数”是仿射的：即不依赖于数据的惯性参数和运动学参数的非线性组合。我觉得通过几个简单的例子可以最好地解释这一点。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Lumped parameters for the simple pendulum",
+                "zh": "单摆（simple pendulum）的集总参数"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "The now familiar equations of motion for the simple pendulum are\n        $$ml^2 \\ddot\\theta + b \\dot\\theta + mgl\\sin\\theta = \\tau.$$  For\n        parameter estimation, we will factor this into $$\\begin{bmatrix}\n        \\ddot\\theta &amp; \\dot\\theta &amp; \\sin\\theta \\end{bmatrix} \\begin{bmatrix}\n        ml^2 \\\\ b \\\\ mgl \\end{bmatrix} - \\tau = 0.$$  The terms $ml^2$, $b$,\n        and $mgl$ together form the \"lumped parameters\".",
+                  "zh": "现在我们熟悉的单摆运动方程（equation of motion）为 $$ml^2 \\ddot\\theta + b \\dot\\theta + mgl\\sin\\theta = \\tau.$$ 为了进行参数估计（parameter estimation），我们将其分解为 $$\\begin{bmatrix} \\ddot\\theta &amp; \\dot\\theta &amp; \\sin\\theta \\end{bmatrix} \\begin{bmatrix} ml^2 \\\\ b \\\\ mgl \\end{bmatrix} - \\tau = 0.$$ 项 $ml^2$、$b$ 和 $mgl$ 共同构成了“集总参数”。"
+                }
+              ],
+              "id": "lumped_parameters_for_the_simple_pendulum"
+            },
+            {
+              "type": "paragraph",
+              "en": "It is worth taking a moment to reflect on this factorization.  First\n      of all, it does represent a somewhat special statement about the\n      multibody equations: the nonlinearities enter only in a particular way.\n      For instance, if I had terms in the equations of the form, $\\sin(m\n      \\theta)$, then I would <i>not</i> be able to produce an affine\n      decomposition separating $m$ from $\\theta$.  Fortunately, that doesn't\n      happen in our mechanical systems <a href=\"#ref-Khalil04\" class=\"citation\">[Khalil04]</a>.  Again, this\n      structure is particular to the <i>inverse dynamics</i>, as we have\n      written here.  If you were to write the forward dynamics, multiplying by\n      $\\bM^{-1}$ in order to solve for $\\ddot{\\bq}$, then once again you would\n      destroy this affine structure.",
+              "zh": "值得花点时间反思一下这种分解（factorization）。首先，它确实代表了关于多体方程（multibody equation）的一个有点特殊的说法：非线性（nonlinearity）仅以特定方式引入。例如，如果我在方程中含有形如 $\\sin(m \\theta)$ 的项，那么我将<i>无法</i>产生一个将 $m$ 与 $\\theta$ 分离开来的仿射分解（affine decomposition）。幸运的是，这在我们的力学系统（mechanical system）中不会发生 <a href=\"#ref-Khalil04\" class=\"citation\">[Khalil04]</a>。同样，这种结构是我们在此处所写的<i>逆动力学</i>所特有的。如果你要写出正动力学，为了求解 $\\ddot{\\bq}$ 而乘以 $\\bM^{-1}$，那么你将再次破坏这种仿射结构。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Multibody parameters in Drake",
+                "zh": "Drake 中的多体参数"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Very few robotics simulators have any way for you to access the\n        parameters of the dynamics.  In Drake, we explicitly declare all of the\n        parameters of a multibody system in a separate data structure to make\n        them available, and we can leverage Drake's symbolic engine to extract\n        and manipulate the equations with respect to those variables.\n        ",
+                  "zh": "极少有机器人模拟器（robotics simulator）能为你提供访问动力学参数的方法。在 Drake 中，我们显式地在一个单独的数据结构中声明多体系统的所有参数以使其可用，并且我们可以利用 Drake 的符号引擎（symbolic engine）来提取和操作关于这些变量的方程。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "As a simple example, I've loaded the cart-pole system model from\n        URDF, created a symbolic version of the <code>MultibodyPlant</code>,\n        and populated the <code>Context</code> with symbolic variables for the\n        quantities of interest.  Then I can evaluate the (inverse) dynamics in\n        order to obtain my equations.",
+                  "zh": "作为一个简单的例子，我从 URDF 加载了 Cart-Pole（车摆系统）的模型，创建了 <code>MultibodyPlant</code>（多体动力学系统）的符号版本，并在 <code>Context</code> 中填充了感兴趣量的符号变量（symbolic variable）。然后我可以评估（逆）动力学以获得我的方程。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "The output looks like: ",
+                  "zh": "输出如下所示："
+                },
+                {
+                  "type": "code",
+                  "language": "unknown",
+                  "source": "Symbolic dynamics:\n(0.10000000000000001 * v(0) - u(0) + (pow(v(1), 2) * mp * l * sin(q(1))) + (vd(0) * mc) + (vd(0) * mp) - (vd(1) * mp * l * cos(q(1))))\n(0.10000000000000001 * v(1) - (vd(0) * mp * l * cos(q(1))) + (vd(1) * mp * pow(l, 2)) + 9.8100000000000005 * (mp * l * sin(q(1))))\n        "
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Go ahead and compare these with the <a href=\"acrobot.html#cart_pole\">cart-pole equations</a> that we derived\n        by hand.",
+                  "zh": "请继续将这些与我们手动推导的 <a href=\"acrobot.html#cart_pole\">Cart-Pole（车摆系统）方程</a>进行对比。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Drake offers a method <a href=\"https://drake.mit.edu/doxygen_cxx/namespacedrake_1_1symbolic.html#ae8c85e424b3109ed84a5bb309238bc3c\"><code>DecomposeLumpedParameters</code></a>\n        that will take this expression and factor it into the affine expression\n        above.  For this cart-pole example, it extracts the lumped parameters\n        $[ m_c + m_p, m_p l, m_p l^2 ].$",
+                  "zh": "Drake 提供了一个方法 <a href=\"https://drake.mit.edu/doxygen_cxx/namespacedrake_1_1symbolic.html#ae8c85e424b3109ed84a5bb309238bc3c\"><code>DecomposeLumpedParameters</code></a>，它将接受该表达式并将其分解为上述仿射表达式（affine expression）。在这个 Cart-Pole（车摆系统）（cart-pole）示例中，它提取了集总参数（lumped parameter） $[ m_c + m_p, m_p l, m_p l^2 ]$。"
+                }
+              ],
+              "id": "multibody_parameters_in_drake"
+            },
+            {
+              "type": "paragraph",
+              "en": "The existence of the lumped-parameter decomposition reveals that the\n      <i>equation error</i> for lumped-parameter estimation, with the error\n      taken in the torque coordinates, can again be solved using least squares.\n      Importantly, because we have reduced this to a least-squares problem, we\n      can also understand when it will <i>not</i> work.  Once again, not all of\n      the lumped-parameters are identifiable, so we will typically need a\n      second step to operate on the identifiable lumped parameters or to add a\n      regularization term.",
+              "zh": "集总参数分解（lumped-parameter decomposition）的存在表明，在力矩坐标系（torque coordinate）下计算误差的集总参数估计（lumped-parameter estimation）的<i>方程误差</i>（equation error），同样可以通过最小二乘（least squares）来求解。重要的是，因为我们已将此简化为最小二乘问题，我们也可以理解它何时<i>不会</i>奏效。再次强调，并非所有的集总参数都是可辨识的（identifiable），因此我们通常需要第二步来处理可辨识的集总参数或添加一个正则化项（regularization term）。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Parameter estimation for the Cart-Pole",
+                "zh": "Cart-Pole（车摆系统）的参数估计（parameter estimation）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Having extracted the lumped parameters from the URDF file above, we\n        can now take this to fruition.  I've kept the example simple: I've\n        simulated the cart-pole for a few seconds running just simple sine wave\n        trajectories at the input, then constructed the data matrix and\n        performed the least squares fit.",
+                  "zh": "从上面的 URDF 文件中提取出集总参数（lumped parameter）后，我们现在可以将其付诸实现。我把例子保持得非常简单：我对 Cart-Pole（车摆系统）（cart-pole）进行了几秒钟的仿真，输入端仅运行简单的正弦波轨迹（sine wave trajectory），然后构建了数据矩阵（data matrix）并进行了最小二乘拟合（least squares fit）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "The output looks like this: ",
+                  "zh": "输出如下所示："
+                },
+                {
+                  "type": "code",
+                  "language": "unknown",
+                  "source": "Estimated Lumped Parameters:\n(mc + mp).  URDF: 11.0,  Estimated: 10.905425349337081\n(mp * l).  URDF: 0.5,  Estimated: 0.5945797067753813\n(mp * pow(l, 2)).  URDF: 0.25,  Estimated: 0.302915745122919"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Note that we could have easily made the fit more accurate with more\n          data (or more carefully selected data).",
+                  "zh": "注意，通过更多的数据（或更仔细选择的数据），我们本可以轻松使拟合更加精确。"
+                }
+              ],
+              "id": "parameter_estimation_for_the_cart_pole"
+            },
+            {
+              "type": "paragraph",
+              "en": "Should we be happy with only estimating the (identifiable) lumped\n      parameters?  Isn't it the true original parameters that we are after? The\n      linear algebra decomposition of the data matrix (assuming we apply it to\n      a sufficiently rich set of data), is actually revealing something\n      fundamental for us about our system dynamics. Rather than feel\n      disappointed that we cannot accurately estimate some of the parameters,\n      we should embrace that <i>we don't need to estimate those parameters</i>\n      for any of the dynamic reasoning we will do about our equations\n      (simulation, verification, control design, etc).  The identifiable lumped\n      parameters are precisely the subset of the lumped parameters that we\n      need.",
+              "zh": "我们应该仅仅满足于估计（可辨识的（identifiable））集总参数（lumped parameter）吗？我们追求的难道不是真实的原始参数吗？数据矩阵（data matrix）的线性代数分解（linear algebra decomposition）（假设我们将其应用于足够丰富的数据集）实际上为我们揭示了关于系统动力学（system dynamics）的一些根本性的东西。与其因为无法精确估计某些参数而感到失望，我们应该接受：对于我们将要对我们的方程进行的任何动力学推理（仿真（simulation）、验证（verification）、控制设计（control design）等），<i>我们都不需要估计这些参数</i>。可辨识的集总参数恰恰是我们需要的集总参数子集。"
+            }
+          ]
+        },
+        {
+          "id": "identification_using_energy_instead_of_inverse_dynamics",
+          "title": {
+            "en": "Identification using energy instead of inverse\n    dynamics.",
+            "zh": "基于能量（energy）而非逆动力学（inverse dynamics）的辨识（identification）。"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In addition to leveraging tools from linear algebra, there are a\n      number of other refinements to the basic recipe that leverage our\n      understanding of mechanics.  One important example is the \"energy\n      formulations\" of parameter estimation <a href=\"#ref-Gautier97\" class=\"citation\">[Gautier97]</a>.",
+              "zh": "除了利用线性代数（linear algebra）中的工具外，还有许多其他对基本方法的改进，这些改进利用了我们对力学（mechanics）的理解。一个重要的例子是参数估计（parameter estimation）的“能量公式（energy formulation）”<a href=\"#ref-Gautier97\" class=\"citation\">[Gautier97]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "We have already observed that evaluating the equation error in torque space\n      (inverse dynamics) is likely better than evaluating it in state space space\n      (forward dynamics), because we can avoid inverting the mass matrix and stay linear\n      in the lumped parameters. The total energy of the system (kinetic + potential) is\n      also affine in the lumped parameters.  We can use the relation\n      $$\\dot{E}(\\bq,\\dot\\bq,\\ddot\\bq) = \\dot\\bq^T (\\bB\\bu + \\text{ friction,\n      ...}).$$",
+              "zh": "我们已经观察到，在力矩空间（torque space）中评估方程误差（equation error）（逆动力学（inverse dynamics））可能优于在状态空间（state space）中评估（前向动力学（forward dynamics）），因为这样可以避免对质量矩阵（mass matrix）求逆，并且对于集中参数（lumped parameters）保持线性。系统的总能量（动能+势能）对于集中参数也是仿射的。我们可以使用关系式：\n$$\\dot{E}(\\bq,\\dot\\bq,\\ddot\\bq) = \\dot\\bq^T (\\bB\\bu + \\text{ friction, ...}).$$"
+            },
+            {
+              "type": "paragraph",
+              "en": "Why might we prefer to work in energy coordinates rather than torque?\n      The differences are apparent in the detailed numerics.  In the torque\n      formulation, we find ourselves using $\\ddot\\bq$ directly. Conventional\n      wisdom holds that joint sensors can reliably report joint positions and\n      velocities, but that joint accelerations, often obtained by numerically\n      differentiating <i>twice</i>, tend to be much more noisy. In some cases,\n      it might be numerically better to apply finite differences to the total\n      energy of the system rather than to the individual joints\n      <sup>†</sup>.\n      <sidenote><sup>†</sup> Sometimes these methods are written as the\n      numerical integration of the power input, rather than the differentiation\n      of the total energy, but the numerics should be no different.</sidenote>\n      <a href=\"#ref-Gautier96\" class=\"citation\">[Gautier96]</a> provides a study of various filtering formulations\n      which leads to a recommendation in <a href=\"#ref-Gautier97\" class=\"citation\">[Gautier97]</a>\n      that the energy formulation tends to be numerically superior. This\n      distinction is probably more important in online parameter estimation,\n      where the filters must be causal, as opposed to offline parameter\n      estimation where acausal filters can be used.",
+              "zh": "为什么我们可能更倾向于在能量坐标而非力矩坐标下工作？详细的数值差异显而易见。在力矩表述中，我们直接使用 $\\ddot\\bq$。传统观点认为关节传感器能够可靠报告关节位置和速度，但关节加速度（通常通过对位置信号进行<i>两次</i>数值微分获得）往往噪声更大。在某些情况下，对系统总能量进行有限差分处理可能比对单个关节进行差分具有更好的数值表现 <sup>†</sup>。<sidenote><sup>†</sup> 有时这些方法被表述为对功率输入的数值积分，而非对总能量的微分，但数值计算上并无本质区别。</sidenote> <a href=\"#ref-Gautier96\" class=\"citation\">[Gautier96]</a> 对各种滤波公式进行了研究，并在 <a href=\"#ref-Gautier97\" class=\"citation\">[Gautier97]</a> 中建议能量表述在数值上往往更优。这种区别在在线参数估计中可能更为重要，因为在线估计必须使用因果滤波器，而离线参数估计则可以使用非因果滤波器。"
+            }
+          ]
+        },
+        {
+          "id": "residual_physics_models_with_linear_function_approximators",
+          "title": {
+            "en": "Residual physics models with linear function\n    approximators",
+            "zh": "基于线性函数逼近器的残差物理模型"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The term \"residual physics\" has become quite popular recently (e.g.\n      <a href=\"#ref-Zeng20\" class=\"citation\">[Zeng20]</a>) as people are looking for ways to combine the\n      modeling power of deep neural networks with our best tools from\n      mechanics.  But actually this idea is quite old, and there is a natural\n      class of residual models that fit very nicely into our least-squares\n      lumped-parameter estimation.  Specifically, we can consider models of the\n      form: \\begin{equation}\\bM({\\bq})\\ddot{\\bq} + \\bC(\\bq,\\dot{\\bq})\\dot\\bq =\n      \\btau_g(\\bq) + \\balpha_r {\\bPhi}(\\bq,\\dot\\bq) + \\bB\\bu + \\text{friction,\n      etc.},\\end{equation} with $\\balpha_r$ the additional parameters of the\n      residual and $\\bPhi$ a set of (fixed) nonlinear basis functions.  The\n      hope is that these residual models can capture any \"slop terms\" in the\n      dynamics that are predictable, but which we did not include in our\n      original parametric model.  Nonlinear friction and aerodynamic drag are\n      commonly cited examples.",
+              "zh": "术语\"残差物理（residual physics）\"近年来已相当流行（例如 <a href=\"#ref-Zeng20\" class=\"citation\">[Zeng20]</a>），因为人们正寻求将深度神经网络（deep neural networks）的建模能力与我们力学领域最好的工具相结合的方法。但实际上这个想法相当古老，而且存在一类自然的残差模型（residual models），它们可以很好地融入我们的最小二乘集总参数估计（least-squares lumped-parameter estimation）框架。具体来说，我们可以考虑如下形式的模型：\\begin{equation}\\bM({\\bq})\\ddot{\\bq} + \\bC(\\bq,\\dot{\\bq})\\dot\\bq = \\btau_g(\\bq) + \\balpha_r {\\bPhi}(\\bq,\\dot\\bq) + \\bB\\bu + \\text{friction, etc.},\\end{equation} 其中 $\\balpha_r$ 是残差的附加参数，$\\bPhi$ 是一组（固定的）非线性基函数（nonlinear basis functions）。我们期望这些残差模型能够捕捉动力学中任何可预测但未包含在我们原始参数模型中的\"残余项\"。非线性摩擦（nonlinear friction）和气动阻力（aerodynamic drag）是常被引用的例子。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Common choices for these basis functions, $\\bPhi(\\bq,\\dot\\bq)$,\n      for use with the manipulator equations include radial basis\n      functions<a href=\"#ref-Sanner91\" class=\"citation\">[Sanner91]</a> or wavelets\n      <a href=\"#ref-Sanner98\" class=\"citation\">[Sanner98]</a>.  Although allowing the basis functions to depend\n      on $\\ddot\\bq$ or $\\bu$ would be fine for the parameter estimation, we\n      tend to restrict them to $\\bq$ and $\\dot\\bq$ to maintain some of the\n      other nice properties of the manipulator equations (e.g.\n      control-affine).",
+              "zh": "这些基函数（basis functions）$\\bPhi(\\bq,\\dot\\bq)$用于机械臂动力学方程（manipulator equations）的常见选择包括径向基函数（radial basis functions）<a href=\"#ref-Sanner91\" class=\"citation\">[Sanner91]</a>或小波（wavelets）<a href=\"#ref-Sanner98\" class=\"citation\">[Sanner98]</a>。尽管允许基函数依赖于$\\ddot\\bq$或$\\bu$对于参数估计是可行的，但我们倾向于将其限制为仅依赖于$\\bq$和$\\dot\\bq$，以保持机械臂动力学方程的其他优良特性（例如控制仿射性（control-affine））。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Due to the maturity of least-squares estimation, it is also possible\n      to use least-squares to effectively determine a subset of basis functions\n      that effectively describe the dynamics of your system.  For example, in\n      <a href=\"#ref-Hoburg09a\" class=\"citation\">[Hoburg09a]</a>, we applied least-squares to  a wide range of\n      physically-inspired basis functions in order to make a better ODE\n      approximation of the post-stall aerodynamics during perching, and\n      ultimately discarded all but the small number of basis functions that\n      best described the data.  Nowadays, we could apply algorithms like <a href=\"https://en.wikipedia.org/wiki/Lasso_(statistics)\">LASSO</a>\n      for least-squares regression with an $\\ell_1$-regularization, or\n      <a href=\"#ref-Brunton16a\" class=\"citation\">[Brunton16a]</a> uses an alternative based on\n       sequential thresholded least-squares.",
+              "zh": "由于最小二乘法（least-squares）的成熟性，也可以利用最小二乘法来有效确定一组基函数（basis functions），这些基函数能有效描述系统的动力学特性。例如，在<a href=\"#ref-Hoburg09a\" class=\"citation\">[Hoburg09a]</a>中，我们将最小二乘法应用于一系列物理启发的基函数，以便为栖停过程中的失速后空气动力学建立更精确的常微分方程（ODE）近似，最终只保留了能最佳描述数据的少数几个基函数。如今，我们可以应用如<a href=\"https://en.wikipedia.org/wiki/Lasso_(statistics)\">LASSO</a>这类带$\\ell_1$正则化的最小二乘回归算法，或者采用<a href=\"#ref-Brunton16a\" class=\"citation\">[Brunton16a]</a>中基于序贯阈值最小二乘法（sequential thresholded least-squares）的替代方案。"
+            }
+          ]
+        },
+        {
+          "id": "experiment_design_as_a_trajectory_optimization",
+          "title": {
+            "en": "Experiment design as a trajectory optimization",
+            "zh": "实验设计视为轨迹优化"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "One key assumption for any claims about our parameter estimation\n      algorithms recovering the true identifiable lumped parameters is that the\n      data set was sufficiently rich; that the trajectories were\n      \"parametrically exciting\".  Basically we need to assume that the\n      trajectories produced motion so that the data matrix, ${\\bf W}$ contains\n      information about all of the identifiable lumped parameters.  Thanks to\n      our linear parameterization, we can evaluate this via numerical linear\n      algebra on ${\\bf W}$.\n      ",
+              "zh": "对于任何声称我们的参数估计算法能够恢复真实可辨识集总参数（identifiable lumped parameters）的结论，一个关键假设是数据集必须足够丰富；即轨迹必须具有“参数激励（parametrically exciting）”特性。本质上，我们需要假设产生的轨迹运动使得数据矩阵 ${\\bf W}$ 包含了所有可辨识集总参数的信息。得益于我们的线性参数化，我们可以通过对 ${\\bf W}$ 进行数值线性代数计算来评估这一点。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Moreover, if we have an opportunity to change the trajectories that\n      the robot executes when collecting the data for parameter estimation,\n      then we can design trajectories which try to maximally excite the\n      parameters, and produce a numerically-well conditioned least squares\n      problem.  One natural choice is to minimize the <a href=\"https://en.wikipedia.org/wiki/Condition_number\">condition\n      number</a> of the data matrix, ${\\bf W}$.  The condition number of a\n      matrix is the ratio of the largest to smallest singular values\n      $\\frac{\\sigma_{max}({\\bf W})}{\\sigma_{min}({\\bf W})}$.  The condition\n      number is always greater than one, by definition, and the lower the value\n      the better the condition.  The condition number of the data matrix is a\n      nonlinear function of the data taken over the entire trajectory, but it\n      can still be optimized in a nonlinear trajectory optimization\n      (<a href=\"#ref-Khalil04\" class=\"citation\">[Khalil04]</a>, § 12.3.4).",
+              "zh": "此外，如果我们有机会在收集参数估计数据时改变机器人执行的轨迹（trajectory），那么就可以设计能够最大程度激发参数并产生数值条件良好的最小二乘问题的轨迹。一个自然的选择是最小化数据矩阵 ${\\bf W}$ 的条件数（condition number）。矩阵的条件数是其最大奇异值与最小奇异值之比 $\\frac{\\sigma_{max}({\\bf W})}{\\sigma_{min}({\\bf W})}$。根据定义，条件数总是大于1，其值越低表示条件越好。数据矩阵的条件数是整个轨迹上采集数据的非线性函数，但它仍然可以在非线性轨迹优化（trajectory optimization）中进行优化（<a href=\"#ref-Khalil04\" class=\"citation\">[Khalil04]</a>，§ 12.3.4）。"
+            }
+          ]
+        },
+        {
+          "id": "online_estimation_and_adaptive_control",
+          "title": {
+            "en": "Online estimation and adaptive control",
+            "zh": "在线估计与自适应控制"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The field of adaptive control is a huge and rich literature; many\n      books have been written on the topic (e.g <a href=\"#ref-Åström13\" class=\"citation\">[Åström13]</a>).  Allow\n      me to make a few quick references to that literature here.",
+              "zh": "自适应控制领域拥有庞大而丰富的文献；已有多部著作专门探讨这一主题（如 <a href=\"#ref-Åström13\" class=\"citation\">[Åström13]</a>）。在此让我快速引用一些相关文献。"
+            },
+            {
+              "type": "paragraph",
+              "en": "I have mostly discussed parameter estimation so far as an offline\n      procedure, but one important approach to adaptive control is to perform\n      online estimation of the parameters as the controller executes.  Since\n      our estimation objective can be linear in the (lumped) parameters, this\n      often amounts to the recursive least-squares estimation.  To properly\n      analyze a system like this, we can think of the system as having an\n      augmented state space, $\\bar\\bx = \\begin{bmatrix} \\bx \\\\ \\balpha\n      \\end{bmatrix},$ and study the closed-loop dynamics of the state and\n      parameter evolution jointly.  Some of the strongest results in adaptive\n      control for robotic manipulators are confined to fully-actuated\n      manipulators, but for instance <a href=\"#ref-Moore14\" class=\"citation\">[Moore14]</a> gives a nice example\n      of analyzing an adaptive controller for underactuated systems using many\n      of the tools that we have been developing in these notes.",
+              "zh": "我之前主要将参数估计（parameter estimation）作为离线过程进行讨论，但自适应控制（adaptive control）的一个重要方法是，在控制器执行过程中对参数进行在线估计。由于我们的估计目标可能相对于（集总）参数是线性的，这通常转化为递归最小二乘估计（recursive least-squares estimation）。为了恰当地分析此类系统，我们可以将其视为具有一个增广状态空间（augmented state space），$\\bar\\bx = \\begin{bmatrix} \\bx \\\\ \\balpha \\end{bmatrix},$ 并联合研究状态和参数演变的闭环动力学。机器人操作臂自适应控制的一些最强结果仅限于全驱动（fully-actuated）操作臂，但例如，<a href=\"#ref-Moore14\" class=\"citation\">[Moore14]</a> 给出了一个很好的例子，利用我们在这些笔记中开发的许多工具，分析用于欠驱动（underactuated）系统的自适应控制器。"
+            },
+            {
+              "type": "paragraph",
+              "en": "As I said, adaptive control is a rich subject.  One of the biggest\n      lessons from that field, however, is that one may not need to achieve\n      convergence to the true (lumped) parameters in order to achieve a task.\n      Many of the classic results in adaptive control make guarantees about\n      task execution but explicitly do <i>not</i> require/guarantee convergence\n      in the parameters.",
+              "zh": "正如我所言，自适应控制（adaptive control）是一个丰富的学科。然而，该领域最重要的经验之一是：为完成任务，未必需要真正收敛到真实（集总）参数。自适应控制的许多经典结果能保证任务执行，但明确<i>不</i>要求或保证参数收敛。"
+            }
+          ]
+        },
+        {
+          "id": "identification_with_contact",
+          "title": {
+            "en": "Identification with contact",
+            "zh": "接触式系统辨识"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Can we apply these same techniques to e.g. walking robots that are\n      making and breaking contact with the environment?",
+              "zh": "这些相同的技术能否应用于例如与环境建立和断开接触的行走机器人？"
+            },
+            {
+              "type": "paragraph",
+              "en": "There is certainly a version of this problem that works immediately:\n      if we know the contact Jacobians and have measurements of the contact\n      forces, then we can add these terms directly into the manipulator\n      equations and continued with the least-squares estimation of the lumped\n      parameters, even including frictional parameters.",
+              "zh": "当然，这里有一个可以立即应用的版本：如果我们已知接触雅可比矩阵（contact Jacobians）并测量了接触力，那么就可以将这些项直接添加到机械臂方程（manipulator equations）中，并继续对集总参数（lumped parameters）进行最小二乘法估计，甚至可以包括摩擦参数（frictional parameters）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One can also study cases where the contact forces are not measured\n      directly.  For instance, <a href=\"#ref-Fazeli17a\" class=\"citation\">[Fazeli17a]</a> studies the extreme case\n      of identifiability of the inertial parameters of a passive object with\n      and without explicit contact force measurements.",
+              "zh": "人们也可以研究接触力（contact forces）未直接测量的情况。例如，<a href=\"#ref-Fazeli17a\" class=\"citation\">[Fazeli17a]</a>研究了在有和没有显式接触力测量的情况下，被动对象惯性参数（inertial parameters）可辨识性（identifiability）的极端情况。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identifying_time_domain_linear_dynamical_systems",
+      "title": {
+        "en": "Identifying (time-domain) linear dynamical systems",
+        "zh": "辨识时域线性动态系统"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "If multibody parameter estimation forms the first relevant pillar of\n    established work in system identification, then identification of linear\n    systems forms the second.  Linear models have been a primary focus of\n    system identification research since the field was established, and have\n    witnessed a resurgence in popularity during just the last few years as new\n    results from machine learning have contributed new bounds and convergence\n    results, especially in the finite-sample regime (e.g.\n    <a href=\"#ref-Hardt16+Hazan18+Oymak19+Simchowitz19\" class=\"citation\">[Hardt16+Hazan18+Oymak19+Simchowitz19]</a>).",
+          "zh": "如果多体参数估计构成了系统辨识（System Identification）中既有工作的第一个重要支柱，那么线性系统（Linear Systems）的辨识则构成了第二个支柱。自该领域建立以来，线性模型一直是系统辨识研究的主要焦点，并且在近几年见证了流行度的复兴，这得益于机器学习的新成果贡献了新的界限和收敛性结果，特别是在有限样本情况下（例如 <a href=\"#ref-Hardt16+Hazan18+Oymak19+Simchowitz19\" class=\"citation\">[Hardt16+Hazan18+Oymak19+Simchowitz19]</a>）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "A significant portion of the linear system identification literature\n    (e.g. <a href=\"#ref-Ljung99\" class=\"citation\">[Ljung99]</a>) is focused on identifying linear models in the\n    frequency domain.  Indeed, transfer-function realizations provide important\n    insights and avoid some of the foibles that we'll need to address with\n    state-space realizations.  However, I will focus my attention in this\n    chapter on time-domain descriptions of linear dynamical systems; some of\n    the lessons here are easier to generalize to nonlinear dynamics (plus we\n    unfortunately haven't built the foundations for the frequency domain\n    techniques yet in these notes). ",
+          "zh": "线性系统辨识（linear system identification）领域的大量文献（例如 <a href=\"#ref-Ljung99\" class=\"citation\">[Ljung99]</a>）聚焦于频域（frequency domain）中的线性模型辨识。确实，传递函数实现（transfer-function realizations）能提供重要见解，并避免了我们在状态空间实现（state-space realizations）中需要处理的一些问题。然而，在本章中，我将重点讨论线性动力系统（linear dynamical systems）的时域（time-domain）描述；这里的一些经验更容易推广到非线性动力学（nonlinear dynamics）（此外，遗憾的是，在这些笔记中我们尚未建立频域技术的基础）。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "from_state_observations",
+          "title": {
+            "en": "From state observations",
+            "zh": "基于状态观测（state observations）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's start our treatment with the easy case: fitting a linear model\n      from direct (potentially noisy) measurements of the state.  Fitting a\n      discrete-time model, $\\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n]$, to\n      sampled data $(\\bu_n,\\bx_n = \\bx[n]+\\bv[n])$ using the\n      <i>equation-error</i> objective is just another <i>linear</i>\n      least-squares problem.  Typically, we form some data matrices and write\n      our least-squares problem as: \\begin{gather*} {\\bf X}' \\approx\n      \\begin{bmatrix} \\bA &amp; \\bB \\end{bmatrix} \\begin{bmatrix} {\\bf X} \\\\ {\\bf\n      U} \\end{bmatrix}, \\qquad \\text{where} \\\\ {\\bf X} = \\begin{bmatrix} \\mid &amp;\n      \\mid &amp; &amp; \\mid \\\\ \\bx_0 &amp; \\bx_1 &amp;  \\cdots &amp; \\bx_{N-2} \\\\ \\mid &amp; \\mid &amp; &amp;\n      \\mid \\end{bmatrix}, \\quad {\\bf X}' = \\begin{bmatrix} \\mid &amp; \\mid &amp; &amp; \\mid\n      \\\\ \\bx_1 &amp; \\bx_2 &amp; \\cdots &amp; \\bx_{N-1} \\\\ \\mid &amp; \\mid &amp; &amp; \\mid\n      \\end{bmatrix}, \\quad {\\bf U} = \\begin{bmatrix} \\mid &amp; \\mid &amp; &amp; \\mid \\\\\n      \\bu_0 &amp; \\bu_1 &amp; \\cdots &amp; \\bu_{N-2} \\\\ \\mid &amp; \\mid &amp; &amp; \\mid\n      \\end{bmatrix}.\\end{gather*}  By the virtues of linear least squares, this\n      estimator is unbiased with respect to the uncorrelated process and/or\n      measurement noise, $\\bw[n]$ and $\\bv[n]$.",
+              "zh": "让我们从简单的情况开始介绍：根据状态的直接（可能带噪声）测量值拟合线性模型。将离散时间模型 $\\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n]$ 拟合到采样数据 $(\\bu_n,\\bx_n = \\bx[n]+\\bv[n])$，使用方程误差（<i>equation-error</i>）目标函数，这本质上是另一个线性（<i>linear</i>）最小二乘问题。通常，我们会构建一些数据矩阵，并将最小二乘问题表述为：\\begin{gather*} {\\bf X}' \\approx\n      \\begin{bmatrix} \\bA &amp; \\bB \\end{bmatrix} \\begin{bmatrix} {\\bf X} \\\\ {\\bf\n      U} \\end{bmatrix}, \\qquad \\text{其中} \\\\ {\\bf X} = \\begin{bmatrix} \\mid &amp;\n      \\mid &amp; &amp; \\mid \\\\ \\bx_0 &amp; \\bx_1 &amp;  \\cdots &amp; \\bx_{N-2} \\\\ \\mid &amp; \\mid &amp; &amp;\n      \\mid \\end{bmatrix}, \\quad {\\bf X}' = \\begin{bmatrix} \\mid &amp; \\mid &amp; &amp; \\mid\n      \\\\ \\bx_1 &amp; \\bx_2 &amp; \\cdots &amp; \\bx_{N-1} \\\\ \\mid &amp; \\mid &amp; &amp; \\mid\n      \\end{bmatrix}, \\quad {\\bf U} = \\begin{bmatrix} \\mid &amp; \\mid &amp; &amp; \\mid \\\\\n      \\bu_0 &amp; \\bu_1 &amp; \\cdots &amp; \\bu_{N-2} \\\\ \\mid &amp; \\mid &amp; &amp; \\mid\n      \\end{bmatrix}.\\end{gather*}  借助线性最小二乘法的优良性质，该估计器对于不相关的测量噪声和过程噪声 $\\bw[n]$ 和 $\\bv[n]$ 是无偏的。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Cart-pole balancing with an identified model",
+                "zh": "基于辨识模型的Cart-Pole平衡控制"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "I've provide a notebook demonstrating what a practical application\n        of linear identification might look like for the cart-pole system, in a\n        series of steps.  First, I've designed an LQR balancing controller, but\n        using the <i>wrong</i> parameters for the cart-pole (I changed the\n        masses, etc).  This LQR controller is enough to keep the cart-pole from\n        falling down, but it doesn't converge nicely to the upright.  I wanted\n        to ask the question, can I use data generated from this experiment to\n        identify a better linear model around the fixed-point, and improve my\n        LQR controller?",
+                  "zh": "我提供了一个笔记本（notebook），以一系列步骤展示了Cart-Pole（车摆系统）线性辨识的实践应用可能是什么样的。首先，我设计了一个LQR（线性二次调节器）平衡控制器，但使用了<i>错误</i>的车摆系统参数（我改变了质量等参数）。这个LQR控制器足以防止车摆系统倒下，但无法很好地收敛到直立状态。我想提出一个问题：我能否利用这个实验生成的数据，在平衡点附近辨识出一个更好的线性模型，并改进我的LQR控制器？"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Interestingly, the simple answer is \"no\".  If you only collect the\n        input and state data from running this controller, you will see that\n        the least-squares problem that we formulate above is rank-deficient.\n        The estimated $\\bA$ and $\\bB$ matrices, denoted $\\hat{\\bA}$ and\n        $\\hat{\\bB}$ describe the data, but do not reveal the true\n        linearization.  And if you design a controller based on these\n        estimates, you will be disappointed!",
+                  "zh": "有趣的是，简单的答案是“不”。如果你只收集运行该控制器时的输入和状态数据，你会发现我们之前建立的最小二乘问题（least-squares problem）是秩亏的（rank-deficient）。估计得到的 $\\bA$ 和 $\\bB$ 矩阵，记作 $\\hat{\\bA}$ 和 $\\hat{\\bB}$，虽然能描述数据，但并不能揭示真实的线性化（linearization）。如果你基于这些估计值来设计控制器，结果将令人失望！"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<todo>insert some plots?</todo>",
+                  "zh": "<todo>插入一些图表？</todo>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Fortunately, we could have seen this problem by checking the rank of\n        the least-squares solution.  Generating more examples won't fix this\n        problem.  Instead, to generate a richer dataset, I've added a small\n        additional signal to the input: $u(t) = \\pi_{lqr}(\\bx(t)) + 0.1\\sin(t).$\n        That makes all of the difference.",
+                  "zh": "幸运的是，我们本可以通过检查最小二乘解（least-squares solution）的秩来发现这个问题。生成更多样本并不能解决这个问题。相反，为了生成更丰富的数据集，我在输入中加入了一个小的附加信号：$u(t) = \\pi_{lqr}(\\bx(t)) + 0.1\\sin(t)$。这使得情况完全不同。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "I hope you try the code. The basic algorithm for estimation is\n        disarmingly simple, but there are a lot of details to get right to\n        actually make it work.",
+                  "zh": "希望你尝试运行这段代码。估计的基本算法极其简单，但要实际使其有效运行，还有许多细节需要注意。"
+                }
+              ],
+              "id": "cart_pole_balancing_with_an_identified_model"
+            }
+          ]
+        },
+        {
+          "id": "from_input_output_data_the_state_realization_problem",
+          "title": {
+            "en": "From input-output data (the state-realization problem)",
+            "zh": "从输入-输出数据（状态实现问题）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In the more general form, we would like to estimate a model of the\n      form \\begin{gather*} \\bx[n+1] = \\bA \\bx[n] + \\bB \\bu[n] + \\bw[n]\\\\ \\by[n]\n      = \\bC \\bx[n] + {\\bf D} \\bu[n] + \\bv[n]. \\end{gather*}  Once again, we\n      will apply least-squares estimation, but combine this with the famous\n      \"Ho-Kalman\" algorithm (also known as the \"Eigen System Realization\" (ERA)\n      algorithm) <a href=\"#ref-Ho66\" class=\"citation\">[Ho66]</a>.  My favorite presentation of this algorithm\n      is <a href=\"#ref-Oymak19\" class=\"citation\">[Oymak19]</a>.",
+              "zh": "更一般地，我们希望估计如下形式的模型：\\begin{gather*} \\bx[n+1] = \\bA \\bx[n] + \\bB \\bu[n] + \\bw[n]\\\\ \\by[n] = \\bC \\bx[n] + {\\bf D} \\bu[n] + \\bv[n]. \\end{gather*} 再次，我们将应用最小二乘估计（least-squares estimation），并将其与著名的\"Ho-Kalman\"算法（也称为\"特征系统实现\"（Eigen System Realization, ERA）算法）相结合 <a href=\"#ref-Ho66\" class=\"citation\">[Ho66]</a>。关于该算法，我最推荐的阐述见于 <a href=\"#ref-Oymak19\" class=\"citation\">[Oymak19]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "First, observe that \\begin{align*} \\by[0] =&amp; \\bC\\bx[0] + {\\bf D}\\bu[0]\n      + \\bv[0], \\\\ \\by[1] =&amp; \\bC(\\bA\\bx[0] + \\bB\\bu[0] + \\bw[0]) + {\\bf\n      D}\\bu[1] + \\bv[1], \\\\ \\by[n] =&amp; \\bC\\bA^n\\bx[0] + {\\bf D}\\bu[n] + \\bv[n] +\n      \\sum_{k=0}^{n-1}\\bC\\bA^{n-k-1}(\\bB\\bu[k] + \\bw[k]). \\end{align*} For the\n      purposes of identification, let's write $\\by[n]$ as a function of the most\n      recent $N+1$ inputs (for $k \\ge N$): \\begin{align*}\\by[n] =&amp;\n      \\begin{bmatrix} \\bC\\bA^{N-1}\\bB &amp; \\bC\\bA^{N-2}\\bB &amp; \\cdots &amp; \\bC\\bB &amp;\n      {\\bf D}\\end{bmatrix} \\begin{bmatrix} \\bu[n-N] \\\\ \\bu[n-N+1] \\\\ \\vdots \\\\\n      \\bu[n] \\end{bmatrix} + {\\bf \\delta}[n] \\\\ =&amp; {\\bf G}[n]\\bar\\bu[n] + {\\bf\n      \\delta}[n] \\end{align*} where ${\\bf \\delta}[n]$ captures the remaining\n      terms from initial conditions, noise and control inputs before the\n      (sliding) window. ${\\bf G}[n] = \\begin{bmatrix} \\bC\\bA^{N-1}\\bB &amp;\n      \\bC\\bA^{N-2}\\bB &amp; \\cdots &amp; \\bC\\bB &amp; {\\bf D}\\end{bmatrix},$ and\n      $\\bar\\bu[n]$ represents the concatenated $\\bu[n]$'s from time $n-N$ up to\n      $n$.  Importantly we have that ${\\bf \\delta}[n]$ is uncorrelated with\n      $\\bar\\bu[n]$: $\\forall k &gt; n$ we have $E\\left[\\bu_k {\\bf \\delta}_n\n      \\right] = 0.$ This is sometimes known as Neyman orthogonality, and it\n      implies that we can estimate ${\\bf G}$ using simple least-squares\n      $\\hat{\\bf G} = \\argmin_{\\bf G} \\sum_{n \\ge N} \\| \\by_n - {\\bf G}\\bar\\bu_n\n      \\|^2.$\n      <a href=\"#ref-Oymak19\" class=\"citation\">[Oymak19]</a> gives bounds on the norm of the estimation error as\n      a function of the number of samples and the variance of the noise.",
+              "zh": "首先，观察到 \\begin{align*} \\by[0] =&amp; \\bC\\bx[0] + {\\bf D}\\bu[0]\n      + \\bv[0], \\\\ \\by[1] =&amp; \\bC(\\bA\\bx[0] + \\bB\\bu[0] + \\bw[0]) + {\\bf\n      D}\\bu[1] + \\bv[1], \\\\ \\by[n] =&amp; \\bC\\bA^n\\bx[0] + {\\bf D}\\bu[n] + \\bv[n] +\n      \\sum_{k=0}^{n-1}\\bC\\bA^{n-k-1}(\\bB\\bu[k] + \\bw[k]). \\end{align*} 为了辨识（identification）的目的，让我们将 $\\by[n]$ 写为最近 $N+1$ 个输入（对于 $k \\ge N$）的函数：\\begin{align*}\\by[n] =&amp;\n      \\begin{bmatrix} \\bC\\bA^{N-1}\\bB &amp; \\bC\\bA^{N-2}\\bB &amp; \\cdots &amp; \\bC\\bB &amp;\n      {\\bf D}\\end{bmatrix} \\begin{bmatrix} \\bu[n-N] \\\\ \\bu[n-N+1] \\\\ \\vdots \\\\\n      \\bu[n] \\end{bmatrix} + {\\bf \\delta}[n] \\\\ =&amp; {\\bf G}[n]\\bar\\bu[n] + {\\bf\n      \\delta}[n] \\end{align*} 其中 ${\\bf \\delta}[n]$ 包含了来自初始条件（initial conditions）、噪声（noise）以及（滑动）窗口之前的控制输入（control inputs）的剩余项。 ${\\bf G}[n] = \\begin{bmatrix} \\bC\\bA^{N-1}\\bB &amp;\n      \\bC\\bA^{N-2}\\bB &amp; \\cdots &amp; \\bC\\bB &amp; {\\bf D}\\end{bmatrix},$ 并且\n      $\\bar\\bu[n]$ 表示从时间 $n-N$ 到 $n$ 的串联 $\\bu[n]$。 重要的是，我们有 ${\\bf \\delta}[n]$ 与 $\\bar\\bu[n]$ 不相关：$\\forall k &gt; n$ 我们有 $E\\left[\\bu_k {\\bf \\delta}_n\n      \\right] = 0.$ 这有时被称为Neyman正交性（Neyman orthogonality），它意味着我们可以使用简单的最小二乘法（least-squares）来估计 ${\\bf G}$：$\\hat{\\bf G} = \\argmin_{\\bf G} \\sum_{n \\ge N} \\| \\by_n - {\\bf G}\\bar\\bu_n\n      \\|^2.$\n      <a href=\"#ref-Oymak19\" class=\"citation\">[Oymak19]</a> 给出了估计误差（estimation error）范数的界，该界是样本数和噪声方差（variance）的函数。"
+            },
+            {
+              "type": "paragraph",
+              "en": "How should we pick the window size $N$?  By Neyman orthogonality, we\n      know that our estimates will be unbiased for any choice of $N \\ge 0$. But\n      if we choose $N$ too small, then the term $\\delta[n]$ will be large,\n      leading to a potentially large variance in our estimate.  For stable\n      systems, the $\\delta$ terms will get smaller as we increase $N$.  In\n      practice, we choose $N$ based on the characteristic settling time in the\n      data (roughly until the impulse response becomes sufficiently small).",
+              "zh": "我们应如何选择窗口大小 $N$？根据Neyman正交性（Neyman orthogonality），我们知道对于任何 $N \\ge 0$ 的选择，我们的估计都是无偏的。但如果 $N$ 选择得太小，那么项 $\\delta[n]$ 将会很大，从而导致我们的估计可能具有较大的方差。对于稳定系统（stable systems），随着 $N$ 的增加，$\\delta$ 项将会变小。在实践中，我们根据数据中的特征整定时间（characteristic settling time）来选择 $N$（大约直到脉冲响应变得足够小为止）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "If you've studied linear systems, ${\\bf G}$ will look familiar; it is\n      precisely this (multi-input, multi-output) matrix impulse response, also\n      known as the \"Markov parameters\".  In fact, estimating $\\hat{\\bf\n      G}$ may even be sufficient for control design, as it is closely-related to\n      the parameterization used in disturbance-based feedback for\n      partially-observable systems\n      <a href=\"#ref-Sadraddini20+Simchowitz20\" class=\"citation\">[Sadraddini20+Simchowitz20]</a>.  But the Ho-Kalman algorithm can\n      be used to extract good estimates $\\hat\\bA, \\hat\\bB, \\hat\\bC, \\hat{\\bf\n      D}$ with state-dimension $\\dim(\\bx) = n_x$ from $\\hat{\\bf G},$  assuming\n      that the true system is observable and controllable with order at least\n      $n_x$ and the data matrices we form below are sufficiently\n      rich<a href=\"#ref-Oymak19\" class=\"citation\">[Oymak19]</a>.",
+              "zh": "如果您研究过线性系统，${\\bf G}$ 看起来会很熟悉；它正是（多输入、多输出）矩阵脉冲响应，也称为“马尔可夫参数（Markov parameters）”。事实上，估计 $\\hat{\\bf G}$ 可能足以用于控制设计，因为它与基于扰动的反馈中用于部分可观测系统的参数化密切相关<a href=\"#ref-Sadraddini20+Simchowitz20\" class=\"citation\">[Sadraddini20+Simchowitz20]</a>。但 Ho-Kalman 算法可用于从 $\\hat{\\bf G}$ 中提取出状态维度 $\\dim(\\bx) = n_x$ 的良好估计 $\\hat\\bA, \\hat\\bB, \\hat\\bC, \\hat{\\bf D}$，前提是真实系统是能观的（observable）且能控的（controllable），且阶数至少为 $n_x$，并且我们下面构造的数据矩阵足够丰富<a href=\"#ref-Oymak19\" class=\"citation\">[Oymak19]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "It is important to realize that many system matrices, $\\bA, \\bB, \\bC,$\n      can describe the same input-output data.  In particular, for any\n      invertible matrix (aka <a href=\"https://en.wikipedia.org/wiki/Matrix_similarity\">similarity\n      transform</a>), ${\\bf T}$, the system matrices $\\bA, \\bB, \\bC$ and $\\bA',\n      \\bB', \\bC'$ with, $$\\bA' =  {\\bf T}^{-1} \\bA {\\bf T},\\quad \\bB' = {\\bf\n      T}^{-1} \\bB,\\quad \\bC' = \\bC{\\bf T},$$ describe the same input-output\n      behavior.  The Ho-Kalman algorithm returns a <i>balanced realization</i>.\n      A balanced realization is one in which we have effectively applied a\n      similarity transform, ${\\bf T},$ which makes the controllability and\n      observability Grammians equal and diagonal<a href=\"#ref-Brunton19\" class=\"citation\">[Brunton19, Ch.\n      9]</a> and which orders the states in terms of diminishing\n      effect on the input/output behavior. This ordering is relevant for\n      determining the system order and for model reduction.",
+              "zh": "需要注意的是，许多系统矩阵 $\\bA, \\bB, \\bC$ 可能描述相同的输入输出数据。特别地，对于任意可逆矩阵（即<a href=\"https://en.wikipedia.org/wiki/Matrix_similarity\">相似变换（similarity transform）</a>） ${\\bf T}$，满足以下关系的系统矩阵 $\\bA, \\bB, \\bC$ 与 $\\bA', \\bB', \\bC'$：$$\\bA' =  {\\bf T}^{-1} \\bA {\\bf T},\\quad \\bB' = {\\bf T}^{-1} \\bB,\\quad \\bC' = \\bC{\\bf T},$$ 将描述相同的输入输出行为。Ho-Kalman 算法返回的是一个<i>平衡实现（balanced realization）</i>。平衡实现是指我们有效地应用了一个相似变换 ${\\bf T}$，它使得能控性（controllability）和能观性（observability）格拉姆矩阵相等且对角化<a href=\"#ref-Brunton19\" class=\"citation\">[Brunton19, Ch. 9]</a>，并且按照状态对输入输出行为影响递减的顺序排列状态。这种排序对于确定系统阶数和进行模型降阶具有重要意义。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Note that $\\hat{\\bf D}$ is the last block in $\\hat{\\bf G}$ so is\n      extracted trivially. The Ho-Kalman algorithm tells us how to extract\n      $\\hat\\bA, \\hat\\bB, \\hat\\bC$, with another application of the SVD on\n      suitably constructed data matrices (see e.g. <a href=\"#ref-Oymak19\" class=\"citation\">[Oymak19, §5.1]</a>, <a href=\"#ref-Juang01\" class=\"citation\">[Juang01, §10.5]</a>,\n      or <a href=\"#ref-Brunton19\" class=\"citation\">[Brunton19, §9.3]</a>).",
+              "zh": "请注意，$\\hat{\\bf D}$ 是 $\\hat{\\bf G}$ 中的最后一个分块，因此提取非常简单。Ho-Kalman 算法（Ho-Kalman algorithm）告诉我们如何通过对适当构建的数据矩阵再次应用奇异值分解（Singular Value Decomposition，SVD）来提取 $\\hat\\bA, \\hat\\bB, \\hat\\bC$（例如参见 <a href=\"#ref-Oymak19\" class=\"citation\">[Oymak19, §5.1]</a>、<a href=\"#ref-Juang01\" class=\"citation\">[Juang01, §10.5]</a> 或 <a href=\"#ref-Brunton19\" class=\"citation\">[Brunton19, §9.3]</a>）。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Ho-Kalman identification of the cart-pole from keypoints",
+                "zh": "基于关键点（keypoints）对 Cart-Pole（车摆系统）进行 Ho-Kalman 辨识（Ho-Kalman identification）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Let's repeat the cart-pole example.  But this time, instead of\n        getting observations of the joint position and velocities directly, we\n        will consider the problem of identifying the dynamics from a camera\n        rendering the scene, but let us proceed thoughtfully.",
+                  "zh": "让我们重复 Cart-Pole（车摆系统）的例子。但这一次，我们不再直接获取关节位置和速度的观测（observations），而是考虑通过渲染该场景的摄像机来辨识动力学（identifying the dynamics）的问题，但让我们深思熟虑地进行。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "The output of a standard camera is an RGB image, consisting of 3 x\n        width x height real values.  We could certainly columnate these into a\n        vector and use this as the outputs/observations, $y(t)$.  But I don't\n        recommend it.  This \"pixel-space\" is not a nice space.  For example,\n        you could easily find a pixel that has the color of the cart in one\n        frame, but after an incremental change in the position of the cart, now\n        (discontinuously) takes on the color of the background.  Deep learning\n        has given us fantastic new tools for transforming raw RGB images into\n        better \"feature spaces\", that will be robust enough to deploy on real\n        systems but can make our modeling efforts much more tractable.  My\n        group has made heavy use of \"keypoint networks\" <a href=\"#ref-Manuelli19\" class=\"citation\">[Manuelli19]</a>\n        and self-supervised \"dense correspondences\"\n        <a href=\"#ref-Florence18a+Florence20+Manuelli20a\" class=\"citation\">[Florence18a+Florence20+Manuelli20a]</a> to convert RGB outputs\n        into a more consumable form.",
+                  "zh": "标准相机的输出是 RGB 图像，由 3 x 宽度 x 高度个实数值组成。我们当然可以把它们展开为一个向量，并将其作为输出/观测（outputs/observations） $y(t)$。但我不推荐这样做。这个“像素空间（pixel-space）”并不是一个好的空间。例如，你很容易找到一个在某一帧中具有小车颜色的像素，但在小车位置发生微小变化后，该像素现在（不连续地）变成了背景的颜色。深度学习（deep learning）为我们提供了将原始 RGB 图像转换为更好的“特征空间（feature spaces）”的强大新工具，这些空间足够鲁棒以部署在实际系统上，同时能让我们的建模工作变得更加容易处理。我的团队大量使用了“关键点网络（keypoint networks）” <a href=\"#ref-Manuelli19\" class=\"citation\">[Manuelli19]</a> 和自监督（self-supervised）的“稠密对应关系（dense correspondences）” <a href=\"#ref-Florence18a+Florence20+Manuelli20a\" class=\"citation\">[Florence18a+Florence20+Manuelli20a]</a> 来将 RGB 输出转化为更易利用的形式。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "The existence of these tools makes it reasonable to assume that we\n        have observations representing the 2D positions of some number of \"key\n        points\" that are rigidly fixed to the cart and to the pole.  The\n        location of any keypoint $K$ on a pole, for instance, is given by the <a href=\"acrobot.html#cart_pole\">cart-pole kinematics</a>: $${}^{W}{\\bf\n        p}^{K} = \\begin{bmatrix} x \\\\ 0 \\end{bmatrix} + \\begin{bmatrix}\n        \\cos\\theta &amp; -\\sin\\theta \\\\ \\sin\\theta &amp; \\cos\\theta \\end{bmatrix}\n        {}^{P}{\\bf p}^{K},$$ where $x$ is the position of the cart, and\n        $\\theta$ is the angle of the pole.  I've used <a href=\"http://manipulation.csail.mit.edu/pick.html#monogram\">Monogram\n        notation</a> to denote that ${}^{P}{\\bf p}^{K}$ is the Cartesian\n        position of a point $A$ in the pole's frame, $P$, and ${}^{W}{\\bf\n        p}^{K}$ is that same position in the camera/world frame, $W$.  While it\n        is probably unreasonable to linearize the RGB outputs as a function of\n        the cart-pole positions, $x$ and $\\theta$, it <i>is</i> reasonable to\n        approximate the keypoint positions by linearizing this equation for\n        small angles.",
+                  "zh": "这些工具的存在使得我们可以合理地假设，我们获得了代表刚性固定在小车和摆上的若干“关键点”的 2D 位置的观测。例如，摆上任何关键点 $K$ 的位置由 <a href=\"acrobot.html#cart_pole\">Cart-Pole（车摆系统）运动学（cart-pole kinematics）</a> 给出：$${}^{W}{\\bf p}^{K} = \\begin{bmatrix} x \\\\ 0 \\end{bmatrix} + \\begin{bmatrix} \\cos\\theta &amp; -\\sin\\theta \\\\ \\sin\\theta &amp; \\cos\\theta \\end{bmatrix} {}^{P}{\\bf p}^{K},$$ 其中 $x$ 是小车的位置，而 $\\theta$ 是摆的倾角。我使用了 <a href=\"http://manipulation.csail.mit.edu/pick.html#monogram\">Monogram 标记法（Monogram notation）</a> 来表示 ${}^{P}{\\bf p}^{K}$ 是点 $A$ 在摆的坐标系（pole's frame） $P$ 中的笛卡尔位置（Cartesian position），而 ${}^{W}{\\bf p}^{K}$ 是该点在相机/世界坐标系（camera/world frame） $W$ 中的相同位置。虽然将 RGB 输出作为 Cart-Pole 位置 $x$ 和 $\\theta$ 的函数进行线性化（linearize）可能是不可行的，但通过在小角度下将该方程线性化来近似关键点位置<i>是</i>合理的。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "You'll see in the example that we recover the impulse response quite\n        nicely.",
+                  "zh": "您将在示例中看到，我们非常完美地恢复了脉冲响应（impulse response）。"
+                },
+                {
+                  "type": "image",
+                  "src": "data/keypoint_impulse_response.svg",
+                  "width": "70%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "The big question is: does Ho-Kalman discover the 4-dimensional\n        state vector that we know and like for the cart-pole?  Does it find\n        something different?  We would typically choose the order by looking at\n        the magnitude of the singular values of the Hankel data matrix.  In\n        this example, in the case of no noise, you see clearly that 2 states\n        describe most of the behavior, and we have diminishing returns after 4 or 5:",
+                  "zh": "关键的问题是：Ho-Kalman 是否发现了我们所熟知并喜爱的 Cart-Pole（车摆系统）的 4 维状态向量（state vector）？它是否发现了不同的东西？我们通常会通过观察 Hankel 数据矩阵（Hankel data matrix）奇异值（singular values）的大小来选择系统阶数（order）。在这个例子中，在没有噪声的情况下，你可以清楚地看到 2 个状态（states）描述了大部分行为，而在 4 或 5 个状态之后，我们得到的是收益递减（diminishing returns）："
+                },
+                {
+                  "type": "image",
+                  "src": "data/keypoint_hankel_singular_values.svg",
+                  "width": "70%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "As an exercise, try adding process and/or measurement noise to the\n        system that generated the data, and see how they effect this\n        result.",
+                  "zh": "作为练习，尝试向生成数据的系统添加过程和/或测量噪声（process and/or measurement noise），并观察它们如何影响这一结果。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid 笔记本</a>"
+                }
+              ],
+              "id": "ho_kalman_identification_of_the_cart_pole_from_keypoints"
+            }
+          ]
+        },
+        {
+          "id": "adding_stability_constraints",
+          "title": {
+            "en": "Adding stability constraints",
+            "zh": "添加稳定性约束（stability constraints）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Details coming soon.  See, for instance <a href=\"#ref-Umenberger18\" class=\"citation\">[Umenberger18]</a>.",
+              "zh": "详情稍后推出。例如参见 <a href=\"#ref-Umenberger18\" class=\"citation\">[Umenberger18]</a>。"
+            }
+          ]
+        },
+        {
+          "id": "autoregressive_models",
+          "title": {
+            "en": "Autoregressive models",
+            "zh": "自回归模型（autoregressive models）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Another important class of linear models predict the output directly\n      from a history of recent inputs and outputs: \\begin{align*} \\by[n+1]\n      =&amp;\\bA_0 \\by[n] + \\bA_1 \\by[n-1] + ... + \\bA_k \\by[n-k] \\\\ &amp; + \\bB_0\\bu[n]\n      + \\bB_1 \\bu[n-1] + ... \\bB_k \\bu[n-k]\\end{align*}  These are the\n      so-called \"AutoRegressive models with eXogenous input (ARX)\" models. The\n      coefficients of ARX models can be fit directly from input-output data\n      using linear least squares.",
+              "zh": "另一类重要的线性模型（linear models）直接根据最近的输入和输出历史预测输出：\\begin{align*} \\by[n+1] =&amp;\\bA_0 \\by[n] + \\bA_1 \\by[n-1] + ... + \\bA_k \\by[n-k] \\\\ &amp; + \\bB_0\\bu[n] + \\bB_1 \\bu[n-1] + ... \\bB_k \\bu[n-k]\\end{align*} 这些是所谓的“外生输入自回归（AutoRegressive models with eXogenous input，ARX）”模型。ARX 模型的系数可以直接利用线性最小二乘法（linear least squares）从输入-输出数据中拟合得到。"
+            },
+            {
+              "type": "paragraph",
+              "en": "While it is certainly possible to think of these models as state-space\n      models, where we collect the finite history $\\by$ and $\\bu$ (except not\n      $\\bu[n]$) into our state vector.  But this is not necessarily a very\n      efficient representation; the Ho-Kalman algorithm might be able to find a\n      much smaller state representation.  This is particularly important for\n      partially-observable systems that might require a very long history,\n      $k$.",
+              "zh": "虽然当然可以将这些模型视为状态空间模型（state-space models），其中我们将有限的历史数据 $\\by$ 和 $\\bu$（不包括 $\\bu[n]$）收集到我们的状态向量（state vector）中，但这不一定是一个非常高效的表示（efficient representation）；Ho-Kalman 算法或许能够找到一个更小的状态表示（state representation）。这对于可能需要极长历史信息 $k$ 的部分可观测系统（partially-observable systems）尤为重要。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "An ARX model of cart-pole keypoint dynamics",
+                "zh": "基于 Cart-Pole（车摆系统）关键点动力学（keypoint dynamics）的 ARX 模型（ARX model）"
+              },
+              "content": [],
+              "id": "an_arx_model_of_cart_pole_keypoint_dynamics"
+            }
+          ]
+        },
+        {
+          "id": "statistical_analysis_of_learning_linear_models",
+          "title": {
+            "en": "Statistical analysis of learning linear models",
+            "zh": "学习线性模型（learning linear models）的统计分析（Statistical analysis）"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "identification_of_finite_po_mdps",
+      "title": {
+        "en": "Identification of finite (PO)MDPs",
+        "zh": "有限（部分可观测）马尔可夫决策过程（finite (PO)MDPs）的辨识"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "There is one more case that we can understand well: when states,\n    actions, and observations (and time) are all discrete.  Recall that in the\n    very beginnings of our discussion about optimal control and <a href=\"dp.html\">dynamic programming</a>, we used graph search and\n    discretization of the state space to give a particularly nice version of\n    the value iteration algorithm.  In general, we can write the\n    <i>stochastic</i> dynamics using conditional probabilities: $$\\Pr(s[n+1] |\n    s[n], a[n]), \\qquad \\Pr(o[n] | s[n], a[n]),$$ where I've (again) used $s$\n    for discrete states, $a$ for discrete actions, and $o$ for discrete\n    observations. With everything discrete, these conditional probabilities are\n    represented naturally with matrices/tensors.  We'll use the tensors\n    $T_{ijk} \\equiv \\Pr(s[n+1] = s_i | s[n] = s_j, a[n] = a_k)$ to denote the\n    transition matrix, and $O_{ijk} \\equiv \\Pr(o[n] = o_i | s[n] = s_j, a[n] =\n    a_k)$ for the observation matrix.",
+          "zh": "还有一个我们能够很好理解的情况：当状态（states）、动作（actions） and 观测（observations）（以及时间）都是离散的。回想一下，在我们关于最优控制（optimal control）和 <a href=\"dp.html\">动态规划（dynamic programming）</a> 讨论的最开始，我们使用了图搜索（graph search）和状态空间离散化（discretization）来给出一个特别优美的值迭代算法（value iteration algorithm）版本。一般而言，我们可以使用条件概率（conditional probabilities）来写出<i>随机（stochastic）</i>动力学：$$\\Pr(s[n+1] | s[n], a[n]), \\qquad \\Pr(o[n] | s[n], a[n]),$$ 其中我（再次）使用 $s$ 表示离散状态，$a$ 表示离散动作，并且用 $o$ 表示离散观测。在所有要素都是离散的情况下，这些条件概率自然可以用矩阵/张量（tensors）来表示。我们将使用张量 $T_{ijk} \\equiv \\Pr(s[n+1] = s_i | s[n] = s_j, a[n] = a_k)$ 来表示转移矩阵（transition matrix），并用 $O_{ijk} \\equiv \\Pr(o[n] = o_i | s[n] = s_j, a[n] = a_k)$ 表示观测矩阵（observation matrix）。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "from_state_observations",
+          "title": {
+            "en": "From state observations",
+            "zh": "基于状态观测（state observations）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Following analogously to our discussion on linear dynamical systems,\n      the first case to understand is when we have direct access to state and\n      action trajectories: $s[\\cdot], a[\\cdot]$.  This corresponds to\n      identifying a Markov chain or Markov decision process (MDP).  The\n      transition matrices can be extracted directly from the statistics of the\n      transitions: $$T_{ijk} = \\frac{\\text{number of transitions to }\n      s_i\\text{ from }s_j, a_k}{\\text{total number of transitions from }s_j,\n      a_k}.$$ Not surprisingly, for this estimate to converge to the true\n      transition probabilities asymptotically, we need the identification\n      (exploration) dynamics to be <a href=\"https://en.wikipedia.org/wiki/Ergodicity\">ergodic</a> (for every\n      state/action pair to be visited infinitely often).",
+              "zh": "与我们对线性动力系统（linear dynamical systems）的讨论相类似，首先需要理解的情况是当我们能够直接获取状态和动作轨迹（state and action trajectories）时：$s[\\cdot], a[\\cdot]$。这对应于辨识马尔可夫链（Markov chain）或马尔可夫决策过程（Markov decision process，MDP）。转移矩阵（transition matrices）可以直接从转移的统计数据中提取：$$T_{ijk} = \\frac{\\text{number of transitions to }\n      s_i\\text{ from }s_j, a_k}{\\text{total number of transitions from }s_j,\n      a_k}.$$ 不出所料，为了使该估计渐近地（asymptotically）收敛（converge）到真实的转移概率（transition probabilities），我们需要辨识（探索）动力学（identification (exploration) dynamics）是<a href=\"https://en.wikipedia.org/wiki/Ergodicity\">遍历的（ergodic）</a>（即每个状态/动作对都被无限次访问）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "For large MDPs, analogous to the modal decomposition that we described\n      for linear dynamical systems, we can also consider factored\n      representations of the transition matrix. [Coming soon...]",
+              "zh": "对于大型马尔可夫决策过程（Markov decision processes，MDPs），类似于我们为线性动力系统（linear dynamical systems）所描述的模态分解（modal decomposition），我们也可以考虑转移矩阵（transition matrix）的因子分解表示（factored representations）。[即将推出...]"
+            }
+          ]
+        },
+        {
+          "id": "identifying_hidden_markov_models_hmms",
+          "title": {
+            "en": "Identifying Hidden Markov Models (HMMs)",
+            "zh": "辨识隐马尔可夫模型（Hidden Markov Models，HMMs）"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "neural_network_models",
+      "title": {
+        "en": "Neural network models",
+        "zh": "神经网络模型（neural network models）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "If multibody parameter estimation, linear system identification, and\n    finite state systems are the first pillars of system identification, then\n    (at least these days) deep learning is perhaps the last major pillar.  It's\n    no coincidence that I've put this section just after the section on linear\n    dynamical systems.  Neural networks are powerful tools, but they can be a\n    bit harder to think about carefully.  Thankfully, we'll see that many of\n    the basic lessons and insights from linear dynamical systems still apply\n    here. In particular, we can follow the same progression: learning the\n    dynamics function directly from state observations, learning state-space\n    models from input-output data (with recurrent networks), and learning\n    input-output (autoregressive) models with feedforward networks using a\n    history of outputs.",
+          "zh": "如果多体参数估计（multibody parameter estimation）、线性系统辨识（linear system identification）和有限状态系统（finite state systems）是系统辨识（system identification）的第一批支柱，那么（至少在今天）深度学习（deep learning）也许是最后一个主要支柱。我把这一节紧放在关于线性动力系统（linear dynamical systems）的章节之后并不是巧合。神经网络（neural networks）是强大的工具，但要对其进行仔细思考可能会困难一些。值得庆幸的是，我们将看到来自线性动力系统的许多基本经验和见解在这里仍然适用。特别地，我们可以遵循相同的递进过程：直接从状态观测（state observations）学习动力学函数，从输入-输出数据（input-output data）学习状态空间模型（state-space models）（使用循环网络（recurrent networks）），以及利用输出历史通过前馈网络（feedforward networks）学习输入-输出（自回归）模型（input-output (autoregressive) models）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Deep learning tools allow us to quite reliably tune the neural networks\n    to fit our training data.  The major challenges are with respect to data\n    efficiency/generalization, and with respect to actually designing planners\n    / controllers based on these models that have such complex\n    descriptions.",
+          "zh": "深度学习（deep learning）工具使我们能够相当可靠地调节神经网络（neural networks）以拟合我们的训练数据（training data）。主要的挑战在于数据效率/泛化性（data efficiency/generalization），以及如何基于这些具有如此复杂描述的模型来实际设计规划器/控制器（planners / controllers）。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "generating_training_data",
+          "title": {
+            "en": "Generating training data",
+            "zh": "生成训练数据（training data）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "One extremely interesting question that arises when fitting rich\n      nonlinear models like neural networks is the question of how to generate\n      the training data.  You might have the general sense that we would like\n      data that provides some amount of \"coverage\" of the state space; this is\n      particularly challenging for underactuated systems since we have dynamic\n      constraints restricting our trajectories in state space.",
+              "zh": "在拟合像神经网络（neural networks）这样丰富的非线性模型（nonlinear models）时，一个非常有趣的问题是如何生成训练数据（training data）。你可能直觉上会觉得我们希望数据能对状态空间（state space）提供某种程度的“覆盖（coverage）”；这对于欠驱动系统（underactuated systems）来说尤其具有挑战性，因为我们有动力学约束（dynamic constraints）限制了我们在状态空间中的轨迹（trajectories）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "For multibody parameter estimation <a href=\"#mbp_experiment_design\">we\n      discussed</a> using the condition number of the data matrix as an\n      explicit objective for experiment design.  This was a luxury of using\n      <i>linear</i> least-squares optimization for the regression and it takes\n      advantage of the specialized knowledge we have from the manipulator\n      equations about the model structure.  Unfortunately, we don't have an\n      analogous concept in the more general case of nonlinear least squares\n      with general function approximators.  This approach also works for\n      identifying linear dynamical systems.  The challenge is here perhaps\n      considered less severe since for linear models in the noise-free case\n      even data generated from the impulse response is sufficient for\n      identification.",
+              "zh": "对于多体参数估计（multibody parameter estimation），<a href=\"#mbp_experiment_design\">我们讨论过</a>使用数据矩阵（data matrix）的条件数（condition number）作为实验设计（experiment design）的显式目标。这是在回归（regression）中使用<i>线性</i>最小二乘优化（linear least-squares optimization）的一种特权，它利用了我们从机械臂方程（manipulator equations）中获得的关于模型结构（model structure）的专业知识。不幸的是，在具有通用函数逼近器（general function approximators）的更一般的非线性最小二乘（nonlinear least squares）情况下，我们没有类似的对应概念。这种方法也适用于辨识线性动力系统（linear dynamical systems）。不过这里的挑战也许被认为没那么严峻，因为对于无噪声情况（noise-free case）下的线性模型，甚至仅从脉冲响应（impulse response）生成的数据就足以进行辨识（identification）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This topic has received considerable attention lately in the context\n      of <i>model-based reinforcement learning</i> (e.g.\n      <a href=\"#ref-Agarwal20b\" class=\"citation\">[Agarwal20b]</a>).  Broadly speaking, in the ideal case we would\n      like the training data we use for system identification to match the\n      distribution of data that we will encounter when executing the optimal\n      policy.  But one cannot know this distribution until we've designed our\n      controller, which (in our current discussion) requires us to have a\n      model.  It is a classic \"chicken and the egg\" problem.  In most cases, it\n      speaks to the importance to interleaving system identification and\n      control design instead of the simpler notion of performing identification\n      once and then using the model forevermore.",
+              "zh": "这个课题最近在<i>基于模型的强化学习（model-based reinforcement learning）</i>背景下受到了极大的关注（例如 <a href=\"#ref-Agarwal20b\" class=\"citation\">[Agarwal20b]</a>）。广义上讲，在理想情况下，我们希望用于系统辨识（system identification）的训练数据（training data）能够匹配我们在执行最优策略（optimal policy）时将遇到的数据分布（distribution of data）。但是在我们设计好控制器（controller）之前，我们无法知道这个分布，而这（在目前讨论中）要求我们必须先有一个模型。这是一个经典的“先有鸡还是先有蛋”的问题。在大多数情况下，这表明了交替进行系统辨识与控制设计（control design）的重要性，而不是采用更简单的“只进行一次辨识，然后永远使用该模型”的观念。"
+            }
+          ]
+        },
+        {
+          "id": "from_state_observations",
+          "title": {
+            "en": "From state observations",
+            "zh": "基于状态观测（state observations）"
+          },
+          "content": []
+        },
+        {
+          "id": "state_space_models_from_input_output_data_recurrent_networks",
+          "title": {
+            "en": "State-space models from input-output data (recurrent networks)",
+            "zh": "基于输入-输出数据（input-output data）的状态空间模型（state-space models）（循环网络（recurrent networks））"
+          },
+          "content": []
+        },
+        {
+          "id": "input_output_autoregressive_models",
+          "title": {
+            "en": "Input-output (autoregressive) models",
+            "zh": "输入-输出（自回归）模型（input-output (autoregressive) models）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "You might have heard about a neural network model called the\n      Transformer<todo>cite attention is all you need</todo>. There are a\n      massive number of online resources where you can\n      <a href=\"https://jalammar.github.io/illustrated-transformer/\">learn about\n      Transformers</a>. These started in the natural language processing (NLP)\n      community, where they rapidly replaced recurrent neural network models\n      which were, at the time, struggling to handle very long sentences\n      (trajectories).  Transformers get around this problem by switching back\n      to an autoregressive-style model, but they compress the very long history\n      of previous observations into a compact representation using attention\n      mechanisms. This is what now enables large language models, like\n      chat-GPT, to e.g. write an entire essay, \"remembering\" names/concepts\n      that it used early in the essay correctly very late in the essay.",
+              "zh": "您可能听说过一种名为 Transformer<todo>cite attention is all you need</todo> 的神经网络模型。有大量的在线资源可以供您 <a href=\"https://jalammar.github.io/illustrated-transformer/\">了解 Transformers</a>。这起源于自然语言处理（Natural Language Processing，NLP）社区，并在那里迅速取代了循环神经网络模型（recurrent neural network models）——后者在当时很难处理极长的句子（轨迹）。Transformers 通过切换回自回归风格模型（autoregressive-style model）来解决这个问题，但它们使用注意力机制（attention mechanisms）将极长的前期观测历史压缩为一个紧凑的表示。正是这一点让如今的大语言模型（large language models，如 chat-GPT）能够例如撰写一整篇论文，并在论文的末尾准确地“记住”在论文开头使用过的名称或概念。"
+            }
+          ]
+        },
+        {
+          "id": "particle_based_models",
+          "title": {
+            "en": "Particle-based models",
+            "zh": "基于粒子的模型（particle-based models）"
+          },
+          "content": []
+        },
+        {
+          "id": "object_centric_models",
+          "title": {
+            "en": "Object-centric models",
+            "zh": "以对象为中心的模型（object-centric models）"
+          },
+          "content": []
+        },
+        {
+          "id": "modeling_stochasticity",
+          "title": {
+            "en": "Modeling stochasticity",
+            "zh": "随机性建模"
+          },
+          "content": []
+        },
+        {
+          "id": "control_design_for_neural_network_models",
+          "title": {
+            "en": "Control design for neural network models",
+            "zh": "神经网络模型的控制设计"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "alternatives_for_nonlinear_system_identification",
+      "title": {
+        "en": "Alternatives for nonlinear system identification",
+        "zh": "非线性系统辨识的替代方法"
+      },
+      "content": []
+    },
+    {
+      "id": "identification_of_hybrid_systems",
+      "title": {
+        "en": "Identification of hybrid systems",
+        "zh": "混合系统的辨识"
+      },
+      "content": []
+    },
+    {
+      "id": "task_relevant_models",
+      "title": {
+        "en": "Task-relevant models",
+        "zh": "任务相关模型"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "As discussed briefly in the introduction, the standard objective for\n  system identification is to match the input-output behavior of a dynamical\n  system. Certainly if we can find a model that predicts all outputs perfectly,\n  then this model should be sufficient for making optimal decisions. But when\n  we cannot make perfect predictions, due to limited data and/or limited model\n  representation power, then the relative cost placed on predicting different\n  outputs becomes important. This feels particularly important when the\n  observations come from a camera -- in most cases predicting every pixel in\n  the scene accurately is not the right objective for a robot trying to use the\n  camera to accomplish a particular task.",
+          "zh": "正如引言中简要讨论的，系统辨识（System Identification）的标准目标是匹配动力学系统的输入输出行为。当然，如果我们能找到一个完美预测所有输出的模型，那么该模型应该足以用于做出最优决策。但当由于数据有限和/或模型表达能力受限而无法做出完美预测时，对预测不同输出所赋予的相对成本就变得尤为重要。当观测数据来自摄像头（Camera）时，这一点显得尤为关键——在大多数情况下，准确预测场景中的每个像素，并非机器人试图利用摄像头完成特定任务时的正确目标。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Fortunately, the problem of learning task-relevant models or \"learning\n  state representations\" has become a darling of the machine learning\n  community. There are a lot of smart people thinking about the problem and the\n  field has made considerable progress in the last years. In the immense volume\n  of papers, I think there are a few really core ideas.",
+          "zh": "幸运的是，学习任务相关模型（task-relevant models）或“学习状态表示（learning state representations）”的问题已经成为机器学习社区的热门课题（darling）。众多优秀研究者正在思考这一问题，且该领域近年来已取得显著进展。在海量论文中，我认为存在几个真正核心的思想。"
+        },
+        {
+          "type": "paragraph",
+          "en": "What makes a good state representation for control? Two defining\n  properties are: 1) it should be observable, and 2) it should be sufficient\n  for making optimal decisions. In other words, if $\\bz[n]$ is the state of the\n  dynamic controller (which we can think of as an observer of the learned state\n  representation), then we would like that the optimal policy given this state\n  to take the same action as an optimal policy which uses the entire available\n  history: $$\\pi^*(\\bz[n]) \\approx \\bar\\pi^*(\\by[n], \\by[n-1], \\by[n-2], ...,\n  \\bu[n-1], \\bu[n-2], ...).$$ Certainly the <i><a href=\"belief.html\">belief\n  state</a></i>, which is by definition a sufficient statistic for predicting\n  future observations, has this property. But much more minimal representations\n  may also be sufficient. So a third, slightly more tenuous property of a good\n  state representation is that we would like it to be tractable for learning,\n  representation, and decision making.",
+          "zh": "何为一个好的控制状态表征？两个关键特性是：1）它必须是能观的（observable），并且 2）它必须足以做出最优决策。换句话说，如果 $\\bz[n]$ 是动态控制器（可以将其视为所学状态表征的观测器）的状态，那么我们希望基于此状态的最优策略（policy）能采取与使用全部可用历史信息的最优策略相同的动作：\n$$\\pi^*(\\bz[n]) \\approx \\bar\\pi^*(\\by[n], \\by[n-1], \\by[n-2], ...,\n\\bu[n-1], \\bu[n-2], ...).$$\n当然，<i><a href=\"belief.html\">信念状态（belief state）</a></i>——根据定义，它是预测未来观测的充分统计量——就具备此特性。但许多更简洁的表征也可能足够。因此，一个好的状态表征的第三个、略微不那么严格的特性是，我们希望它对于学习、表征和决策是易于处理的。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Being sufficient for making optimal control decisions is a difficult\n  objective because it couples the problem of representation learning / system\n  identification with the problem of control design. How can we know what the\n  optimal action is without solving the optimal control problem? This is one\n  reason that imitation learning <a href=\"#ref-Florence20+Florence22\" class=\"citation\">[Florence20+Florence22]</a> is a\n  potentially valuable undertaking -- by providing demonstrations of an\n  \"optimal\" policy, it reduces representation learning back to classical system\n  identification and allows us to focus on the question of state representation\n  without simultaneously solving control design. Other works like\n  <a href=\"#ref-Srinivas18\" class=\"citation\">[Srinivas18]</a> attempt use a planner on the learned representation\n  even during learning, and take a loss function requesting that the actions\n  taken from a policy using the current state matches the actions taken from a\n  planner using the representation to optimize multiple steps into the\n  future.",
+          "zh": "实现足以进行最优控制决策的目标是一项艰巨的任务，因为它将表示学习（representation learning）/系统辨识（system identification）的问题与控制设计（control design）的问题耦合在了一起。在没有解决最优控制问题（optimal control problem）的情况下，我们如何知道最优动作是什么？这也是模仿学习（imitation learning）<a href=\"#ref-Florence20+Florence22\" class=\"citation\">[Florence20+Florence22]</a> 可能具有重要价值的一个原因——通过提供“最优”策略（policy）的演示，它将表示学习简化为经典的系统辨识，并使我们能够专注于状态表示的问题，而无需同时解决控制设计。其他研究，如 <a href=\"#ref-Srinivas18\" class=\"citation\">[Srinivas18]</a>，尝试在学习过程中就在习得的表示上使用规划器，并采用一个损失函数（loss function），要求基于当前状态的策略所采取的动作与基于该表示优化未来多步的规划器所采取的动作相匹配。"
+        },
+        {
+          "type": "paragraph",
+          "en": "A closely related idea would ask for the representation to be sufficient\n  to predict the optimal value function (rather than the optimal action).\n  Certainly if we have a model and a value function that is consistent with\n  that model, then this would be sufficient for making optimal decisions. But\n  it should be noted that there are cases where predicting the optimal\n  cost-to-go is actually harder than predicting the optimal action. Imagine an\n  agent in a grid world that can traverse one of two corridors and has learned\n  that the left corridor always has more reward than the right. Predicting the\n  precise amount of reward that will be obtained when moving down the left\n  corridor is not needed to choose the optimal action. Predicting optimal\n  values also does not break the \"chicken-and-the-egg\" problem (how can you\n  know the optimal values until you have an optimal policy?), but may have more\n  subtle merits in terms of representation or learning efficiency.",
+          "zh": "一个密切相关的想法是要求表示足以预测最优值函数（optimal value function）而非最优动作。当然，如果我们有一个模型以及与该模型一致的值函数，那么这足以做出最优决策。但需要注意，在某些情况下，预测最优成本（optimal cost-to-go）实际上比预测最优动作更困难。想象一个处于网格世界中的智能体，它可以穿过两条走廊中的一条，并且已知左侧走廊始终比右侧走廊带来更多奖励。为了选择最优动作，并不需要预测沿左侧走廊移动时将获得的精确奖励量。预测最优值也不会打破\"鸡与蛋\"的问题（在获得最优策略之前，如何知道最优值？），但在表示或学习效率方面可能具有更微妙的优势。"
+        },
+        {
+          "type": "paragraph",
+          "en": "One proposal which <i>does</i> fundamentally break the chicken-and-the-egg\n  problem is given by <a href=\"#ref-Subramanian19\" class=\"citation\">[Subramanian19]</a> and called \"approximate\n  information states\" (AIS). The key idea in this work is that if a state\n  representation, $\\bz[n]$ is 1) sufficient to predict the one-step reward, and\n  2) sufficient to predict $\\bz[n+1]$, then it is sufficient for making optimal\n  decisions. This motivates their notion of an <i>approximate</i> information\n  state, as a representation that approximately accomplishes these two goals.\n  They provide one particular bound for the suboptimality of the resulting\n  policy, based on worst case errors in the one-step reward and next state\n  predictions. In my group, we've been studying this approach, trying to\n  understand the implications for the two cases we can deeply understand:\n  finite (tabular) Markov decision processes <a href=\"#ref-Yang22\" class=\"citation\">[Yang22]</a> and\n  linear-Gaussian systems <a href=\"#ref-Tian22\" class=\"citation\">[Tian22]</a>. In particular,\n  <a href=\"#ref-Yang22\" class=\"citation\">[Yang22]</a> gives an algorithm for solving the AIS conditions to\n  optimality for a class of POMDPs; it provides evidence that representations\n  which are optimal by the AIS metric are not necessarily optimal for\n  reproducing the optimal actions, and that the AIS bounds on performance can\n  be very loose.",
+          "zh": "一个确实从根本上解决了鸡与蛋问题的方案由 <a href=\"#ref-Subramanian19\" class=\"citation\">[Subramanian19]</a> 提出，称为\"近似信息状态（approximate information states）\"（AIS）。这项工作的核心思想是：如果一个状态表示 $\\bz[n]$ 1）足以预测单步奖励，且 2）足以预测 $\\bz[n+1]$，那么它就足以支持最优决策。这催生了他们提出的<i>近似</i>信息状态概念，即一种近似实现这两个目标的表示。他们基于单步奖励和下一状态预测中的最坏情况误差，为所得策略（policy）的次优性提供了一个特定界。在我的团队中，我们一直在研究这种方法，试图理解其对我们能够深入理解的两类情况的影响：有限（表格型）马尔可夫决策过程（Markov decision process）<a href=\"#ref-Yang22\" class=\"citation\">[Yang22]</a> 和线性-高斯系统 <a href=\"#ref-Tian22\" class=\"citation\">[Tian22]</a>。特别是，<a href=\"#ref-Yang22\" class=\"citation\">[Yang22]</a> 为一类 POMDPs（部分可观测马尔可夫决策过程）提供了精确求解 AIS 条件的算法；它提供了证据表明，按 AIS 指标最优的表示，未必在重现最优动作方面也是最优的，并且 AIS 给出的性能界限可能非常宽松。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Approximate information states are themselves closely related to prior\n  work on \"state aggregation\" in MDPs via the so-called \"bisimulation metrics\".\n  The basic idea is that if the future outcomes from two states are\n  indistinguishable, then these states can be aggregated into a single state,\n  thus reducing the state space. See <a href=\"#ref-Givan03\" class=\"citation\">[Givan03]</a> for the original work\n  on exact bisimulation, <a href=\"#ref-Ferns04\" class=\"citation\">[Ferns04]</a> for approximate bisimulation, \n  <a href=\"#ref-Castro09\" class=\"citation\">[Castro09]</a> for an extension to POMDPs, and <a href=\"#ref-Zhang20a\" class=\"citation\">[Zhang20a]</a>\n  for a more modern version using neural networks.",
+          "zh": "近似信息状态本身与马尔可夫决策过程（MDP）中通过所谓“双模拟度量（bisimulation metrics）”进行的“状态聚合（state aggregation）”先前研究密切相关。其基本思想是，若从两个状态出发的未来结果无法区分，则可将这些状态聚合为单一状态，从而缩减状态空间。关于精确双模拟的原始研究可参考<a href=\"#ref-Givan03\" class=\"citation\">[Givan03]</a>，近似双模拟见<a href=\"#ref-Ferns04\" class=\"citation\">[Ferns04]</a>，面向部分可观测马尔可夫决策过程（POMDPs）的扩展见<a href=\"#ref-Castro09\" class=\"citation\">[Castro09]</a>，而采用神经网络实现的更现代版本可参阅<a href=\"#ref-Zhang20a\" class=\"citation\">[Zhang20a]</a>。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Interestingly, the famous work by DeepMind on MuZero\n  <a href=\"#ref-Schrittwieser20\" class=\"citation\">[Schrittwieser20]</a> learns a task-relevant state representation\n  using a combination of all of these ideas: the loss function for the state\n  combines a loss for predicting the action, the value function, and the\n  one-step reward. But I have seen a few projects that struggled to reproduce\n  its success in robotics domains.",
+          "zh": "有趣的是，DeepMind 著名的 MuZero\n  <a href=\"#ref-Schrittwieser20\" class=\"citation\">[Schrittwieser20]</a> 研究使用了上述所有思想的组合来学习任务相关（task-relevant）的状态表示：状态的损失函数（loss function）结合了预测动作的损失、值函数（value function）以及单步奖励的损失。但我已见过一些项目在机器人领域难以复制其成功。"
+        },
+        {
+          "type": "paragraph",
+          "en": "This area is moving fast; I will try to update this section as results\n  appear, and will give some worked out examples soon.",
+          "zh": "该领域发展迅速；我会尽力随研究成果的出现更新本节内容，并很快提供一些具体示例。"
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Linear System Identification with different objective functions",
+            "zh": "基于不同目标函数的线性系统辨识"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider a discrete-time linear system of the form\n        $$x[n+1] = Ax[n]+Bu[n]$$\n        where $x[n]\\in\\mathbf{R}^p$ and $u[n]\\in\\mathbf{R}^q$ are state and control at step $n$.\n        The system matrix $A\\in\\mathbf{R}^{p\\times p}$ and $B\\in\\mathbf{R}^{p\\times q}$ are unknown parameters of the model, and your task is to identify the parameters given a simulated trajectory. Using the trajectory simulation provided in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/linear_sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>, implement the solution for the following problems.",
+              "zh": "考虑如下形式的离散时间线性系统\n        $$x[n+1] = Ax[n]+Bu[n]$$\n        其中 $x[n]\\in\\mathbf{R}^p$ 和 $u[n]\\in\\mathbf{R}^q$ 分别表示第 $n$ 步的状态和控制输入。系统矩阵 $A\\in\\mathbf{R}^{p\\times p}$ 和 $B\\in\\mathbf{R}^{p\\times q}$ 是模型的未知参数，你的任务是根据给定的仿真轨迹辨识这些参数。请使用 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/linear_sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">此 Python 笔记本</a> 提供的轨迹仿真功能，实现以下问题的解决方案。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Identify the model parameters by solving $$\\min_{A, B}\\sum_{n=0}^{N-1}\\lVert x[n+1] - Ax[n] -Bu[n] \\rVert_2^2.$$</li>\n\n        <li>Identify the model parameters by solving $$\\min_{A, B}\\sum_{n=0}^{N-1}\\lVert x[n+1] - Ax[n] -Bu[n] \\rVert_{\\infty}.$$</li>\n\n        <li>Identify the model parameters by solving $$\\min_{A, B}\\sum_{n=0}^{N-1}\\lVert x[n+1] - Ax[n] -Bu[n] \\rVert_1.$$</li>\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>通过求解以下优化问题来辨识模型参数：$$\\min_{A, B}\\sum_{n=0}^{N-1}\\lVert x[n+1] - Ax[n] -Bu[n] \\rVert_2^2.$$</li>\n\n        <li>通过求解以下优化问题来辨识模型参数：$$\\min_{A, B}\\sum_{n=0}^{N-1}\\lVert x[n+1] - Ax[n] -Bu[n] \\rVert_{\\infty}.$$</li>\n\n        <li>通过求解以下优化问题来辨识模型参数：$$\\min_{A, B}\\sum_{n=0}^{N-1}\\lVert x[n+1] - Ax[n] -Bu[n] \\rVert_1.$$</li>\n      </ol>"
+            }
+          ],
+          "id": "linear_sysid"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "System Identification for the Perching Glider",
+            "zh": "着陆滑翔机的系统辨识"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise we will use physically-inspired basis functions to fit the nonlinear dynamics of a perching glider.   <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/glider_sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this python notebook</a>, you will need to implement least-squares fitting and find the best set of basis functions that describe the dynamics of the glider.  Take the time to go through the notebook and understand the code in it, and then answer the following questions.  The written question will also be listed in the notebook for your convenience.",
+              "zh": "在这个练习中，我们将使用物理启发的基函数（basis functions）来拟合栖息滑翔机的非线性动力学（nonlinear dynamics）。<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/glider_sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">在这个Python笔记本</a>中，你将需要实现最小二乘拟合（least-squares fitting）并找到描述滑翔机动力学的最佳基函数集。请花时间阅读笔记本并理解其中的代码，然后回答以下问题。书面问题也会列在笔记本中，方便你参考。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Work through the coding sections in the notebook.</li>\n\n        <li>All of the basis configurations we tested used at most 3 basis functions to compute a single acceleration. If we increase the number of basis functions used to compute a single acceleration to 4, the least-squares residual goes down. Why would we limit ourselves to 3 basis functions if by using more we can generate a better fit?</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>完成笔记本中的编程部分。</li>\n\n        <li>我们测试的所有基准配置在计算单个加速度时最多使用了3个基函数（basis functions）。如果我们将计算单个加速度所使用的基函数数量增加到4个，最小二乘残差（least-squares residual）会降低。既然使用更多基函数可以生成更好的拟合，为什么我们要将自己限制在3个基函数呢？</li>\n\n      </ol>"
+            }
+          ],
+          "id": "glider_sysid"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Rakhlin14",
+      "author": "Alexander Rakhlin and Karthik Sridharan",
+      "title": "\"Statistical Learning and Sequential Prediction\"",
+      "year": "2014"
+    },
+    {
+      "id": "Hazan16",
+      "author": "Elad Hazan and others",
+      "title": "\"Introduction to online convex optimization\"",
+      "publisher": "Foundations and Trends in Optimization",
+      "year": "2016"
+    },
+    {
+      "id": "Rakhlin22",
+      "author": "A. Rakhlin",
+      "title": "\"IDS.160 – Mathematical Statistics: A Non-Asymptotic Approach\"",
+      "year": "2022"
+    },
+    {
+      "id": "Zhang20a",
+      "author": "Amy Zhang and Rowan McAllister and Roberto Calandra and Yarin Gal and Sergey Levine",
+      "title": "\"Learning invariant representations for reinforcement learning without reconstruction\"",
+      "publisher": "arXiv preprint arXiv:2006.10742",
+      "year": "2020"
+    },
+    {
+      "id": "Watter15",
+      "author": "Manuel Watter and Jost Springenberg and Joschka Boedecker and Martin Riedmiller",
+      "title": "\"Embed to Control: A Locally Linear Latent Dynamics Model for Control from Raw Images\"",
+      "publisher": "Advances in Neural Information Processing Systems",
+      "year": "2015"
+    },
+    {
+      "id": "Khalil04",
+      "author": "W Khalil and E Dombre",
+      "title": "\"Modeling, Identification and Control of Robots\"",
+      "year": "2004"
+    },
+    {
+      "id": "Atkeson86",
+      "author": "Christopher G Atkeson and Chae H An and John M Hollerbach",
+      "title": "\"Estimation of inertial parameters of manipulator loads and links\"",
+      "publisher": "The International Journal of Robotics Research",
+      "year": "1986"
+    },
+    {
+      "id": "Wensing17a",
+      "author": "Patrick M Wensing and Sangbae Kim and Jean-Jacques E Slotine",
+      "title": "\"Linear matrix inequalities for physically consistent inertial parameter identification: A statistical perspective on the mass distribution\"",
+      "publisher": "IEEE Robotics and Automation Letters",
+      "year": "2017"
+    },
+    {
+      "id": "Kaess08",
+      "author": "M. Kaess and A. Ranganathan and F. Dellaert",
+      "title": "\"iSAM: Incremental Smoothing and Mapping\"",
+      "publisher": "IEEE Transactions on Robotics",
+      "year": "2008"
+    },
+    {
+      "id": "Lee19",
+      "author": "Taeyoon Lee and Patrick M Wensing and Frank C Park",
+      "title": "\"Geometric robot dynamic identification: A convex programming approach\"",
+      "publisher": "IEEE Transactions on Robotics",
+      "year": "2019"
+    },
+    {
+      "id": "Rucker22",
+      "author": "Caleb Rucker and Patrick M Wensing",
+      "title": "\"Smooth parameterization of rigid-body inertia\"",
+      "publisher": "IEEE Robotics and Automation Letters",
+      "year": "2022"
+    },
+    {
+      "id": "Gautier97",
+      "author": "Maxime Gautier",
+      "title": "\"Dynamic identification of robots with power model\"",
+      "publisher": "Proceedings of the IEEE International Conference on Robotics and Automation",
+      "year": "1997"
+    },
+    {
+      "id": "Gautier96",
+      "author": "Maxime Gautier",
+      "title": "\"A comparison of filtered models for dynamic identification of robots\"",
+      "publisher": "Proceedings of the 35th IEEE Conference on Decision and Control",
+      "year": "1996"
+    },
+    {
+      "id": "Zeng20",
+      "author": "Andy Zeng and Shuran Song and Johnny Lee and Alberto Rodriguez and Thomas Funkhouser",
+      "title": "\"Tossingbot: Learning to throw arbitrary objects with residual physics\"",
+      "publisher": "IEEE Transactions on Robotics",
+      "year": "2020"
+    },
+    {
+      "id": "Sanner91",
+      "author": "R. M. Sanner and J. E. Slotine",
+      "title": "\"Gaussian Networks for Direct Adaptive Control\"",
+      "publisher": "1991 American Control Conference",
+      "year": "1991"
+    },
+    {
+      "id": "Sanner98",
+      "author": "Robert M Sanner and Jean-Jacques E Slotine",
+      "title": "\"Structurally dynamic wavelet networks for adaptive control of robotic systems\"",
+      "publisher": "International Journal of Control",
+      "year": "1998"
+    },
+    {
+      "id": "Hoburg09a",
+      "author": "Warren Hoburg and Russ Tedrake",
+      "title": "\"System Identification of Post Stall Aerodynamics for UAV Perching\"",
+      "publisher": "Proceedings of the AIAA Infotech@Aerospace Conference",
+      "year": "2009"
+    },
+    {
+      "id": "Brunton16a",
+      "author": "Steven L Brunton and Joshua L Proctor and J Nathan Kutz",
+      "title": "\"Discovering governing equations from data by sparse identification of nonlinear dynamical systems\"",
+      "publisher": "Proceedings of the national academy of sciences",
+      "year": "2016"
+    },
+    {
+      "id": "Åström13",
+      "author": "Karl J. Åström and Björn Wittenmark",
+      "title": "\"Adaptive Control: Second Edition\"",
+      "year": "2013"
+    },
+    {
+      "id": "Moore14",
+      "author": "Joseph Moore and Russ Tedrake",
+      "title": "\"Adaptive Control Design for Underactuated Systems Using Sums-of-Squares Optimization\"",
+      "publisher": "Proceedings of the 2014 American Control Conference (ACC)",
+      "year": "2014"
+    },
+    {
+      "id": "Fazeli17a",
+      "author": "Nima Fazeli and Roman Kolbert and Russ Tedrake and Alberto Rodriguez",
+      "title": "\"Parameter and contact force estimation of planar rigid-bodies undergoing frictional contact\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "2017"
+    },
+    {
+      "id": "Hardt16",
+      "author": "Moritz Hardt and Tengyu Ma and Benjamin Recht",
+      "title": "\"Gradient descent learns linear dynamical systems\"",
+      "publisher": "arXiv preprint arXiv:1609.05191",
+      "year": "2016"
+    },
+    {
+      "id": "Hazan18",
+      "author": "Elad Hazan and Holden Lee and Karan Singh and Cyril Zhang and Yi Zhang",
+      "title": "\"Spectral filtering for general linear dynamical systems\"",
+      "publisher": "arXiv preprint arXiv:1802.03981",
+      "year": "2018"
+    },
+    {
+      "id": "Oymak19",
+      "author": "Samet Oymak and Necmiye Ozay",
+      "title": "\"Non-asymptotic identification of lti systems from a single trajectory\"",
+      "publisher": "2019 American control conference (ACC)",
+      "year": "2019"
+    },
+    {
+      "id": "Simchowitz19",
+      "author": "Max Simchowitz and Ross Boczar and Benjamin Recht",
+      "title": "\"Learning linear dynamical systems with semi-parametric least squares\"",
+      "publisher": "Conference on Learning Theory",
+      "year": "2019"
+    },
+    {
+      "id": "Ljung99",
+      "author": "L. Ljung",
+      "title": "\"System Identification: Theory for the User\"",
+      "year": "1999"
+    },
+    {
+      "id": "Roberts12",
+      "author": "John W. Roberts",
+      "title": "\"Control of Underactuated Fluid-Body Systems with Real-Time Particle Image Velocimetry\"",
+      "year": "2012"
+    },
+    {
+      "id": "Brunton19",
+      "author": "Steven L Brunton and J Nathan Kutz",
+      "title": "\"Data-driven science and engineering: Machine learning, dynamical systems, and control\"",
+      "year": "2019"
+    },
+    {
+      "id": "Ho66",
+      "author": "BL Ho and Rudolf E Kálmán",
+      "title": "\"Effective construction of linear state-variable models from input/output functions\"",
+      "publisher": "at-Automatisierungstechnik",
+      "year": "1966"
+    },
+    {
+      "id": "Sadraddini20",
+      "author": "Sadra Sadraddini and Russ Tedrake",
+      "title": "\"Robust Output Feedback Control with Guaranteed Constraint Satisfaction\"",
+      "publisher": "In the Proceedings of 23rd ACM International Conference on Hybrid Systems: Computation and Control",
+      "year": "2020"
+    },
+    {
+      "id": "Simchowitz20",
+      "author": "Max Simchowitz and Karan Singh and Elad Hazan",
+      "title": "\"Improper learning for non-stochastic control\"",
+      "publisher": "Conference on Learning Theory",
+      "year": "2020"
+    },
+    {
+      "id": "Juang01",
+      "author": "Jer-Nan Juang and Minh Q. Phan",
+      "title": "\"Identification and Control of Mechanical Systems\"",
+      "year": "2001"
+    },
+    {
+      "id": "Manuelli19",
+      "author": "Lucas Manuelli* and Wei Gao* and Peter Florence and Russ Tedrake",
+      "title": "\"kPAM: KeyPoint Affordances for Category-Level Robotic Manipulation\"",
+      "publisher": "arXiv e-prints",
+      "year": "2019"
+    },
+    {
+      "id": "Florence18a",
+      "author": "Peter R. Florence* and Lucas Manuelli* and Russ Tedrake",
+      "title": "\"Dense Object Nets: Learning Dense Visual Object Descriptors By and For Robotic Manipulation\"",
+      "publisher": "Conference on Robot Learning (CoRL)",
+      "year": "2018"
+    },
+    {
+      "id": "Florence20",
+      "author": "Peter Florence and Lucas Manuelli and Russ Tedrake",
+      "title": "\"Self-Supervised Correspondence in Visuomotor Policy Learning\"",
+      "publisher": "IEEE Robotics and Automation Letters",
+      "year": "2020"
+    },
+    {
+      "id": "Manuelli20a",
+      "author": "Lucas Manuelli and Yunzhu Li and Pete Florence and Russ Tedrake",
+      "title": "\"Keypoints into the Future: Self-Supervised Correspondence in Model-Based Reinforcement Learning\"",
+      "publisher": "Conference on Robot Learning (CoRL)",
+      "year": "2020"
+    },
+    {
+      "id": "Umenberger18",
+      "author": "Jack Umenberger and Johan W\\aagberg and Ian R Manchester and Thomas B Schön",
+      "title": "\"Maximum likelihood identification of stable linear dynamical systems\"",
+      "publisher": "Automatica",
+      "year": "2018"
+    },
+    {
+      "id": "Agarwal20b",
+      "author": "Alekh Agarwal and Nan Jiang and Sham M. Kakade and Wen Sun",
+      "title": "\"Reinforcement Learning: Theory and Algorithms\"",
+      "year": "2020"
+    },
+    {
+      "id": "Florence22",
+      "author": "Pete Florence and Corey Lynch and Andy Zeng and Oscar A Ramirez and Ayzaan Wahid and Laura Downs and Adrian Wong and Johnny Lee and Igor Mordatch and Jonathan Tompson",
+      "title": "\"Implicit behavioral cloning\"",
+      "publisher": "Conference on Robot Learning",
+      "year": "2022"
+    },
+    {
+      "id": "Srinivas18",
+      "author": "Aravind Srinivas and Allan Jabri and Pieter Abbeel and Sergey Levine and Chelsea Finn",
+      "title": "\"Universal planning networks: Learning generalizable representations for visuomotor control\"",
+      "publisher": "International Conference on Machine Learning",
+      "year": "2018"
+    },
+    {
+      "id": "Subramanian19",
+      "author": "Jayakumar Subramanian and Aditya Mahajan",
+      "title": "\"Approximate information state for partially observed systems\"",
+      "publisher": "2019 IEEE 58th Conference on Decision and Control (CDC)",
+      "year": "2019"
+    },
+    {
+      "id": "Yang22",
+      "author": "Lujie Yang and Kaiqing Zhang and Alexandre Amice and Yunzhu Li and Russ Tedrake",
+      "title": "\"Discrete Approximate Information States in Partially Observable Environments\"",
+      "publisher": "Proceedings of the 2022 American Control Conference (ACC)",
+      "year": "2022"
+    },
+    {
+      "id": "Tian22",
+      "author": "Yi Tian and Kaiqing Zhang and Russ Tedrake and Suvrit Sra",
+      "title": "\"Can Direct Latent Model Learning Solve Linear Quadratic Gaussian Control?\"",
+      "publisher": "arXiv preprint arXiv:2212.14511",
+      "year": "2022"
+    },
+    {
+      "id": "Givan03",
+      "author": "Robert Givan and Thomas Dean and Matthew Greig",
+      "title": "\"Equivalence notions and model minimization in Markov decision processes\"",
+      "publisher": "Artificial Intelligence",
+      "year": "2003"
+    },
+    {
+      "id": "Ferns04",
+      "author": "Norm Ferns and Prakash Panangaden and Doina Precup",
+      "title": "\"Metrics for Finite Markov Decision Processes.\"",
+      "publisher": "UAI",
+      "year": "2004"
+    },
+    {
+      "id": "Castro09",
+      "author": "Pablo Samuel Castro and Prakash Panangaden and Doina Precup",
+      "title": "\"Equivalence Relations in Fully and Partially Observable Markov Decision Processes.\"",
+      "publisher": "IJCAI",
+      "year": "2009"
+    },
+    {
+      "id": "Schrittwieser20",
+      "author": "Julian Schrittwieser and Ioannis Antonoglou and Thomas Hubert and Karen Simonyan and Laurent Sifre and Simon Schmitt and Arthur Guez and Edward Lockhart and Demis Hassabis and Thore Graepel and others",
+      "title": "\"Mastering Atari, Go, chess and shogi by planning with a learned model\"",
+      "publisher": "Nature",
+      "year": "2020"
+    }
+  ]
+}

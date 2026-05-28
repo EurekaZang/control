@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "4501948e045aef1d",
+    "en": "A standard technique for estimating the gradients, in lieu of\n      analytical gradient information, is the method of finite\n      differences<a href=\"#ref-Press92\" class=\"citation\">[Press92]</a>. The finite differences approach to\n      estimating the gradient involves making the same small perturbation,\n      $\\epsilon$ to the input parameters in every dimension independently, and\n      using: $$\\pd{g}{\\alpha_i} \\approx \\frac{g(\\balpha+{\\bf \\epsilon}_i) -\n      g(\\alpha)}{\\epsilon},$$ where ${\\bf \\epsilon_i}$ is the column vector with\n      $\\epsilon$ in the $i$th row, and zeros everywhere else.  Finite difference\n      methods can be computationally very expensive, requiring $n+1$ evaluations\n      of the function for every gradient step, where $n$ is the length of the\n      input vector.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Sample efficiency",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c4512ed7487ce6f8",
+    "en": "What if each function evaluation is expensive?  Perhaps it means\n      picking up a physical robot and running it for 10 seconds for each\n      evaluation of $g()$.  Suddenly there is a premium on trying to optimize\n      the cost function with the fewest number of evaluations on $g()$.  This is\n      the name of the game in reinforcement learning -- it's often called RL's\n      <i>sample complexity</i>.  Can we perform gradient descent using less\n      evaluations?",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Sample efficiency",
+    "type": "paragraph"
+  },
+  {
+    "hash": "be80175d36cb2698",
+    "en": "Stochastic Gradient Descent",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Stochastic Gradient Descent",
+    "type": "section-title"
+  },
+  {
+    "hash": "71e29f0d44a4acbd",
+    "en": "This leads us to the question of doing approximate gradient descent, or\n      \"stochastic\" gradient descent.  Thinking of the cost landscape as a\n      Lyapunov function<sup>†</sup><sidenote><sup>†</sup> the Lyapunov function $V\n      (\\alpha) = g(\\alpha) - g(\\alpha^*)$ is commonly used in\n      convergence/stability analysis of optimization algorithms. <todo>cite e.g.\n      Ben Recht?</todo></sidenote>, then any update that moves downhill on each\n      step will eventually reach the optimal.  More generally, any update that\n      moves downhill on average will eventually reach a minimum... and sometimes\n      \"stochastic\" gradient descent updates that occassionally go uphill but go\n      downhill on average can even have desirable properties like bouncing out\n      of small local minima.  The figure below gives some graphical intuition;\n      for a formal treatment of stochastic gradient methods, see e.g.\n      <a href=\"#ref-Bertsekas99\" class=\"citation\">[Bertsekas99]</a>.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Stochastic Gradient Descent",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8fd62e7d3e48b379",
+    "en": "Stochastic gradient descent of a quadratic cost function .",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Stochastic Gradient Descent",
+    "type": "caption"
+  },
+  {
+    "hash": "ecff3043ea8ee44f",
+    "en": "The Weight Pertubation Algorithm",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "The Weight Pertubation Algorithm",
+    "type": "section-title"
+  },
+  {
+    "hash": "7f92e08025640b1c",
+    "en": "Instead of sampling each dimension independently, consider making a\n      single small random change, $\\bbeta$, to the parameter vector, $\\balpha$.\n      Now consider the update of the form: $$\\Delta \\balpha= -\\eta [ g(\\balpha +\n      \\bbeta) - g(\\balpha)]\\bbeta.$$  The intuition here is that if\n      $g(\\balpha+\\bbeta) &lt; g(\\balpha)$, then $\\bbeta$ was a good change and\n      we'll move in the direction of $\\bbeta$.  If the cost increased, then\n      we'll move in the opposite direction.  Assuming the function is smooth and\n      $\\bbeta$ is small, then we will always move downhill on the Lyapunov\n      function.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "The Weight Pertubation Algorithm",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e239e868bfbac92f",
+    "en": "Even more interesting, on average, the update is actually in the\n      direction of the true gradient.  To see this, again we can assume the\n      function is locally smooth and $\\bbeta$ is small to write the Taylor\n      expansion: $$g(\\balpha + \\bbeta) \\approx g(\\balpha) +\n      \\pd{g}{\\balpha}\\bbeta.$$  Now we have \\begin{align*}\\Delta \\balpha\n      \\approx&amp; -\\eta \\left[ \\pd{g}{\\alpha} \\bbeta \\right] \\bbeta = -\\eta \\bbeta\n      \\bbeta^T \\pd{g}{\\balpha}^T \\\\ \\avg{\\Delta \\balpha} \\approx&amp; -\\eta\n      \\avg{\\bbeta \\bbeta^T} \\pd{g}{\\balpha}^T \\end{align*} If we select each\n      element of $\\bbeta$ independently from a distribution with zero mean and\n      variance $\\sigma_\\beta^2$, or $\\avg{ \\beta_i } = 0, \\avg{ \\beta_i \\beta_j\n      } = \\sigma_\\beta^2 \\delta_{ij}$, then we have $$\\avg{\\Delta \\balpha}\n      \\approx -\\eta \\sigma_\\beta^2 \\pd{g}{\\balpha}^T.$$ Note that the\n      distribution $p_{\\alpha}(\\bx)$ need not be Gaussian, but it is the\n      variance of the distribution which determines the scaling on the\n      gradient.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "The Weight Pertubation Algorithm",
+    "type": "paragraph"
+  },
+  {
+    "hash": "181face4455ff61c",
+    "en": "Weight Perturbation with an Estimated\n      Baseline",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Weight Perturbation with an Estimated\n      Baseline",
+    "type": "section-title"
+  },
+  {
+    "hash": "d1482f06aa35825d",
+    "en": "The weight perturbation update above requires us to evaluate the\n      function $g$ twice for every update of the parameters.  This is low\n      compared to the method of finite differences, but let us see if we can do\n      better.  What if, instead of evaluating the function twice per update\n      [$g(\\balpha+\\bbeta)$ and $g(\\balpha)$], we replace the evaluation of\n      $g(\\balpha)$ with an estimator, $b = \\hat{g}(\\balpha)$, obtained from\n      previous trials?  In other words, consider an update of the form:\n      \\begin{equation} \\Delta \\balpha= - \\frac{\\eta}{\\sigma_\\beta^2}\n      [ g(\\balpha + \\bbeta) - b]\\bbeta\n      \\label{eq:weight_perturbation_baseline} \\end{equation} The estimator can\n      take any of a number of forms, but perhaps the simplest is based on the\n      update (after the $n$th trial): $$b[n+1] = \\gamma g[n] + (1 -\n      \\gamma)b[n],\\quad b[0] = 0, 0\\le\\gamma\\le1,$$ where $\\gamma$ parameterizes\n      the moving average.  Let's compute the expected value of the update, using\n      the same Taylor expansion that we used above: \\begin{align*} E[\\Delta\n      \\balpha] =&amp; -\\frac{\\eta}{\\sigma_\\beta^2}  \\avg{ [g(\\balpha) +\n      \\pd{g}{\\balpha}\\bbeta - b]\\bbeta} \\\\ =&amp; -\\frac{\\eta}{\\sigma_\\beta^2}\n      \\avg{[g(\\balpha)-b]\\bbeta} -\\frac{\\eta}{\\sigma_\\beta^2} \\avg{\\bbeta\n        \\bbeta^T}\\pd{g}{\\balpha}^T \\\\\n      =&amp; - \\eta \\pd{g}{\\balpha}^T \\end{align*} In other words, the baseline does\n      not effect our basic result - that the expected update is in the direction\n      of the gradient.  Note that this computation works for any baseline\n      estimator which is uncorrelated with $\\bbeta$, as it should be if the\n      estimator is a function of the performance in previous trials.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Weight Perturbation with an Estimated\n      Baseline",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f7b4e474a8562a06",
+    "en": "Although using an estimated baseline doesn't effect the average update,\n      it can have a dramatic effect on the performance of the algorithm.\n        As we will see in a later section, if the evaluation of $g$ is\n      stochastic, then the update with a baseline estimator can actually\n      outperform an update using straight function evaluations.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Weight Perturbation with an Estimated\n      Baseline",
+    "type": "paragraph"
+  },
+  {
+    "hash": "993ee551cf78f464",
+    "en": "Let's take the extreme case of $b=0$.  This seems like a very bad\n      idea... on each step we will move in the direction of every random\n      perturbation, but we will move more or less in that direction based on the\n      evaluated cost. In average, we will still move in the direction of the\n      true gradient, but only because we will eventually move more downhill than\n      we move uphill.  It feels very naive.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Weight Perturbation with an Estimated\n      Baseline",
+    "type": "paragraph"
+  },
+  {
+    "hash": "92509afaa92093e5",
+    "en": "REINFORCE w/ additive Gaussian noise",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "REINFORCE w/ additive Gaussian noise",
+    "type": "section-title"
+  },
+  {
+    "hash": "0029918792dea78c",
+    "en": "Now let's consider the simple form of the REINFORCE update:\n      \\begin{align*} \\frac{\\partial}{\\partial \\alpha} E \\left[ g(\\bx) \\right] =\n      E\\left[ g(\\bx) \\frac{\\partial}{\\partial \\alpha} \\log p_\\alpha(\\bx)\n      \\right]. \\end{align*}  It turns out that weight perturbation is a\n      REINFORCE algorithm.  To see this, take $\\bx = \\balpha + \\bbeta$, $\\bbeta\n      \\in N(0,\\sigma^2)$, to have \\begin{gather*} p_{\\balpha}(\\bx) =\n      \\frac{1}{(2\\pi\\sigma^2)^N} e^{\\frac{-(\\bx-\\balpha)^T(\\bx -\n      \\balpha)}{2\\sigma^2}} \\\\ \\log p_{\\balpha}(\\bx) =\n      \\frac{-(\\bx-\\balpha)^T(\\bx - \\balpha)}{2\\sigma^2} + \\text{terms that don't\n      depend on }\\balpha \\\\ \\pd{}{\\balpha} \\log p_{\\balpha}(\\bx) =\n      \\frac{1}{\\sigma^2} (\\balpha - \\bx)^T = \\frac{1}{\\sigma^2} \\bbeta^T. \\\\\n      \\end{gather*} If we use only a single trial for each Monte-Carlo\n      evaluation, then the REINFORCE update is $$\\Delta \\balpha =\n      -\\frac{\\eta}{\\sigma^2} g(\\balpha + \\bbeta) \\bbeta,$$ which is precisely\n      the weight perturbation update (the crazy version with $b=0$ discussed\n      above).  Although it will move in the direction of the gradient on\n      average, it can be highly inefficient.  In practice, people use many more than one sample to estimate the poilicy gradient.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "REINFORCE w/ additive Gaussian noise",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8e76a94ac8320d51",
+    "en": "Summary",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Summary",
+    "type": "section-title"
+  },
+  {
+    "hash": "abdfd889e3f60b1a",
+    "en": "The policy gradient \"trick\" from REINFORCE using log probabilities\n      provides one means of estimating the true policy gradient.  It is not the\n      only way to obtain the policy gradient... in fact the trivial\n      weight-perturbation update obtains the same gradient for the case of a\n      policy with a mean linear in $\\alpha$ and a fixed diagonal covariance.\n      It's cleverness lies in the fact that it makes use of the information we\n      do have (instantaneous cost values and the gradients of the policy), and\n      that it provides an unbiased estimate of the gradient (note that taking\n      the gradients of a model that is only slightly wrong might not have this\n      virtue).  But its inefficiency comes from having a potentially very high\n      variance. Variance reduction for policy gradient, often through baseline\n      estimation, continues to be an active area of research.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Summary",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5063f2e5bdf41496",
+    "en": "Sample performance via the signal-to-noise\n  ratio.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Sample performance via the signal-to-noise\n  ratio.",
+    "type": "section-title"
+  },
+  {
+    "hash": "d99c3d5ae9e8bdc1",
+    "en": "Performance of Weight Perturbation",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "section-title"
+  },
+  {
+    "hash": "e97bde32fd62fce4",
+    "en": "The simplicity of the REINFORCE / weight perturbation updates makes it\n      tempting to apply them to problems of arbitrary complexity.  But a major\n      concern for the algorithm is its performance - although we have shown that\n      the update is in the direction of the true gradient <i>on average</i>, it\n      may still require a prohibitive number of computations to obtain a local\n      minima.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "011816ee89393a5c",
+    "en": "In this section, we will investigate the performance of the weight\n      perturbation algorithm by investigating its <i>signal-to-noise</i> ratio\n      (SNR).   This idea was explored in <a href=\"#ref-Roberts09a\" class=\"citation\">[Roberts09a]</a> -- my goal is\n      just to give you a taste here. The SNR is the ratio of the power in the\n      signal (here desired update in the direction of the true gradient) and the\n      power in the noise (the remaining component of the update, so that\n      $\\Delta\\balpha = -\\eta\\pd{g}{\\balpha}^T + $\n      noise)<sup>†</sup><sidenote><sup>†</sup> SNR could alternatively be defined as the\n      ratio of the power of the component of the update in the direction of the\n      signal and the component orthogonal to the signal (does not penalize the\n      magnitudes of the updates): $$\\frac{E[a^2]}{E\\left[\\left|\\Delta\\balpha -\n      a{\\bf v} \\right|^2\\right]},$$ where ${\\bf v} =\n      \\frac{\\pd{g}{\\balpha}^T}{\\left|\\pd{g}{\\balpha}^T\\right|},$ $a = \\Delta\n      \\balpha \\cdot {\\bf v}$.  This form is probably a better definition, but is\n      more difficult to work with.</sidenote> $$\\text{SNR} = \\frac{\\left|-\\eta\n      \\pd{g}{\\balpha}^T\\right|^2}{\\avg{\\left|\\Delta \\balpha + \\eta\n      \\pd{g}{\\balpha}^T \\right|^2}}.$$ In the special case of the unbiased\n      update, the equation reduces to: $$\\text{SNR} =\n      \\frac{\\avg{\\Delta\\balpha}^T\\avg{\\Delta\\balpha}}\n      {\\avg{(\\Delta\\balpha)^T(\\Delta\\balpha)} -\n      \\avg{\\Delta\\balpha}^T\\avg{\\Delta\\balpha}}.$$",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "450453891a1e0229",
+    "en": "For the weight perturbation update we have: $$\\avg{\\Delta\n      \\balpha}^T\\avg{\\Delta \\balpha} = \\eta^2 \\pd{g}{\\balpha} \\pd{g}{\\balpha}^T\n      = \\eta^2 \\sum_{i=1}^{N} \\left( \\pd{g}{\\alpha_i} \\right)^2,$$\n      \\begin{align*} \\avg{(\\Delta \\balpha)^T(\\Delta \\balpha)} =&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{\\left[g(\\balpha+\\bbeta) -\n      g(\\balpha)\\right]^2 \\bbeta^T\\bbeta} \\\\ \\approx&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{ \\left[ \\pd{g}{\\balpha} \\bbeta\n      \\right]^2 \\bbeta^T\\bbeta } \\\\ =&amp; \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{\n      \\left(\\sum_i \\pd{g}{\\alpha_i}\\beta_i\\right) \\left( \\sum_j \\pd{g}{\\alpha_j}\n      \\beta_j\\right) \\left(\\sum_k \\beta_k^2 \\right) } \\\\ =&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\avg{ \\sum_i \\pd{g}{\\alpha_i}\\beta_i \\sum_j\n      \\pd{g}{\\alpha_j} \\beta_j \\sum_k \\beta_k^2 } \\\\ =&amp;\n      \\frac{\\eta^2}{\\sigma_\\beta^4} \\sum_{i,j,k} \\pd{g}{\\alpha_i}\n      \\pd{g}{\\alpha_j} \\avg{ \\beta_i \\beta_j \\beta_k^2 }\\\\ \\avg{\\beta_i \\beta_j\n      \\beta_k^2} = \\begin{cases} 0 &amp; i \\neq j \\\\ \\sigma_\\beta^4 &amp; i=j\\neq k \\\\\n      \\mu_4(\\beta) &amp; i = j =k \\end{cases}&amp; \\\\ =&amp; \\eta^2 (N-1) \\sum_i \\left(\n      \\pd{g}{\\alpha_i} \\right)^2 +  \\frac{\\eta^2 \\mu_4(z)}{\\sigma_\\beta^4}\n      \\sum_i \\left(\\pd{g}{\\alpha_i}\\right)^2 \\end{align*} where $\\mu_n(z)$ is\n      the $n$th central moment of $z$: $$\\mu_n(z) = \\avg{(z - \\avg{z})^n}.$$\n      Putting it all together, we have: $$\\text{SNR} = \\frac{1}{N - 2 +\n      \\frac{\\mu_4(\\beta_i)}{\\sigma_\\beta^4}}.$$",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d89f3405e44d71bc",
+    "en": "Signal-to-noise ratio for additive Gaussian\n        noise",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "custom-title"
+  },
+  {
+    "hash": "5c38af8678a117e5",
+    "en": "For $\\beta_i$ drawn from a Gaussian distribution, we have $\\mu_1 = 0,\n        \\mu_2 = \\sigma^2_\\beta, \\mu_3 = 0, \\mu_4 = 3 \\sigma^4_\\beta,$\n        simplifying the above expression to: $$\\text{SNR} = \\frac{1}{N+1}.$$",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "886199e8f802ae4c",
+    "en": "Signal-to-noise ratio for additive uniform\n        noise",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "custom-title"
+  },
+  {
+    "hash": "56d93bc1723d4965",
+    "en": "For $\\beta_i$ drawn from a uniform distribution over [-a,a], we have\n        $\\mu_1 = 0, \\mu_2 = \\frac{a^2}{3} = \\sigma_\\beta^2, \\mu_3 = 0, \\mu_4 =\n        \\frac{a^4}{5} = \\frac{9}{5}\\sigma_\\beta^4,$ simplifying the above to:\n        $$\\text{SNR} = \\frac{1}{N-\\frac{1}{5}}.$$",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "15f515eef44f9243",
+    "en": "Performance calculations using the SNR can be used to design the\n      parameters of the algorithm in practice.  For example, based on these\n      results it is apparent that noise added through a uniform distribution\n      yields better gradient estimates than the Gaussian noise case for very\n      small $N$, but that these differences are neglibile for large $N$.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a4c2406dbbf45b29",
+    "en": "Similar calculations can yield insight into picking the size of the\n      additive noise (scaled by $\\sigma_\\beta$).  The calculations in this\n      section seem to imply that larger $\\sigma_\\beta$ can only reduce the\n      variance, overcoming errors or noise in the baseline estimator,\n      $\\tilde{b}$; this is a short-coming of our first-order Taylor expansion.\n      If the cost function is not linear in the parameters, then an examination\n      of higher-order terms reveals that large $\\sigma_\\beta$ can increase the\n      SNR.  The derivation with a second-order Taylor expansion is left for an\n      exercise.",
+    "chapterId": "rl_policy_search",
+    "chapterTitle": "Model-Free Policy Search",
+    "sectionTitle": "Performance of Weight Perturbation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e28c3c92529db7b9",
+    "en": "Imitation Learning",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "68eb46eca6c30257",
+    "en": "Behavior cloning",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Behavior cloning",
+    "type": "section-title"
+  },
+  {
+    "hash": "54ef03129ceccef2",
+    "en": "Behavior cloning <a href=\"#ref-Pomerleau88+Bain95\" class=\"citation\">[Pomerleau88+Bain95]</a> attempts to learn a policy\n    directly from the policy's input-output data using supervised learning. In the case\n    of full-state feedback, where we know that the optimal policy can be represented as\n    a simple function of the state, this is typically cast as a simple regression\n    problem, e.g. $\\min_\\theta \\sum_{i} |\\bu_i - \\pi_\\theta(\\bx_i)|^2,$ where $\\theta$\n    are the parameters of e.g. the neural network. In the richer case of <a href=\"output_feedback.html\">output feedback</a>, then this becomes a sequence\n    learning problem (we are learning a dynamical system which transforms a sequence of\n    observations into a sequence of actions).",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Behavior cloning",
+    "type": "paragraph"
+  },
+  {
+    "hash": "17a1386983463575",
+    "en": "Famously, Large Language Models (LLMs) are trained with behavior cloning (and\n    then fine-tuned to make them more aligned with human preferences\n    <a href=\"#ref-Ziegler19+Zhang24\" class=\"citation\">[Ziegler19+Zhang24]</a>). OpenAI's GPT models are <a href=\"sysid.html#autoregressive\">autoregressive models</a> that predict the next\n    token given a \"context\" of recent tokens\n    <a href=\"#ref-Radford18+Radford19+Brown20+Bubeck23\" class=\"citation\">[Radford18+Radford19+Brown20+Bubeck23]</a>. More recently, we've seen the\n    extension to multi-modal models, such as visually-conditioned language models (VLMs)\n    like Flamingo, GPT-4V, and LLaVa <a href=\"#ref-Liu23\" class=\"citation\">[Liu23]</a> with an increasing wealth of\n    open-source reproductions <a href=\"#ref-Karamcheti24+Laurençon24\" class=\"citation\">[Karamcheti24+Laurençon24]</a>.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Behavior cloning",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d35a672a7f574dfd",
+    "en": "Is predicting actions fundamentally different from next-token prediction in\n    language? There are a few reasons why it might be. Actions are continuous and\n    high-dimensional, whereas language tokens are discrete. Our control systems get put\n    into the feedback loop with physics, and have to deal with stochasticity from the\n    environment that LLMs don't experience. Google DeepMind released the RT series of\n    \"vision-language-action\" (VLA) models (RT-1 <a href=\"#ref-Brohan22\" class=\"citation\">[Brohan22]</a>, RT-2 <a href=\"#ref-Brohan23\" class=\"citation\">[Brohan23]</a>, and RT-X <a href=\"#ref-O’Neill24\" class=\"citation\">[O’Neill24]</a>) which started to show\n    that predicting actions may not be so fundamentally different than language, at\n    least for simple pick-and-place tasks. Then in 2023, there were two main lines of\n    work which convincingly demonstrated this capability could even extend to\n    surprisngly dexterous manipulation. Those were the <a href=\"https://diffusion-policy.cs.columbia.edu/\">Diffusion Policy</a>\n    <a href=\"#ref-Chi24\" class=\"citation\">[Chi24]</a> and the Action Chunking Transformer (ACT) from the <a href=\"https://tonyzhaozh.github.io/aloha/\">ALOHA project</a>\n    <a href=\"#ref-Zhao23\" class=\"citation\">[Zhao23]</a>. Of course, these were built on a long line of progress on\n    \"visuomotor policies\" which we'll discuss below.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Behavior cloning",
+    "type": "paragraph"
+  },
+  {
+    "hash": "16446fa8a9f32829",
+    "en": "Diffusion Policy started as an intern project(!) by Cheng Chi at TRI,\n    and blossomed into a great collaboration with Shuran Song.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Behavior cloning",
+    "type": "caption"
+  },
+  {
+    "hash": "2e726b9835052a36",
+    "en": "Diffusion Policy and ALOHA seem to have been the watershed results for dexterous\n    manipulation in robotics. Since that time, the internet is now rich with videos of\n    highly dexterous manipulation from all sorts of robots ranging from very low cost\n    manipulators up to and including humanoid robots with dexterous hands.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Behavior cloning",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0c108f22bfa1b1cc",
+    "en": "In one sense, it might seem a little disappointing that, after we've spent so\n    much time in these notes exploring the rich mathematical foundations of dynamics and\n    control, that behavior cloning from human teleop demonstrations can outperform out\n    best methods for some class of problems (which are arguably more about understanding\n    the world than about dynamics and control). But think of it this way: using\n    supervised learning is an awfully clever way to explore the space of policy\n    parameterizations, and has accelerated us into bigger questions about using cameras\n    in the feedback loop, learning multitask/foundation models, and leveraging structure\n    (such as 3D geometry / objectness) in our representations or not. The success of\n    LLMs (and now multimodal models) is undeniable, and it would be a mistake to ignore\n    the great new possibilities that have opened up. And I do think that there is\n    something fundamentally about imitation learning for manipulation: in many cases the\n    \"rules of the game\" (e.g. task specification) is not fully described by physics --\n    I've come to appreciate that humans bring an amazing amount of background knowledge\n    / common sense to bear when they are performing even relatively simple manipulation\n    tasks. I'm very confident that our knowledge of dynamics and control will help us\n    penetrate the new vistas enabled by these high-capacity models.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Behavior cloning",
+    "type": "paragraph"
+  }
+]

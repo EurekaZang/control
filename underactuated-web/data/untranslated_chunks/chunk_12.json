@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "c40d827105476772",
+    "en": "For the system \\begin{align*} \\dot x_1\n      &amp;=-\\frac{6x_1}{(1+x_1^2)^2}+2x_2, \\\\ \\dot x_2\n      &amp;=-\\frac{2(x_1+x_2)}{(1+x_1^2)^2}, \\end{align*} you are given the\n      positive definite function $V(\\bx) =\\frac{x_1^2}{1 + x_1^2}+ x_2^2$\n      (plotted <a href=\"https://www.geogebra.org/calculator/ynqgesf9\">here</a>)\n      and told that, for this system, $\\dot V(\\bx)$ is negative definite over\n      the entire space. Is $V(\\bx)$ a valid Lyapunov function to prove global\n      asymptotic stability of the origin for the system described by the\n      equations above? Motivate your answer.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1548d0acd9541b93",
+    "en": "Invariant Sets and Regions of Attraction",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "9153d1cca5060799",
+    "en": "You are given a dynamical system $\\dot \\bx = f(\\bx)$, with $f$\n      continuous, which has a fixed point at the origin.  Let $B_r$ be a ball\n      of (finite) radius $r &gt; 0$ centered at the origin: $B_r = \\{ \\bx : \\| \\bx\n      \\| \\leq r \\}$. Assume you found a continuously-differentiable scalar\n      function $V(\\bx)$ such that: $V(0) = 0$, $V(\\bx) &gt; 0$ for all $\\bx \\neq\n      0$ in $B_r$, and $\\dot V(\\bx) &lt; 0$ for all $\\bx \\neq 0$ in $B_r$.\n      Determine whether the following statements are true or false. Briefly\n      justify your answer.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c2ced0991df66cc9",
+    "en": "<ol type=\"a\">\n\n        <li>$B_r$ is an invariant set for the given system, i.e.: if the\n        initial state $\\bx(0)$ lies in $B_r$, then $\\bx(t)$ will belong to\n        $B_r$ for all $t \\geq 0$.</li>\n\n        <li>$B_r$ is a subset of the ROA of the fixed point $\\bx = 0$, i.e.: if\n        $\\bx(0)$ lies in $B_r$, then $\\lim_{t \\rightarrow \\infty} \\bx(t) =\n        0$.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fed0ea7baa163d98",
+    "en": "Are Lyapunov Functions Unique?",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "ed02fbc58eaadda6",
+    "en": "If $V_1(\\bx)$ and $V_2(\\bx)$ are valid Lyapunov functions that prove\n      global asymptotic stability of the origin, does $V_1(\\bx)$ necessarily\n      equal $V_2(\\bx)$?  Justify your response.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d10f0228a8ede951",
+    "en": "Proving Global Asymptotic Stability",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "02f0d7490c12ea12",
+    "en": "Consider the system given by \\begin{align*} \\dot x_1 &amp;= x_2 - x_1^3, \\\\\n      \\dot x_2 &amp;= - x_1 - x_2^3. \\end{align*} Show that the Lyapunov function\n      $V(\\bx) = x_1^2 + x_2^2$ proves global asymptotic stability of the origin\n      for this system.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "dd9604d7f102a240",
+    "en": "Lyapunov Instability Theorem and Barrier functions",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "1436130d4eb2a6ac",
+    "en": "\n        Suppose that we are given a dynamical system $\\dot \\bx = f(\\bx)$ with \n        continuous $f$, and that there exists a scalar continuously-differentiable \n        function $V(\\bx)$ such that:\n        \\begin{align*} \n        &amp;\\forall \\bx, V(\\bx)\\leq 0: \\; \\dot V (\\bx) \\leq 0,\\\\\n        &amp;\\exists \\bx_0: \\; V(\\bx_0) &lt; V(0) = 0.\n        \\end{align*}\n\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "45359adc20072ce9",
+    "en": "<ol type=\"a\">\n\n          <li>\n            Show that the trajectory $\\bx(t)$ with $\\dot \\bx = f(\\bx)$ and \n            $\\bx(0) = \\bx_0$ does not converge to $0$.\n          </li>\n  \n          <li>\n            With that in mind, can $\\dot \\bx = f(\\bx)$ be globally \n            asymptotically stable to $0$?\n          </li>\n\n          <li>\n            Can $\\dot \\bx = f(\\bx)$ be stable ISL to $0$?\n          </li>\n\n          <li>\n            Consider the set $B = \\{\\bx | V(\\bx) \\geq 0 \\}$.\n            Suppose that our system starts at $\\bx(0)$ where \n            $V\\big(\\bx(0)\\big) &lt; 0$.\n            Can there be a time $t$, such that $\\bx(t) \\in B$?\n            Explain why $V(\\bx)$ serves as a Barrier function to set $B$.\n          </li>\n  \n        </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b9d80cc094565ceb",
+    "en": "Converse Lyapunov Theorem for global exponential stability",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "72a485d7fa655d9f",
+    "en": "\n        Suppose that we are given a dynamical system $\\dot \\bx = f(\\bx)$ with \n        continuous $f$ that is globally exponentially stable to $\\bx^*$ -- i.e., \n        there exist positive constants $C$ and $\\alpha$, such that for any initial \n        condition $\\bx(0)$ and time $t$:  \n        $||\\bx(t)-\\bx^*|| &lt; Ce^{-\\alpha t} ||\\bx(0)-\\bx^*||$. \n        Define $V(\\mathbf z)$ according to:\n        $$V(\\mathbf z) = \\int_0^\\infty ||\\bx(t)-\\bx^*||^2 dt, \n        \\;\\text{ where } \\bx(0)=\\mathbf z, \\;\\;\\dot\\bx =f(\\bx).$$\n\n        In this exercise, we will show that $V(\\mathbf z)$ is a Lyapunov function \n        that proves global exponential stability of $\\dot \\bx = f(\\bx)$ as in \n        Theorem 9.2,  i.e., that $V(\\mathbf z)$ is positive definite, radially \n        unbounded, and that $\\exists \\beta&gt; 0$,  such that  \n        $\\forall \\mathbf z:\\;\\; \\dot V(\\mathbf z) \\leq -\\beta V(\\mathbf z)$.\n\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bb33cd79bebdbdd1",
+    "en": "<ol type=\"a\">\n\n          <li>\n            Show that $\\big(V(\\mathbf z) - V(\\bx^*)\\big)$ is positive definite.\n          </li>\n  \n          <li>\n            Explain why $\\big(V(\\mathbf z) - V(\\bx^*)\\big)$ is radially unbounded. \n            An intuitive explanation is sufficient here.\n          </li>\n\n          <li>\n            Compute $\\dot V(\\mathbf z)$. Hint: notice that by definition, we have: \n            $$\\dot V(\\mathbf  z) \\;=\\; \n            \\frac{d}{dt}V\\big(\\bx(t)\\big)\\Big|_{t=0} \\;=\\; \n            \\lim_{t\\rightarrow 0}\\frac{V\\big(\\bx(t)\\big)-V\\big(\\bx(0)\\big)}{t},$$\n            where $\\bx(t)$ is trajectory with $\\bx(0)=\\mathbf z$. \n          </li>\n\n          <li>\n            Find $\\beta&gt; 0$, such that \n            $\\forall \\mathbf z:\\;\\; \\dot V(\\mathbf z) \\leq -\\beta V(\\mathbf z)$.\n            Hint: use the definition of global asymptotic stability.\n          </li>\n\n          <li>\n            What is the intuition for the $V(\\mathbf z)$ defined above? \n            Where have we already seen it before? \n          </li>\n\n          <li>\n            Suppose you have a dynamical system $\\dot \\bx = f(\\bx)$. \n            Why can't you \"simply\" compute (analytically or numerically) \n            $V(\\mathbf z)$ as above to check for global asymptotic stability?\n          </li>\n  \n        </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "29a9baecb2030de1",
+    "en": "Gradient Flow in Euclidean Space",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "13b7c678ad13a030",
+    "en": "We can use Lyapunov analysis to analyze the behavior of optimization\n      algorithms like gradient descent. Consider an objective function\n      $\\ell:\\mathbf{R}^n\\rightarrow \\mathbf{R}$, and we want to minimize\n      $\\ell(x)$. The gradient flow is a continuous-time analog of gradient\n      descent and is defined as $\\dot{x} = -\\frac{\\partial \\ell}{\\partial x}$.\n\n      ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bf916ace437273e0",
+    "en": "<ol type=\"a\">\n        <li>Show that the objective function $\\ell(x)-\\ell(x^*)$ is a Lyapunov\n        function of the gradient flow where $x^*$ is a unique minimizer.</li>\n\n        <li>We can use Lyapunov to argue that an optimization problem will\n        converge to a global optimum, even if it is non-convex. Suppose that\n        the Lyapunov function $\\ell$, has negative definite $\\dot{\\ell}$. Show\n        that the objective function $\\ell$ has a unique minimizer at the\n        origin.</li>\n\n        <li>Consider the objective function in the figure below. Could this be\n        a valid Lyapunov function for showing global asymptotic stability?</li>\n\n        <figure>\n          <img width=\"60%\" src=\"figures/exercises/gradient_flow.png\">\n          <figcaption>Lyapunov function candidate for asymptotic\n          stability.</figcaption>\n        </figure>\n\n        <li>Consider the objective function $\\ell(x) =\n        x_1^4-8x_1^3+18x_1^2+x_2^2$ with $x\\in\\mathbf{R}^2$. Find the largest\n        $\\rho$ such that $\\{x\\mid \\ell(x)&lt;\\rho \\}$ is a valid region of\n        attraction for the origin.</li>\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7b91e5d0368f7145",
+    "en": "Control-Lyapunov Function for a Wheeled Robot",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "034319ec93fcd837",
+    "en": "In this exercise, we examine the idea of a <a href=\"#control-lyapunov\">control-Lyapunov function</a>\n      to drive a wheeled robot, implementing the controller proposed in\n      <a href=\"#ref-Aicardi95\" class=\"citation\">[Aicardi95]</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "825e69872137be06",
+    "en": "Similar to <a href=\"intro.html#wheeled_robot\">this previous\n      example</a>, we use a kinematic model of the robot.  We represent with\n      $z_1$ and $z_2$ its Cartesian position and with $z_3$ its orientation.\n      The controls are the linear $u_1$ and angular $u_2$ velocities.  The\n      equations of motion read \\begin{align*} \\dot z_1 &amp;= u_1 \\cos z_3, \\\\ \\dot\n      z_2 &amp;= u_1 \\sin z_3, \\\\ \\dot z_3 &amp;= u_2.\\end{align*}  The goal is to\n      design a feedback law $\\pi(\\bz)$ that drives the robot to the origin\n      $\\bz=0$ from any initial condition.  As pointed out in\n      <a href=\"#ref-Aicardi95\" class=\"citation\">[Aicardi95]</a>, this problem becomes dramatically easier if we\n      analyze it in polar coordinates.  As depicted below, we let $x_1$ be the\n      radial and $x_2$ the angular coordinate of the robot, and we define $x_3 =\n      x_2 - z_3$.  Analyzing the figure, basic kinematic considerations lead to\n      \\begin{align*} \\dot x_1 &amp;= u_1 \\cos x_3, \\\\ \\dot x_2 &amp;= - \\frac{u_1 \\sin\n      x_3}{x_1}, \\\\ \\dot x_3 &amp;= - \\frac{u_1 \\sin x_3}{x_1} -\n      u_2.\\end{align*}",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b3017336e83db1f8",
+    "en": "Wheeled robot with Cartesian $\\bz$ and polar $\\bx$\n        coordinate system.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "caption"
+  },
+  {
+    "hash": "fdbbef54505ca2d3",
+    "en": "<ol type=\"a\">\n\n        <li>For the candidate Lyapunov function $V(\\bx) = V_1(x_1) + V_2(x_2,\n        x_3)$, with $V_1(x_1) = \\frac{1}{2} x_1^2$ and $V_2(x_2, x_3) =\n        \\frac{1}{2}(x_2^2 + x_3^2)$, compute the time derivatives $\\dot V_1\n        (\\bx, u_1)$ and $\\dot V_2(\\bx, \\bu)$.</li>\n\n        <li>Show that the choice \\begin{align*} u_1 &amp;= \\pi_1(\\bx) = - x_1 \\cos\n        x_3, \\\\ u_2 &amp;= \\pi_2(\\bx) = x_3 + \\frac{(x_2 + x_3) \\cos x_3 \\sin\n        x_3}{x_3}, \\end{align*} makes $\\dot V_1 (\\bx, \\pi_1(\\bx)) \\leq 0$ and\n        $\\dot V_2 (\\bx, \\pi(\\bx)) \\leq 0$ for all $\\bx$.  (Technically speaking,\n        $\\pi_2(\\bx)$ is not defined for $x_3=0$.  In this case, we let\n        $\\pi_2(\\bx)$ assume its limiting value $x_2 + 2 x_3$, ensuring\n        continuity of the feedback law.)</li>\n\n        <li>Explain why Lyapunov's direct method does not allow us to establish\n        asymptotic stability of the closed-loop system.</li>\n\n        <li>Substitute the control law $\\bu = \\pi (\\bx)$ in the equations of\n        motion, and derive the closed-loop dynamics $\\dot \\bx = f(\\bx,\n        \\pi(\\bx))$.  Use LaSalle's theorem to show (global) asymptotic stability\n        of the closed-loop system.</li>\n\n        <li>In <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/control.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>\n        we set up a simulation environment for you to try the controller we\n        just derived.  Type the control law from point (b) in the dedicated\n        cell, and use the notebook plot to check your work.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "28daa19c233277da",
+    "en": "SOS Polynomials in Lyapunov Analysis",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "1b104d8bfaa0cae9",
+    "en": "<ol type=\"a\">\n\n        <li>For each of the following polynomials, using\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/sos_and_psd.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>,\n        find whether they (1) admit a sum of squares formulation, and (2) are \n        positive semi-definite functions:\n          \n          <ol type=\"i\">\n          \n            <li>$f_1(x) = x^2y^4 + x^4y^2 + 1 - 3x^2y^2$</li>\n          \n            <li>$f_2(x) = x^4 + 3y^4 - 2xy^3$</li> \n          \n            <li>$f_3(x, y, z; \\lambda) = z^6 + x^2y^2(x^2 + y^2 - 3\\lambda\n            z^2)$, where $0 &lt; \\lambda \\le 1$.</li>\n          \n          </ol>\n\n        </li>\n        \n        <li>If a fixed point of our dynamical system does not admit a SOS\n        Lyapunov function, what can we conclude about its stability?</li>\n\n        <li>If the optimal cost-to-go for a given dynamical system is not\n        representable as sum of squares, can there still exist a SOS Lyapunov\n        function? If no, explain why; otherwise, give an example of such a\n        system.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bb7092e66bf80b1f",
+    "en": "ROA Estimation for the Time-Reversed Van\n    der Pol Oscillator",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "15fed5301f8ee5e8",
+    "en": "In this exercise you will use SOS optimization to approximate the ROA\n      of the time-reversed Van der Pol oscillator (a variation of the <a href=\"https://en.wikipedia.org/wiki/Van_der_Pol_oscillator\">classical Van\n      der Pol oscillator</a> which evolves backwards in time). In\n      <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/van_der_pol.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>, you are asked to test the following SOS formulations.\n      ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2caa98a896bd92ce",
+    "en": "<ol type=\"a\">\n\n        <li>The one from <a href=\"#roa_cubic_system\">the example above</a>,\n        augmented with a line search that maximizes the area of the ROA.</li>\n\n        <li>A single-shot SOS program that can directly maximize the area of\n        the ROA, without any line search.</li>\n\n        <li>An improved version of the previous, where less SOS constraints are\n        imposed in the optimization problem.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b8f7a79c44cd0afb",
+    "en": "Lyapunov Analysis for Robustness of Pendulum Swing-up\n    Controllers",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "26545d4585c8cd0f",
+    "en": "In this problem, we examine the robustness of the swing-up controller\n      designed for the pendulum in <a href=\"pend.html#pendulum_energy_shaping\">this example</a> using Lyapunov\n      analysis. We consider an undamped pendulum in part (a)-(d), and one with\n      damping ratio $b \\neq 0$ in (e). Assume (1) we can measure $\\theta$ and\n      $\\widetilde{\\theta}$ perfectly (2) the pendulum does not start and will\n      not stay at the downright position at any time.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "dc8a7605f24b8ae2",
+    "en": "<ol type=\"a\">\n\n        <li>Suppose we have perfect measurements of mass $m$, length $l$, and\n        the gravitational constant $g$. Show\n        that the fixed point is attractive using LaSalle's Theorem and the\n        scalar function $V(x)$. </li>\n\n        <li>The swing-up controller is robust with respect to mass measurement.\n        Suppose the mass measurement is incorrect $m_i \\neq m$. Show that the\n        controller can still complete the swing-up task, i.e., the fixed point\n        is still attractive.</li>\n\n        <li>Consider the case where both mass and length measurements are\n        incorrect, $l_i \\neq l$ and $m_i \\neq m$. Is the fixed point still\n        attractive? If not, identify conditions $m_i, l_i, \\dot{\\theta},\n        \\theta, \\widetilde{E}$ could satisfy such that $\\dot{V} &gt; 0$.</li>\n\n        <li>Suppose in addition to uncertaint mass and length, the\n        gravitational constant is also uncertain, $g_i \\neq g$. Suppose the\n        pendulum's small-oscillation period $T = 2\\pi\\sqrt{\\frac{l}{g}}$ can be\n        measured precisely, and the estimated values of length and\n        gravitational constant satisfy $T = 2\\pi\\sqrt{\\frac{l_i}{g_i}}$. Show\n        that the controller can still complete the swing-up task, i.e., the\n        fixed point is still attractive.</li>\n\n        <li>Suppose we have accurate measurements of mass and length, but now\n        the pendulum is damped, i.e., $b \\neq 0$, and we have incorrect\n        estimates of the damping ratio $b_i \\neq b$. Using a swing-up\n        controller $u = -k\\dot{\\theta}\\widetilde{E} + b_i \\dot{\\theta}$, show\n        that $V(x) = \\frac{1}{2}\\widetilde{E}^2$ cannot be used as a Lyapunov\n        function to certify attractivity.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "319c5e34eb183505",
+    "en": " As written, the optimization above is an optimization over continuous\n    trajectories.  In order to formulate this as a numerical optimization, we\n    must parameterize it with a finite set of numbers.  Perhaps not\n    surprisingly, there are many different ways to write down this\n    parameterization, with a variety of different properties in terms of speed,\n    robustness, and accuracy of the results. We will outline just a few of the\n    most popular below; I would recommend <a href=\"#ref-Betts98+Betts01\" class=\"citation\">[Betts98+Betts01]</a> for\n    additional details.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Problem Formulation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ad30948e8e42b6e7",
+    "en": "It is also worth noting that the problems generated by the direct\n      transcription have an important and exploitable \"banded\" sparsity pattern\n      -- most of the constraints touch only a small number of variables.  This\n      is actually the same pattern that we exploit in the Riccati equations.\n      Thanks to the importance of these methods in real applications, numerous\n      specialized solvers have been written to explicitly exploit this sparsity\n      (e.g. <a href=\"#ref-Wang09a+Dellaert12\" class=\"citation\">[Wang09a+Dellaert12]</a>).",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Convex Formulations for Linear Systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "75674a49164f5c35",
+    "en": "Trajectory optimization for the Double Integrator",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Transcription",
+    "type": "custom-title"
+  },
+  {
+    "hash": "0232fb71159577cd",
+    "en": "We've looked at a few optimal control problems for the double\n        integrator using value iteration. For one of them -- the quadratic\n        objective with no constraints on $\\bu$ -- we know now that we could have\n        solved the problem \"exactly\" using LQR. But we have not yet given\n        satisfying numerical solutions for the minimum-time problem, nor for the\n        constrained LQR problem.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Transcription",
+    "type": "paragraph"
+  },
+  {
+    "hash": "35d3d6eb7dabaf74",
+    "en": "In the trajectory formulation, we can solve these problems exactly\n        for the discrete-time double integrator, and with better accuracy for\n        the continuous-time double integrator.  Take a moment to appreciate\n        that!  The bang-bang policy and cost-to-go functions are fairly\n        nontrivial functions of state; it's quite satisfying that we can\n        evaluate them using convex optimization!  The limitation, of course, is\n        that we are only solving them for one initial condition at a time.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Transcription",
+    "type": "paragraph"
+  }
+]

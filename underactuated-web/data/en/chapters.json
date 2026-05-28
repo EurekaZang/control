@@ -1,0 +1,232 @@
+{
+  "chapterIds": [
+    "intro",
+    "pend",
+    "acrobot",
+    "simple_legs",
+    "humanoids",
+    "stochastic",
+    "dp",
+    "lqr",
+    "lyapunov",
+    "trajopt",
+    "policy_search",
+    "planning",
+    "robust",
+    "feedback_motion_planning",
+    "output_feedback",
+    "limit_cycles",
+    "contact",
+    "sysid",
+    "state_estimation",
+    "rl_policy_search",
+    "imitation",
+    "drake",
+    "multibody",
+    "optimization",
+    "playbook",
+    "misc"
+  ],
+  "parts": {
+    "pend": {
+      "en": "Model Systems",
+      "zh": "模型系统"
+    },
+    "dp": {
+      "en": "Nonlinear Planning and Control",
+      "zh": "非线性规划与控制"
+    },
+    "sysid": {
+      "en": "Estimation and Learning",
+      "zh": "估计与学习"
+    },
+    "drake": {
+      "en": "Appendix",
+      "zh": "附录"
+    }
+  },
+  "chapters": [
+    {
+      "id": "intro",
+      "title": {
+        "en": "Fully-actuated vs Underactuated Systems",
+        "zh": "全驱动（fully-actuated）与欠驱动（underactuated）系统 -"
+      }
+    },
+    {
+      "id": "pend",
+      "title": {
+        "en": "The Simple Pendulum",
+        "zh": "单摆"
+      }
+    },
+    {
+      "id": "acrobot",
+      "title": {
+        "en": "Acrobots, Cart-Poles, and Quadrotors",
+        "zh": "Acrobot（欠驱动双摆）、Cart-Pole（车摆系统）与四旋翼"
+      }
+    },
+    {
+      "id": "simple_legs",
+      "title": {
+        "en": "Simple Models\nof Walking and Running",
+        "zh": "行走与奔跑的\n简单模型"
+      }
+    },
+    {
+      "id": "humanoids",
+      "title": {
+        "en": "Highly-articulated Legged\nRobots",
+        "zh": "高度铰接的腿足机器人"
+      }
+    },
+    {
+      "id": "stochastic",
+      "title": {
+        "en": "Model Systems\nwith Stochasticity",
+        "zh": "具有随机性的模型系统"
+      }
+    },
+    {
+      "id": "dp",
+      "title": {
+        "en": "Dynamic Programming",
+        "zh": "动态规划"
+      }
+    },
+    {
+      "id": "lqr",
+      "title": {
+        "en": "Linear Quadratic Regulators",
+        "zh": "线性二次调节器（Linear Quadratic Regulators）"
+      }
+    },
+    {
+      "id": "lyapunov",
+      "title": {
+        "en": "Lyapunov\n  Analysis",
+        "zh": "李雅普诺夫\n  分析"
+      }
+    },
+    {
+      "id": "trajopt",
+      "title": {
+        "en": "Trajectory\n  Optimization",
+        "zh": "轨迹优化（Trajectory Optimization）"
+      }
+    },
+    {
+      "id": "policy_search",
+      "title": {
+        "en": "Policy\n  Search",
+        "zh": "策略搜索"
+      }
+    },
+    {
+      "id": "planning",
+      "title": {
+        "en": "Sampling-based motion planning",
+        "zh": "基于采样（sampling-based）的运动规划（motion planning）"
+      }
+    },
+    {
+      "id": "robust",
+      "title": {
+        "en": "Robust and\n  Stochastic Control",
+        "zh": "鲁棒与随机控制"
+      }
+    },
+    {
+      "id": "feedback_motion_planning",
+      "title": {
+        "en": "Feedback Motion\n  Planning",
+        "zh": "反馈运动规划（Feedback Motion Planning）"
+      }
+    },
+    {
+      "id": "output_feedback",
+      "title": {
+        "en": "Output Feedback (aka Pixels-to-Torques)",
+        "zh": "输出反馈（Output Feedback，又称像素到力矩 Pixels-to-Torques）"
+      }
+    },
+    {
+      "id": "limit_cycles",
+      "title": {
+        "en": "Algorithms\nfor Limit Cycles",
+        "zh": "极限环（limit cycles）算法"
+      }
+    },
+    {
+      "id": "contact",
+      "title": {
+        "en": "Planning and\nControl through Contact",
+        "zh": "通过接触的规划与控制"
+      }
+    },
+    {
+      "id": "sysid",
+      "title": {
+        "en": "System Identification",
+        "zh": "系统辨识（system identification）"
+      }
+    },
+    {
+      "id": "state_estimation",
+      "title": {
+        "en": "State Estimation",
+        "zh": "状态估计"
+      }
+    },
+    {
+      "id": "rl_policy_search",
+      "title": {
+        "en": "Model-Free Policy Search",
+        "zh": "无模型策略搜索"
+      }
+    },
+    {
+      "id": "imitation",
+      "title": {
+        "en": "Imitation Learning",
+        "zh": "模仿学习"
+      }
+    },
+    {
+      "id": "drake",
+      "title": {
+        "en": "Drake",
+        "zh": "Drake"
+      }
+    },
+    {
+      "id": "multibody",
+      "title": {
+        "en": "Multi-Body\n  Dynamics",
+        "zh": "多体\n  动力学"
+      }
+    },
+    {
+      "id": "optimization",
+      "title": {
+        "en": "Optimization and\n  Mathematical Programming",
+        "zh": "优化与数学规划（Optimization and Mathematical Programming）"
+      }
+    },
+    {
+      "id": "playbook",
+      "title": {
+        "en": "An Optimization\n  Playbook",
+        "zh": "优化指南（An Optimization Playbook）"
+      }
+    },
+    {
+      "id": "misc",
+      "title": {
+        "en": "Miscellaneous",
+        "zh": "杂项（Miscellaneous）"
+      }
+    }
+  ]
+}

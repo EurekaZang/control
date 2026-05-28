@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "985e7b9ece0c1839",
+    "en": "Pontryagin's Minimum Principle",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Necessary conditions for optimality in continuous time",
+    "type": "custom-title"
+  },
+  {
+    "hash": "cba7b594e57c49e1",
+    "en": "Adapted from <a href=\"#ref-Bertsekas00a\" class=\"citation\">[Bertsekas00a]</a>. Given the initial conditions,\n        $\\bx_0$, a continuous dynamics, $\\dot\\bx = f(\\bx,\\bu)$, and the\n        instantaneous cost $\\ell(\\bx,\\bu)$, for a trajectory\n        $\\bx^*(\\cdot),\\bu^*(\\cdot)$ defined over $t\\in[t_0,t_f]$  to  be optimal\n        it must satisfy the conditions that \\begin{align*} \\forall\n        t\\in[t_0,t_f],\\quad &amp; \\dot{\\bx}^* = f(\\bx^*,\\bu^*), \\quad\n        &amp;\\bx^*(0)=\\bx_0\\\\ \\forall t\\in[t_0,t_f],\\quad &amp; -\\dot \\lambda^* =\n        \\pd{\\ell}{\\bx}^T + \\pd{f}{\\bx}^T \\lambda^*, \\quad &amp;\\lambda^*(T) =\n        \\pd{\\ell_f}{\\bx}^T \\\\ \\forall t\\in[t_0,t_f],\\quad &amp; u^* =\n        \\argmin_{\\bu\\in{\\cal U}} \\left[\\ell(\\bx^*,\\bu) + (\\lambda^*)^T\n        f(\\bx^*,\\bu) \\right].&amp; \\end{align*}",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Necessary conditions for optimality in continuous time",
+    "type": "paragraph"
+  },
+  {
+    "hash": "97a56ee640d277eb",
+    "en": "Note that the terms which are minimized in the final line of the\n      theorem are commonly referred to as the Hamiltonian of the optimal control\n      problem, $$H(\\bx,\\bu,\\lambda,t) = \\ell(\\bx,\\bu) + \\lambda^T f(\\bx,\\bu).$$\n      It is distinct from, but inspired by, the Hamiltonian of classical\n      mechanics. Remembering that $\\lambda$ has an interpretation as\n      $\\pd{J}{\\bx}^T$, you should also recognize it from the HJB. ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Necessary conditions for optimality in continuous time",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b6bdcfc290d7a198",
+    "en": "Variations and Extensions",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Variations and Extensions",
+    "type": "section-title"
+  },
+  {
+    "hash": "88cc26cfdde0098d",
+    "en": "Differential Flatness",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "section-title"
+  },
+  {
+    "hash": "cc97b2768aec4c9a",
+    "en": "There are some very important cases where nonconvex trajectory\n      optimization can be turned back into convex trajectory optimization based\n      on a clever change of variables.  One of the key ideas in this space is\n      the notion of \"differential flatness\", which is philosophically quite\n      close to the idea of <a href=\"acrobot.html#partial_feedback_linearization\">partial feedback\n      linearization</a> that we discussed for acrobots and cart-pole systems.\n      But perhaps the most famous application of differential flatness, which\n      we will explore here, is actually for quadrotors.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d661ae5742431964",
+    "en": "One of the most important lessons from partial feedback linearization,\n      is the idea that if you have $m$ actuators, then you basically get to\n      control exactly $m$ quantities of your system.  Differential flatness\n      exploits this same idea (choosing $m$ outputs), but in the opposite\n      direction.  The idea is that, for some systems, if you give me a\n      trajectory in those $m$ coordinates, it may in fact dictate what all of\n      the states/actuators must have been doing.  The fact that you can only\n      execute a subset of possible trajectories can, in this case, make\n      trajectory planning much easier!",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "62cc567222730d95",
+    "en": "Let's start with an example...",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2f20483cd8248bb1",
+    "en": "Differential flatness for the Planar Quadrotor",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "custom-title"
+  },
+  {
+    "hash": "50c808a0c20066a0",
+    "en": "The planar quadrotor model <a href=\"acrobot.html#planar_quadrotor\">described earlier</a> has 3\n        degrees of freedom ($x,y,\\theta$) but only two actuators (one for each\n        propeller).  My claim is that, if you give me a trajectory for just the\n        location of the center of mass: $x(t), y(t), \\forall t \\in [t_0, t_f],$\n        then I will be able to infer what $\\theta(t)$ must be over that same\n        interval in order to be feasible.  Furthermore, I can even infer\n        $\\bu(t)$. There is one technical condition required: the trajectory you\n        give me for $x(t)$ and $y(t)$ needs to be continuously differentiable\n        (four times).",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d4017c0f2dc47c12",
+    "en": "To see this, recall the equations of motion for this system were\n        given by: \\begin{gather} m \\ddot{x} = -(u_1 + u_2)\\sin\\theta,\n        \\label{eq:quad_x}\\\\ m \\ddot{y} = (u_1 + u_2)\\cos\\theta - mg,\n        \\label{eq:quad_y}\\\\ I \\ddot\\theta = r (u_1 - u_2) \\label{eq:quad_theta}\n        \\end{gather} Observe that from ($\\ref{eq:quad_x}$) and\n        ($\\ref{eq:quad_y}$) we have $$\\frac{-m \\ddot{x}}{ m \\ddot{y} + mg} =\n        \\frac{(u_1 + u_2)\\sin\\theta}{(u_1+u_2)\\cos\\theta} = \\tan\\theta.$$ In\n        words, given $\\ddot{x}(t)$ and $\\ddot{y}(t)$, I can solve for\n        $\\theta$(t).  I can differentiate this relationship (in time) twice\n        more to obtain $\\ddot\\theta$.  Using ($\\ref{eq:quad_theta}$) with\n        ($\\ref{eq:quad_x}$) or ($\\ref{eq:quad_y}$) give us two linear equations\n        for $u_1$ and $u_2$ which are easily solved.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3bb07ee413491d0e",
+    "en": "Now you can see why we need the original trajectories to be smooth --\n        the solution to $\\bu(t)$ depends on $\\ddot\\theta(t)$ which depends on\n        $\\frac{d^4 x(t)}{dt^4}$ and $\\frac{d^4 y(t)}{dt^4}$; we need those\n        derivatives to exist along the entire trajectory.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4dcc1e8c5a5b1dd6",
+    "en": "What's more -- if we ignore input limits for a moment -- <i>any</i>\n        sufficiently smooth trajectory of $x(t), y(t)$ is feasible, so if I can\n        simply find one that avoids the obstacles, then I have designed my state\n        trajectory.  As we will see, optimizing even high-degree\n        piecewise-polynomials is actually an easy problem (it works out to be a\n        quadratic program), assuming the constraints are convex.  In practice,\n        this means that once you have determined whether to go left or right\n        around the obstacles, trajectory design is easy and fast.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3d5d06aa75e2e749",
+    "en": "I've coded up a simple example of that for you here:",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "165819a99a5cd7e0",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">acrobot notebook</a>",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f3032142d9caeb12",
+    "en": "Differential flatness for the planar quadrotor -- by solving\n        a simple optimization to find a smooth trajectory for $x(t)$ and $y(t)$,\n        I can back out $\\theta(t)$ and even $\\bu(t)$.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "caption"
+  },
+  {
+    "hash": "9553fc352727e525",
+    "en": "The example above demonstrates that the planar quadrotor system is\n      differentially flat in the outputs $x(t)$, $y(t)$.  More generally, if we\n      have a dynamical system $$\\dot{\\bx} = f(\\bx, \\bu),$$ and we design some\n      output coordinates (essentially \"task-space\"): $$\\bz(t) = h\\left(\\bx, \\bu,\n      \\frac{d\\bu}{dt}, ..., \\frac{d^k\\bu}{dt^k}\\right),$$ such that we can write\n      the $\\bx$ and $\\bu$ purely as a function of the output and it's time\n      derivatives, \\begin{gather*} \\bx (t) = \\bx\\left(\\bz, \\frac{d\\bz}{dt}, ...,\n      \\frac{d^k\\bz}{dt^k}\\right), \\\\ \\bu (t) = \\bu\\left(\\bz, \\frac{d\\bz}{dt}, ..,\n      \\frac{d^k\\bz}{dt^k}\\right),\\end{gather*} then we say that the system $f$ is\n      differentially flat in the outputs $\\bz$ <a href=\"#ref-Murray95\" class=\"citation\">[Murray95]</a>.  And the\n      requirement for showing that a system is differentially flat in those\n      outputs is to write the function which solves for $\\bx(t)$ and $\\bu(t)$ as a\n      function of only $\\bz(t)$ and its time derivatives.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b1506f1dd84ae872",
+    "en": "I'm not aware of any numerical recipes for showing that a system is\n      differentially flat nor for finding potential flat outputs, but I admit I\n      haven't worked on it nor looked for those recipes.  That would be\n      interesting!  I think of differential flatness as a property that one must\n      find for your system -- typically via a little mechanical intuition and a\n      lot of algebra.  Once found, it can be very useful.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "91000520cddd4b46",
+    "en": "Differential flatness for the 3D Quadrotor",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "custom-title"
+  },
+  {
+    "hash": "b89490a1685279b8",
+    "en": "Probably the most famous example of differential flatness is on the\n        full 3D quadrotors. <a href=\"#ref-Mellinger11\" class=\"citation\">[Mellinger11]</a> showed that the 3D quadrotor\n        is differentially flat in the outputs $\\{x,y,z,\\theta_{yaw}\\}$.  They used\n        this, to dramatic effect, to perform all sorts of acrobatics.  The\n        resulting videos are awesome (and probably deserve a lot of credit for the\n        widespread popularity of quadrotors in academia and industry over the next\n        few years).\n        ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6d3104c6621e14a3",
+    "en": "Aggressive quadrotor trajectories using differential\n            flatness from [Mellinger11].",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "caption"
+  },
+  {
+    "hash": "484104d89eb86134",
+    "en": "A few things to note about these examples, just so we also understand\n        the limitations.  First, the technique above is great for designing\n        trajectories, but additional work is required to stabilizing those\n        trajectories (we'll cover that topic in more detail later in the notes).\n        Trajectory stabilization benefits greatly from good state estimation, and\n        the examples above were all performed in a motion capture arena. Also,\n        the \"simple\" version of the trajectory design that is fast enough to be\n        used for flying through moving hoops is restricted to convex optimization\n        formulations -- which means one has to hard-code apriori the decisions\n        about whether to go left or right / up or down around each obstacle.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Differential Flatness",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5ab8966dd6955bb0",
+    "en": "Iterative LQR and Differential Dynamic\n      Programming",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Iterative LQR and Differential Dynamic\n      Programming",
+    "type": "section-title"
+  },
+  {
+    "hash": "b96100d8a58533d3",
+    "en": "There is another approach to trajectory optimization (at least for\n        initial-value problems) that has gotten quite popular lately. Iterative\n        LQR (iLQR)<a href=\"#ref-Li04\" class=\"citation\">[Li04]</a> also known as Sequential Linear Quadratic\n        optimal control) <a href=\"#ref-Sideris05\" class=\"citation\">[Sideris05]</a>. The idea is simple enough:\n        given an initial guess at the input and state trajectory, make a linear\n        approximation of the dynamics and a quadratic approximation of the cost\n        function.  Then compute and simulate the time-varying LQR controller to\n        find a new input and state trajectory.  Repeat until convergence.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Iterative LQR and Differential Dynamic\n      Programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "741b8ba95e46aa0f",
+    "en": "The motivation behind iterative LQR is quite appealing -- it\n        leverages the surprising structure of the Riccati equations to come up\n        with a second-order update to the trajectory after a single backward\n        pass of the Riccati equation followed by a forward simulation.\n        Anecdotally, the convergence is fast and robust.  Numerous\n        applications...<a href=\"#ref-Farshidian17+Tassa12\" class=\"citation\">[Farshidian17+Tassa12]</a>.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Iterative LQR and Differential Dynamic\n      Programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "848e7781337fa2b7",
+    "en": "One key limitation of iLQR is that it only supports unconstrained\n        trajectory optimization -- at least via the Riccati solution.  The\n        natural extension for constrained optimization would be to replace the\n        Riccati solution with an iterative linear model-predictive control\n        (MPC) optimization; this would result in a quadratic program and is\n        very close to what is happening in SQP.  But a more common approach in\n        the current robotics literature is to add any constraints into the\n        objective function using <a href=\"https://en.wikipedia.org/wiki/Penalty_method\">penalty\n        methods</a>, especially using <a href=\"https://en.wikipedia.org/wiki/Augmented_Lagrangian_method\">Augmented\n        Lagrangian</a>.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Iterative LQR and Differential Dynamic\n      Programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d4c5af72d4838e92",
+    "en": "Differential Dynamic Programming (DDP) <a href=\"#ref-Jacobson70\" class=\"citation\">[Jacobson70]</a> is\n        inspired by the idea of solving locally <i>quadratic</i> approximations\n        of the HJB equations.  The resulting algorithm is almost identical to\n        iLQR; the only difference is that DDP uses a second-order approximation\n        of the plant dynamics instead of a first-order (linear) one.  The\n        conventional wisdom is that taking these extra plant derivatives is\n        probably not worth the extra cost of computing them; in most cases iLQR\n        converges just as quickly as DDP (though the details will be problem\n        dependent).  Unfortunately, despite the distinction between these\n        algorithms being unambiguous and uncontroversial, you will find many\n        papers that incorrectly write DDP when they are actually using\n        iLQR.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Iterative LQR and Differential Dynamic\n      Programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "313ba0b2720c8369",
+    "en": "Leveraging combinatorial optimization",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "14fc8ceef4b473bf",
+    "en": "Many of the nonconvex costs and constraints that we have been dealing with (or\n      avoiding!) can naturally be represented as \"disjunctive\" constraints (e.g. $x \\in\n      A$ <i>or</i> $x \\in B$). There has been an important series of work showing how\n      mixed-integer programming can be used, for instance, to perform trajectory\n      optimziation around obstacles\n      <a href=\"#ref-Richards02+Mellinger12+Deits15+Landry15b\" class=\"citation\">[Richards02+Mellinger12+Deits15+Landry15b]</a>. These methods nicely\n      distinguish separate the discrete/combinatorial aspects of the optimization\n      problem (e.g. do I fly left or right around the tree) from the continuous aspects\n      (e.g. what smooth path/trajectory should I take, assuming I decide to fly left\n      around the tree?), and leverage mostly <a href=\"optimization.html#combinatorial\">mixed-integer programming solvers based on\n      \"branch and bound\"</a> to solve the transcribed problem to global optimality.\n      However, these transcriptions were not particularly efficient, leading to\n      potentially very long solve times in the branch-and-bound solver.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6bfa04f20beac47d",
+    "en": "Recently this approach to trajectory optimization has gotten dramatically more\n      effective using a new framework call <a href=\"optimization.html#gcs\">Graphs of\n      Convex Sets\"</a> (GCS). GCS provides a much more efficient transcription for many\n      of the discrete+continuous trajectory optimization problems. In many cases, the\n      convex relaxation of the mixed-integer problem is tight enough that one only needs\n      to solve the convex relaxation (followed by a little \"rounding\") to solve the\n      problem to global optimality.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ab1c7fa3f58137a7",
+    "en": "Minimum-time linear optimal control",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "custom-title"
+  },
+  {
+    "hash": "26fe5fe594e6b8c8",
+    "en": "Recall our <a href=\"#double_integrator\">first example</a> of the chapter was\n        doing trajectory optimization for the double integrator. Optimizing convex\n        objectives over a fixed horizon is naturally transcribed into convex\n        optimization problem. But in order to solve the minimum-time problem (where the\n        horizon is unknown), we had to solve multiple optimization problems to find the\n        correct horizon.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2d9ea472d4c598d7",
+    "en": "This search over horizon can naturally be encoded as a mixed-integer problem,\n        and GCS provides a natural and efficient framework for doing it. First, let's\n        observe that the original fixed-horizon problem can naturally be described as a\n        GCS: take the sets to be the domain of $x$ (to make these domains bounded, one\n        can simply pick a conservative bounding box). Our graph will simply be a serial\n        chain with one copy of this set for each timestep, and edge constraints that\n        enforce the dynamics: $$\\bx[n+1] - \\bA \\bx[n] \\in \\bB {\\bf U},\\qquad {\\bf U} =\n        \\left\\{ \\begin{bmatrix}u\\end{bmatrix} \\, | \\, u \\in [-1, 1] \\right\\}.$$\n        Awesomely, once we implement all of the code optimizations that we are currently\n        working on for Drake's GCS implementation, formulating the problem in this way\n        will give you back <i>exactly</i> the same linear program that we solved\n        above.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "770ed378d43f9a98",
+    "en": "Now we can make the time duration optional by defining edges, with\n        constraints, from each timestep directly to the goal:",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "01116039a20365fa",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/double_integrator.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">double_integrator notebook</a>",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  }
+]

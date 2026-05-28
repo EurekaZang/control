@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "a4c09c6226a80ab3",
+    "en": "Note that $\\hat{\\bf D}$ is the last block in $\\hat{\\bf G}$ so is\n      extracted trivially. The Ho-Kalman algorithm tells us how to extract\n      $\\hat\\bA, \\hat\\bB, \\hat\\bC$, with another application of the SVD on\n      suitably constructed data matrices (see e.g. <a href=\"#ref-Oymak19\" class=\"citation\">[Oymak19, §5.1]</a>, <a href=\"#ref-Juang01\" class=\"citation\">[Juang01, §10.5]</a>,\n      or <a href=\"#ref-Brunton19\" class=\"citation\">[Brunton19, §9.3]</a>).",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From input-output data (the state-realization problem)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7e47eb5407dd438e",
+    "en": "Ho-Kalman identification of the cart-pole from keypoints",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From input-output data (the state-realization problem)",
+    "type": "custom-title"
+  },
+  {
+    "hash": "f6901a4edc3f0fcd",
+    "en": "Let's repeat the cart-pole example.  But this time, instead of\n        getting observations of the joint position and velocities directly, we\n        will consider the problem of identifying the dynamics from a camera\n        rendering the scene, but let us proceed thoughtfully.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From input-output data (the state-realization problem)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8f6d648b449eb014",
+    "en": "The output of a standard camera is an RGB image, consisting of 3 x\n        width x height real values.  We could certainly columnate these into a\n        vector and use this as the outputs/observations, $y(t)$.  But I don't\n        recommend it.  This \"pixel-space\" is not a nice space.  For example,\n        you could easily find a pixel that has the color of the cart in one\n        frame, but after an incremental change in the position of the cart, now\n        (discontinuously) takes on the color of the background.  Deep learning\n        has given us fantastic new tools for transforming raw RGB images into\n        better \"feature spaces\", that will be robust enough to deploy on real\n        systems but can make our modeling efforts much more tractable.  My\n        group has made heavy use of \"keypoint networks\" <a href=\"#ref-Manuelli19\" class=\"citation\">[Manuelli19]</a>\n        and self-supervised \"dense correspondences\"\n        <a href=\"#ref-Florence18a+Florence20+Manuelli20a\" class=\"citation\">[Florence18a+Florence20+Manuelli20a]</a> to convert RGB outputs\n        into a more consumable form.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From input-output data (the state-realization problem)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1948dbf9de8475a9",
+    "en": "The existence of these tools makes it reasonable to assume that we\n        have observations representing the 2D positions of some number of \"key\n        points\" that are rigidly fixed to the cart and to the pole.  The\n        location of any keypoint $K$ on a pole, for instance, is given by the <a href=\"acrobot.html#cart_pole\">cart-pole kinematics</a>: $${}^{W}{\\bf\n        p}^{K} = \\begin{bmatrix} x \\\\ 0 \\end{bmatrix} + \\begin{bmatrix}\n        \\cos\\theta &amp; -\\sin\\theta \\\\ \\sin\\theta &amp; \\cos\\theta \\end{bmatrix}\n        {}^{P}{\\bf p}^{K},$$ where $x$ is the position of the cart, and\n        $\\theta$ is the angle of the pole.  I've used <a href=\"http://manipulation.csail.mit.edu/pick.html#monogram\">Monogram\n        notation</a> to denote that ${}^{P}{\\bf p}^{K}$ is the Cartesian\n        position of a point $A$ in the pole's frame, $P$, and ${}^{W}{\\bf\n        p}^{K}$ is that same position in the camera/world frame, $W$.  While it\n        is probably unreasonable to linearize the RGB outputs as a function of\n        the cart-pole positions, $x$ and $\\theta$, it <i>is</i> reasonable to\n        approximate the keypoint positions by linearizing this equation for\n        small angles.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From input-output data (the state-realization problem)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f7ca5010859e87f8",
+    "en": "You'll see in the example that we recover the impulse response quite\n        nicely.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From input-output data (the state-realization problem)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "acb9597214277410",
+    "en": "The big question is: does Ho-Kalman discover the 4-dimensional\n        state vector that we know and like for the cart-pole?  Does it find\n        something different?  We would typically choose the order by looking at\n        the magnitude of the singular values of the Hankel data matrix.  In\n        this example, in the case of no noise, you see clearly that 2 states\n        describe most of the behavior, and we have diminishing returns after 4 or 5:",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From input-output data (the state-realization problem)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ded7522a2d865a16",
+    "en": "As an exercise, try adding process and/or measurement noise to the\n        system that generated the data, and see how they effect this\n        result.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From input-output data (the state-realization problem)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "168fb5523a031951",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/sysid/sysid.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sysid notebook</a>",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From input-output data (the state-realization problem)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "dbb52c08d12c3d1a",
+    "en": "Adding stability constraints",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Adding stability constraints",
+    "type": "section-title"
+  },
+  {
+    "hash": "871356e00d50795b",
+    "en": "Details coming soon.  See, for instance <a href=\"#ref-Umenberger18\" class=\"citation\">[Umenberger18]</a>.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Adding stability constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "eb97252000b73b52",
+    "en": "Autoregressive models",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Autoregressive models",
+    "type": "section-title"
+  },
+  {
+    "hash": "1ab67ce355a030ac",
+    "en": "Another important class of linear models predict the output directly\n      from a history of recent inputs and outputs: \\begin{align*} \\by[n+1]\n      =&amp;\\bA_0 \\by[n] + \\bA_1 \\by[n-1] + ... + \\bA_k \\by[n-k] \\\\ &amp; + \\bB_0\\bu[n]\n      + \\bB_1 \\bu[n-1] + ... \\bB_k \\bu[n-k]\\end{align*}  These are the\n      so-called \"AutoRegressive models with eXogenous input (ARX)\" models. The\n      coefficients of ARX models can be fit directly from input-output data\n      using linear least squares.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Autoregressive models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f577ee9ff0a4f241",
+    "en": "While it is certainly possible to think of these models as state-space\n      models, where we collect the finite history $\\by$ and $\\bu$ (except not\n      $\\bu[n]$) into our state vector.  But this is not necessarily a very\n      efficient representation; the Ho-Kalman algorithm might be able to find a\n      much smaller state representation.  This is particularly important for\n      partially-observable systems that might require a very long history,\n      $k$.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Autoregressive models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d2c2087cb3516f16",
+    "en": "An ARX model of cart-pole keypoint dynamics",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Autoregressive models",
+    "type": "custom-title"
+  },
+  {
+    "hash": "4947145b600c58f6",
+    "en": "Statistical analysis of learning linear models",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Statistical analysis of learning linear models",
+    "type": "section-title"
+  },
+  {
+    "hash": "3546049687604c8a",
+    "en": "Identification of finite (PO)MDPs",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Identification of finite (PO)MDPs",
+    "type": "section-title"
+  },
+  {
+    "hash": "12f783f773c07e56",
+    "en": "There is one more case that we can understand well: when states,\n    actions, and observations (and time) are all discrete.  Recall that in the\n    very beginnings of our discussion about optimal control and <a href=\"dp.html\">dynamic programming</a>, we used graph search and\n    discretization of the state space to give a particularly nice version of\n    the value iteration algorithm.  In general, we can write the\n    <i>stochastic</i> dynamics using conditional probabilities: $$\\Pr(s[n+1] |\n    s[n], a[n]), \\qquad \\Pr(o[n] | s[n], a[n]),$$ where I've (again) used $s$\n    for discrete states, $a$ for discrete actions, and $o$ for discrete\n    observations. With everything discrete, these conditional probabilities are\n    represented naturally with matrices/tensors.  We'll use the tensors\n    $T_{ijk} \\equiv \\Pr(s[n+1] = s_i | s[n] = s_j, a[n] = a_k)$ to denote the\n    transition matrix, and $O_{ijk} \\equiv \\Pr(o[n] = o_i | s[n] = s_j, a[n] =\n    a_k)$ for the observation matrix.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Identification of finite (PO)MDPs",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b27683ad31700b2f",
+    "en": "From state observations",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From state observations",
+    "type": "section-title"
+  },
+  {
+    "hash": "d7fcdcf58888f3e1",
+    "en": "Following analogously to our discussion on linear dynamical systems,\n      the first case to understand is when we have direct access to state and\n      action trajectories: $s[\\cdot], a[\\cdot]$.  This corresponds to\n      identifying a Markov chain or Markov decision process (MDP).  The\n      transition matrices can be extracted directly from the statistics of the\n      transitions: $$T_{ijk} = \\frac{\\text{number of transitions to }\n      s_i\\text{ from }s_j, a_k}{\\text{total number of transitions from }s_j,\n      a_k}.$$ Not surprisingly, for this estimate to converge to the true\n      transition probabilities asymptotically, we need the identification\n      (exploration) dynamics to be <a href=\"https://en.wikipedia.org/wiki/Ergodicity\">ergodic</a> (for every\n      state/action pair to be visited infinitely often).",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From state observations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d5edf7264d8cef54",
+    "en": "For large MDPs, analogous to the modal decomposition that we described\n      for linear dynamical systems, we can also consider factored\n      representations of the transition matrix. [Coming soon...]",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From state observations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d63a39cd7f32244a",
+    "en": "Identifying Hidden Markov Models (HMMs)",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Identifying Hidden Markov Models (HMMs)",
+    "type": "section-title"
+  },
+  {
+    "hash": "93a140bb4e11dd0b",
+    "en": "Neural network models",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Neural network models",
+    "type": "section-title"
+  },
+  {
+    "hash": "d8138bc89ba7ae7c",
+    "en": "If multibody parameter estimation, linear system identification, and\n    finite state systems are the first pillars of system identification, then\n    (at least these days) deep learning is perhaps the last major pillar.  It's\n    no coincidence that I've put this section just after the section on linear\n    dynamical systems.  Neural networks are powerful tools, but they can be a\n    bit harder to think about carefully.  Thankfully, we'll see that many of\n    the basic lessons and insights from linear dynamical systems still apply\n    here. In particular, we can follow the same progression: learning the\n    dynamics function directly from state observations, learning state-space\n    models from input-output data (with recurrent networks), and learning\n    input-output (autoregressive) models with feedforward networks using a\n    history of outputs.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Neural network models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "303e7b0440ee1146",
+    "en": "Deep learning tools allow us to quite reliably tune the neural networks\n    to fit our training data.  The major challenges are with respect to data\n    efficiency/generalization, and with respect to actually designing planners\n    / controllers based on these models that have such complex\n    descriptions.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Neural network models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c7ac647edf2c9681",
+    "en": "Generating training data",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Generating training data",
+    "type": "section-title"
+  },
+  {
+    "hash": "15cae2bafdbf7b5b",
+    "en": "One extremely interesting question that arises when fitting rich\n      nonlinear models like neural networks is the question of how to generate\n      the training data.  You might have the general sense that we would like\n      data that provides some amount of \"coverage\" of the state space; this is\n      particularly challenging for underactuated systems since we have dynamic\n      constraints restricting our trajectories in state space.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Generating training data",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ad3713648d8afebc",
+    "en": "For multibody parameter estimation <a href=\"#mbp_experiment_design\">we\n      discussed</a> using the condition number of the data matrix as an\n      explicit objective for experiment design.  This was a luxury of using\n      <i>linear</i> least-squares optimization for the regression and it takes\n      advantage of the specialized knowledge we have from the manipulator\n      equations about the model structure.  Unfortunately, we don't have an\n      analogous concept in the more general case of nonlinear least squares\n      with general function approximators.  This approach also works for\n      identifying linear dynamical systems.  The challenge is here perhaps\n      considered less severe since for linear models in the noise-free case\n      even data generated from the impulse response is sufficient for\n      identification.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Generating training data",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a2ba323070c090fe",
+    "en": "This topic has received considerable attention lately in the context\n      of <i>model-based reinforcement learning</i> (e.g.\n      <a href=\"#ref-Agarwal20b\" class=\"citation\">[Agarwal20b]</a>).  Broadly speaking, in the ideal case we would\n      like the training data we use for system identification to match the\n      distribution of data that we will encounter when executing the optimal\n      policy.  But one cannot know this distribution until we've designed our\n      controller, which (in our current discussion) requires us to have a\n      model.  It is a classic \"chicken and the egg\" problem.  In most cases, it\n      speaks to the importance to interleaving system identification and\n      control design instead of the simpler notion of performing identification\n      once and then using the model forevermore.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Generating training data",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b27683ad31700b2f",
+    "en": "From state observations",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "From state observations",
+    "type": "section-title"
+  },
+  {
+    "hash": "16f4d469987a9cd6",
+    "en": "State-space models from input-output data (recurrent networks)",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "State-space models from input-output data (recurrent networks)",
+    "type": "section-title"
+  },
+  {
+    "hash": "8a8828c9fbbfab5d",
+    "en": "Input-output (autoregressive) models",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Input-output (autoregressive) models",
+    "type": "section-title"
+  },
+  {
+    "hash": "147322f79f0f74a5",
+    "en": "You might have heard about a neural network model called the\n      Transformer<todo>cite attention is all you need</todo>. There are a\n      massive number of online resources where you can\n      <a href=\"https://jalammar.github.io/illustrated-transformer/\">learn about\n      Transformers</a>. These started in the natural language processing (NLP)\n      community, where they rapidly replaced recurrent neural network models\n      which were, at the time, struggling to handle very long sentences\n      (trajectories).  Transformers get around this problem by switching back\n      to an autoregressive-style model, but they compress the very long history\n      of previous observations into a compact representation using attention\n      mechanisms. This is what now enables large language models, like\n      chat-GPT, to e.g. write an entire essay, \"remembering\" names/concepts\n      that it used early in the essay correctly very late in the essay.",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Input-output (autoregressive) models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "101c478078a537b1",
+    "en": "Particle-based models",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Particle-based models",
+    "type": "section-title"
+  },
+  {
+    "hash": "e30a4824c2dd750e",
+    "en": "Object-centric models",
+    "chapterId": "sysid",
+    "chapterTitle": "System Identification",
+    "sectionTitle": "Object-centric models",
+    "type": "section-title"
+  }
+]

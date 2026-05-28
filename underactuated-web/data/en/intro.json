@@ -1,0 +1,667 @@
+{
+  "id": "intro",
+  "title": {
+    "en": "Fully-actuated vs Underactuated Systems",
+    "zh": "全驱动（fully-actuated）与欠驱动（underactuated）系统 -"
+  },
+  "sections": [
+    {
+      "id": "motivation",
+      "title": {
+        "en": "Motivation",
+        "zh": "动机"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Let's start with some examples, and some videos.",
+          "zh": "让我们从一些示例和一些视频开始。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "honda_s_asimo_vs_passive_dynamic_walkers",
+          "title": {
+            "en": "Honda's ASIMO vs. passive dynamic walkers",
+            "zh": "本田的ASIMO与被动动态行走器"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " The world of robotics changed when, in late 1996, Honda Motor Co.\n      announced that they had been working for nearly 15 years (behind closed\n      doors) on walking robot technology.  Their designs have continued to\n      evolve, resulting in a humanoid robot they call ASIMO (Advanced Step in\n      Innovative MObility).  For nearly 20 years, Honda's robots were widely\n      considered to represent the state of the art in walking robots, although\n      there are now many robots with designs and performance very similar to\n      ASIMO's. We will dedicate effort to understanding a few of the details of\n      ASIMO when we discuss algorithms for walking... for now I just want you to\n      become familiar with the look and feel of ASIMO's movements [watch the\n      asimo video below now]. ",
+              "zh": "机器人学的世界在1996年底发生了改变，当时本田汽车公司（Honda Motor Co.）宣布他们已经秘密研发了近15年的步行机器人技术。他们的设计不断演进，最终推出了一款人形机器人，命名为ASIMO（Advanced Step in Innovative MObility，创新移动性的高级步进）。近20年来，本田的机器人被广泛认为是步行机器人领域的最高技术水平，尽管现在已有很多设计与性能与ASIMO非常相似的机器人。当我们在讨论步行算法时，会花时间去理解ASIMO的一些细节……现在我只想让你熟悉ASIMO运动的外观和感觉[现在就观看下方的ASIMO视频]。"
+            },
+            {
+              "type": "youtube",
+              "videoId": "vA0xLVCb-OA",
+              "caption": {
+                "en": "Honda's ASIMO (originally from http://world.honda.com/ASIMO/video/)",
+                "zh": "本田的 ASIMO 机器人（图片最初来自 http://world.honda.com/ASIMO/video/）"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": " I hope that your first reaction is to be incredibly impressed with the\n      quality and versatility of ASIMO's movements.  Now take a second look.\n      Although the motions are very smooth, there is something a little\n      unnatural about ASIMO's gait.  It feels a little like an astronaut\n      encumbered by a heavy space suit.  In fact this is a reasonable analogy...\n      ASIMO is walking a bit like somebody that is unfamiliar with his/her\n      dynamics.  Its control system is using high-gain feedback, and therefore\n      considerable joint torque, to cancel out the natural dynamics of the\n      machine and strictly follow a desired trajectory. This control approach\n      comes with a stiff penalty.  ASIMO uses roughly 20 times the energy\n      (scaled) that a human uses to walk on the flat (measured by cost of\n      transport)<a href=\"#ref-Collins05\" class=\"citation\">[Collins05]</a>.  Also, control stabilization in this\n      approach only works in a relatively small portion of the state space (when\n      the stance foot is flat on the ground), so ASIMO can't move nearly as\n      quickly as a human, and cannot walk on unmodelled or uneven terrain. ",
+              "zh": "希望你首先会对ASIMO动作的质量和多样性留下极其深刻的印象。现在再看一遍。虽然这些动作非常流畅，但ASIMO的步态有些不自然。感觉有点像穿着厚重宇航服的宇航员。实际上这是个合理的类比……ASIMO的行走方式有点像不熟悉自身动力学特性的人。其控制系统采用高增益反馈（high-gain feedback），因此需要巨大的关节扭矩（joint torque）来抵消机器的自然动力学特性，并严格跟踪期望轨迹。这种控制方法带来沉重的代价：ASIMO消耗的能量约是人类在平地上行走的20倍（按比例换算，以运输成本（cost of transport）衡量）<a href=\"#ref-Collins05\" class=\"citation\">[Collins05]</a>。此外，这种控制稳定化方法仅在状态空间的相对较小区域内有效（当支撑脚完全着地时），因此ASIMO的移动速度远不及人类，且无法在未建模或不平坦地形上行走。"
+            },
+            {
+              "type": "youtube",
+              "videoId": "rFYOZtp3n_4",
+              "caption": {
+                "en": "A 3D passive dynamic walker by Steve Collins, Martijn Wisse, and Andy Ruina[Collins01].",
+                "zh": "由 Steve Collins、Martijn Wisse 和 Andy Ruina 开发的三维被动动力步行器[Collins01]。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": " For contrast, let's now consider a very different type of walking\n      robot, called a passive dynamic walker (PDW).  This \"robot\" has no motors,\n      no controllers, no computer, but is still capable of walking stably down a\n      small ramp, powered only by gravity [watch videos above now].  Most people\n      will agree that the passive gait of this machine is more natural than\n      ASIMO's; it is certainly more efficient.  Passive walking machines have a\n      long history - there are patents for passively walking toys dating back to\n      the mid 1800's.  We will discuss, in detail, what people know about the\n      dynamics of these machines and what has been accomplished experimentally.\n      This most impressive passive dynamic walker to date was built by Steve\n      Collins in Andy Ruina's lab at Cornell<a href=\"#ref-Collins01\" class=\"citation\">[Collins01]</a>. ",
+              "zh": "相比之下，我们现在考虑一种非常不同类型的步行机器人，称为被动动力步行器（PDW）。这种“机器人”没有电机、没有控制器、没有计算机，但仍然能够沿着一个小斜坡稳定行走，仅由重力驱动[观看上方视频]。大多数人会同意，这种机器的被动步态比ASIMO的更自然；它确实更高效。被动步行机器有着悠久的历史——被动行走玩具的专利可以追溯到19世纪中叶。我们将详细讨论人们对这些机器的动力学了解以及实验所取得的成果。迄今为止最令人印象深刻的被动动力步行器由康奈尔大学Andy Ruina实验室的Steve Collins建造<a href=\"#ref-Collins01\" class=\"citation\">[Collins01]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": " Passive walkers demonstrate that the high-gain, dynamics-cancelling\n      feedback approach taken on ASIMO is not a necessary one.  In fact, the\n      dynamics of walking is beautiful, and should be exploited - not cancelled\n      out. ",
+              "zh": "被动行走器（passive walkers）表明，ASIMO 采用的高增益、抵消动力学（dynamics-cancelling）的反馈方式并非唯一必要途径。事实上，行走的动力学特性是优美的，应当加以利用——而非抵消。"
+            },
+            {
+              "type": "paragraph",
+              "en": " The world is just starting to see what this vision could look like.\n      This video from Boston Dynamics is one of my favorites of all time:",
+              "zh": "这个世界才刚刚开始看到这一愿景可能呈现的模样。波士顿动力（Boston Dynamics）的这段视频是我一直以来的最爱之一："
+            },
+            {
+              "type": "youtube",
+              "videoId": "fRj34o4hN4I",
+              "caption": {
+                "en": "Boston Dynamics' Atlas robot does a backflip.  Make sure you've seen the dancing video, too.",
+                "zh": "波士顿动力公司的 Atlas 机器人做了一个后空翻。一定要看看它的跳舞视频。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": " This result is a marvel of engineering (the mechanical design alone is\n      amazing...).  In this class, we'll teach you the computational tools\n      required to make robots perform this way.  We'll also try to reason about\n      how robust these types of maneuvers are and can be.  Don't worry: if you\n      do not have a super lightweight, super capable, and super durable\n      humanoid, then a simulation will be provided for you.  ",
+              "zh": "这个成果是工程学上的奇迹（仅机械设计本身就令人惊叹……）。在这门课程中，我们将教给你让机器人实现这种性能所需的计算工具。我们还将尝试探讨这类动作的鲁棒性（robust）如何，以及能达到何种程度。不用担心：如果你没有一台超轻量、超强性能、超耐用的仿人机器人，我们会为你提供仿真环境。"
+            }
+          ]
+        },
+        {
+          "id": "birds_vs_modern_aircraft",
+          "title": {
+            "en": "Birds vs. modern aircraft",
+            "zh": "鸟类与现代飞机"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " The story is surprisingly similar in a very different type of machine.\n      Modern airplanes are extremely effective for steady-level flight in still\n      air. Propellers produce thrust very efficiently, and today's cambered\n      airfoils are highly optimized for speed and/or efficiency. It would be\n      easy to convince yourself that we have nothing left to learn from birds.\n      But, like ASIMO, these machines are mostly confined to a very\n      conservative, low angle-of-attack flight regime where the aerodynamics on\n      the wing are well understood.  Birds routinely execute maneuvers outside\n      of this flight envelope (for instance, when they are landing on a perch),\n      and are considerably more effective than our best aircraft at exploiting\n      energy (eg, wind) in the air.  ",
+              "zh": "这个故事在一种截然不同的机器上却有着惊人的相似之处。现代飞机在静止空气中进行稳定水平飞行时极为高效。螺旋桨能非常高效地产生推力，而今天带弯度的翼型在速度和/或效率方面都经过高度优化。人们很容易相信，我们已无需再从鸟类身上学习任何东西。但正如ASIMO一样，这些机器大多被限制在一个非常保守的低攻角飞行状态，在该状态下机翼上的空气动力学特性已被充分理解。鸟类则经常执行超出这一飞行包线的机动（例如当它们降落在栖木上时），并且在利用空气中的能量（如风）方面，比我们最好的飞机要有效得多。"
+            },
+            {
+              "type": "paragraph",
+              "en": " As a consequence, birds are extremely efficient flying machines; some\n      are capable of migrating thousands of kilometers with incredibly small\n      fuel supplies.  The wandering albatross can fly for hours, or even days,\n      without flapping its wings - these birds exploit the shear layer formed by\n      the wind over the ocean surface in a technique called dynamic soaring.\n      Remarkably, the metabolic cost of flying for these birds is\n      indistinguishable from the baseline metabolic cost<a href=\"#ref-Arnould96\" class=\"citation\">[Arnould96]</a>,\n      suggesting that they can travel incredible distances (upwind or downwind)\n      powered almost completely by gradients in the wind.  Other birds achieve\n      efficiency through similarly rich interactions with the air - including\n      formation flying, thermal soaring, and ridge soaring.  Small birds and\n      large insects, such as butterflies and locusts, use \"gust soaring\" to\n      migrate hundreds or even thousands of kilometers carried primarily by the\n      wind. ",
+              "zh": "因此，鸟类是极其高效的飞行机器；有些鸟类能够以惊人的小燃料储备迁徙数千公里。信天翁可以连续数小时甚至数天不拍打翅膀地飞行——这些鸟类利用一种称为动态滑翔（dynamic soaring）的技术，借助海洋表面风力形成的剪切层来飞行。令人惊奇的是，这些鸟类飞行的代谢成本（metabolic cost）与基线代谢成本（baseline metabolic cost）几乎没有区别<a href=\"#ref-Arnould96\" class=\"citation\">[Arnould96]</a>，这表明它们能够飞行令人难以置信的距离（逆风或顺风），其动力几乎完全来自风力梯度。其他鸟类则通过与空气的同样丰富的互动来实现高效率——包括编队飞行（formation flying）、热滑翔（thermal soaring）和山脊滑翔（ridge soaring）。小型鸟类和大型昆虫，如蝴蝶和蝗虫，主要借助风力进行数百甚至数千公里的迁徙，它们使用的技术称为\"阵风滑翔\"（gust soaring）。"
+            },
+            {
+              "type": "paragraph",
+              "en": " Birds are also incredibly maneuverable.  The roll rate of a highly\n      acrobatic aircraft (e.g, the A-4 Skyhawk) is approximately 720\n      deg/sec<a href=\"#ref-Shyy08\" class=\"citation\">[Shyy08]</a>; a barn swallow has a roll rate in excess of\n      5000   deg/sec<a href=\"#ref-Shyy08\" class=\"citation\">[Shyy08]</a>. Bats can be flying at full-speed in\n      one direction, and completely reverse direction while maintaining forward\n      speed, all in just over 2 wing-beats and in a distance less than half the\n      wingspan<a href=\"#ref-Tian06\" class=\"citation\">[Tian06]</a>.  Although quantitative flow visualization\n      data from maneuvering flight is scarce, a dominant theory is that the\n      ability of these animals to produce sudden, large forces for\n      maneuverability can be attributed to unsteady aerodynamics, e.g., the\n      animal creates a large suction vortex to rapidly change\n      direction<a href=\"#ref-Triantafyllou95\" class=\"citation\">[Triantafyllou95]</a>.  These astonishing capabilities\n      are called upon routinely in maneuvers like flared perching,\n      prey-catching, and high speed flying through forests and caves.  Even at\n      high speeds and high turn rates, these animals are capable of incredible\n      agility - bats sometimes capture prey on their wings, Peregrine falcons\n      can pull 25 G's out of a 240 mph dive to catch a sparrow in\n      mid-flight<a href=\"#ref-Tucker98\" class=\"citation\">[Tucker98]</a>, and even the small birds outside our\n      building can be seen diving through a chain-link fence to grab a bite of\n      food. In the last years, we are starting to see our unmanned aerial\n      vehicles capitalize on their potential. Quadrotors, though not efficient,\n      have been leading the way in terms of acrobatics, and a learning-based control\n      system recently reached champion-level in drone racing\n      <a href=\"#ref-Kaufmann23\" class=\"citation\">[Kaufmann23]</a>.",
+              "zh": "鸟类的机动性同样令人难以置信。高机动飞机（例如 A-4 Skyhawk）的滚转速率约为 720 度/秒<a href=\"#ref-Shyy08\" class=\"citation\">[Shyy08]</a>；而谷仓燕的滚转速率超过 5000 度/秒<a href=\"#ref-Shyy08\" class=\"citation\">[Shyy08]</a>。蝙蝠可以全速向一个方向飞行，然后在保持前进速度的同时完全反向飞行，整个过程仅需两下多振翅，距离不到翼展的一半<a href=\"#ref-Tian06\" class=\"citation\">[Tian06]</a>。尽管来自机动飞行的定量流场可视化数据还很少，但一个主流理论认为，这些动物产生突然、大力以实现机动性的能力可归因于非定常空气动力学，例如动物通过产生强大的吸力涡来快速改变方向<a href=\"#ref-Triantafyllou95\" class=\"citation\">[Triantafyllou95]</a>。这些惊人的能力在诸如展开栖落、捕捉猎物以及高速穿越森林和洞穴等机动动作中经常被用到。即使在高速和高转弯率下，这些动物也展现出难以置信的敏捷性——蝙蝠有时能用翅膀捕获猎物，游隼可以从时速 240 英里的俯冲中拉出 25 个 G 的过载来在半空中抓住麻雀<a href=\"#ref-Tucker98\" class=\"citation\">[Tucker98]</a>，甚至我们建筑外的小鸟也会俯冲穿过铁丝网护栏去啄食一口食物。近年来，我们开始看到我们的无人机利用其潜力。四旋翼飞行器虽然效率不高，但在特技飞行方面一直处于领先地位，最近一个基于学习的控制系统在无人机竞速中达到了冠军水平<a href=\"#ref-Kaufmann23\" class=\"citation\">[Kaufmann23]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": " Although many impressive statistics about avian flight have been\n      recorded, our understanding is partially limited by experimental\n      accessibility - it is quite difficult to carefully measure birds (and the\n      surrounding airflow) during their most impressive maneuvers without\n      disturbing them.  The dynamics of a swimming fish are closely related, and\n      can be more convenient to study. Dolphins have been known to swim\n      gracefully through the waves alongside ships moving at 20\n      knots<a href=\"#ref-Triantafyllou95\" class=\"citation\">[Triantafyllou95]</a>.  Smaller fish, such as the bluegill\n      sunfish, are known to possess an escape response in which they propel\n      themselves to full speed from rest in less than a body length; flow\n      visualizations indeed confirm that this is accomplished by creating a\n      large suction vortex along the side of the body<a href=\"#ref-Tytell08\" class=\"citation\">[Tytell08]</a> -\n      similar to how bats change direction in less than a body length. There are\n      even observations of a dead fish swimming upstream by pulling energy out\n      of the wake of a cylinder; this passive propulsion is presumably part of\n      the technique used by rainbow trout to swim upstream at mating\n      season<a href=\"#ref-Beal06\" class=\"citation\">[Beal06]</a>. ",
+              "zh": "尽管关于鸟类飞行（avian flight）的许多令人印象深刻的数据已被记录，但我们的理解部分受限于实验的可及性——在不干扰鸟类的情况下，仔细测量它们（以及周围气流）在最令人印象深刻的机动动作中相当困难。游泳鱼类（swimming fish）的动力学（dynamics）密切相关，并且可能更便于研究。众所周知，海豚（dolphins）能够优雅地在波浪中游泳，与以20节速度移动的船只并行<a href=\"#ref-Triantafyllou95\" class=\"citation\">[Triantafyllou95]</a>。较小的鱼类，如蓝鳃太阳鱼（bluegill sunfish），据知具有逃跑反应（escape response），其中它们能在不到一个身长的距离内从静止加速到全速；流场可视化（flow visualizations）确实证实，这是通过在身体侧面产生一个大的吸力涡流（suction vortex）来实现的<a href=\"#ref-Tytell08\" class=\"citation\">[Tytell08]</a>——类似于蝙蝠如何在不到一个身长的距离内改变方向。甚至有观察到一条死鱼通过从圆柱尾流中提取能量来逆流游泳；这种被动推进（passive propulsion）据推测是虹鳟鱼（rainbow trout）在交配季节逆流游泳所用技巧的一部分<a href=\"#ref-Beal06\" class=\"citation\">[Beal06]</a>。"
+            }
+          ]
+        },
+        {
+          "id": "manipulation",
+          "title": {
+            "en": "Manipulation",
+            "zh": "操作（Manipulation）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Despite a long history of success in industrial applications, and the\n      huge potential for consumer applications, we still don't have robot arms\n      that can perform any meaningful tasks in the home.  Admittedly, the\n      perception problem (using sensors to detect/localize objects and\n      understand the scene) for home robotics is incredibly difficult. But even\n      if we were given a perfect perception system, our robots are still a long\n      way from performing basic object manipulation tasks with the dexterity and\n      versatility of a human. ",
+              "zh": "尽管在工业应用中有着悠久的成功历史，并且在消费应用方面有着巨大潜力，我们仍然没有能够在家庭环境中执行任何有意义任务的机器人手臂。诚然，家庭机器人技术中的感知问题（使用传感器检测/定位物体并理解场景）非常困难。但即使我们拥有完美的感知系统，我们的机器人距离以人类的灵巧性和多功能性执行基本物体操作任务仍有很长一段路要走。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Most robots that perform object manipulation today use a stereotypical\n      pipeline.  First, we enumerate a handful of contact locations on the hand\n      (these points, and only these points, are allowed to contact the world).\n      Then, given a localized object in the environment, we plan a\n      collision-free trajectory for the arm that will move the hand into a\n      \"pre-grasp\" location. At this point the robot closes it's eyes\n      (figuratively) and closes the hand, hoping that the pre-grasp location was\n      good enough that the object will be successfully grasped using e.g. only\n      current feedback in the fingers to know when to stop closing.\n      \"Underactuated hands\" make this approach more successful, but the entire\n      approach really only works well for enveloping grasps. ",
+              "zh": "如今大多数执行物体操作的机器人都采用一种固定流程（stereotypical pipeline）。首先，我们列举出手上的少数几个接触位置（这些点，且只有这些点，被允许与环境接触）。然后，给定环境中已定位的物体，我们为机械臂规划一条无碰撞轨迹，将手移动到“预抓取（pre-grasp）”位置。此时，机器人（比喻性地）闭上眼睛并闭合手爪，期望预抓取位置足够好，从而能成功抓取物体，例如仅通过手指中的电流反馈（current feedback）来判断何时停止闭合。“欠驱动手（Underactuated hands）”使这种方法更加成功，但整个方法实际上仅对包络抓取（enveloping grasps）有效。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The enveloping grasps approach may actually be sufficient for a number\n      of simple pick-and-place tasks, but it is a very poor representation of\n      how humans do manipulation.  When humans manipulate objects, the contact\n      interactions with the object and the world are very rich -- we often use\n      pieces of the environment as fixtures to reduce uncertainty, we commonly\n      <i>exploit</i> slipping behaviors (e.g. for picking things up, or\n      reorienting it in the hand), and our brains don't throw NaNs if we use the\n      entire surface of our arms to e.g. manipulate a large object. ",
+              "zh": "包络抓取方法可能实际上足以完成许多简单的拾放任务，但它很难体现人类如何进行操作。当人类操作物体时，与物体和环境的接触交互非常丰富——我们经常利用环境的一部分作为夹具以减少不确定性，我们通常<i>利用</i>滑动行为（例如用于拾起物体或在手中对其进行重新定向），而且如果我们使用整个手臂表面来例如操作大型物体，我们的大脑也不会抛出NaN（非数值）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In the last few years, the massive progress in computer vision has\n      completely opened up this space. I've began to focus my own research to\n      problems in the manipulation domain.  In manipulation, the interaction\n      between dynamics and perception is incredibly rich.  As a result, I've\n      started an <a href=\"http://manipulation.csail.mit.edu\">entirely separate\n      set of notes (and a second course) on manipulation</a>. That field, in\n      particular, feels like it is on the precipice: it seems clear that very\n      soon we will have some form of \"foundation model\"\n      <a href=\"#ref-Bommasani21\" class=\"citation\">[Bommasani21]</a> for manipulation; these likely won't solve the\n      entire problem but will bring an entirely new \"common sense\" capability\n      to the problem of open-world manipulation.",
+              "zh": "近年来计算机视觉领域的巨大进展完全打开了这一空间。我已开始将自己的研究重点转向操控（manipulation）领域的问题。在操控中，动力学与感知之间的相互作用异常丰富。为此，我已创建了 <a href=\"http://manipulation.csail.mit.edu\">一套完全独立的笔记（及第二门课程）专门讲解操控</a>。该领域尤其让人感到正处于突破前夕：显而易见的是，我们很快将会拥有某种形式的“基础模型”<a href=\"#ref-Bommasani21\" class=\"citation\">[Bommasani21]</a> 用于操控；这些模型可能无法解决全部问题，但会为开放世界操控问题带来全新的“常识”能力。"
+            },
+            {
+              "type": "paragraph",
+              "en": "By the way, in most cases, if the robots fail to make contact at the\n      anticipated contact times/locations, <a href=\"https://youtu.be/g0TaYhjpOfo?t=48s\">bad things can happen</a>. The\n      results are hilarious and depressing at the same time.  (Let's fix\n      that!)",
+              "zh": "顺便提一下，在大多数情况下，如果机器人未能在预期的接触时间/位置建立接触，<a href=\"https://youtu.be/g0TaYhjpOfo?t=48s\">可能会发生糟糕的事情</a>。结果既滑稽又令人沮丧。（让我们来解决这个问题！）"
+            }
+          ]
+        },
+        {
+          "id": "the_common_theme",
+          "title": {
+            "en": "The common theme",
+            "zh": "共通主题"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " Classical control techniques for robotics are based on the idea that\n      feedback control can be used to override the dynamics of our machines. In\n      contrast, the examples I've given above suggest that to achieve\n      outstanding dynamic performance (efficiency, agility, and robustness)\n      from our robots, we need to understand how to design control systems\n      which take advantage of the dynamics, not cancel them out.  That is the\n      topic of this course. ",
+              "zh": "机器人学的经典控制技术建立在这样一个理念之上：反馈控制可用于覆盖我们机器的动力学。相比之下，我上面给出的例子表明，要让我们的机器人实现卓越的动态性能（效率、敏捷性和鲁棒性），我们需要理解如何设计能够利用动力学，而非抵消动力学的控制系统。这正是本课程的主题。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Surprisingly, many formal control ideas that developed in robotics do\n      not support the idea of \"exploiting\" the dynamics.  Optimal control\n      formulations (which we will study in depth) allow it in principle, but\n      optimal control of nonlinear systems remains a challenging problem. Back\n      when I started these notes, I used to joke that in order to convince a\n      robotics control researcher to consider the dynamics, you have to do\n      something drastic like taking away her control authority - remove a\n      motor, or enforce a torque-limit. Systems that are interesting in this\n      way are called the \"underactuated\" systems. It is in this field of\n      \"underactuated robotics\" where research on the type of control I am\n      advocating for began.",
+              "zh": "令人惊讶的是，机器人学中发展出的许多正规控制思想并不支持“利用”动力学特性的理念。最优控制（optimal control）的表述（我们将会深入探讨）原则上允许这样做，但非线性系统的最优控制仍是一个极具挑战的问题。在我刚开始写这些笔记时，我曾开玩笑说，为了让机器人控制研究者考虑动力学，你必须采取一些极端的做法，比如剥夺她的控制权限——移除一个电机，或者施加一个转矩限制。以这种方式变得有趣的系统被称为欠驱动（underactuated）系统。正是在这个“欠驱动机器人”领域中，我所倡导的那类控制研究才得以发端。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "definitions",
+      "title": {
+        "en": "Definitions",
+        "zh": "定义"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " According to Newton, the dynamics of mechanical systems are second order\n    ($F = ma$).  Their state is given by a vector of positions, $\\bq$ (also\n    known as the configuration vector), and a vector of velocities, $\\dot{\\bq}$,\n    and (possibly) time. The general form for a second-order control\n    dynamical system is: $$\\ddot{\\bq} = {\\bf f}(\\bq,\\dot{\\bq},\\bu,t),$$ where\n    $\\bu$ is the control vector. ",
+          "zh": "根据牛顿力学，机械系统的动力学是二阶的（$F = ma$）。其状态由位置向量 $\\bq$（也称为构型向量（configuration vector））和速度向量 $\\dot{\\bq}$ 以及（可能的）时间给出。二阶受控动力学系统的一般形式为：$$\\ddot{\\bq} = {\\bf f}(\\bq,\\dot{\\bq},\\bu,t),$$ 其中 $\\bu$ 为控制向量（control vector）。"
+        },
+        {
+          "type": "custom",
+          "label": "definition",
+          "title": {
+            "en": "Underactuated Control Differential Equations",
+            "zh": "欠驱动（Underactuated）控制微分方程"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "A\n    second-order control differential equation<aside class=\"sidenote\">This definition can also\n    be extended to discrete-time systems and/or differential\n    inclusions.</aside> described by the equations \\begin{equation} \\ddot\\bq\n    = {\\bf f}(\\bq, \\dot\\bq, \\bu, t) \\label{eq:underactuated_def}\\end{equation}\n    is <i>fully actuated</i> in state $\\bx = (\\bq, \\dot\\bq)$ and time $t$ if the\n    resulting map ${\\bf f}$ is surjective: for every $\\ddot\\bq$ there exists a\n    $\\bu$ which produces the desired response.  Otherwise it is\n    <i>underactuated</i> (at state $\\bx$ at time $t$).",
+              "zh": "一个二阶控制微分方程<aside class=\"sidenote\">此定义也可扩展至离散时间系统和/或微分包含。</aside>，其方程表示为 \\begin{equation} \\ddot\\bq\n= {\\bf f}(\\bq, \\dot\\bq, \\bu, t) \\label{eq:underactuated_def}\\end{equation}，若所得映射 ${\\bf f}$ 是满射的：即对于每一个 $\\ddot\\bq$ 都存在一个 $\\bu$ 能产生所需响应，则该系统在状态 $\\bx = (\\bq, \\dot\\bq)$ 和时间 $t$ 下是<i>全驱动（fully actuated）</i>的。否则，该系统（在状态 $\\bx$ 和时间 $t$ 下）是<i>欠驱动（underactuated）</i>的。"
+            }
+          ],
+          "id": "underactuated_control_differential_equations"
+        },
+        {
+          "type": "paragraph",
+          "en": "As we will see, the dynamics for many of the robots that we care about\n    turn out to be affine in commanded torque (if $\\bq$, $\\dot{\\bq}$, and $t$ are\n    fixed, then the dynamics are a linear function of $\\bu$ plus a constant), so let's\n    consider a slightly constrained form: \\begin{equation}\\ddot{\\bq} = {\\bf\n    f}_1(\\bq,\\dot{\\bq},t) + {\\bf f}_2(\\bq,\\dot{\\bq},t)\\bu\n    \\label{eq:f1_plus_f2}.\\end{equation}  For a control dynamical system\n    described by equation \\eqref{eq:f1_plus_f2}, if we have \\begin{equation}\n    \\textrm{rank}\\left[{\\bf f}_2 (\\bq,\\dot{\\bq},t)\\right] &lt;\n    \\dim\\left[\\bq\\right],\\label{eq:underactuated_low_rank}\\end{equation} then\n    the system is underactuated at $(\\bq, \\dot\\bq, t)$. The implication is only\n    in one direction, though -- sometimes we will write equations that look\n    like \\eqref{eq:f1_plus_f2} and have a full rank ${\\bf f}_2$ but additional\n    constraints like $|\\bu|\\le 1$ can also make a system underactuated.",
+          "zh": "正如我们将看到的，我们关心的许多机器人的动力学关于指令力矩是仿射的（如果固定 $\\bq$、$\\dot{\\bq}$ 和 $t$，那么动力学是 $\\bu$ 的线性函数加上一个常数），因此让我们考虑一个稍加约束的形式：\\begin{equation}\\ddot{\\bq} = {\\bf f}_1(\\bq,\\dot{\\bq},t) + {\\bf f}_2(\\bq,\\dot{\\bq},t)\\bu \\label{eq:f1_plus_f2}.\\end{equation} 对于由方程 \\eqref{eq:f1_plus_f2} 描述的控制动力学系统，如果有 \\begin{equation} \\textrm{rank}\\left[{\\bf f}_2 (\\bq,\\dot{\\bq},t)\\right] < \\dim\\left[\\bq\\right],\\label{eq:underactuated_low_rank}\\end{equation} 那么系统在 $(\\bq, \\dot\\bq, t)$ 处是欠驱动（underactuated）的。不过，这种隐含关系只是单向的——有时我们会写出形如 \\eqref{eq:f1_plus_f2} 的方程，且 ${\\bf f}_2$ 是满秩的，但附加约束（如 $|\\bu|\\le 1$）也可能使系统成为欠驱动的。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Note also that we are using the word <i>system</i> here to describe the\n    mathematical model (potentially of a physical robot).  When we say that the\n    <i>system</i> is underactuated, we are talking about the mathematical\n    model. Imagine a two-link robot with two actuators, a typical model with\n    rigid links could be fully actuated, but if we add extra degrees of freedom\n    to model small amounts of flexibility in the links then that system model\n    could be underactuated. These two models describe the same robot, but at\n    different levels of fidelity. Two actuators might be enough to completely\n    control the joint angles, but not the joint angles <i>and</i> the flexing\n    modes of the link.",
+          "zh": "还要注意，我们在这里使用“系统”一词来描述数学模型（可能对应于物理机器人）。当我们说该<i>系统</i>是欠驱动（underactuated）时，我们指的是数学模型。设想一个带有两个驱动器的两连杆机器人，采用刚性连杆的典型模型可能是完全驱动（fully actuated）的，但如果我们加入额外的自由度来建模连杆中的微小柔性，那么这个系统模型就可能是欠驱动的。这两个模型描述的是同一个机器人，但保真度不同。两个驱动器可能足以完全控制关节角度，但无法同时控制关节角度<i>和</i>连杆的弯曲模态。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Notice that whether or not a control system is underactuated may depend\n    on the state of the system or even on time, although for most systems\n    (including all of the systems in this book) underactuation is a global\n    property of the model.  We will refer to a model as underactuated if it is\n    underactuated in <i>all</i> states and times.  In practice, we often refer\n    informally to systems as fully actuated as long as they are fully actuated\n    in <i>most</i> states (e.g., a \"fully-actuated\" system might still have\n    joint limits or lose rank at a kinematic singularity).  Admittedly, this\n    permits the existence of a gray area, where it might feel awkward to\n    describe the <i>model</i> as either fully- or underactuated (we should\n    instead only describe its states); even powerful robot arms on factory\n    floors do have actuator limits, but we can typically design controllers for\n    them as though they were fully actuated.  The primary interest of this text\n    is in models for which the underactuation is useful/necessary for\n    developing a control strategy.",
+          "zh": "请注意，一个控制系统是否欠驱动（underactuated）可能取决于系统的状态甚至时间，尽管对于大多数系统（包括本书中的所有系统）而言，欠驱动是模型的全局属性。如果一个模型在<i>所有</i>状态和时间下都是欠驱动的，我们就称该模型为欠驱动模型。在实践中，只要系统在<i>大多数</i>状态下是全驱动（fully actuated）的，我们通常就非正式地称其为全驱动系统（例如，一个“全驱动”系统可能仍有关节限位或在运动学奇异点处降秩）。诚然，这允许存在一个灰色地带，在此将<i>模型</i>描述为全驱动或欠驱动可能会让人感到尴尬（我们反而应该只描述其状态）；即使是工厂车间里的强力机械臂也确实有执行器限制，但我们通常可以将其视为全驱动系统来设计控制器。本书主要关注的是那些欠驱动特性对制定控制策略有用或必要的模型。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Robot Manipulators",
+            "zh": "机器人操作臂"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "figures/simple_double_pend.svg",
+              "caption": {
+                "en": "Simple double pendulum.  Click here for an\n      animation.",
+                "zh": "简单的双摆。点击这里查看动画。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": " Consider the simple robot manipulator illustrated above.  As\n      described in the <a href=\"multibody.html\">Appendix</a>, the equations of\n      motion for this system are quite simple to derive, and take the form of\n      the standard \"manipulator equations\": $${\\bf M}(\\bq)\\ddot\\bq +\n      \\bC(\\bq,\\dot\\bq)\\dot\\bq = \\btau_g(\\bq) + {\\bf B}\\bu.$$ It is well known\n      that the inertia matrix, ${\\bf M}(\\bq)$ is (always) uniformly symmetric\n      and positive definite, and is therefore invertible. Putting the system\n      into the form of equation \\ref{eq:f1_plus_f2} yields:\n      \\begin{align*}\\ddot{\\bq} =&amp; {\\bf M}^{-1}(\\bq)\\left[ \\btau_g(\\bq) + \\bB\\bu\n      - \\bC(\\bq,\\dot\\bq)\\dot\\bq \\right].\\end{align*} Because ${\\bf\n      M}^{-1}(\\bq)$ is always full rank, we find that a system described by the\n      manipulator equations is fully actuated if and only if $\\bB$ is full row\n      rank. For this particular example, $\\bq = [\\theta_1,\\theta_2]^T$ and $\\bu\n      = [\\tau_1,\\tau_2]^T$ (motor torques at the joints), and ${\\bf B} = {\\bf I}_{2\n      \\times 2}$.  The system is fully actuated.",
+              "zh": "考虑上图所示的简单机器人操作器。如<a href=\"multibody.html\">附录</a>所述，该系统的运动方程推导起来相当简单，采用标准\"操作器方程\"的形式：$${\\bf M}(\\bq)\\ddot\\bq + \\bC(\\bq,\\dot\\bq)\\dot\\bq = \\btau_g(\\bq) + {\\bf B}\\bu.$$ 众所周知，惯性矩阵（inertia matrix）${\\bf M}(\\bq)$（始终）是一致对称正定的，因此可逆。将系统整理为方程 \\ref{eq:f1_plus_f2} 的形式可得：\n      \\begin{align*}\\ddot{\\bq} =&amp; {\\bf M}^{-1}(\\bq)\\left[ \\btau_g(\\bq) + \\bB\\bu\n      - \\bC(\\bq,\\dot\\bq)\\dot\\bq \\right].\\end{align*}\n      由于${\\bf M}^{-1}(\\bq)$始终满秩，我们发现由操作器方程描述的系统是全驱动（fully actuated）的，当且仅当$\\bB$行满秩。在此特定示例中，$\\bq = [\\theta_1,\\theta_2]^T$且$\\bu = [\\tau_1,\\tau_2]^T$（关节处的电机力矩），而${\\bf B} = {\\bf I}_{2 \\times 2}$。因此该系统是全驱动的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<div><b>Python Example</b>\n\n        <p> I personally learn best when I can experiment and get some physical\n        intuition.  Most chapters in these notes have an associated Jupyter notebook that can run on Deepnote; this chapter's notebook makes it easy for you to see this system in action.</p>\n\n       <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">intro notebook</a>\n   \n        <p>Try it out!  You'll see how to simulate the double pendulum, and even\n        how to inspect the dynamics symbolically.</p>\n        \n        <p>Note: You can also run the code on your own machines (see the <a href=\"drake.html\">Appendix</a> for details).</p>\n        \n      </div>",
+              "zh": "<div><b>Python 示例</b>\n\n        <p> 个人而言，我通过实验和获得直观感受时学习效果最佳。这些笔记中的大多数章节都附带一个可在 Deepnote 上运行的 Jupyter 笔记本；本章的笔记本能让您轻松观察该系统的实际运行。</p>\n\n       <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">入门笔记本</a>\n   \n        <p>试试看！您将了解如何模拟双摆（double pendulum），甚至如何以符号形式检查其动力学特性。</p>\n        \n        <p>注意：您也可以在自己的机器上运行代码（详情请参阅<a href=\"drake.html\">附录</a>）。</p>\n        \n      </div>"
+            }
+          ],
+          "id": "robot_manipulators"
+        },
+        {
+          "type": "paragraph",
+          "en": " While the basic double pendulum is fully actuated, imagine the somewhat\n    bizarre case that we have a motor to provide torque at the elbow, but no\n    motor at the shoulder.  In this case, we have $\\bu = \\tau_2$, and $\\bB(\\bq)\n    = [0,1]^T$.  This system is clearly underactuated.  While it may sound like\n    a contrived example, it turns out that it is almost exactly the dynamics we\n    will use to study as our simplest model of walking later in the class. ",
+          "zh": "虽然基本的双摆（double pendulum）是全驱动（fully actuated）的，但想象一个有点离奇的情况：我们在肘部有一个电机来提供力矩，但在肩部却没有电机。在这种情况下，我们有 $\\bu = \\tau_2$，且 $\\bB(\\bq) = [0,1]^T$。这个系统显然是欠驱动（underactuated）的。虽然这听起来像是一个人为构造的例子，但事实证明，它几乎正是我们在课程后面将要用来研究的最简单的行走模型的动力学。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The matrix ${\\bf f}_2$ in equation \\ref{eq:f1_plus_f2} always has\n    dim$[\\bq]$ rows, and dim$[\\bu]$ columns. Therefore, as in the example, one\n    of the most common cases for underactuation, which trivially implies that\n    ${\\bf f}_2$ is not full row rank, is dim$[\\bu] &lt; $ dim$[\\bq]$.  This is the\n    case when a robot has joints with no motors. But this is not the only case.\n    The human body, for instance, has an incredible number of actuators\n    (muscles), and in many cases has multiple muscles per joint; despite having\n    more actuators than position variables, when I jump through the air, there\n    is no combination of muscle inputs that can change the ballistic trajectory\n    of my center of mass (barring aerodynamic effects).  My control system is\n    underactuated.",
+          "zh": "矩阵 ${\\bf f}_2$ 在公式 \\ref{eq:f1_plus_f2} 中始终具有 dim$[\\bq]$ 行和 dim$[\\bu]$ 列。因此，正如示例中那样，欠驱动最常见的情况之一——这显然意味着 ${\\bf f}_2$ 并非满行秩——就是 dim$[\\bu] < $ dim$[\\bq]$。当机器人具有未安装电机的关节时，就是这种情况。但这并非唯一情况。例如人体，拥有数量惊人的执行器（actuator）（肌肉），并且在许多情况下每个关节有多块肌肉；尽管执行器数量多于位置变量，但当我在空中跳跃时，没有任何肌肉输入组合能够改变我质心的弹道轨迹（ballistic trajectory）（忽略空气动力效应）。我的控制系统是欠驱动的（underactuated）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "A quick note about notation.  When describing the dynamics of rigid-body\n    systems in this class, I will use $\\bq$ for configurations (positions),\n    $\\dot{\\bq}$ for velocities, and use $\\bx$ for the full state ($\\bx =\n    [\\bq^T,\\dot{\\bq}^T]^T$).  There is an important limitation to this\n    convention (3D angular velocity should not be represented as the derivative\n    of 3D pose) described in the Appendix<!-- ch:robot_dynamics -->, but it will\n    keep the notes cleaner. Unless otherwise noted, vectors are always treated\n    as column vectors. Vectors and matrices are bold (scalars are not). ",
+          "zh": "关于符号的简要说明。在描述本课程中刚体系统的动力学时，我将使用 $\\bq$ 表示构型（位置），$\\dot{\\bq}$ 表示速度，并使用 $\\bx$ 表示完整状态（$\\bx = [\\bq^T,\\dot{\\bq}^T]^T$）。这种约定存在一个重要限制（三维角速度不应表示为三维位姿的导数），详见附录<!-- ch:robot_dynamics -->，但这会使笔记更简洁。除非另有说明，向量始终被视为列向量。向量和矩阵为粗体（标量不是）。"
+        }
+      ]
+    },
+    {
+      "id": "feedback_equivalence",
+      "title": {
+        "en": "Feedback Equivalence",
+        "zh": "反馈等价"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " Fully-actuated systems are dramatically easier to control than\n    underactuated systems.  The key observation is that, for fully-actuated\n    systems with known dynamics (e.g., ${\\bf f}_1$ and ${\\bf f}_2$ are known for\n    a second-order control-affine system), it is possible to use feedback to\n    effectively change an arbitrary control problem into the problem of\n    controlling a trivial linear system. ",
+          "zh": "全驱动（fully-actuated）系统比欠驱动（underactuated）系统控制起来要容易得多。关键的观察是，对于动力学已知的全驱动系统（例如二阶控制仿射系统的 ${\\bf f}_1$ 和 ${\\bf f}_2$ 已知），可以利用反馈有效地将一个任意的控制问题转化为控制一个简单线性系统的问题。"
+        },
+        {
+          "type": "paragraph",
+          "en": "When ${\\bf f}_2$ is full row rank, it has a right inverse<sidenote>If ${\\bf\n    f}_2$ is not square, for instance you have multiple actuators per joint,\n    then this inverse may not be unique.</sidenote>. Consider the potentially\n    nonlinear feedback control: $$\\bu = {\\bf \\pi}(\\bq,\\dot\\bq,t) = {\\bf\n    f}_2^{-1}(\\bq,\\dot\\bq,t) \\left[ \\bu' - {\\bf f}_1(\\bq,\\dot\\bq,t) \\right],$$\n    where $\\bu'$ is the new control input (an input to your controller).\n    Applying this feedback controller to equation \\ref{eq:f1_plus_f2} results in\n    the linear, decoupled, second-order system: $$\\ddot{\\bq} = \\bu'.$$ In other\n    words, if ${\\bf f}_1$ and ${\\bf f}_2$ are known and ${\\bf f}_2$ is\n    invertible, then we say that the system is \"feedback equivalent\" to\n    $\\ddot{\\bq} = \\bu'$.  There are a number of strong results which generalize\n    this idea to the case where ${\\bf f}_1$ and ${\\bf f}_2$ are estimated,\n    rather than known (e.g, <a href=\"#ref-Slotine90\" class=\"citation\">[Slotine90]</a>).",
+          "zh": "当 ${\\bf f}_2$ 为满行秩时，它存在一个右逆<aside>如果 ${\\bf f}_2$ 不是方阵，例如每个关节有多个执行器，则该逆可能不唯一。</aside>。考虑如下潜在的非线性反馈控制（Feedback Control）：  \n$$\\bu = {\\bf \\pi}(\\bq,\\dot\\bq,t) = {\\bf f}_2^{-1}(\\bq,\\dot\\bq,t) \\left[ \\bu' - {\\bf f}_1(\\bq,\\dot\\bq,t) \\right],$$  \n其中 $\\bu'$ 是新的控制输入（即你控制器的输入）。将此反馈控制器应用于方程 \\ref{eq:f1_plus_f2}，得到一个线性、解耦的二阶系统：  \n$$\\ddot{\\bq} = \\bu'.$$  \n换言之，如果 ${\\bf f}_1$ 和 ${\\bf f}_2$ 已知且 ${\\bf f}_2$ 可逆，则我们称该系统与 $\\ddot{\\bq} = \\bu'$ “反馈等价”（Feedback Equivalent）。已有许多强结果将这一思想推广到 ${\\bf f}_1$ 和 ${\\bf f}_2$ 是估计值而非精确已知的情况（例如 <a href=\"#ref-Slotine90\" class=\"citation\">[Slotine90]</a>）。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Feedback Cancellation on the Double\n    Pendulum",
+            "zh": "双摆系统中的反馈抵消"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " Let's say that we would like our simple double pendulum to act like a\n    simple single pendulum (with damping), whose dynamics are given by:\n    \\begin{align*} \\ddot \\theta_1 &amp;= -\\frac{g}{l}\\sin\\theta_1 -b\\dot\\theta_1 \\\\\n    \\ddot\\theta_2 &amp;= 0. \\end{align*} This is easily achieved using\n    <sidenote>Note that our chosen dynamics do not actually stabilize $\\theta_2$\n    - this detail was left out for clarity, but would be necessary for any real\n    implementation.</sidenote> $$\\bu = \\bB^{-1}\\left[ \\bC\\dot{\\bq} - \\btau_g +\n    {\\bf M}\\begin{bmatrix} -\\frac{g}{l}s_1 - b\\dot{q}_1 \\\\ 0 \\end{bmatrix}\n    \\right].$$ ",
+              "zh": "假设我们希望简单的双摆（double pendulum）表现出简单单摆（带阻尼）的动力学行为，其动力学特性由以下方程给出：\n\\begin{align*} \\ddot \\theta_1 &amp;= -\\frac{g}{l}\\sin\\theta_1 -b\\dot\\theta_1 \\\\\n\\ddot\\theta_2 &amp;= 0. \\end{align*}\n通过以下控制律可以轻松实现这一目标：\n<sidenote>请注意，我们所选的动力学特性实际上并未稳定 $\\theta_2$——此处为清晰起见省略了这一细节，但在任何实际实现中都是必要的。</sidenote>\n$$\\bu = \\bB^{-1}\\left[ \\bC\\dot{\\bq} - \\btau_g +\n    {\\bf M}\\begin{bmatrix} -\\frac{g}{l}s_1 - b\\dot{q}_1 \\\\ 0 \\end{bmatrix}\n    \\right].$$"
+            },
+            {
+              "type": "paragraph",
+              "en": " Since we are embedding a nonlinear dynamics (not a linear one), we refer\n    to this as \"feedback cancellation\", or \"dynamic inversion\".  This idea\n    reveals why I say control is easy -- for the special case of a\n    fully-actuated deterministic system with known dynamics.  For example, it\n    would have been just as easy for me to invert gravity. Observe that the\n    control derivations here would not have been any more difficult if the robot\n    had 100 joints.\n    ",
+              "zh": "由于我们嵌入的是非线性动力学系统（而非线性系统），我们将其称为“反馈抵消（feedback cancellation）”，或“动态逆（dynamic inversion）”。这一概念揭示了为何我认为控制是简单的——对于全驱动（fully-actuated）、确定性且动力学已知的系统这一特殊情况而言。例如，如果我想抵消重力的影响，同样会很容易实现。请注意，即使机器人具有100个关节，此处的控制推导也不会因此变得更复杂。"
+            },
+            {
+              "type": "paragraph",
+              "en": "You can run these examples in the notebook:",
+              "zh": "你可以在笔记本中运行这些示例："
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">intro notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">入门笔记本</a>"
+            },
+            {
+              "type": "paragraph",
+              "en": "As always, I highly recommend that you take a few minutes to read through\n    the source code.",
+              "zh": "我强烈建议您花几分钟时间阅读一下源代码。"
+            }
+          ],
+          "id": "feedback_cancellation_on_the_double_pendulum"
+        },
+        {
+          "type": "paragraph",
+          "en": " Fully-actuated systems are feedback equivalent to $\\ddot\\bq = \\bu$,\n    whereas <i>underactuated systems are not feedback equivalent to $\\ddot\\bq =\n    \\bu$</i>.  Therefore, unlike fully-actuated systems, the control designer\n    has no choice but to reason about the more complex dynamics of the plant in\n    the control design. When these dynamics are nonlinear, this can dramatically\n    complicate feedback controller design.\n    ",
+          "zh": "全驱动系统反馈等价于 $\\ddot\\bq = \\bu$，而 <i>欠驱动系统并非反馈等价于 $\\ddot\\bq = \\bu$</i>。因此，与全驱动系统不同，控制设计者别无选择，必须在控制设计中考虑被控对象更复杂的动力学。当这些动力学为非线性时，这会极大增加反馈控制器设计的复杂性。"
+        },
+        {
+          "type": "paragraph",
+          "en": "A related concept is <a href=\"https://en.wikipedia.org/wiki/Feedback_linearization\">feedback\n    linearization</a>.  The feedback-cancellation controller in the example\n    above is an example of feedback linearization -- using feedback to convert a\n    nonlinear system into a controllable linear system.  Asking whether or not a\n    system is \"feedback linearizable\" is not the same as asking whether it is\n    underactuated; even a controllable linear system can be underactuated, as we\n    will discuss <a href=\"acrobot.html#controllability\">soon</a>.",
+          "zh": "一个相关的概念是<a href=\"https://en.wikipedia.org/wiki/Feedback_linearization\">反馈线性化（feedback linearization）</a>。上面例子中的反馈抵消控制器就是反馈线性化的一个实例——利用反馈将非线性系统转换为一个能控的线性系统。询问一个系统是否“反馈可线性化（feedback linearizable）”与询问它是否欠驱动（underactuated）并不是一回事；即使是能控的线性系统也可能是欠驱动的，正如我们<a href=\"acrobot.html#controllability\">不久</a>将要讨论的那样。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Perhaps you are coming with a background in optimization or machine\n    learning, rather than linear controls? To you, I could say that for\n    fully-actuated systems, there is a straight-forward change of variables\n    that can make the optimization landscape (for many control performance\n    objectives) convex. Optimization/learning for these systems is relatively\n    easy. For underactuated systems, we can still aim to leverage the mechanics\n    to improve the optimization landscape but it requires more insights.\n    Developing those insights is one of the themes in these notes, and\n    continues to be an active area of research.",
+          "zh": "或许您拥有的是优化或机器学习背景，而非线性控制背景？对于您，我想说的是，对于全驱动（fully-actuated）系统，可以通过直接了当的变量变换，使（针对许多控制性能目标而言的）优化景观变为凸（convex）。这些系统的优化/学习相对容易。而对于欠驱动（underactuated）系统，我们仍然可以尝试利用力学来改善优化景观，但这需要更深入的洞察。培养这些洞察力是本笔记的主题之一，也一直是活跃的研究领域。"
+        }
+      ]
+    },
+    {
+      "id": "input_and_state_constraints",
+      "title": {
+        "en": "Input and State Constraints",
+        "zh": "输入和状态约束"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " Although the dynamic constraints due to missing actuators certainly\n    embody the spirit of this course, many of the systems we care about could be\n    subject to other dynamic constraints as well.  For example, the actuators on\n    our machines may only be mechanically capable of producing some limited\n    amount of torque, or there may be a physical obstacle in the free space with\n    which we cannot permit our robot to come into contact with. ",
+          "zh": "尽管因缺少驱动器而导致的动态约束无疑体现了本课程的核心精神，但我们所关注的许多系统也可能受到其他动态约束。例如，我们机器上的驱动器可能只在机械上能产生有限的扭矩，或者自由空间中可能存在物理障碍，我们不允许机器人与之接触。"
+        },
+        {
+          "type": "custom",
+          "label": "definition",
+          "title": {
+            "en": "Input and State Constraints",
+            "zh": "输入和状态约束"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "A dynamical\n    system described by $\\dot{\\bx} = {\\bf f}(\\bx,\\bu,t)$ may be subject to one\n    or more constraints described by $\\bphi(\\bx,\\bu,t)\\ge0$.",
+              "zh": "一个由 $\\dot{\\bx} = {\\bf f}(\\bx,\\bu,t)$ 描述的**动力学系统（dynamical system）**可能受到一个或多个由 $\\bphi(\\bx,\\bu,t)\\ge0$ 描述的**约束（constraints）**。"
+            }
+          ],
+          "id": "input_and_state_constraints"
+        },
+        {
+          "type": "paragraph",
+          "en": "In practice it can be useful to separate out constraints which depend\n    only on the input, e.g. $\\phi(\\bu)\\ge0$, such as actuator limits, as they\n    can often be easier to handle than state constraints.  An obstacle in the\n    environment might manifest itself as one or more constraints that depend\n    only on position, e.g. $\\phi(\\bq)\\ge0$.",
+          "zh": "在实践中，将仅依赖于输入的约束（例如 $\\phi(\\bu)\\ge0$），如执行器限制，分离出来会很有用，因为它们通常比状态约束更容易处理。环境中的障碍物可能表现为一个或多个仅依赖于位置的约束，例如 $\\phi(\\bq)\\ge0$。"
+        },
+        {
+          "type": "paragraph",
+          "en": "By our generalized definition of underactuation, we can see that input\n    constraints can certainly cause a system to be underactuated.  Position\n    equality constraints are more subtle -- in general these actually reduce\n    the dimensionality of the state space, therefore requiring less dimensions\n    of actuation to achieve \"full\" control, but we only reap the benefits if we\n    are able to perform the control design in the \"minimal coordinates\" (which\n    is often difficult). ",
+          "zh": "根据我们对欠驱动（underactuation）的广义定义，可以看到输入约束（input constraints）必然会导致系统成为欠驱动系统。位置等式约束（position equality constraints）则更为微妙——一般来说，这些约束实际上会降低状态空间的维数，因此需要更少的驱动（actuation）维度来实现“完全”控制，但只有当我们能够在“最小坐标”（minimal coordinates，这通常很困难）下进行控制设计时，才能获得这种好处。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Input limits",
+            "zh": "输入限制"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider the constrained\n    second-order linear system \\[ \\ddot{x} = u, \\quad |u| \\le 1. \\] By our\n    definition, this system is underactuated.  For example, there is no $u$\n    which can produce the acceleration $\\ddot{x} = 2$.",
+              "zh": "考虑受约束的二阶线性系统 \\[ \\ddot{x} = u, \\quad |u| \\le 1. \\] 根据我们的定义，该系统是欠驱动（underactuated）的。例如，不存在能产生加速度 $\\ddot{x} = 2$ 的 $u$。"
+            }
+          ],
+          "id": "input_limits"
+        },
+        {
+          "type": "paragraph",
+          "en": "Input and state constraints can complicate control design in similar ways\n    to having an insufficient number of actuators, (i.e., further limiting the\n    set of the feasible trajectories), and often require similar tools to find a\n    control solution.",
+          "zh": "输入和状态约束可能会使控制设计（control design）变得复杂，其方式与执行器（actuator）数量不足类似（即进一步限制了可行轨迹（feasible trajectories）集），而且常常需要类似的工具来找到控制解决方案。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "nonholonomic_constraints",
+          "title": {
+            "en": "Nonholonomic constraints",
+            "zh": "非完整约束"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " You might have heard of the term \"nonholonomic system\" (see e.g.\n      <a href=\"#ref-Bloch03\" class=\"citation\">[Bloch03]</a>), and be thinking about how nonholonomy relates to\n      underactuation.  Briefly, a nonholonomic constraint is a first-order constraint of\n      the form $\\phi(\\bq, {\\bf \\dot{q}}, t) = 0$, which cannot be integrated into a\n      constraint of the form $\\phi(\\bq, t) = 0$ (a holonomic constraint). A nonholonomic\n      constraint does not restrain the possible configurations of the system, but rather\n      the manner in which those configurations can be reached. While a holonomic\n      constraint reduces the number of degrees of freedom of a system by one, a\n      nonholonomic constraint does not.  An automobile or traditional wheeled robot\n      provides a canonical example:",
+              "zh": "您可能听说过“非完整系统（nonholonomic system）”（例如参见\n      <a href=\"#ref-Bloch03\" class=\"citation\">[Bloch03]</a>）这一术语，并可能在思考非完整性与欠驱动（underactuation）之间的关系。简而言之，非完整约束是一种形如 $\\phi(\\bq, {\\bf \\dot{q}}, t) = 0$ 的一阶约束，它无法被积分成形如 $\\phi(\\bq, t) = 0$ 的约束（即完整约束）。非完整约束并不限制系统可能的构型，而是限制达到这些构型的方式。虽然完整约束会使系统减少一个自由度，但非完整约束则不会。汽车或传统轮式机器人提供了一个典型的例子："
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Wheeled robot",
+                "zh": "轮式机器人"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider a simple model of\n      a wheeled robot whose configuration is described by its Cartesian position\n      $x,y$ and its orientation, $\\theta$, so $\\bq = \\begin{bmatrix} x, y,\n      \\theta \\end{bmatrix}^T$.  The system is subject to a differential\n      constraint that prevents side-slip, \\begin{gather*} \\dot{x} = v \\cos\\theta\n      \\\\ \\dot{y} = v \\sin\\theta \\\\ v = \\sqrt{\\dot{x}^2 + \\dot{y}^2}\n      \\end{gather*} or equivalently, \\[\\dot{y} \\cos \\theta - \\dot x \\sin \\theta\n      = 0.\\] This constraint cannot be integrated into a constraint on\n      configuration—the car can get to any configuration $(x,y,\\theta)$,\n      it just can't move directly sideways—so this is a nonholonomic\n      constraint.",
+                  "zh": "考虑一个轮式机器人（wheeled robot）的简单模型，其构型由笛卡尔坐标 $x,y$ 和朝向角 $\\theta$ 描述，因此 $\\bq = \\begin{bmatrix} x, y, \\theta \\end{bmatrix}^T$。该系统受到一个防止侧滑（side-slip）的微分约束（differential constraint）：\n\\begin{gather*} \\dot{x} = v \\cos\\theta \\\\ \\dot{y} = v \\sin\\theta \\\\ v = \\sqrt{\\dot{x}^2 + \\dot{y}^2} \\end{gather*}\n或等价地，\n\\[\\dot{y} \\cos \\theta - \\dot x \\sin \\theta = 0.\\]\n该约束不能积分成为一个构型（configuration）上的约束——小车可以到达任何构型 $(x,y,\\theta)$，只是不能直接侧向移动——因此这是一个非完整约束（nonholonomic constraint）。"
+                }
+              ],
+              "id": "wheeled_robot"
+            },
+            {
+              "type": "paragraph",
+              "en": "Contrast the wheeled robot example with a robot on train tracks.  The\n      train tracks correspond to a holonomic constraint: the track constraint\n      can be written directly in terms of the configuration $\\bq$ of the system,\n      without using the velocity ${\\bf \\dot{q}}$. Even though the track\n      constraint could also be written as a differential constraint on the\n      velocity, it would be possible to integrate this constraint to obtain a\n      constraint on configuration. The track restrains the possible\n      configurations of the system.",
+              "zh": "对比轮式机器人与火车轨道上的机器人。火车轨道对应于一个完整约束（holonomic constraint）：轨道约束可以直接用系统的配置 $\\bq$ 来表示，而不需要使用速度 ${\\bf \\dot{q}}$。尽管轨道约束也可以写成对速度的微分约束，但可以通过积分该约束来获得对配置的约束。轨道限制了系统可能出现的配置。"
+            },
+            {
+              "type": "paragraph",
+              "en": " A nonholonomic constraint like the no-side-slip constraint on the wheeled\n      vehicle certainly results in an underactuated system.  The converse is not\n      necessarily true—the double pendulum system which is missing an actuator is\n      underactuated but would not typically be called a nonholonomic system.  Note that\n      the Lagrangian equations of motion are a constraint of the form\n      \\[\\bphi(\\bq,\\dot\\bq, \\ddot\\bq, \\bu, t) =  0,\\] so do fit our simple form for a\n      first-order nonholonomic constraint.",
+              "zh": "像轮式车辆上的无侧滑约束这样的非完整约束（nonholonomic constraint）必然导致欠驱动（underactuated）系统。反过来不一定成立——缺少一个驱动器的双摆系统是欠驱动的，但通常不会被称为非完整系统。请注意，拉格朗日运动方程是形如\n\\[\\bphi(\\bq,\\dot\\bq, \\ddot\\bq, \\bu, t) =  0,\\]\n的约束，因此确实符合我们对一阶非完整约束的简单形式。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "underactuated_robotics",
+      "title": {
+        "en": "Underactuated robotics",
+        "zh": "欠驱动机器人学"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " Today, control design for underactuated systems relies heavily on\n    optimization and optimal control, with fast progress but still many open\n    questions in both model-based optimization and machine learning for\n    control. It's a great time to be studying this material! Now that computer\n    vision has started to work, and we can ask large language models for\n    high-level instructions what our robot should be doing (e.g. \"chat GPT,\n    give me detailed instructions on how to make a pizza\"), we still have many\n    interesting problems in robotics that are still hard because they are\n    underactuated: ",
+          "zh": "如今，欠驱动（underactuated）系统的控制设计严重依赖优化与最优控制，进展快速，但在基于模型的优化和面向控制的机器学习方面，仍存在许多待解决的问题。现在正是学习这一领域的大好时机！计算机视觉已经开始发挥实际作用，我们也能向大型语言模型询问机器人应该做什么的高层指令（例如“chat GPT，给我详细的披萨制作说明”），尽管如此，机器人学中仍有许多有趣的问题，其困难之处恰恰在于它们是欠驱动的："
+        },
+        {
+          "type": "paragraph",
+          "en": "Being underactuated changes the approach we take for planning and\n    control. For instance, if you look at the chapter on trajectory\n    optimization <a href=\"trajopt.html\">in these notes</a>, and compare them to\n    the chapter on trajectory optimization <a href=\"https://manipulation.mit.edu/trajectories.html\">in my manipulation\n    notes</a>, you will see that they formulate the problem quite differently.\n    For a fully-actuated robot arm, we can focus on planning kinematic\n    trajectories without immediately worrying about the dynamics. For\n    underactuated systems, one <i>must</i> worry about the dynamics.",
+          "zh": "欠驱动（underactuated）的特性改变了我们进行规划和控制的方法。例如，如果你查看<a href=\"trajopt.html\">这些笔记中</a>关于轨迹优化（trajectory optimization）的章节，并将其与<a href=\"https://manipulation.mit.edu/trajectories.html\">我的操作笔记中</a>的轨迹优化章节进行比较，你会发现它们表述问题的方式截然不同。对于一个全驱动（fully-actuated）的机器人手臂，我们可以专注于规划运动学轨迹，而无需立即担心动力学。而对于欠驱动系统，则<i>必须</i>考虑动力学。"
+        },
+        {
+          "type": "paragraph",
+          "en": " Even control systems for fully-actuated and otherwise unconstrained\n    systems can be improved using the lessons from underactuated systems,\n    particularly if there is a need to increase the efficiency of their motions\n    or reduce the complexity of their designs.",
+          "zh": "即使是全驱动（fully-actuated）且其他方面不受约束的系统，其控制系统也可以利用欠驱动（underactuated）系统的经验进行改进，特别是在需要提高其运动效率或降低设计复杂度的情况下。"
+        }
+      ]
+    },
+    {
+      "id": "goals_for_the_course",
+      "title": {
+        "en": "Goals for the course",
+        "zh": "全驱动与欠驱动系统——课程目标"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " This course studies the rapidly advancing computational tools from\n    optimization theory, control theory, motion planning, and machine learning\n    which can be used to design feedback control for underactuated systems. The\n    goal of this class is to develop these tools in order to design robots that\n    are more dynamic and more agile than the current state-of-the-art.",
+          "zh": "本课程研究来自优化理论、控制理论、运动规划和机器学习领域的快速发展的计算工具，这些工具可用于设计欠驱动（underactuated）系统的反馈控制。本课程的目标是开发这些工具，以设计出比当前最先进水平更具动态性和敏捷性的机器人。"
+        },
+        {
+          "type": "paragraph",
+          "en": " The target audience for the class includes both computer science and\n    mechanical/aero students pursuing research in robotics.  Although I assume a\n    comfort with linear algebra, ODEs, and Python, the course notes aim to\n    provide most of the material and references required for the course. ",
+          "zh": "本课程的目标受众包括从事机器人学（robotics）研究的计算机科学和机械/航空航天专业的学生。尽管我假设大家熟悉线性代数（linear algebra）、常微分方程（ODEs）和Python，但课程讲义旨在提供本课程所需的大部分材料和参考文献。"
+        },
+        {
+          "type": "paragraph",
+          "en": "I have a confession: I actually think that the material we'll cover in\n    these notes is valuable far beyond robotics.  I think that systems theory\n    provides a powerful language for organizing computation in exceedingly\n    complex systems -- especially when one is trying to program and/or analyze\n    systems with continuous variables in a feedback loop (which happens\n    throughout computer science and engineering, by the way).  I hope you find\n    these tools to be broadly useful, even if you don't have a humanoid robot\n    capable of performing a backflip at your immediate disposal.",
+          "zh": "坦白说：我其实认为这些讲义涵盖的内容远不止机器人学本身。系统理论（systems theory）为在极其复杂的系统中组织计算提供了一种强大的语言——尤其是当你试图在反馈回路中对包含连续变量的系统进行编程和/或分析时（顺便说一句，这在计算机科学和工程领域比比皆是）。即使你手头并没有一个能完成后空翻的人形机器人，我也希望这些工具能对你有广泛的用途。"
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Atlas Backflip",
+            "zh": "Atlas 后空翻"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "figures/exercises/atlas_backflip.jpg",
+              "caption": {
+                "en": "Atlas doing a backflip and Atlas standing.",
+                "zh": "Atlas 执行后空翻和 Atlas 站立。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "At the beginning of this chapter you have seen the Atlas humanoid doing a backflip.  Now consider the robot in the two states captured in the figure above.  Assuming that Atlas' actuators can produce unbounded torques $\\bu$, establish whether or not each of the following statements is true.  Briefly justify your answer.\n\n      <ol type=\"a\">\n\n        <li> The state of the humanoid can be represented by the angles and the angular velocities of all its joints.</li>\n\n        <li> While doing the backflip (state in the left figure), the humanoid is fully actuated.</li>\n\n        <li> While standing (state in the right figure), the humanoid is fully actuated.</li>\n\n      </ol>",
+              "zh": "在本章开头，你已经看到Atlas人形机器人完成后空翻的动作。现在考虑上图中捕获的机器人两种状态。假设Atlas的执行器可以产生无界的扭矩 $\\bu$，判断以下每个陈述是否成立。请简要说明你的理由。\n\n      <ol type=\"a\">\n\n        <li> 人形机器人的状态可以通过其所有关节的角度和角速度来表示。</li>\n\n        <li> 在完成后空翻（左图状态）时，人形机器人是全驱动（fully actuated）的。</li>\n\n        <li> 在站立状态（右图状态）时，人形机器人是全驱动（fully actuated）的。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "atlas_backflip"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Trajectory Tracking in State Space",
+            "zh": "状态空间中的轨迹跟踪"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Take a robot whose dynamics is governed by equation \\ref{eq:f1_plus_f2}, and assume it to be fully actuated in all states $\\bx = [\\bq^T, \\dot\\bq^T]^T$ at all times $t$.\n\n      <ol type=\"a\">\n\n        <li> For any twice-differentiable desired trajectory $\\bq_{\\text{des}}(t)$, is it always possible to find a control signal $\\bu(t)$ such that $\\bq(t) = \\bq_{\\text{des}}(t)$ for all $t \\geq 0$, provided that $\\bq(0) = \\bq_{\\text{des}}(0)$ and $\\dot \\bq(0) = \\dot \\bq_{\\text{des}}(0)$?</li>\n\n        <li>Now consider the simplest fully-actuated robot: the double integrator. The dynamics of this system reads $m \\ddot q = u$, and you can think of it as a cart of mass $m$ moving on a straight rail, controlled by a force $u$.  The figure below depicts its <a href=\"pend.html#pend_zero_torque\">phase portrait</a> when $u=0$.  Is it possible to find a control signal $u(t)$ that drives the double integrator from the initial state $\\bx(0) = [2, 0.5]^T$ to the origin along a straight line (blue trajectory)? Does the answer change if we set $\\bx(0)$ to be $[2, -0.5]^T$ (red trajectory)?\n\n        <figure>\n          <img width=\"60%\" src=\"figures/exercises/trajectory_tracking.svg\">\n          <figcaption>Phase portrait of the double integrator.</figcaption>\n        </figure>\n\n        </li><li> The dynamics \\ref{eq:f1_plus_f2} are $n=\\dim[\\bq]$ <i>second-order</i> differential equations.  However, it is always possible (and we'll frequently do it) to describe these equations in terms of $2n$ <i>first-order</i> differential equations $\\dot \\bx = f(\\bx,t)$.  To this end, we simply define $$f(\\bx,t) = \\begin{bmatrix} \\dot\\bq \\\\ {\\bf f}_1(\\bq,\\dot\\bq,t) + {\\bf f}_2(\\bq,\\dot\\bq,t)\\bu \\end{bmatrix}.$$  For any twice-differentiable trajectory $\\bx_{\\text{des}}(t)$, is it always possible to find a control $\\bu(t)$ such that $\\bx(t) = \\bx_{\\text{des}}(t)$ for all $t \\geq 0$, provided that $\\bx(0) = \\bx_{\\text{des}}(0)$?</li>\n\n      </ol>",
+              "zh": "假设一个机器人的动力学由方程 \\ref{eq:f1_plus_f2} 描述，并假设其在所有状态 $\\bx = [\\bq^T, \\dot\\bq^T]^T$ 和所有时间 $t$ 下都是完全驱动（fully actuated）的。\n\n<ol type=\"a\">\n\n  <li> 对于任意二阶可微的期望轨迹 $\\bq_{\\text{des}}(t)$，是否总能找到一个控制信号 $\\bu(t)$，使得对于所有 $t \\geq 0$ 都有 $\\bq(t) = \\bq_{\\text{des}}(t)$，前提是 $\\bq(0) = \\bq_{\\text{des}}(0)$ 且 $\\dot \\bq(0) = \\dot \\bq_{\\text{des}}(0)$？</li>\n\n  <li>现在考虑最简单的完全驱动机器人：双重积分器（double integrator）。该系统的动力学为 $m \\ddot q = u$，你可以将其想象为一个质量为 $m$ 的小车在直线导轨上运动，由力 $u$ 控制。下图展示了当 $u=0$ 时其 <a href=\"pend.html#pend_zero_torque\">相图（phase portrait）</a>。是否可能找到一个控制信号 $u(t)$，将双重积分器从初始状态 $\\bx(0) = [2, 0.5]^T$ 沿直线（蓝色轨迹）驱动至原点？如果我们将 $\\bx(0)$ 设为 $[2, -0.5]^T$（红色轨迹），答案是否会改变？\n\n    <figure>\n      <img width=\"60%\" src=\"figures/exercises/trajectory_tracking.svg\">\n      <figcaption>双重积分器的相图。</figcaption>\n    </figure>\n\n  </li><li> 方程 \\ref{eq:f1_plus_f2} 的动力学是 $n=\\dim[\\bq]$ 个 <i>二阶</i> 微分方程。然而，总是可以（我们也将经常这样做）用 $2n$ 个 <i>一阶</i> 微分方程 $\\dot \\bx = f(\\bx,t)$ 来描述这些方程。为此，我们只需定义 $$f(\\bx,t) = \\begin{bmatrix} \\dot\\bq \\\\ {\\bf f}_1(\\bq,\\dot\\bq,t) + {\\bf f}_2(\\bq,\\dot\\bq,t)\\bu \\end{bmatrix}.$$ 对于任意二阶可微轨迹 $\\bx_{\\text{des}}(t)$，是否总能找到一个控制 $\\bu(t)$，使得对于所有 $t \\geq 0$ 都有 $\\bx(t) = \\bx_{\\text{des}}(t)$，前提是 $\\bx(0) = \\bx_{\\text{des}}(0)$？</li>\n\n</ol>"
+            }
+          ],
+          "id": "trajectory_tracking_in_state_space"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Task-Space Control of the Double Pendulum",
+            "zh": "任务空间控制的双摆系统"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In <a href=\"#robot_manipulators\">the example above</a>, we have seen that the double pendulum with one motor per joint is a fully-actuated system.  Here we consider a variation of it: instead of controlling the robot with the actuators at the shoulder and the elbow, we directly apply a force on the mass $m_2$ (tip of the second link).  Let $\\bu = [u_1, u_2]^T$ be this force, with $u_1$ horizontal component (positive to the right) and $u_2$ vertical component (positive upwards).  This modification leaves the equations of motion derived in the <a href=\"multibody.html#manipulator_equation_double_pendulum\">appendix example</a> almost unchanged; the only difference is that the matrix $\\bB$ is now a function of $\\bq$.  Namely, using the notation from the appendix, $$\\bB (\\bq) = \\begin{bmatrix} l_1 c_1 + l_2 c_{1+2} &amp; l_1 s_1 + l_2 s_{1+2} \\\\ l_2  c_{1+2} &amp; l_2 s_{1+2} \\end{bmatrix}.$$  Is the double pendulum with the new control input still fully-actuated in all states?  If not, identify the states in which it is underactuated.",
+              "zh": "在<a href=\"#robot_manipulators\">上面的例子</a>中，我们看到每个关节都有一个电机的双摆（double pendulum）是一个完全驱动（fully-actuated）系统。这里我们考虑它的一个变体：我们不再通过肩部和肘部的执行器来控制机器人，而是直接在质量 $m_2$（第二个连杆的末端）上施加一个力。令 $\\bu = [u_1, u_2]^T$ 表示这个力，其中 $u_1$ 是水平分量（向右为正），$u_2$ 是垂直分量（向上为正）。这个修改使得<a href=\"multibody.html#manipulator_equation_double_pendulum\">附录例子</a>中推导的运动方程（equations of motion）几乎保持不变；唯一的区别是矩阵 $\\bB$ 现在是 $\\bq$ 的函数。具体来说，使用附录中的符号，\n$$\\bB (\\bq) = \\begin{bmatrix} l_1 c_1 + l_2 c_{1+2} &amp; l_1 s_1 + l_2 s_{1+2} \\\\ l_2  c_{1+2} &amp; l_2 s_{1+2} \\end{bmatrix}.$$\n采用新控制输入的双摆在所有状态下是否仍然是完全驱动的？如果不是，请指出其处于欠驱动（underactuated）的状态。"
+            }
+          ],
+          "id": "task_space_control_of_the_double_pendulum"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Underactuation of the Planar Quadrotor",
+            "zh": "平面四旋翼的欠驱动（Underactuation）特性"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Later in the course we will study the dynamics of a quadrotor quite in depth, for the moment just look at the structure of the resulting equations of motion from the <a href=\"acrobot.html#planar_quadrotor\">planar quadrotor section</a>.  The quadrotor is constrained to move in the vertical plane, with the gravity pointing downwards.  The configuration vector $\\bq = [x, y, \\theta]^T$ collects the position of the center of mass and the pitch angle.  The control input is the thrust $\\bu = [u_1, u_2]^T$ produced by the two rotors.  The input $\\bu$ can assume both signs and has no bounds.\n\n      <ol type=\"a\">\n\n        <li> Identify the set of states $\\bx = [\\bq^T, \\dot \\bq^T]^T$ in which the system is underactuated.</li>\n\n        <li> For <i>all</i> the states in which the system is underactuated, identify an acceleration $\\ddot \\bq (\\bq, \\dot \\bq)$ that cannot be instantaneously achieved.  Provide a rigorous proof of your claim by using the equations of motion: plug the candidate accelerations in the dynamics, and try to come up with contradictions such as $mg=0$.</li>\n\n\n      </ol>",
+              "zh": "在课程后续内容中，我们将相当深入地研究四旋翼飞行器的动力学，目前只需关注<a href=\"acrobot.html#planar_quadrotor\">平面四旋翼飞行器</a>部分得出的运动方程结构。该四旋翼飞行器被约束在垂直平面内运动，重力方向向下。配置向量 $\\bq = [x, y, \\theta]^T$ 包含了质心位置和俯仰角。控制输入是由两个旋翼产生的推力 $\\bu = [u_1, u_2]^T$。输入 $\\bu$ 可取正负值且无界。\n\n      <ol type=\"a\">\n\n        <li> 确定系统处于欠驱动（underactuated）状态时，状态 $\\bx = [\\bq^T, \\dot \\bq^T]^T$ 的集合。</li>\n\n        <li> 对于 <i>所有</i> 使系统处于欠驱动状态的状态，确定一个无法瞬时实现的加速度 $\\ddot \\bq (\\bq, \\dot \\bq)$。请使用运动方程为你的主张提供严格证明：将候选加速度代入动力学方程，并尝试推导出诸如 $mg=0$ 之类的矛盾。</li>\n\n\n      </ol>"
+            }
+          ],
+          "id": "underactuation_of_the_planar_quadrotor"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Drake Systems",
+            "zh": "Drake 系统"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The course software, Drake, provides a powerful modeling language for dynamical systems. The exercise in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a> will help you write your first Drake System.",
+              "zh": "本课程软件 Drake 提供了用于动力系统（dynamical systems）的强大建模语言。<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">此笔记本</a>中的练习将帮助你编写你的第一个 Drake 系统。"
+            }
+          ],
+          "id": "drake_systems"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Collins05",
+      "author": "Steven H. Collins and Andy Ruina and Russ Tedrake and Martijn Wisse",
+      "title": "\"Efficient bipedal robots based on passive-dynamic walkers\"",
+      "publisher": "Science",
+      "year": "2005"
+    },
+    {
+      "id": "Collins01",
+      "author": "Steven H. Collins and Martijn Wisse and Andy Ruina",
+      "title": "\"A Three-Dimensional Passive-Dynamic Walking Robot with Two Legs and Knees\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "2001"
+    },
+    {
+      "id": "Arnould96",
+      "author": "J.P.Y. Arnould and D.R. Briggs and J.P. Croxall and P.A. Prince and A.G. Wood",
+      "title": "\"The foraging behaviour and energetics of wandering albatrosses brooding chicks\"",
+      "publisher": "Antarctic Science",
+      "year": "1996"
+    },
+    {
+      "id": "Shyy08",
+      "author": "Wei Shyy and Yongsheng Lian and Jian Teng and Dragos Viieru and Hao Liu",
+      "title": "\"Aerodynamics of Low Reynolds Number Flyers\"",
+      "year": "2008"
+    },
+    {
+      "id": "Tian06",
+      "author": "Xiaodong Tian and Jose Iriarte-Diaz and Kevin Middleton and Ricardo Galvao and Emily Israeli and Abigail Roemer and Allyce Sullivan and Arnold Song and Sharon Swartz and Kenneth Breuer",
+      "title": "\"Direct measurements of the kinematics and dynamics of bat flight\"",
+      "publisher": "Bioinspiration & Biomimetics",
+      "year": "2006"
+    },
+    {
+      "id": "Triantafyllou95",
+      "author": "Michael S. Triantafyllou and George S. Triantafyllou",
+      "title": "\"An efficient swimming machine\"",
+      "publisher": "Scientific American",
+      "year": "1995"
+    },
+    {
+      "id": "Tucker98",
+      "author": "Vance A. Tucker",
+      "title": "\"Gliding Flight: Speed and Acceleration of Ideal Falcons During Diving and Pull Out\"",
+      "publisher": "Journal of Experimental Biology",
+      "year": "1998"
+    },
+    {
+      "id": "Kaufmann23",
+      "author": "Elia Kaufmann and Leonard Bauersfeld and Antonio Loquercio and Matthias Müller and Vladlen Koltun and Davide Scaramuzza",
+      "title": "\"Champion-level drone racing using deep reinforcement learning\"",
+      "publisher": "Nature",
+      "year": "2023"
+    },
+    {
+      "id": "Tytell08",
+      "author": "Eric D. Tytell and George V. Lauder",
+      "title": "\"Hydrodynamics of the escape response in bluegill sunfish, Lepomis macrochirus\"",
+      "publisher": "The Journal of Experimental Biology",
+      "year": "2008"
+    },
+    {
+      "id": "Beal06",
+      "author": "D.N. Beal and F.S. Hover and M.S. Triantafyllou and J.C. Liao and G. V. Lauder",
+      "title": "\"Passive propulsion in vortex wakes\"",
+      "publisher": "Journal of Fluid Mechanics",
+      "year": "2006"
+    },
+    {
+      "id": "Bommasani21",
+      "author": "Rishi Bommasani and Drew A Hudson and Ehsan Adeli and Russ Altman and Simran Arora and Sydney von Arx and Michael S Bernstein and Jeannette Bohg and Antoine Bosselut and Emma Brunskill and others",
+      "title": "\"On the opportunities and risks of foundation models\"",
+      "publisher": "arXiv preprint arXiv:2108.07258",
+      "year": "2021"
+    },
+    {
+      "id": "Slotine90",
+      "author": "Jean-Jacques E. Slotine and Weiping Li",
+      "title": "\"Applied Nonlinear Control\"",
+      "year": "1990"
+    },
+    {
+      "id": "Bloch03",
+      "author": "Anthony Bloch and P. Crouch and J. Baillieul and J. Marsden",
+      "title": "\"Nonholonomic Mechanics and Control\"",
+      "year": "2003"
+    }
+  ]
+}

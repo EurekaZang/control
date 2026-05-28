@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "5463f462bb036a28",
+    "en": "In addition to giving a potentially bad optimization landscape, it's pretty\n      easy to convince yourself that making decisions only based on the current\n      observations is not sufficient for decision making in all problems. Take, for\n      example, the LQR controller we derived for balancing an Acrobot or Cart Pole --\n      these controllers were a function of the full state (positions and velocities). If\n      our robot is only instrumented with position sensors (e.g. encoders), or if our\n      observations are instead coming from a camera pointed at the robot, then by\n      looking at only the instantaneous observations would not have any information\n      about the joint velocities. Although it would have to be shown, it seems\n      reasonable to expect that no controller of this form could accomplish the\n      balancing task (even for the linearized system) from all initial conditions.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Perhaps a history of observations?",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cf7f1b0b30f92970",
+    "en": "One common response today is: what if we make the controller a function of some\n      finite recent <i>history</i> of observations? If there is no measurement noise,\n      then the last two position measurements are sufficient to make a (slightly\n      delayed) estimate of the velocity. If there is measurement noise, then taking a\n      slightly longer history would allow us to filter out some of that noise. Yes! This\n      is on the right track. Technically this would no longer be a \"static\" controller;\n      it requires memory to store the previous observations and memory is the defining\n      characteristic of a \"dynamic\" controller. But how much history/memory do we\n      need?",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Perhaps a history of observations?",
+    "type": "paragraph"
+  },
+  {
+    "hash": "aec154ea5a12b5c3",
+    "en": "Partially-observable Markov Decision Processes (POMDPs)",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "section-title"
+  },
+  {
+    "hash": "15ffd548cfcca8db",
+    "en": "For an upper bound on the answer to the question \"how much memory do we need?\",\n    we can turn to the key results from the framework of POMDPS. The short answer is\n    that if we use the <i>entire</i> history of actions and observations, then this is\n    clearly sufficient for optimal decision making. Rather than maintaining this\n    expanding history explicitly, we can instead maintain a representation that is a\n    <i>sufficient statistic</i> for this history. In the good cases, we can find\n    sufficient statistics that have a finite representation.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d821115d933155b4",
+    "en": "A (finite) partially-observable Markov decision process (POMDP) is a stochastic\n    state-space dynamical system with discrete (but potentially infinite) states $S$,\n    actions $A$, observations $O$, initial condition probabilities $p_{s_0}(s)$,\n    transition probabilities $p(s'|s,a)$, observation probabilities $p_{o|s}(o | s)$, and\n    a deterministic cost function $\\ell: S \\times A \\rightarrow \\Re$\n    <a href=\"#ref-Kaelbling98\" class=\"citation\">[Kaelbling98]</a>.  Our goal is to minimize the finite-horizon expected\n    cost, $E[\\sum_{n=1}^N \\ell(s[n], u[n])].$ ",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "75e2fe37c4934ef6",
+    "en": "An important idea for POMDP's is the notion of the <i>belief state</i> of a\n    POMDP: \\[ b_i[n] = P(s[n] = s_i | a[0] = a_0, o[0] = o_0, ... a_{n-1}, o_{n-1}).\\]\n    ${\\bf b}[n] \\in \\mathcal{B}[n] \\subset \\Delta^{|S|}$ where $\\Delta^m \\subset \\Re^m$ is the\n    $m$-dimensional simplex and we use $b_i[n]$ to denote the $i$th element.  ${\\bf\n    b}[n]$ is a sufficient statistic for the POMDP, in the sense that it captures all\n    information about the history that can be used to predict the future state (and\n    therefore also observations, and rewards) of the process.  Using ${\\bf h}_n = [a_0, o_0,\n    ..., a_{n-1}, o_{n-1}]$ to denote the history of all actions and observations, we\n    have  $$P(s[n+1] = s | {\\bf b}[n] = {\\bf b}_n, {\\bf h}[n] = {\\bf h}_n, a[n] = a_n) = P(s[n+1] = s | {\\bf b}[n] = {\\bf b}_n, a[n] = a_n).$$  It is\n    also <i>sufficient for optimal control</i>, in the sense that the optimal policy can\n    be written as $a^*[n] = \\pi^*({\\bf b}[n], n).$",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "84047b1bd4fc1fbb",
+    "en": "The belief state is <i>observable</i>, with the optimal Bayesian\n    estimator/observer given by the (belief-)state-space form as $$\n    b_i[n+1] = f_i({\\bf b}[n], a[n], o[n]),$$  where $b_i[0] = p_{s_0}(s_i)$, and $$f_i({\\bf b}, a, o) = \\frac{p_{o|s}(o \\,|\\, s_i) \\sum_{j \\in\n      |S|} p(s_i\\,|\\,s_j,a) b_j}{p_{o|b,a}(o \\,|\\, {\\bf b},\n      a)} = \\frac{p_{o|s}(o \\,|\\, s_i) \\sum_{j \\in\n        |S|} p(s_i\\,|\\,s_j,a) b_j}{\\sum_{i \\in |S|} p_{o|s}(o \\,|\\, s_i) \\sum_{j \\in |S|}\n        p(s_i | s_j, a) b_j}.$$  Using the <a href=\"stochastic.html#mdp\">transition matrix\n    notation from MDPs</a> we can rewrite this in vector form as $$f({\\bf b}, a, o) =\n    \\frac{\\text{diag}({\\bf c}(o)) \\, {\\bf T}(a) \\, {\\bf b}}{{\\bf c}^T(o) \\, {\\bf T}(a)\n    \\, {\\bf b}},$$ where ${\\bf c}(o)$ is the column vector with $c_i(o) = p_{o|s}(o\n    \\,|\\, s_i).$ Moreover, we can use this belief update to form the ``belief MDP'' for\n    planning by marginalizing over the future observations, giving the \\begin{align*}\n    p_{\\text{bMDP}}({\\bf b}'|{\\bf b}, a) = \\sum_{i \\in |O|} p({\\bf b}'| {\\bf b}, a, o_i)\n    p_{o |b,a}(o_i | {\\bf b}, a) = \\sum_{i \\in |O|} p({\\bf b}'| {\\bf b}, a, o_i) {\\bf\n    c}^T(o_i) \\, {\\bf T}(a) \\, {\\bf b},\\end{align*} where $p({\\bf b}'| {\\bf b}, a, o)$\n    is 1 if ${\\bf b}' = f({\\bf b},a,o)$ and 0 otherwise.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "406e724d4b7ce0dc",
+    "en": "The belief MDP is a little scary -- we are evolving distributions over possible\n    beliefs! Perhaps one small consolation is that for discrete problems, even though\n    ${\\bf b}[n]$ is represented with a vector of real values, it actually lives in a\n    finite space, $\\mathcal{B}[n]$, because only a finite set of beliefs are reachable\n    in $n$ steps given finite actions and observations. The policy $\\pi^*({\\bf b}[n],\n    n)$ which optimal state feedback for the belief MDP is exactly the optimal output\n    feedback for the original POMDP.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c30cd4a01770624a",
+    "en": "The Cheeze Maze",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "custom-title"
+  },
+  {
+    "hash": "f44d66bc8570249d",
+    "en": "One of the classic simple examples from the world of POMDPs is the \"cheese\n      maze\"<a href=\"#ref-McCallum92\" class=\"citation\">[McCallum92]</a> (though it's not much of a maze). The robot mouse can\n      move one square at a time, the observations are the integer labels drawn on the\n      map below. The goal is the shaded region.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3627280be2e616d2",
+    "en": "Imagine you are placed at a (uniform) random position in the maze. You do get\n      to know the map, but you don't get to know your location. What would be your\n      strategy for navigating to the goal? If your initial observation is 5, you have a\n      decision to make... are you optimistic and try moving down (in the hopes that\n      you'll find the goal?), or do you move up to see a 1, 3, or 4? What about if your\n      initial observation is a 2?",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3a6ed7c09527b03c",
+    "en": "One can write the optimal policy for this specific problem with exactly 7\n      discrete (belief) states.  Can you find them?",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "31d9813449f51f16",
+    "en": "More generally, in continuous state spaces, the belief state is a function ${\\bf\n    b}(\\bx, n) = p_{x|h}(\\bx[n] \\,|\\, {\\bf h}[n]):$",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "943a5d474823d26b",
+    "en": "There is a wealth of literature on POMDPs in robotics, and on POMDP solution techniques. See <a href=\"#ref-Lauri22\" class=\"citation\">[Lauri22]</a> for a nice recent survey.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Partially-observable Markov Decision Processes (POMDPs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "39b3861dc5ba7610",
+    "en": "Linear systems w/ Gaussian noise",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Linear systems w/ Gaussian noise",
+    "type": "section-title"
+  },
+  {
+    "hash": "0b62011d91c2b536",
+    "en": "Linear Quadratic Regulator w/ Gaussian Noise\n      (LQG)",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Linear Quadratic Regulator w/ Gaussian Noise\n      (LQG)",
+    "type": "section-title"
+  },
+  {
+    "hash": "9c622e031aa46e8d",
+    "en": "Trajectory optimization with Iterative LQG",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Trajectory optimization with Iterative LQG",
+    "type": "section-title"
+  },
+  {
+    "hash": "4741278f134e0dbe",
+    "en": "Observer-based Feedback",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Observer-based Feedback",
+    "type": "section-title"
+  },
+  {
+    "hash": "ef5435cf52e9a986",
+    "en": "Since we know so much about designing full-state feedback controllers,\n    one of the most natural (and dominant) approaches to control is to first <a href=\"state_estimation.html\">design an observer</a> (aka \"state\n    estimator\"), and then to use state feedback. Famously, this approach is\n    actually optimal for the quadratic regular objective on linear-Gaussian\n    systems (LQG) -- this is known as the \"separation principle\". But it is\n    certainly not optimal in general!",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Observer-based Feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "74890666545e245b",
+    "en": "Luenberger Observer",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Luenberger Observer",
+    "type": "section-title"
+  },
+  {
+    "hash": "7eb85ca03b83b3de",
+    "en": "Disturbance-based feedback",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Disturbance-based feedback",
+    "type": "section-title"
+  },
+  {
+    "hash": "d81e6f1d289cbb4f",
+    "en": "There is an interesting alternative to trying to observe/estimate the true state\n    of the system, which can in some cases lead to convex formulations of the\n    output-feedback objective. The notion of disturbance-based feedback, which we <a href=\"robust.html#disturbance-based\">introduced in the context of stochastic/robust\n    MPC</a>, can be extended to disturbance-based <i>output</i> feedback:\n    \\begin{gather*} \\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n],\\\\ \\by[n] = \\bC\\bx[n] +\n    \\bv[n], \\end{gather*} by parameterizing an output feedback policy of the form\n    $$\\bu[n] = \\bK_0[n] \\by[0] + \\sum_{i=1}^{n-1}\\bK_i[n]{\\bf e}[n-i],$$ where ${\\bf\n    e}[n] = ...$ <a href=\"#ref-Sadraddini20\" class=\"citation\">[Sadraddini20]</a>.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Disturbance-based feedback",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a54099f3d583a9ab",
+    "en": "Optimizing dynamic policies",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Optimizing dynamic policies",
+    "type": "section-title"
+  },
+  {
+    "hash": "900a0158db73293f",
+    "en": "Convex reparameterizations of $H_2$, $H_\\infty$, and LQG",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Convex reparameterizations of $H_2$, $H_\\infty$, and LQG",
+    "type": "section-title"
+  },
+  {
+    "hash": "a09210482a23000c",
+    "en": "DGKF (solving two Riccati equations)<a href=\"#ref-Doyle88\" class=\"citation\">[Doyle88]</a>",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Convex reparameterizations of $H_2$, $H_\\infty$, and LQG",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3e6285f92d9fc7aa",
+    "en": "Scherer's convex reparameterizations of LQG<a href=\"#ref-Scherer15\" class=\"citation\">[Scherer15, §4.2]</a>.\n      ",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Convex reparameterizations of $H_2$, $H_\\infty$, and LQG",
+    "type": "paragraph"
+  },
+  {
+    "hash": "805e7c45df53f063",
+    "en": "Policy gradient for LQG",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Policy gradient for LQG",
+    "type": "section-title"
+  },
+  {
+    "hash": "91f4ee3bbfcac4eb",
+    "en": "Sums-of-squares alternations",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Sums-of-squares alternations",
+    "type": "section-title"
+  },
+  {
+    "hash": "8a5a883ce2a10232",
+    "en": "Coming soon.  See, for instance, <a href=\"#ref-Chou23\" class=\"citation\">[Chou23]</a>.",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Sums-of-squares alternations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "67bce608c520fb20",
+    "en": "Teacher-student learning",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Teacher-student learning",
+    "type": "section-title"
+  },
+  {
+    "hash": "bab639ea4b8a74d0",
+    "en": "Feedback from pixels",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Feedback from pixels",
+    "type": "section-title"
+  },
+  {
+    "hash": "777836e2ec6be0fe",
+    "en": "In my opinion, one of the most important advances in control in the last\n    decade has been the introduction of high-rate feedback from cameras. This\n    advance was enabled by the revolution in computer vision that came with\n    deep learning. Especially in the domain of robotic manipulation, the value\n    of this feedback is undeniable. Unfortunately, these sensors break many of\n    the synthesis tools that we've discussed in the notes -- not only are they\n    very high dimensional, but the space of RGB images is horrible and\n    non-smooth. As of this writing, conventional wisdom is that model-based\n    control does not have a lot to offer to this problem -- to design control\n    from cameras, we are often limited to either imitation learning or\n    black-box reinforcement learning. (I personally think that we have <a href=\"https://en.wikipedia.org/wiki/Don%27t_throw_the_baby_out_with_the_bathwater\">thrown\n    the baby out with the bathwater</a>, and consider a highly important\n    research area to close this gap.)",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Feedback from pixels",
+    "type": "paragraph"
+  },
+  {
+    "hash": "dcf8204a1d819f65",
+    "en": "More coming soon...",
+    "chapterId": "output_feedback",
+    "chapterTitle": "Output Feedback (aka Pixels-to-Torques)",
+    "sectionTitle": "Feedback from pixels",
+    "type": "paragraph"
+  },
+  {
+    "hash": "88c6d8d14f16379f",
+    "en": "Algorithms\nfor Limit Cycles",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "d8f5c346bdb5f7c5",
+    "en": "Trajectory optimization",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Trajectory optimization",
+    "type": "section-title"
+  }
+]

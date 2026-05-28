@@ -1,0 +1,781 @@
+{
+  "id": "simple_legs",
+  "title": {
+    "en": "Simple Models\nof Walking and Running",
+    "zh": "行走与奔跑的\n简单模型"
+  },
+  "sections": [
+    {
+      "id": "limit_cycles",
+      "title": {
+        "en": "Limit Cycles",
+        "zh": "极限环"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " A limit cycle is an periodic orbit that is a <a href=\"https://en.wikipedia.org/wiki/Limit_set\">limit set</a> of the\n    dynamical system; they can be stable (the limit set of neighboring\n    trajectories as time goes to infinity) or unstable (the limit set of\n    neighboring trajectories as time goes to negative infinity).  One of the\n    simplest models of limit cycle behavior is the Van der Pol oscillator. Let's\n    examine that first...",
+          "zh": "极限环（limit cycle）是一种周期轨道，它是动力系统的<a href=\"https://en.wikipedia.org/wiki/Limit_set\">极限集合</a>；它们可以是稳定的（当时间趋于无穷时，邻近轨道的极限集合）或不稳定的（当时间趋于负无穷时，邻近轨道的极限集合）。极限环行为最简单的模型之一是 Van der Pol 振子。让我们先来研究一下……"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Van der Pol Oscillator",
+            "zh": "范德波尔振荡器（Van der Pol Oscillator）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The Van der Pol oscillator is described by a second-order differential\n      equation in one variable: $$\\ddot{q} + \\mu (q^2 - 1)\\dot{q} + q = 0, \\quad\n      \\mu&gt;0$$ One can think of this system as almost a simple spring-mass-damper\n      system, except that it has nonlinear damping.  In particular, the velocity\n      term dissipates energy when $|q|&gt;1$, and adds energy when $|q|&lt;1$.\n      Therefore, it is not terribly surprising to see that the system settles\n      into a stable oscillation from almost any initial conditions (the\n      exception is the state $q=0,\\dot{q}=0$).  This can be seen nicely in the\n      phase portrait below.",
+              "zh": "范德波尔振荡器（Van der Pol oscillator）由单变量的二阶微分方程描述：$$\\ddot{q} + \\mu (q^2 - 1)\\dot{q} + q = 0, \\quad \\mu&gt;0$$ 可以将此系统视为一个近似简单的弹簧-质量-阻尼器系统，但其阻尼是非线性的。具体而言，速度项在 $|q|&gt;1$ 时耗散能量，在 $|q|&lt;1$ 时输入能量。因此，该系统在几乎任何初始条件下都会趋于稳定的振荡运动（状态 $q=0,\\dot{q}=0$ 除外），这并不令人意外。这一点可以从下方的相图（phase portrait）中清晰看出。"
+            },
+            {
+              "type": "image",
+              "src": "figures/vanderPol_phase.svg",
+              "width": "100%",
+              "caption": {
+                "en": "System trajectories of the Van der Pol oscillator with $\\mu\n          =.2$. (Left) phase portrait.  (Right) time domain.",
+                "zh": "范德波尔振荡器（Van der Pol oscillator）在 $\\mu=.2$ 时的系统轨迹。（左）相图（phase portrait）。（右）时域（time domain）。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "However, if we examine system trajectories in the time domain (see the\n      right panel of the figure above), then we can see that our traditional\n      notion for stability of a trajectory, $\\lim_{t\\rightarrow \\infty} |\\bx(t)\n      - \\bx^*(t)| = 0$, is not satisfied here for any $\\bx^*(t)$. Although the\n      phase portrait clearly reveals that all trajectories converge to the same\n      orbit, the time domain plot reveals that these trajectories do not\n      necessarily synchronize in time.",
+              "zh": "然而，如果我们考察系统在时域中的轨迹（见上图右图），可以发现我们传统的轨迹稳定性概念，即 $\\lim_{t\\rightarrow \\infty} |\\bx(t) - \\bx^*(t)| = 0$，对于任意 $\\bx^*(t)$ 在此都不满足。尽管相图（phase portrait）清晰地揭示了所有轨迹都收敛于同一轨道，但时域图却表明这些轨迹在时间上未必同步。"
+            }
+          ],
+          "id": "van_der_pol_oscillator"
+        },
+        {
+          "type": "paragraph",
+          "en": "This example shows that stability of a trajectory (in time) is not the\n    definition we want.  Instead we will define the stability of an orbit,\n    $\\bx^*(t)$, using \\[ \\min_\\tau || \\bx(t) - \\bx^*(\\tau) ||.\\]  Here the\n    quantity of interest is the distance between our trajectory and the\n    <i>closest point</i> on the orbit.  Depending on exactly how this distance\n    evolves with time, we can define <i>orbital stability</i>: for every small\n    $\\epsilon&gt;0$, we can find a $\\delta&gt;0$ such that $\\min_\\tau||\\bx(t_0) -\n    \\bx^*(\\tau)|| &lt; \\delta$ implies $\\forall t, \\min_\\tau ||\\bx(t) -\n    \\bx^*(\\tau)|| &lt; \\epsilon$).  The definitions for asymptotic orbital\n    stability, exponential orbital stability, finite-time orbital stability\n    follow naturally, as does the definition of an unstable orbit.  In the case\n    of limit cycles, this $\\bx^*(t)$ is a periodic solution with\n    $\\bx^*(t+t_{period}) = \\bx^*(t)$. ",
+          "zh": "该示例表明，轨迹（在时间上的）稳定性并非我们想要的定义。相反，我们将定义轨道 $\\bx^*(t)$ 的稳定性，即采用 \\[ \\min_\\tau || \\bx(t) - \\bx^*(\\tau) ||。\\] 这里我们关心的量是我们当前轨迹与轨道上<i>最近点</i>之间的距离。根据该距离随时间的具体演化方式，我们可以定义<i>轨道稳定性（orbital stability）</i>：对于任意小的 $\\epsilon>0$，总存在 $\\delta>0$，使得当 $\\min_\\tau||\\bx(t_0) - \\bx^*(\\tau)|| < \\delta$ 时，有 $\\forall t, \\min_\\tau ||\\bx(t) - \\bx^*(\\tau)|| < \\epsilon$）。渐近轨道稳定性、指数轨道稳定性、有限时间轨道稳定性的定义可自然类推，不稳定轨道的定义亦然。在极限环（limit cycle）的情形下，该 $\\bx^*(t)$ 是满足 $\\bx^*(t+t_{period}) = \\bx^*(t)$ 的周期解。"
+        },
+        {
+          "type": "paragraph",
+          "en": "As we begin to extend our notions of stability, allow me to make a few\n    quick connections to the discussion of stability in the <a href=\"lyapunov.html\">chapter on Lyapunov analysis</a>.  It's interesting to\n    know that if we can find an <a href=\"lyapunov.html#lasalle\">invariant\n    set</a> in state space which does not contain any fixed points, then this\n    set must contain a closed orbit (this is the Poincaré-Bendixson\n    Theorem) <a href=\"#ref-Strogatz94\" class=\"citation\">[Strogatz94]</a>.  It's also interesting to note that\n    gradient potential fields (and Lyapunov functions with $\\dot{V}(\\bx) \\prec\n    0$) cannot have a closed orbit <a href=\"#ref-Strogatz94\" class=\"citation\">[Strogatz94]</a>, and consequently we\n    will also have to slightly modify the Lyapunov analysis we have introduced\n    so far to handle limit cycles. We'll discuss this in some details in an <a href=\"limit_cycles.html#lyapunov\">upcoming chapter</a>.",
+          "zh": "当我们开始扩展稳定性的概念时，请允许我将讨论与<a href=\"lyapunov.html\">李雅普诺夫分析章节</a>中的稳定性讨论建立一些简要联系。有趣的是，若我们能在状态空间中找到一个不包含任何不动点的<a href=\"lyapunov.html#lasalle\">不变集</a>，则该集合必然包含一条闭轨（即 Poincaré-Bendixson 定理）<a href=\"#ref-Strogatz94\" class=\"citation\">[Strogatz94]</a>。另一个有趣的结论是：梯度势场（以及满足 $\\dot{V}(\\bx) \\prec 0$ 的李雅普诺夫函数）不可能存在闭轨<a href=\"#ref-Strogatz94\" class=\"citation\">[Strogatz94]</a>。因此，我们还需对迄今为止介绍的李雅普诺夫分析进行适当调整，以处理极限环（limit cycle）问题。我们将在<a href=\"limit_cycles.html#lyapunov\">后续章节</a>中详细讨论这一点。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "poincar_maps",
+          "title": {
+            "en": "Poincaré Maps",
+            "zh": "庞加莱映射（Poincaré Maps）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The first tool one should know for analyzing the stability of a limit\n      cycle, and one that will serve us quite well for the examples in this\n      chapter, is the method of Poincaré.  Let's consider a dynamical\n      system, $\\dot{\\bx} = {\\bf f}(\\bx),$ with $\\bx \\in \\Re^n.$  Define an $n-1$\n      dimensional <em>surface of section</em>, $S$.  We will also require that\n      $S$ is transverse to the flow (i.e., all trajectories starting on $S$ flow\n      through $S$, not parallel to it).  The Poincaré map (or return map)\n      is a mapping from $S$ to itself:  $$\\bx_p[n+1] = {\\bf P}(\\bx_p[n]),$$\n      where $\\bx_p[n]$ is the state of the system at the $n$th crossing of the\n      surface of section. Note that we will use the notation $\\bx_p$ to\n      distinguish the state of the discrete-time system from the continuous-time\n      system; they are related by $\\bx_p[n] = \\bx(t_c[n])$, where $t_c[n]$ is\n      the time of the $n$th crossing of $S$.",
+              "zh": "分析极限环（limit cycle）稳定性的首要工具，也是在本章示例中极为实用的工具，便是庞加莱方法（method of Poincaré）。考虑一个动力系统，$\\dot{\\bx} = {\\bf f}(\\bx),$ 其中 $\\bx \\in \\Re^n.$ 定义一个 $n-1$ 维的<em>截面（surface of section）</em>，$S$。我们还需要求 $S$ 与流横截（transverse to the flow）（即所有从 $S$ 出发的轨迹都穿过 $S$，而非与之平行）。庞加莱映射（Poincaré map，或回归映射（return map））是从 $S$ 到其自身的映射：$$\\bx_p[n+1] = {\\bf P}(\\bx_p[n]),$$ 其中 $\\bx_p[n]$ 是系统第 $n$ 次穿过截面时的状态。注意，我们将使用记号 $\\bx_p$ 来区分离散时间系统（discrete-time system）的状态与连续时间系统（continuous-time system）的状态；它们之间的关系为 $\\bx_p[n] = \\bx(t_c[n])$，其中 $t_c[n]$ 是第 $n$ 次穿过 $S$ 的时刻。"
+            },
+            {
+              "type": "paragraph",
+              "en": "For our purposes in this chapter, it will be useful for us to allow the\n      Poincaré maps to also include fixed points of the original\n      continuous-time system, and to define the return time to be zero.  These\n      points do not satisfy the transversality condition, and require some care\n      numerically, but they do not compromise our analysis.",
+              "zh": "在本章中，对我们而言，允许 Poincaré 映射（Poincaré maps）也包含原始连续时间系统的不动点（fixed points），并将返回时间定义为零，会很有用。这些点不满足横截性条件（transversality condition），在数值处理上需要一些注意，但它们不会影响我们的分析。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Return map for the Van der Pol Oscillator",
+                "zh": "范德波尔振荡器的回归映射"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Since the state space of this system is two-dimensional, a return map\n        for the system must have dimension one.  For instance, we can take $S$\n        to be the line segment where $q = 0$, $\\dot{q} \\ge 0$.  It is easy to\n        see that all trajectories that start on S are transverse to it.",
+                  "zh": "由于该系统的状态空间（state space）是二维的，其回归映射（return map）必须是一维的。例如，我们可以取 $S$ 为 $q = 0$ 且 $\\dot{q} \\ge 0$ 的线段。很容易看出，所有从 $S$ 出发的轨迹（trajectories）都与 $S$ 横截（transverse）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "One dimensional maps, like one dimensional flows, are amenable to\n        graphical analysis.\n        ",
+                  "zh": "一维映射（one dimensional maps），如同一维流（one dimensional flows）一样，适合进行图形分析。"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/vanderPol_section.svg",
+                  "width": "100%",
+                  "caption": {
+                    "en": "(Left) Phase plot with the surface of section, $S$, drawn\n        with a black dashed line.  (Right) The resulting Poincaré\n        first-return map (blue), and the line of slope one (red).",
+                    "zh": "（左图）相图，其中截面 $S$ 以黑色虚线标出。（右图）所得的庞加莱首次返回映射（蓝色）以及斜率为1的直线（红色）。"
+                  }
+                }
+              ],
+              "id": "return_map_for_the_van_der_pol_oscillator"
+            },
+            {
+              "type": "paragraph",
+              "en": "If we can demonstrate that ${\\bf P}(\\bx_p)$ exists for all $\\bx_p \\in\n      S$, (all trajectories that leave $S$ eventually return to $S$), then\n      something remarkable happens: we can reduce the stability analysis for a\n      limit cycle in the original coordinates into the stability analysis of a\n      fixed point on the discrete map.  If $\\bx^*_p$ is a stable (or unstable)\n      fixed point of the map ${\\bf P}$, then there exists a unique periodic\n      orbit $\\bx^*(t)$ which passes through $\\bx^*_p$ that is a (stable, or\n      unstable) limit cycle.  If we are able to upper-bound the time it takes\n      for trajectories leaving $S$ to return, then it is also possible to infer\n      asympotitic orbital or even exponential orbital stability.",
+              "zh": "如果我们能证明对于所有 $\\bx_p \\in S$，${\\bf P}(\\bx_p)$ 都存在（即所有离开 $S$ 的轨迹最终都会返回 $S$），那么就会发生一件了不起的事情：我们可以将原坐标下极限环（limit cycle）的稳定性分析，归结为离散映射上不动点（fixed point）的稳定性分析。如果 $\\bx^*_p$ 是映射 ${\\bf P}$ 的一个稳定（或不稳定）不动点，那么就存在一条唯一的周期轨道（periodic orbit）$\\bx^*(t)$ 穿过 $\\bx^*_p$，该轨道是一个（稳定或不稳定的）极限环。如果我们能够上界估计从 $S$ 出发的轨迹返回所需的时间，那么还可以进一步推断出渐近轨道稳定性（asymptotic orbital stability），甚至是指数轨道稳定性（exponential orbital stability）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In practice it is often difficult or impossible to find ${\\bf P}$\n      analytically, but it can be sampled quite reasonably numerically.  Once a\n      fixed point of ${\\bf P}$ is obtained (by finding a solution to $\\bx^*_p =\n      {\\bf P}(\\bx^*_p)$), we can infer local limit cycle stability with an\n      eigenvalue analysis.  If this eigen-analysis is performed in the original\n      coordinates (as opposed to the $n-1$ dimensional coordinates of $S$),\n      then there will always be a at least one zero eigenvalue - corresponding\n      to perturbations along the limit cycle which do not change the state of\n      first return. The limit cycle is considered locally exponentially stable\n      if all remaining eigenvalues, $\\lambda_i$, have magnitude less than one,\n      $|\\lambda_i|&lt;1$.",
+              "zh": "在实践中，通常很难或不可能解析地找到 ${\\bf P}$，但可以通过数值方法相当合理地进行采样。一旦获得了 ${\\bf P}$ 的不动点（通过求解 $\\bx^*_p = {\\bf P}(\\bx^*_p)$），我们就可以通过特征值分析推断局部极限环（limit cycle）的稳定性。如果此特征分析是在原始坐标中进行的（而非在 $S$ 的 $n-1$ 维坐标中），那么总会存在至少一个零特征值——对应于沿着极限环的扰动，这些扰动不改变首次返回的状态。如果所有其余特征值 $\\lambda_i$ 的幅值都小于 1，$|\\lambda_i|&lt;1$，则该极限环被认为是局部指数稳定的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "It is sometimes possible to infer more global stability properties of\n      the return map by examining ${\\bf P}$.  We will study computational\n      methods in the <a href=\"limit_cycles.html\">later chapter</a>.\n      <a href=\"#ref-Koditschek91\" class=\"citation\">[Koditschek91]</a> describes some less computational stability\n      properties known for <em>unimodal</em> maps which are useful for the\n      simple systems we study in this chapter.",
+              "zh": "有时可以通过分析回归映射 ${\\bf P}$ 推断出更全局的稳定性特性。我们将在<a href=\"limit_cycles.html\">后续章节</a>中研究相关计算方法。<a href=\"#ref-Koditschek91\" class=\"citation\">[Koditschek91]</a> 描述了针对<em>单峰映射</em>（unimodal maps）的一些非计算性稳定性特性，这些性质对于我们本章研究的简单系统很有用。"
+            },
+            {
+              "type": "paragraph",
+              "en": "A particularly graphical method for understanding the dynamics of a\n      one-dimensional iterated map is the \"staircase method\":  Sketch the\n      Poincaré map -- a plot of $x_p[n]$ vs $x_p[n+1]$ -- and also the\n      line of slope one.  In order to \"iterate\" the map, take an initial\n      condition on the plot as a point $\\left( x_p[k], x_p[k] \\right)$, and move\n      vertically on the plot to the point $\\left( x_p[k], x_p[k+1] = f(x_p[k])\n      \\right)$.  Now move horizontally to the next point $\\left( x_p[k+1],\n      x_p[k+1] \\right)$ and repeat.",
+              "zh": "一种理解一维迭代映射（iterated map）动力学的特别图形化方法是“阶梯法（staircase method）”：绘制庞加莱映射（Poincaré map）——即 $x_p[n]$ 对 $x_p[n+1]$ 的曲线——以及斜率为 1 的直线。为了“迭代”该映射，在图上取一个初始条件点 $\\left( x_p[k], x_p[k] \\right)$，然后垂直移动到点 $\\left( x_p[k], x_p[k+1] = f(x_p[k]) \\right)$。接着水平移动到下一个点 $\\left( x_p[k+1], x_p[k+1] \\right)$，并重复此过程。"
+            },
+            {
+              "type": "image",
+              "src": "figures/vanderpol_staircase.svg",
+              "width": "70%",
+              "caption": {
+                "en": "The \"staircase\" on the return map of the Van der Pol\n        Oscillator with $\\mu = 0.2$, starting from two initial conditions\n        ($\\dot{q}_p[0] = .5$ and $\\dot{q}_p[0] = 3.5$).",
+                "zh": "Van der Pol 振荡器在 $\\mu = 0.2$ 时返回映射上的“阶梯状”轨迹，从两个初始条件（$\\dot{q}_p[0] = .5$ 和 $\\dot{q}_p[0] = 3.5$）出发。"
+              },
+              "id": "staircase"
+            },
+            {
+              "type": "paragraph",
+              "en": "We can quickly recognize the fixed points as the points where the\n      return map crosses this line.  We can infer local exponential stability if\n      the absolute value of the slope of return map at the fixed point is less\n      than one ($|\\lambda| &lt; 1$). The figure above illustrates the stability of\n      the Van der Pol limit cycle; it also illustrates the (one-sided)\n      instability of the fixed point at the origin.  Understanding the regions\n      of attraction of fixed points on an iterated map (or any discrete-time\n      system) graphically requires a little more care, though, than the\n      continuous-time flows we examined before.  The discrete maps can jump a\n      finite distance on each step, and will in fact oscillate back and forth\n      from either side of the fixed point when $\\lambda &lt; 0.$",
+              "zh": "我们可以快速识别出不动点（fixed point），即返回映射（return map）与这条线相交的点。如果返回映射在不动点处的斜率的绝对值小于 1（$|\\lambda| < 1$），则可以推断其局部指数稳定性（local exponential stability）。上图展示了范德波尔极限环（Van der Pol limit cycle）的稳定性，同时也展示了原点处不动点的（单侧）不稳定性。不过，与之前研究过的连续时间流（continuous-time flow）相比，通过图形来理解迭代映射（iterated map）（或任何离散时间系统（discrete-time system））上不动点的吸引域需要更仔细一些。离散映射（discrete map）在每一步可以跳跃一个有限距离，而且当 $\\lambda < 0$ 时，它实际上会在不动点的两侧来回振荡。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simple_models_of_walking",
+      "title": {
+        "en": "Simple Models of Walking",
+        "zh": "行走与跑步的简单模型 - 行走的简单模型"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Much of the fundamental work in the dynamics of legged robots was done\n    originally in the context of studying <i>passive-dynamic walkers</i> (often\n    just \"passive walker\").  We've already seen my favorite example of a\n    passive walker, in the first chapter, but here it is again:",
+          "zh": "有关足式机器人动力学的主要基础性工作，最初大多是在研究<i>被动动态行走器（passive-dynamic walker）</i>（常简称为\"被动行走器\"）的背景下完成的。我们在第一章中已经见过我最喜欢的被动行走器例子，这里再展示一次："
+        },
+        {
+          "type": "youtube",
+          "videoId": "rFYOZtp3n_4",
+          "caption": {
+            "en": "A 3D passive dynamic walker by Steve Collins and Andy Ruina[Collins01].",
+            "zh": "Steve Collins 和 Andy Ruina 设计的三维被动动力学步行器 [Collins01]。"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": "This amazing robot has no motors and no controllers... it walks down a\n    tiny ramp and is powered entirely by gravity.  We can build up our\n    understanding of this robot in a series of steps.  As we will see, what is\n    remarkable is that even though the system is passive, the periodic gait you\n    see in the video is actually a stable limit cycle!",
+          "zh": "这台令人惊叹的机器人没有电机，也没有控制器……它沿着一个微小的斜坡下行，完全由重力驱动。我们可以通过一系列步骤逐步建立对这个机器人的理解。我们将看到，其非凡之处在于，尽管系统是被动的，但你在视频中看到的周期性步态实际上是一个稳定的极限环（limit cycle）！"
+        },
+        {
+          "type": "paragraph",
+          "en": "Well before the first passive walkers, one of the earliest models of\n    walking was proposed by McMahon<a href=\"#ref-McMahon80\" class=\"citation\">[McMahon80]</a>, who argued that\n    humans use a mostly ballistic (passive) gait.  He observed that muscle\n    activity (recorded via <a href=\"https://en.wikipedia.org/wiki/Electromyography\">EMG</a>) in the\n    \"stance leg\" is relatively high, but muscle activity in the \"swing leg\" is\n    very low, except for at the very beginning and end of swing.  He proposed a\n    \"ballistic walker\" model -- a three-link pendulum in the <a href=\"https://en.wikipedia.org/wiki/Sagittal_plane\">sagittal plane</a>,\n    with one link from the ankle to the hip representing a straight \"stance\n    leg\", the second link from the hip back down to the \"swing leg\" knee, and\n    the final link from the knee down to the swing foot -- and argued that this\n    model could largely reproduce the kinematics of gait.  This model of\n    \"walking by vaulting\" is considered overly simplistic today, as we now\n    understand much better the role of compliance in the stance leg during\n    walking.  His model was also restricted to the continuous portion of gait,\n    not the actual dynamics of taking a step.  But it was the start.  Nearly a\n    decade later, McGeer<a href=\"#ref-McGeer90\" class=\"citation\">[McGeer90]</a> followed up with a series of\n    similarly inspired walking machines, which he coined \"passive-dynamic\n    walkers\".",
+          "zh": "早在第一批被动行走器出现之前，McMahon<a href=\"#ref-McMahon80\" class=\"citation\">[McMahon80]</a>就提出了最早的行走模型之一，他认为人类主要使用一种弹道式（被动）步态（ballistic gait）。他观察到，“支撑腿”的肌肉活动（通过<a href=\"https://en.wikipedia.org/wiki/Electromyography\">肌电图（EMG）</a>记录）相对较高，而“摆动腿”的肌肉活动非常低，除了在摆动开始和结束的瞬间。他提出了一个“弹道行走器（ballistic walker）”模型——一个在<a href=\"https://en.wikipedia.org/wiki/Sagittal_plane\">矢状面</a>内的三连杆摆（three-link pendulum），第一个连杆从踝关节到髋关节代表伸直的“支撑腿”，第二个连杆从髋关节向下到“摆动腿”的膝关节，最后一个连杆从膝关节向下到摆动脚——并认为该模型可以大致复现步态的运动学。这种“通过拱动行走（walking by vaulting）”的模型如今被认为过于简单，因为我们现在对行走过程中支撑腿柔顺性的作用有了更好的理解。他的模型也仅限于步态的连续部分，而不是迈步的实际动力学。但这是一个开始。大约十年后，McGeer<a href=\"#ref-McGeer90\" class=\"citation\">[McGeer90]</a>在此基础上制作了一系列具有类似设计理念的行走机器，他称之为“被动动力行走器（passive-dynamic walkers）”。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "the_rimless_wheel",
+          "title": {
+            "en": "The Rimless Wheel",
+            "zh": "无轮缘轮"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "figures/rimlessWheel.svg",
+              "width": "40%",
+              "caption": {
+                "en": "The rimless wheel. The orientation of the stance leg,\n      $\\theta$, is measured clockwise from the vertical axis (the camera is\n      looking in the positive $y$ direction in vehicle\n      coordinates).",
+                "zh": "无轮缘轮（Rimless Wheel）。支撑腿的朝向 $\\theta$ 是从垂直轴顺时针测量的（相机看向车辆坐标系中的正 $y$ 方向）。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "Perhaps the simplest possible model of a legged robot, introduced as\n      the conceptual framework for passive-dynamic walking by\n      McGeer<a href=\"#ref-McGeer90\" class=\"citation\">[McGeer90]</a>, is the rimless wheel.  This system has rigid\n      legs and only a point mass at the hip as illustrated in the figure above.\n      To further simplify the analysis, we make the following modeling\n      assumptions:",
+              "zh": "也许是最简单的步行机器人模型，由McGeer<a href=\"#ref-McGeer90\" class=\"citation\">[McGeer90]</a>作为被动步行（passive-dynamic walking）的概念框架引入，即**无辐轮（rimless wheel）**。该系统具有刚性腿部，髋部仅为一个点质量，如上图所示。为了进一步简化分析，我们做出以下建模假设："
+            },
+            {
+              "type": "paragraph",
+              "en": "Note that the coordinate system used here is slightly different than\n      for the simple pendulum ($\\theta=0$ is at the top, and the sign of\n      $\\theta$ has changed).",
+              "zh": "请注意，这里使用的坐标系与简单摆（simple pendulum）的坐标系略有不同（$\\theta=0$ 位于顶部，且 $\\theta$ 的符号发生了变化）。"
+            },
+            {
+              "type": "paragraph",
+              "en": " The most comprehensive analysis of the rimless wheel was done by\n      <a href=\"#ref-Coleman98a\" class=\"citation\">[Coleman98a]</a>.",
+              "zh": "对无轮缘轮（rimless wheel）最全面的分析是由<a href=\"#ref-Coleman98a\" class=\"citation\">[Coleman98a]</a>完成的。"
+            }
+          ]
+        },
+        {
+          "id": "the_compass_gait",
+          "title": {
+            "en": "The Compass Gait",
+            "zh": "行走与跑步的简单模型——罗盘步态（Compass Gait）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The rimless wheel models only the dynamics of the stance leg, and\n      simply assumes that there will always be a swing leg in position at the\n      time of collision.  To remove this assumption, we take away all but two of\n      the spokes, and place a pin joint at the hip.  To model the dynamics of\n      swing, we add point masses to each of the legs.  I've derived the\n      equations of motion for the system assuming that we have a torque actuator\n      at the hip - resulting in swing dynamics equivalent to an Acrobot\n      (although in a different coordinate frame) - but let's examine the passive\n      dynamics of the system first ($\\bu = 0$).",
+              "zh": "轮辐式无轮模型仅建模了支撑腿的动力学，并简单假设在碰撞瞬间总会有一条摆动腿就位。为了移除这一假设，我们只留下两根辐条，并在髋部放置一个转动关节。为了建模摆动的动力学，我们在每条腿上添加点质量。我推导了系统的运动方程，假设我们在髋部有一个力矩执行器——这将导致摆动动力学等价于一个 Acrobot（欠驱动双摆）（尽管坐标系不同）——但让我们先考察系统的被动动力学（$\\bu = 0$）。"
+            },
+            {
+              "type": "image",
+              "src": "figures/compass_gait.svg",
+              "width": "45%",
+              "caption": {
+                "en": "The compass gait",
+                "zh": "行走与跑的简单模型——罗盘步态"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "In addition to the modeling assumptions used for the rimless wheel, we\n      also assume that the swing leg retracts in order to clear the ground\n      without disturbing the position of the mass of that leg. This model, known\n      as the compass gait, is well studied in the literature using numerical\n      methods <a href=\"#ref-Goswami96a+Goswami99+Spong03\" class=\"citation\">[Goswami96a+Goswami99+Spong03]</a>, but relatively little\n      is known about it analytically.",
+              "zh": "除了用于无轮轮的建模假设外，我们还假设摆动腿会回缩以清除地面，同时不会干扰该腿质心的位置。这种被称为罗盘步态的模型在文献中已通过数值方法得到广泛研究 <a href=\"#ref-Goswami96a+Goswami99+Spong03\" class=\"citation\">[Goswami96a+Goswami99+Spong03]</a>，但其解析性质相对较少被探讨。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The state of this robot can be described by 4 variables:\n      $\\theta_{st},\\theta_{sw},\\dot\\theta_{st}$, and $\\dot\\theta_{sw}$. The\n      abbreviation $st$ is shorthand for the stance leg and $sw$ for the swing\n      leg. Using $\\bq = [ \\theta_{st}, \\theta_{sw} ]^T$ and $\\bu = \\tau$, we can\n      write the dynamics as $$\\bM(\\bq)\\ddot\\bq + \\bC(\\bq,\\dot\\bq)\\dot\\bq =\n      \\btau_g(q) + \\bB\\bu,$$ with \\begin{gather*} \\bM = \\begin{bmatrix}\n      (m_h+m)l^2 + ma^2 &amp; -mlb\\cos(\\theta_{st}-\\theta_{sw}) \\\\\n      -mlb\\cos(\\theta_{st}-\\theta_{sw}) &amp; mb^2 \\end{bmatrix}\\\\ \\bC =\n      \\begin{bmatrix} 0 &amp; -mlb\\sin(\\theta_{st}-\\theta_{sw})\\dot\\theta_{sw} \\\\\n      mlb\\sin(\\theta_{st}-\\theta_{sw})\\dot\\theta_{st} &amp; 0 \\end{bmatrix} \\\\\n      \\btau_g(q) = \\begin{bmatrix} (m_hl + ma + ml)g\\sin(\\theta_{st}) \\\\\n      -mbg\\sin(\\theta_{sw}) \\end{bmatrix},\\\\ \\bB = \\begin{bmatrix} -1 \\\\ 1\n      \\end{bmatrix} \\end{gather*} and $l=a+b$.",
+              "zh": "该机器人的状态可由4个变量描述：$\\theta_{st},\\theta_{sw},\\dot\\theta_{st}$ 和 $\\dot\\theta_{sw}$。缩写 $st$ 代表支撑腿（stance leg），$sw$ 代表摆动腿（swing leg）。令 $\\bq = [ \\theta_{st}, \\theta_{sw} ]^T$，$\\bu = \\tau$，则可将其动力学写为 $$\\bM(\\bq)\\ddot\\bq + \\bC(\\bq,\\dot\\bq)\\dot\\bq = \\btau_g(q) + \\bB\\bu,$$ 其中 \\begin{gather*} \\bM = \\begin{bmatrix} (m_h+m)l^2 + ma^2 & -mlb\\cos(\\theta_{st}-\\theta_{sw}) \\\\ -mlb\\cos(\\theta_{st}-\\theta_{sw}) & mb^2 \\end{bmatrix}\\\\ \\bC = \\begin{bmatrix} 0 & -mlb\\sin(\\theta_{st}-\\theta_{sw})\\dot\\theta_{sw} \\\\ mlb\\sin(\\theta_{st}-\\theta_{sw})\\dot\\theta_{st} & 0 \\end{bmatrix} \\\\ \\btau_g(q) = \\begin{bmatrix} (m_hl + ma + ml)g\\sin(\\theta_{st}) \\\\ -mbg\\sin(\\theta_{sw}) \\end{bmatrix},\\\\ \\bB = \\begin{bmatrix} -1 \\\\ 1 \\end{bmatrix} \\end{gather*} 且 $l=a+b$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The foot collision is an instantaneous change of velocity caused by a\n      impulsive force at the foot that brings the foot to rest.  The update to\n      the velocities can be calculated using the derivation for impulsive\n      collisions <a href=\"multibody.html#impulsive_collision\">derived in the\n      appendix</a>.  To use it, we proceed with the following steps:",
+              "zh": "足部碰撞（foot collision）是由足部受到的冲击力导致的瞬时速度变化，该冲击力使足部瞬间静止。速度的更新可以利用<a href=\"multibody.html#impulsive_collision\">derived in the appendix</a>中关于脉冲碰撞（impulsive collision）的推导来计算。要使用该方法，我们按以下步骤进行："
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Numerical simulation of the compass gait",
+                "zh": "罗盘步态（compass gait）的数值仿真"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "You can simulate the passive compass gait using:",
+                  "zh": "你可以使用以下方法来模拟被动罗盘步态（passive compass gait）："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/simple_legs/compass_gait.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">compass_gait notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/simple_legs/compass_gait.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">罗盘步态 notebook</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Try playing with the initial conditions.  You'll find this system is\n        <i>much</i> more sensitive to initial conditions than the rimless wheel.\n        It actually took some work to find the initial conditions that make it\n        walk stably.",
+                  "zh": "尝试调整初始条件（initial conditions）。你会发现这个系统对初始条件的敏感程度<i>远</i>高于无轮缘轮（rimless wheel）。实际上，找到能让它稳定行走（walk stably）的初始条件颇费了一番功夫。"
+                }
+              ],
+              "id": "numerical_simulation_of_the_compass_gait"
+            },
+            {
+              "type": "paragraph",
+              "en": "Numerical integration of these equations reveals a stable limit cycle,\n      plotted below.  Notice that when the left leg is in stance (top part of\n      the plot), the trajectory quite resembles the familiar pendulum dynamics\n      of the rimless wheel.  But this time, when the leg impacts, it takes a\n      long arc around as the swing leg before returning to stance.  The impacts\n      are also clearly visible as discontinuous changes (decreases) in velocity.\n      The dependence of this limit cycle on the system parameters has been\n      studied extensively in <a href=\"#ref-Goswami96a\" class=\"citation\">[Goswami96a]</a>.",
+              "zh": "数值积分这些方程后得到一个稳定的**极限环（limit cycle）**，如下图所示。请注意，当左腿处于支撑相（图的上半部分）时，其轨迹与熟悉的**摆（pendulum）**动力学——无轮缘轮的动力学非常相似。但这次，当腿发生碰撞时，它作为摆动腿会绕行一个很长的弧线，然后才返回支撑相。碰撞点也清晰可见，表现为速度的不连续变化（下降）。该**极限环**对系统参数的依赖性已在 <a href=\"#ref-Goswami96a\" class=\"citation\">[Goswami96a]</a> 中得到广泛研究。"
+            },
+            {
+              "type": "image",
+              "src": "figures/compass_gait_limit_cycle.svg",
+              "width": "90%",
+              "caption": {
+                "en": "Passive limit cycle trajectory of the compass gait. ($m=5$kg,\n      $m_h=10$kg, $a=b=0.5$m, $\\phi=0.0525$rad. $\\bx(0)=[0,0,0.4,-2.0]^T$).\n      Drawn is the phase portait of the left leg angle, which is recovered from\n      $\\theta_{st}$ and $\\theta_{sw}$ in the simulation with some simple\n      book-keeping.",
+                "zh": "罗盘步态（compass gait）的被动极限环（limit cycle）轨迹。（$m=5$kg, $m_h=10$kg, $a=b=0.5$m, $\\phi=0.0525$rad. $\\bx(0)=[0,0,0.4,-2.0]^T$）。图中绘制的是左腿角度的相图（phase portrait），该角度是在仿真中由 $\\theta_{st}$ 和 $\\theta_{sw}$ 通过一些简单的记录管理恢复得到的。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "The basin of attraction of the stable limit cycle is a narrow band of\n      states surrounding the steady state trajectory.  Although the simplicity\n      of this model makes it attractive for conceptual explorations, this lack\n      of stability makes it difficult to implement on a physical device.",
+              "zh": "稳定极限环（stable limit cycle）的吸引域（basin of attraction）是围绕稳态轨迹的狭窄状态带。尽管该模型的简单性使其对概念探索具有吸引力，但缺乏稳定性导致其难以在物理设备上实现。"
+            }
+          ]
+        },
+        {
+          "id": "the_kneed_walker",
+          "title": {
+            "en": "The Kneed Walker",
+            "zh": "行走与跑步的简单模型 - 膝形步行者"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "To achieve a more anthropomorphic gait, as well as to acquire better\n      foot clearance and ability to walk on rough terrain, we want to model a\n      walker that includes a knee<a href=\"#ref-Hsu07\" class=\"citation\">[Hsu07]</a>.  The mathematical modeling\n      would be simpler if we used a single link for the stance leg, but we'll go\n      ahead and use two links for each leg (and each with a point mass) because\n      this robot can actually be built!",
+              "zh": "为了获得更拟人化（anthropomorphic）的步态，以及实现更好的地面清除能力并能在粗糙地形上行走，我们需要建模一个包含膝盖的行走器（walker）<a href=\"#ref-Hsu07\" class=\"citation\">[Hsu07]</a>。如果支撑腿采用单连杆，数学建模会更简单，但我们将为每条腿使用两个连杆（每个连杆带有一个质点），因为这款机器人确实可以制造出来！"
+            },
+            {
+              "type": "image",
+              "src": "figures/kneedwalker.svg",
+              "width": "60%",
+              "caption": {
+                "en": "The Kneed Walker",
+                "zh": "行走与跑步的简单模型 - 膝形步行者"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "At the beginning of each step, the system is modeled as a three-link\n      pendulum, like the ballistic\n      walker<a href=\"#ref-McMahon80+Mochon80+Spong03\" class=\"citation\">[McMahon80+Mochon80+Spong03]</a>. The stance leg is the one\n      in front, and it is the first link of a pendulum, with two point masses.\n      The swing leg has two links, with the joint between them unconstrained\n      until knee-strike. Given appropriate mass distributions and initial\n      conditions, the swing leg bends the knee and swings forward. When the\n      swing leg straightens out (the lower and upper length are aligned),\n      knee-strike occurs. The knee-strike is modeled as a discrete inelastic\n      collision, conserving angular momentum and changing velocities\n      instantaneously.",
+              "zh": "在每个步态开始时，系统被建模为一个三连杆摆（three-link pendulum），类似于弹道步行者<a href=\"#ref-McMahon80+Mochon80+Spong03\" class=\"citation\">[McMahon80+Mochon80+Spong03]</a>。支撑腿（stance leg）位于前方，它是摆（pendulum）的第一连杆，带有两个质点。摆动腿（swing leg）包含两个连杆，它们之间的关节在膝部撞击前不受约束。在合适的质量分布和初始条件下，摆动腿会屈膝并向前摆动。当摆动腿伸直（下肢与上肢长度对齐）时，发生膝部撞击（knee-strike）。膝部撞击被建模为离散的非弹性碰撞，其角动量守恒且速度瞬时改变。"
+            },
+            {
+              "type": "paragraph",
+              "en": "After this collision, the knee is locked and we switch to the compass\n      gait model with a different mass distribution. In other words, the system\n      becomes a two-link pendulum. Again, the heel-strike is modeled as an\n      inelastic collision. After the collision, the legs switch instantaneously.\n      After heel-strike then, we switch back to the ballistic walker's\n      three-link pendulum dynamics. This describes a full step cycle of the\n      kneed walker, which is shown above.",
+              "zh": "碰撞发生后，膝关节被锁定，我们切换为具有不同质量分布的罗盘步态模型。换言之，系统变成了一个两连杆摆。同样，足跟触地被建模为非弹性碰撞。碰撞后，双腿瞬间交换。足跟触地之后，我们又切换回弹道步行者的三连杆摆动力学。这描述了膝关节步行者的一个完整步态周期，如上图所示。"
+            },
+            {
+              "type": "image",
+              "src": "figures/kwcycle1.svg",
+              "width": "100%",
+              "caption": {
+                "en": "Limit cycle trajectory for kneed walker",
+                "zh": "带膝关节行走模型的极限环轨迹"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "By switching between the dynamics of the continuous three-link and\n      two-link pendulums with the two discrete collision events, we characterize\n      a full point-feed kneed walker walking cycle. After finding appropriate\n      parameters for masses and link lengths, a stable gait is found. As with\n      the compass gait's limit cycle, there is a swing phase (top) and a stance\n      phase (bottom). In addition to the two heel-strikes, there are two more\n      instantaneous velocity changes from the knee-strikes as marked in the\n      figure. This limit cycle is traversed clockwise.",
+              "zh": "通过在连续的三连杆和双连杆摆的动力学之间切换，并结合两个离散的碰撞事件，我们刻画了一个完整的点足式膝式行走者的行走周期。在找到合适的质量和连杆长度参数后，得到了一个稳定的步态。与罗盘步态（compass gait）的极限环（limit cycle）一样，它包含一个摆动相（swing phase，上方）和一个支撑相（stance phase，下方）。除了两次脚跟触地（heel-strikes）之外，还有两次由膝部碰撞（knee-strikes）引起的瞬时速度变化，如图所示。这个极限环沿顺时针方向运行。"
+            },
+            {
+              "type": "image",
+              "src": "figures/kwLimitCycle.svg",
+              "width": "90%",
+              "caption": {
+                "en": "Limit cycle (phase portrait) of the kneed walker",
+                "zh": "带膝行走模型（Kneed Walker）的极限环（limit cycle）（相图（phase portrait））"
+              }
+            }
+          ]
+        },
+        {
+          "id": "curved_feet",
+          "title": {
+            "en": "Curved feet",
+            "zh": "弧形足部"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The region of attraction of the kneed-walking limit cycle can be\n      improved considerably by the addition of curved feet...",
+              "zh": "带膝关节行走的极限环（limit cycle）的吸引域（region of attraction）可以通过增加弧形足（curved feet）得到显著改善。"
+            },
+            {
+              "type": "youtube",
+              "videoId": "WOPED7I5Lac",
+              "caption": {
+                "en": "Tad McGeer's kneed walker.  Here is Matt\n        Haberland's guide to launching it successfully.  It's\n        nontrivial!",
+                "zh": "Tad McGeer 的带膝行走器（kneed walker）。这里是 Matt Haberland 成功启动它的指南。这绝非易事！"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "In <a href=\"#ref-Collins05\" class=\"citation\">[Collins05]</a>, we studied the benefits of adding a small\n      amount of energy to these passive dynamic walkers in order to allow them\n      to walk on flat terrain -- sometimes very efficiently! You can find the\n      videos of the Cornell biped <a href=\"https://www.youtube.com/watch?v=v2qILGYl-BM\">here</a>, the TU Delft\n      biped <a href=\"https://youtu.be/3z1D4eV0O4M\">here</a>, and the MIT\n      learning biped (aka \"Toddler\") <a href=\"https://youtu.be/V_niOay6v-w&quot;\">here</a>.  Toddler can sometimes still\n      be found in the <a href=\"http://www.cs.cmu.edu/~cga/RobotMuseum/mit-museum/\">MIT\n      Museum</a>.",
+              "zh": "在 <a href=\"#ref-Collins05\" class=\"citation\">[Collins05]</a> 中，我们研究了向这些被动动力行走器（passive dynamic walkers）添加少量能量的好处，以使其能够在平坦地形上行走——有时效率非常高！您可以在此找到康奈尔大学双足机器人的视频 <a href=\"https://www.youtube.com/watch?v=v2qILGYl-BM\">here</a>，代尔夫特理工大学双足机器人的视频 <a href=\"https://youtu.be/3z1D4eV0O4M\">here</a>，以及麻省理工学院的学习型双足机器人（又名 \"Toddler\"）的视频 <a href=\"https://youtu.be/V_niOay6v-w&quot;\">here</a>。Toddler 有时仍能在 <a href=\"http://www.cs.cmu.edu/~cga/RobotMuseum/mit-museum/\">MIT Museum</a> 找到。"
+            }
+          ]
+        },
+        {
+          "id": "and_beyond",
+          "title": {
+            "en": "And beyond...",
+            "zh": "及其拓展……"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The world has seen all sorts of great variations on the passive-dynamic\n      walker theme.  Almost certainly the most impressive are the creations of\n      Dutch artist Theo Jansen -- he likes to say that he is creating \"new forms\n      of life\" which he calls the <a href=\"https://www.strandbeest.com/\">Strandbeest</a>. There are many\n      variations of these amazing machines -- including his <a href=\"https://youtu.be/LewVEF2B_pM\" target=\"_blank\">beach walkers which\n      are powered only by the wind</a> (I've actually been able to visit Theo's\n      workshop once; it is <i>very</i> windy there).",
+              "zh": "被动动态行走器这一主题在世界范围内衍生出了诸多卓越的变体。其中最令人叹为观止的当属荷兰艺术家Theo Jansen的作品——他喜欢说自己正在创造\"新的生命形式\"，并将其命名为<a href=\"https://www.strandbeest.com/\">Strandbeest</a>。这些令人惊叹的机器有着众多变体，其中包括他<a href=\"https://youtu.be/LewVEF2B_pM\" target=\"_blank\">仅靠风力驱动的沙滩行走者</a>（我曾有幸亲身探访过Theo的工作室；那里确实是<em>非常</em>大风）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "These results are very real.  Robin Deits (an exceptionally talented\n      student who felt particularly inspired once on a long weekend) once\n      reproduced one of Theo's earliest creations in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.",
+              "zh": "这些研究结果非常真实。Robin Deits（一位才华横溢的学生，曾在某个长周末特别受启发）曾在<a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>中复现了 Theo 早期的作品之一。"
+            },
+            {
+              "type": "youtube",
+              "videoId": "H6fL-8ScUnU",
+              "caption": {
+                "en": "Drake simulation of the Strandbeest.",
+                "zh": "仿生兽（Strandbeest）的 Drake 仿真。"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simple_models_of_running",
+      "title": {
+        "en": "Simple Models of Running",
+        "zh": "简单跑步模型"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Just like walking, our understanding of the dynamics and control of\n    running has evolved by a nice interplay between the field of biomechanics\n    and the field of robotics.  But in running, I think it's fair to say that\n    the roboticists got off the starting blocks first.  And I think it's fair to\n    say that it started with a series of hopping machines built by Marc Raibert\n    and the Leg Laboratory (which was first at CMU, but moved to MIT) in the\n    early 1980's.  At a time where many roboticsts were building relatively\n    clumsy walking robots that moved very slowly (when they managed to stay\n    up!), the Leg Laboratory produced a series of hopping machines that threw\n    themselves through the air with considerable kinetic energy and considerable\n    flair.",
+          "zh": "就像行走一样，我们对奔跑动力学与控制的理解，也是在生物力学（biomechanics）和机器人学（robotics）这两个领域的美妙互动中不断演进的。但在奔跑方面，我认为可以公允地说，机器人学家们率先冲出了起跑线。而且我想，这一切可以公允地说始于 Marc Raibert 和 Leg Laboratory（腿部实验室，最初在卡内基梅隆大学，后来迁至麻省理工学院）在 20 世纪 80 年代早期建造的一系列跳跃机器人。在那个许多机器人学家还在制造相对笨拙、移动极其缓慢的行走机器人（当它们能勉强保持站立时！）的时代，Leg Laboratory 推出了一系列跳跃机器人，它们以相当大的动能和相当潇洒的姿态腾空而起。"
+        },
+        {
+          "type": "paragraph",
+          "en": "To this day, I'm still a bit surprised that impressive running robots\n    (assuming you accept hopping as the first form of running) appeared before\n    the impressive walking robots.  I would have thought that running would be a\n    more difficult control and engineering task than walking.  But these hopping\n    machines turned out to be an incredibly clever way to build something simple\n    and very dynamic.",
+          "zh": "行走与跑步的简单模型——跑步的简单模型\n\n直到今天，我仍然有些惊讶，那些令人印象深刻的跑步机器人（假设你接受跳跃作为跑步的最初形式）竟然比令人印象深刻的行走机器人更早出现。我原本以为跑步会比行走面临更困难的控制和工程任务。但这些跳跃机器最终被证明是一种极其聪明的方式，用以构建简单且极具动态性的东西。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Shortly after Marc Raibert built his machines, Dan Koditschek and Martin\n    Buehler started analyzing them with simpler models\n    <a href=\"#ref-Koditschek91\" class=\"citation\">[Koditschek91]</a>.  Years later, in collaboration with biologist Bob\n    Full, they started to realize that the simple models used to describe the\n    dynamics of Raibert's hoppers could also be used to describe experimental\n    data obtained from running animals.  In fact, they described an incredible\n    range of experimental results, for animals ranging in size from a cockroach\n    up to a horse<a href=\"#ref-Full99\" class=\"citation\">[Full99]</a> (I think the best overall summary of this\n    line of work is <a href=\"#ref-Holmes06\" class=\"citation\">[Holmes06]</a>).  The most successful of the simple\n    models was the so-called \"spring-loaded inverted pendulum\" (or \"SLIP\", for\n    short).",
+          "zh": "在Marc Raibert制造出他的机器后不久，Dan Koditschek和Martin Buehler开始用更简单的模型来分析它们<a href=\"#ref-Koditschek91\" class=\"citation\">[Koditschek91]</a>。多年后，在与生物学家Bob Full的合作中，他们开始意识到，用于描述Raibert跳跃机器人动力学的简单模型，同样可以用来描述从奔跑动物身上获得的实验数据。事实上，这些模型描述了惊人范围的实验结果，动物体型跨度从蟑螂到马不等<a href=\"#ref-Full99\" class=\"citation\">[Full99]</a>（我认为关于这一研究方向最全面的综述是<a href=\"#ref-Holmes06\" class=\"citation\">[Holmes06]</a>）。其中最成功的简单模型是所谓的“弹簧负载倒立摆（spring-loaded inverted pendulum）”（简称“SLIP”）。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "the_spring_loaded_inverted_pendulum_slip",
+          "title": {
+            "en": "The Spring-Loaded Inverted Pendulum (SLIP)",
+            "zh": "弹簧负载倒立摆（Spring-Loaded Inverted Pendulum，SLIP）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The model is a point mass, $m$, on top of a massless, springy leg with\n      rest length of $l_0$, and spring constant $k$.  The configuration of the\n      system is given by the $x,z$ position of the center of mass, and the\n      length, $l$, and angle $\\theta$ of the leg.  The dynamics are modeled\n      piecewise - with one dynamics governing the flight phase, and another\n      governing the stance phase.",
+              "zh": "该模型由一个质点（point mass）$m$ 置于一条无质量、带弹簧的腿之上构成，腿的静止长度为 $l_0$，弹簧常数为 $k$。系统的构型由质心的 $x,z$ 位置，以及腿的长度 $l$ 和角度 $\\theta$ 给出。动力学采用分段建模——一种动力学控制腾空相（flight phase），另一种控制支撑相（stance phase）。"
+            },
+            {
+              "type": "image",
+              "src": "data/slip.svg",
+              "width": "40%",
+              "caption": {
+                "en": "The Spring-Loaded Inverted Pendulum (SLIP) model",
+                "zh": "弹簧负载倒立摆（Spring-Loaded Inverted Pendulum，SLIP）模型"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "In SLIP, we actually use different state variables for each phase of\n      the dynamics.  During the flight phase, we use the state variables: $\\bx\n      = [x,z,\\dot{x},\\dot{z}]^T.$  The flight dynamics are simply $$\\dot{\\bx} =\n      \\begin{bmatrix} \\dot{x} \\\\ \\dot{z} \\\\ 0 \\\\ - g \\end{bmatrix}.$$  Since\n      the leg is massless, we assume that the leg can be controlled to any\n      position instantaneously, so it's reasonable to take the leg angle as the control input $\\theta = u$.",
+              "zh": "在弹簧负载倒立摆（Spring-Loaded Inverted Pendulum, SLIP）中，我们对各个动力学阶段实际上使用了不同的状态变量。在飞行相期间，我们使用的状态变量为：$\\bx = [x,z,\\dot{x},\\dot{z}]^T.$ 飞行动力学方程很简单：$$\\dot{\\bx} = \\begin{bmatrix} \\dot{x} \\\\ \\dot{z} \\\\ 0 \\\\ - g \\end{bmatrix}.$$ 由于腿部无质量，我们假设腿可以被瞬间控制到任意位置，因此将腿角作为控制输入 $\\theta = u$ 是合理的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "During the \"stance phase\", we write the dynamics in polar coordinates,\n      with the foot anchored at the origin.  Using the state variables: $\\bx =\n      [r, \\theta, \\dot{r}, \\dot\\theta]^T,$ the location of the mass is given by\n      $$\\bx_m = \\begin{bmatrix} - r \\sin\\theta \\\\ r \\cos\\theta \\end{bmatrix}.$$\n      The total energy is given by the kinetic energy (of the mass) and the\n      potential energy from gravity and from the leg spring: $$T = \\frac{m}{2}\n      (\\dot{r}^2 + r^2 \\dot\\theta^2 ), \\quad U = mgr\\cos\\theta +\n      \\frac{k}{2}(l_0 - r)^2.$$ Plugging these into Lagrange yields the stance\n      dynamics: \\begin{gather*} m \\ddot{r} - m r \\dot\\theta^2 + m g \\cos\\theta\n      - k (l_0 - r) = 0, \\\\ m r^2 \\ddot{\\theta} + 2mr\\dot{r}\\dot\\theta - mgr\n      \\sin\\theta = 0.\\end{gather*}  We assume that the stance phase is entirely\n      ballistic; there are no control inputs during this phase.",
+              "zh": "在“支撑相（stance phase）”期间，我们用极坐标（polar coordinates）描述动力学，脚部固定在原点。取状态变量：$\\bx = [r, \\theta, \\dot{r}, \\dot\\theta]^T,$ 质量的位置为\n$$\\bx_m = \\begin{bmatrix} - r \\sin\\theta \\\\ r \\cos\\theta \\end{bmatrix}.$$\n总能量由（质量的）动能以及来自重力和腿部弹簧的势能给出：\n$$T = \\frac{m}{2} (\\dot{r}^2 + r^2 \\dot\\theta^2 ), \\quad U = mgr\\cos\\theta + \\frac{k}{2}(l_0 - r)^2.$$\n将这些代入拉格朗日（Lagrange）方程，得到支撑相动力学：\n\\begin{gather*} m \\ddot{r} - m r \\dot\\theta^2 + m g \\cos\\theta - k (l_0 - r) = 0, \\\\ m r^2 \\ddot{\\theta} + 2mr\\dot{r}\\dot\\theta - mgr \\sin\\theta = 0.\\end{gather*}\n我们假设支撑相完全无动力（ballistic）；在此期间没有任何控制输入。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Unlike the rimless wheel model, the idealization of a spring leg with\n      a massless toe means that no energy is lost during the collision with the\n      ground.  The collision event causes a transition to a different state\n      space, and to a different dynamics model, but no instantaneous change in\n      velocity.  The transition from flight to stance happens when $z -\n      l_0\\cos\\theta \\le 0.$  The transition from stance to flight happens when\n      the stance leg reaches its rest length: $r \\ge l_0$.\n      ",
+              "zh": "与无轮缘轮模型不同，弹簧腿（spring leg）与无质量足尖（massless toe）的理想化处理意味着在与地面接触时不会产生能量损失。碰撞事件会导致状态切换至不同的状态空间（state space），并进入不同的动力学模型（dynamics model），但不会引起速度的瞬时变化。从腾空（flight）阶段过渡到支撑（stance）阶段的条件是 $z - l_0\\cos\\theta \\le 0$。从支撑阶段过渡到腾空阶段则发生在支撑腿恢复到其原长（rest length）时：$r \\ge l_0$。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Simulation of the SLIP model",
+                "zh": "SLIP模型（Spring-Loaded Inverted Pendulum）的仿真"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "You can simulate the spring-loaded inverted pendulum using:",
+                  "zh": "您可以使用以下方式模拟弹簧负载倒立摆（Spring-Loaded Inverted Pendulum）："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/simple_legs/slip.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">slip notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/simple_legs/slip.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">SLIP模型笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Take a moment to read the code that defines the\n        <code>SpringLoadedInvertedPendulum</code> system.  You can see that we\n        carefully register the hybrid guards (witness functions) and reset\n        maps, which tells the numerical integrator to use zero-crossing event\n        detection to isolate precisely the time of the event and to apply the\n        reset update at this event.  It is quite elegant, and we've gone to\n        some length to make sure that the numerical integration routines in\n        <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> can support it.",
+                  "zh": "请花些时间阅读定义\n        <code>SpringLoadedInvertedPendulum</code> 系统的代码。您可以看到，我们\n        仔细注册了混合守卫函数（hybrid guards）和重置\n        映射（reset maps），这指示数值积分器使用零交叉事件\n        检测来精确隔离事件发生的时刻，并在此事件处应用\n        重置更新。这相当优雅，而且我们已付出了\n        相当的努力来确保 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 中的数值积分例程能够支持它。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "We used the same witness functions and resets to simulate the\n        walking models, but those were implemented in C++.  This is a purely\n        Python implementation, making it a bit easier to see those details.",
+                  "zh": "我们使用相同的见证函数和重置来模拟行走模型，但那些是用C++实现的。这是一个纯粹的Python实现，使得观察这些细节更加容易。"
+                }
+              ],
+              "id": "simulation_of_the_slip_model"
+            }
+          ]
+        },
+        {
+          "id": "hopping_robots_from_the_mit_leg_laboratory",
+          "title": {
+            "en": "Hopping robots from the MIT Leg Laboratory",
+            "zh": "MIT腿部实验室的跳跃机器人"
+          },
+          "content": [
+            {
+              "type": "youtube",
+              "videoId": "Bd5iEke6UlE"
+            }
+          ]
+        },
+        {
+          "id": "towards_human_like_running",
+          "title": {
+            "en": "Towards human-like running",
+            "zh": "迈向类人奔跑"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "a_simple_model_that_can_walk_and_run",
+      "title": {
+        "en": "A simple model that can walk and run",
+        "zh": "能够行走和奔跑的简单模型"
+      },
+      "content": []
+    },
+    {
+      "id": "juggling",
+      "title": {
+        "en": "Juggling",
+        "zh": "杂耍"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Although they are not technically legged robots, there is another beautiful set\n    of model systems that were developed alongside some of the results that we've been\n    describing here, making use of the same tools and analysis. Juggling in its full\n    generality is, of course, a very dynamic and dexterous task that requires great\n    skill. But clever roboticists have found a way to distill it down to its essence\n    <a href=\"#ref-Buehler90+Buehler90a+Rizzi94\" class=\"citation\">[Buehler90+Buehler90a+Rizzi94]</a>. Let's start with the absolutely simplest\n    model, because it will lead to the clearest insights, and then we'll work back up to\n    something a bit more palletable.",
+          "zh": "虽然它们严格来说不属于足式机器人，但还有一组非常精妙的模型系统与我们在此讨论的一些成果一同发展起来，运用了相同的工具和分析方法。杂耍（Juggling）在其完全泛化的意义上，无疑是一项极具动态性和灵巧性的任务，需要高超的技巧。但聪明的机器人学家们已经找到了一种方法，将其提炼至本质<a href=\"#ref-Buehler90+Buehler90a+Rizzi94\" class=\"citation\">[Buehler90+Buehler90a+Rizzi94]</a>。让我们从一个绝对最简单的模型开始，因为它能带来最清晰的洞见，然后我们将逐步构建起更贴近现实的内容。"
+        },
+        {
+          "type": "image",
+          "src": "figures/juggler.svg",
+          "width": "30%",
+          "caption": {
+            "en": "The line juggler\n    [Buehler90].",
+            "zh": "线性杂耍者 [Buehler90]"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": "The simplest possible model is called the \"line juggler\", because both the robot\n    (which here is just a simple paddle) and the single ball are constrained to move\n    only along a line -- imagine the ball being constrained in a vertical track. We will\n    write the robotics's configuration as $r$, the vertical distance from the horizon,\n    and the ball's configuration as $b$, the vertical distance from the same horizon. We\n    will assume that we have velocity control over the robot so can command $\\dot{r}$\n    directly. When the ball is in the air, then it's dynamics are simply $\\ddot{b} =\n    -mg$. We will model the contact between the paddle and the ball as being\n    instantantious elastic collision with coefficient of restitution, $0 \\le e \\le\n    1$.",
+          "zh": "最简单的可能模型被称为“直线抛接器（line juggler）”，因为机器人（这里只是一个简单的拍子）和单个球都被限制在只能沿一条直线运动——想象球被约束在一个垂直轨道中。我们将机器人的构型记为 $r$，即距离水平面的垂直距离；将球的构型记为 $b$，即距离同一水平面的垂直距离。我们假设对机器人具有速度控制，因此可以直接指令 $\\dot{r}$。当球在空中时，其动力学简单地为 $\\ddot{b} = -mg$。我们将球拍与球之间的接触建模为瞬时弹性碰撞，其恢复系数（coefficient of restitution）满足 $0 \\le e \\le 1$。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Once again, the intermittent dynamics of the juggler are most naturally expressed\n    on the Poincaré map. This map can be difficult to compute in general, but\n    there is a clever parameterization of the action space which mitigates all of the\n    potential complexity. In particular, <a href=\"#ref-Buehler90\" class=\"citation\">[Buehler90]</a> introduced the <b>mirror\n    law</b>, where we restrict our controllers to follow a (scaled) mirror image of the\n    trajectory of the ball: $$r = -k(b, \\dot{b}) b.$$ One of the beautiful things about\n    this law is that collisions always occur at $r = b = 0, \\dot{b} &lt; 0.$.  \n    In particular, <a href=\"#ref-Buehler90\" class=\"citation\">[Buehler90]</a> chose a feedback law of the form $k(b,\\dot{b})\n    = \\kappa_0 + \\frac{\\kappa_1}{m}(E_d - E),$ where $E$ is the total energy of the ball\n    ($E = mgb + \\frac{1}{2} m\\dot{b}^2$) and $E_d$ is the desired energy. This allows us\n    to once again simplify our Poincaré analysis to the one-dimensional pre-impact\n    to pre-impact map<a href=\"#ref-Rizzi94\" class=\"citation\">[Rizzi94]</a>: $$\\dot{b}[n+1] = f(\\dot{b}[n]; \\kappa_0,\n    \\kappa_1) = \\dot{b}[n] \\left[ 1 - \\frac{1+e}{2}\\kappa_1(\\dot{b}^2[n] - \\dot{b}_d^2)\n    \\right].$$ This system converges the stable fixed point for all $\\dot{b}[0] &lt;\n    0.$",
+          "zh": "杂耍者的间歇性动力学特性在庞加莱映射（Poincaré map）上表现得最为自然。通常该映射计算起来较为困难，但通过对动作空间进行巧妙的参数化处理，可以规避所有潜在的复杂性。特别地，<a href=\"#ref-Buehler90\" class=\"citation\">[Buehler90]</a> 引入了<b>镜像法则（mirror law）</b>，该法则要求控制器跟踪球体轨迹的（缩放）镜像：$$r = -k(b, \\dot{b}) b.$$ 该法则的一个优美之处在于碰撞总是发生在 $r = b = 0, \\dot{b} &lt; 0.$ 处。  \n特别地，<a href=\"#ref-Buehler90\" class=\"citation\">[Buehler90]</a> 采用了如下形式的反馈律 $k(b,\\dot{b}) = \\kappa_0 + \\frac{\\kappa_1}{m}(E_d - E),$，其中 $E$ 为球的总能量（$E = mgb + \\frac{1}{2} m\\dot{b}^2$），$E_d$ 为期望能量。这使我们能够再次将庞加莱分析简化为一维的碰撞前到碰撞前映射<a href=\"#ref-Rizzi94\" class=\"citation\">[Rizzi94]</a>：$$\\dot{b}[n+1] = f(\\dot{b}[n]; \\kappa_0, \\kappa_1) = \\dot{b}[n] \\left[ 1 - \\frac{1+e}{2}\\kappa_1(\\dot{b}^2[n] - \\dot{b}_d^2) \\right].$$ 该系统对所有 $\\dot{b}[0] &lt; 0$ 均收敛于稳定不动点。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "The Line Juggler",
+            "zh": "直线杂耍器（The Line Juggler）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "<todo>Make a simulation. (as a hybrid system, and possibly with multibody). Plot the return map.</todo>",
+              "zh": "<todo>制作一个仿真。（作为一个混合系统（hybrid system），并可能包含多体（multibody））。绘制返回映射（return map）。</todo>"
+            }
+          ],
+          "id": "the_line_juggler"
+        },
+        {
+          "type": "paragraph",
+          "en": "Planar juggler <a href=\"#ref-Buehler90a\" class=\"citation\">[Buehler90a]</a>. 3D juggler\n    <a href=\"#ref-Rizzi94\" class=\"citation\">[Rizzi94]</a>.",
+          "zh": "平面杂耍器（Planar juggler） <a href=\"#ref-Buehler90a\" class=\"citation\">[Buehler90a]</a>。3D 杂耍器（3D juggler）\n    <a href=\"#ref-Rizzi94\" class=\"citation\">[Rizzi94]</a>。"
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "One-Dimensional Hopper",
+            "zh": "一维跳跃器（One-Dimensional Hopper）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise we implement a one-dimensional version of the controller proposed in <a href=\"#ref-Raibert84\" class=\"citation\">[Raibert84]</a>.  The goal is to control the vertical motion of a hopper by generating a stable resonant oscillation that causes the system to hop off the ground at a given height.  We accomplish this via a careful energy analysis of the hopping cycle: all the details are in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/simple_legs/one_d_hopper.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a>.  Besides understanding in detail the dynamics of the hopping system, in the notebook, you are asked to write two pieces of code:",
+              "zh": "在本练习中，我们实现了 <a href=\"#ref-Raibert84\" class=\"citation\">[Raibert84]</a> 中提出的控制器的一维版本。其目标是通过产生稳定的共振振荡（stable resonant oscillation）来控制跳跃器（hopper）的垂直运动，从而使系统在给定高度跳离地面。我们通过对跳跃周期进行仔细的能量分析来完成这一任务：所有细节都在 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/simple_legs/one_d_hopper.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个 notebook</a> 中。除了详细理解跳跃系统的动力学（dynamics）之外，在 notebook 中，你还需要编写两段代码："
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>A function that, given the state of the hopper, returns its total mechanical energy.</li>\n\n        <li>The hopping controller class.  This is a <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> LeafSystem that, at each sampling time, reads the state of the hopper and returns the preload of the hopper spring necessary for the system to hop at the desired height.  All the necessary information for the synthesis of this controller are given in the notebook.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>一个在给定跳跃器（hopper）状态时返回其总机械能的函数。</li>\n\n        <li>跳跃控制器类。这是一个 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> LeafSystem，它在每个采样时间（sampling time）读取跳跃器的状态，并返回系统在期望高度跳跃所需的跳跃器弹簧预载荷（preload）。合成（synthesis）该控制器所需的所有信息都已在 notebook 中给出。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "one_dimensional_hopper"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Strogatz94",
+      "author": "Steven H. Strogatz",
+      "title": "\"Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering\"",
+      "year": "1994"
+    },
+    {
+      "id": "Koditschek91",
+      "author": "Daniel E. Koditschek and Martin Buehler",
+      "title": "\"Analysis of a Simplified Hopping Robot\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "1991"
+    },
+    {
+      "id": "Collins01",
+      "author": "Steven H. Collins and Martijn Wisse and Andy Ruina",
+      "title": "\"A Three-Dimensional Passive-Dynamic Walking Robot with Two Legs and Knees\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "2001"
+    },
+    {
+      "id": "McMahon80",
+      "author": "Simon Mochon and Thomas A. McMahon",
+      "title": "\"Ballistic walking: An improved model\"",
+      "publisher": "Mathematical Biosciences",
+      "year": "1980"
+    },
+    {
+      "id": "McGeer90",
+      "author": "Tad McGeer",
+      "title": "\"Passive Dynamic Walking\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "1990"
+    },
+    {
+      "id": "Coleman98a",
+      "author": "Michael J. Coleman",
+      "title": "\"A Stability Study of a Three-Dimensional Passive-Dynamic Model of Human Gait\"",
+      "year": "1998"
+    },
+    {
+      "id": "Goswami96a",
+      "author": "Ambarish Goswami and Benoit Thuilot and Bernard Espiau",
+      "title": "\"Compass-Like Biped Robot Part I : Stability and Bifurcation of Passive Gaits\"",
+      "year": "1996"
+    },
+    {
+      "id": "Goswami99",
+      "author": "A. Goswami",
+      "title": "\"Postural stability of biped robots and the foot rotation indicator (FRI) point\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "1999"
+    },
+    {
+      "id": "Spong03",
+      "author": "Mark W. Spong and Gagandeep Bhatia",
+      "title": "\"Further Results on Control of the Compass Gait Biped\"",
+      "publisher": "Proc. IEEE International Conference on Intelligent Robots and Systems (IROS)",
+      "year": "2003"
+    },
+    {
+      "id": "Hsu07",
+      "author": "Vanessa Hsu",
+      "title": "\"Passive dynamic walking with knees: A Point-foot model\"",
+      "year": "2007"
+    },
+    {
+      "id": "Mochon80",
+      "author": "Simon Mochon and Thomas A. McMahon",
+      "title": "\"Ballistic Walking\"",
+      "publisher": "Journal of Biomechanics",
+      "year": "1980"
+    },
+    {
+      "id": "Collins05",
+      "author": "Steven H. Collins and Andy Ruina and Russ Tedrake and Martijn Wisse",
+      "title": "\"Efficient bipedal robots based on passive-dynamic walkers\"",
+      "publisher": "Science",
+      "year": "2005"
+    },
+    {
+      "id": "Full99",
+      "author": "R.J. Full and D.E. Koditschek",
+      "title": "\"Templates and anchors: neuromechanical hypotheses of legged locomotion on land\"",
+      "publisher": "Journal of Experimental Biology",
+      "year": "1999"
+    },
+    {
+      "id": "Holmes06",
+      "author": "Philip Holmes and Robert J. Full and Dan Koditschek and John Guckenheimer",
+      "title": "\"The Dynamics of Legged Locomotion: Models, Analyses, and Challenges\"",
+      "publisher": "Society for Industrial and Applied Mathematics (SIAM) Review",
+      "year": "2006"
+    },
+    {
+      "id": "Geyer05",
+      "author": "Hartmut Geyer",
+      "title": "\"Simple models of legged locomotion based on compliant limb behavior\"",
+      "year": "2005"
+    },
+    {
+      "id": "Ernst09",
+      "author": "Michael Ernst and Hartmut Geyer and Reinhard Blickhan",
+      "title": "\"Spring-legged locomotion on uneven ground: a control approach to keep the running speed constant\"",
+      "publisher": "International Conference on Climbing and Walking Robots",
+      "year": "2009"
+    },
+    {
+      "id": "Koditschek04",
+      "author": "Daniel E Koditschek and Robert J Full and Martin Buehler",
+      "title": "\"Mechanical aspects of legged locomotion control\"",
+      "publisher": "Arthropod structure & development",
+      "year": "2004"
+    },
+    {
+      "id": "Jindrich02",
+      "author": "DL Jindrich and RJ Full",
+      "title": "\"Dynamic stabilization of rapid hexapedal locomotion\"",
+      "publisher": "J Exp Biol",
+      "year": "2002"
+    },
+    {
+      "id": "Raibert86a",
+      "author": "Marc H. Raibert",
+      "title": "\"Legged Robots That Balance\"",
+      "year": "1986"
+    },
+    {
+      "id": "Raibert86",
+      "author": "Raibert and M. H. and Chepponis and M. and Brown and H. B.",
+      "title": "\"Running on four legs as though they were one\"",
+      "publisher": "IEEE Journal of Robotics and Automation",
+      "year": "1986"
+    },
+    {
+      "id": "Buehler90",
+      "author": "M. Buehler and D.E. Koditschek",
+      "title": "\"From Stable to Chaotic Juggling: Theory, Simulation, and Experiments\"",
+      "publisher": "Proceedings of the IEEE International Conference on Robotics and Automation",
+      "year": "1990"
+    },
+    {
+      "id": "Buehler90a",
+      "author": "Martin Buehler and Daniel E Koditschek and PJ Kindlmann",
+      "title": "\"A simple juggling robot: Theory and experimentation\"",
+      "publisher": "Experimental Robotics I: The First International Symposium Montreal, June 19--21, 1989",
+      "year": "1990"
+    },
+    {
+      "id": "Rizzi94",
+      "author": "A.A. Rizzi and D.E. Koditschek",
+      "title": "\"Further progress in robot juggling: solvable mirror laws\"",
+      "publisher": "Proceedings of the IEEE International Conference on Robotics and Automation",
+      "year": "1994"
+    },
+    {
+      "id": "Raibert84",
+      "author": "Marc H. Raibert",
+      "title": "\"Hopping in legged systems: Modeling and simulation for the 2D one-legged case\"",
+      "publisher": "IEEE Trans. Systems, Man, and Cybernetics",
+      "year": "1984"
+    }
+  ]
+}

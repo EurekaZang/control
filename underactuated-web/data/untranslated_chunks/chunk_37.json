@@ -1,0 +1,162 @@
+[
+  {
+    "hash": "2ea5ef228a2cbb89",
+    "en": "Bilinear Matrix Inequalities (BMIs)",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Bilinear Matrix Inequalities (BMIs)",
+    "type": "section-title"
+  },
+  {
+    "hash": "4e32e81a4e20f838",
+    "en": "Geometry (SE(3), Penetration, and\n    Contact)",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Geometry (SE(3), Penetration, and\n    Contact)",
+    "type": "section-title"
+  },
+  {
+    "hash": "5cb0b42660589925",
+    "en": "Miscellaneous",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "d724f97ca7a08011",
+    "en": "How to cite these notes",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "How to cite these notes",
+    "type": "section-title"
+  },
+  {
+    "hash": "6a1976ec46736aef",
+    "en": "Thank you for citing these notes in your work.  Please use the following\n    citation:",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "How to cite these notes",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9834a5f15ed7b1e4",
+    "en": "Russ Tedrake. <em>Underactuated Robotics:\n    Algorithms for Walking, Running, Swimming, Flying, and Manipulation (Course\n    Notes for MIT 6.832).</em> Downloaded on [date] from\n    https://underactuated.csail.mit.edu/",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "How to cite these notes",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e4ebddcb4c605043",
+    "en": "Annotation tool etiquette",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Annotation tool etiquette",
+    "type": "section-title"
+  },
+  {
+    "hash": "00efa8e1348ffe0a",
+    "en": "My primary goal for the annotation tool is to host a completely open\n  dialogue on the intellectual content of the text.  However, it has turned out\n  to serve an additional purpose: it's a convenient way to point out my\n  miscellaneous typos and grammatical blips.  The only problem is that if you\n  highlight a typo, and I fix it 10 minutes later, your highlight will persist\n  forevermore.  Ultimately this pollutes the annotation content.",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Annotation tool etiquette",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fd162616c8ffaddd",
+    "en": "\n  I highly value both the discussions and the corrections.  Please keep them coming, and thank you!\n  ",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Annotation tool etiquette",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f9516938a648ea40",
+    "en": "Some great final projects",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Some great final projects",
+    "type": "section-title"
+  },
+  {
+    "hash": "38c393d39f50829d",
+    "en": "Each semester students put together a final project using the tools from this class.  Many of them are fantastic!  Here is a small sample.",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Some great final projects",
+    "type": "paragraph"
+  },
+  {
+    "hash": "991a4dfe730c9732",
+    "en": "<b>Spring 2024 Outstanding Project Awards:</b>\n    ",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Some great final projects",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b8478c31a185f3bd",
+    "en": "<b>Spring 2023:</b>\n    ",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Some great final projects",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6ebfafba596be630",
+    "en": "<b>Spring 2022:</b>\n    ",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Some great final projects",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a14467441e506fe0",
+    "en": "<b>Spring 2021:</b>\n    ",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Some great final projects",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bc5e7e69846a882f",
+    "en": "<b>Spring 2020:</b>\n    ",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Some great final projects",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4830399eb77009e7",
+    "en": "Even before we started posting project presentations on YouTube, some great projects from class have turned into full publications.  Here are a few examples:\n    ",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Some great final projects",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f0f2cf1d52891aa8",
+    "en": "Please give me feedback!",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Please give me feedback!",
+    "type": "section-title"
+  },
+  {
+    "hash": "58463f1d149f549a",
+    "en": "I'm very interested in your feedback.  The annotation tool is one\n  mechanism, but you can also comment directly on the YouTube lectures, or even\n  add issues to the <a href=\"https://github.com/RussTedrake/underactuated\">github repo</a> that\n  hosts these course notes.",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Please give me feedback!",
+    "type": "paragraph"
+  },
+  {
+    "hash": "be16d9ef0568c40d",
+    "en": "I've also created <a target=\"_blank\" href=\"https://docs.google.com/forms/d/e/1FAIpQLSesAhROfLRfexrRFebHWLtRpjhqtb8k_iEagWMkvc7xau08iQ/viewform?usp=sf_link\">\n    this simple survey</a> to collect your general comments/feedback.",
+    "chapterId": "misc",
+    "chapterTitle": "Miscellaneous",
+    "sectionTitle": "Please give me feedback!",
+    "type": "paragraph"
+  }
+]

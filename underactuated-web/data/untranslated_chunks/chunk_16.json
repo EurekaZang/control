@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "0eb2c461e3b03209",
+    "en": "Note that for this example, the GCS convex relaxation is not tight (yet; I\n        still have some ideas), but the <code>convex_relaxation = False</code> version\n        solves beautifully, if you have an MIP solver available.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3d2322469778d852",
+    "en": "The minimum-time double integrator problem is too simple to warrant the use\n        of GCS. Afterall, the line search we recommended above can work efficiently\n        enough. But this is a nice simple illustration of how one might formulate\n        trajectory optimization as a GCS, and it will scale to much more complicated\n        formulations.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "807893bd701e93c7",
+    "en": "MPC for piecewise-affine systems (PWAMPC)",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "custom-title"
+  },
+  {
+    "hash": "8751bcfa42555c4c",
+    "en": "Motion planning around obstacles",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "custom-title"
+  },
+  {
+    "hash": "45fc833d539fc1ed",
+    "en": "Let's consider the simple problem of planning a path (even without any\n        dynamics) for a point robot moving around an obstacle. This is our canonical\n        example of a non-convex constraint that we might encounter in our trajectory\n        optimization formulations.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0f00695a356d9178",
+    "en": "In the notebook below, I've implemented a handful of different ways to transcribe this into an optimization problem.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "aaf0332e5c8ebf31",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/mi_convex.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">mi_convex notebook</a>\n\n        <todo>Fill this out with all of the details from the slides in e.g. my columbia\n        GCS seminar.</todo>",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0df936f5075ff0d2",
+    "en": "Minimum-snap trajectories for quadrotors flying around obstacles",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "custom-title"
+  },
+  {
+    "hash": "8ef4429d6ac0f4ef",
+    "en": "<a href=\"#ref-Mellinger11\" class=\"citation\">[Mellinger11]</a> showed that minimum-snap is convex (as long as each\n        time step of the plan is confined to a <i>single</i> convex region) using\n        differential flatness. <a href=\"#ref-Mellinger12\" class=\"citation\">[Mellinger12]</a> used an older MIP formulation to\n        allow the assignment of time steps to convex regions to be chosen by the\n        optimizer. But in both of these formulations, the total duration of the\n        trajectory had to be fixed. Requiring a fixed duration, in my opinion, is a very\n        unfortunate limitation.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "204a296a4ebefc52",
+    "en": "<a href=\"#ref-Marcucci23a\" class=\"citation\">[Marcucci23a]</a> showed that the quadrotor motion planning problem\n        could be transcribed using GCS. Moreover, this paper considered a richer version\n        of the problem where the duration in each convex set is not pre-specified, but\n        is jointly optimized. Unfortunately, constraints on acceleration, jerk, and snap are nonconvex, and so did not fit neatly into this transcription.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c71a153fb95a5529",
+    "en": "More recently, <a href=\"#ref-Wrangel24\" class=\"citation\">[Wrangel24]</a> showed that we can effectively handle\n        the non-convexity of the derivative constraints (with time-scaling) by using convex approximations of the constraints in the (global) GCS search, and then using the exact nonconvex version of these constraints in the final rounding step.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0fa636f81fcb5438",
+    "en": "Try it out for yourself:\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/gcs_quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">gcs_quadrotor notebook</a>\n        ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6a3e52d77175d6dd",
+    "en": "Three candidate trajectories for a quadrotor navigating from the bottom left corner to the top right room of a building. The blue trajectory (convex GCS trajectory optimization) is fast but lacks smoothness and exhibits unrealistic roll due to high initial accelerations. The yellow and red trajectories (proposed method) enforce higher-order continuity, limit accelerations, and achieve smoother paths while the yellow trajectory also minimizes snap. (reproduced from [Wrangel24])",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "caption"
+  },
+  {
+    "hash": "21e37582f692359f",
+    "en": "You can check out the trajectories in <a href=\"data/drones_crazy.html\">the\n        meshcat animation</a>.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cf53d03bc273d355",
+    "en": "Explicit model-predictive control",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Explicit model-predictive control",
+    "type": "section-title"
+  },
+  {
+    "hash": "f0b452851956a15c",
+    "en": "We do actually understand what the optimal policy of the\n      inequality-constrained LQR problem looks like, thanks to work on\n      \"explicit MPC\" <a href=\"#ref-Alessio09\" class=\"citation\">[Alessio09]</a> -- the optimal policy is now\n      piecewise-linear (though still continuous), with each piece described by\n      a polytope, and the optimal cost-to-go is piecewise-quadratic on the same\n      polytopes. Unfortunately, the number of pieces grows exponentially with\n      the number of constraints and the horizon of the problem, making it\n      impractical to compute for all but very small problems.  There are,\n      however, a number of promising approaches to approximate explicit MPC\n      (c.f. <a href=\"#ref-Marcucci17\" class=\"citation\">[Marcucci17]</a>).",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Explicit model-predictive control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "37fc1240d56e6797",
+    "en": "Direct Shooting vs Direct Transcription",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "cc975b86fdc476cc",
+    "en": "In this coding exercise we explore in detail the <a href=\"#computational_considerations\">computational advantages of direct transcription over direct shooting methods</a>.  The exercise can be completed entirely in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/shooting_vs_transcription.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>.  To simplify the analysis, we will apply these two methods to a finite-horizon LQR problem.  You are asked to complete four pieces of code:",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2765768b800efea7",
+    "en": "<ol type=\"a\">\n\n        <li>Use the given implementation of direct shooting to analyze the numerical conditioning of this approach.</li>\n\n        <li>Complete the given implementation of the direct transcription method.</li>\n\n        <li>Verify that the cost to go from direct trascription approaches the LQR cost to go as the time horizon grows.</li>\n\n        <li>Analyze the numerical conditioning of direct transcription.</li>\n\n        <li>Implement the dynamic programming recursion (a.k.a. \"Riccati recursion\") to efficiently solve the linear algebra underlying the direct transcription method.</li>\n\n      </ol>",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5cfcd3a59526c958",
+    "en": "Orbital Transfer via Trajectory Optimization",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "2d8b521ea5e5dd8f",
+    "en": "For this exercise you will work exclusively in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/trajopt.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a>.  You are asked to find, via nonlinear trajectory optimization, a path that efficiently transfers a rocket from the Earth to Mars, while avoiding a cloud of asteroids.  The skeleton of the optimization problem is already there, but several important pieces are missing.  More details are in the notebook, but you will need to:",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9b59ceea02b6c933",
+    "en": "<ol type=\"a\">\n\n        <li>Enforce the maximum thrust constraints.</li>\n\n        <li>Enforce the maximum velocity constraints.</li>\n\n        <li>Ensure that the rocket does not collide with any of the asteroids.</li>\n\n        <li>Add an objective function to minimize fuel consumption.</li>\n\n      </ol>",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "de55467e92fd765f",
+    "en": "Iterative Linear Quadratic Regulator: Theory",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "c8a9eee072c40d50",
+    "en": "\n        Please read sections 1 and 2 of this paper <a href=\"#ref-Nganga21\" class=\"citation\">[Nganga21]</a>, paying close attention to section 2 in particular. \n        Then answer the following questions in your own words; 1-3 sentences per part should suffice.\n      ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d95e2d24c8ca617c",
+    "en": "<ol type=\"a\">\n\n        <li>What optimization problem is iLQR solving? What is the output of the algorithm?</li>\n\n        <li>Explain what the backward pass does and what purpose it serves.</li>\n\n        <li>Explain what the forward pass does and what purpose it serves.</li>\n\n        <li>Explain how the two interact with each other in an iterative manner. \n          Do you expect the algorithm to converge? Why?\n        </li>\n\n        <li>Explain the difference between DDP and iLQR.</li>\n\n        <li>Suppose the system dynamics aren't smooth (i.e., not continuously differentiable), \n          but are still available in closed form. \n          Can you still apply the algorithm? Would the backward pass still work? \n          What about the forward pass? \n        </li>\n\n      </ol>",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "065fd2e58b2697e3",
+    "en": "Iterative Linear Quadratic Regulator: Implementation",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "d5ec70b7bf90c0ff",
+    "en": "The exercise is self-contained in\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/trajopt.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a>.\n        In this exercise you will derive and implement the iterative Linear Quadratic Regulator (iLQR).\n        You will evaluate it's functionality by planning trajectories for an autonomous vehicle.\n        You will need to:",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b020ec5d2f3b256e",
+    "en": "<ol type=\"a\">\n\n        <li>Define an integrator for continuous dynamics.</li>\n\n        <li>Compute a trajectory given an initial state and a control trajectory.</li>\n\n        <li>Sum up the total cost of that trajectory.</li>\n\n        <li>Derive the coefficients of the quadratic Q-function.</li>\n\n        <li>Optimize for the optimal control law.</li>\n\n        <li>Derive the update of the value function backwards in time.</li>\n\n        <li>Implement the forward pass of iLQR.</li>\n\n        <li>Implement the backward pass of iLQR.</li>\n\n      </ol>",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "88cc26cfdde0098d",
+    "en": "Differential Flatness",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "e7d482b175a6efe1",
+    "en": " \n      Consider a planar rigid body of mass $m$ and moment of inertia $I$ moving under the influence \n      of gravity and forces $F_1$ and $F_2$ acting at point $P$ of the body (shown in image). \n      The state of the body at any time is defined by $\\mathbf{x} = (x, y, \\theta)$ where $x$ and $y$ \n      are the COM positions and $\\theta$ is the orientation of the body, respectively. \n      The equations of motion are given by:\n      \n      \\begin{align*}\n          m\\ddot{x} &amp;= F_1 \\cos \\theta + F_2 \\sin \\theta \\\\\n          m\\ddot{y} &amp;= F_1 \\sin \\theta - F_2 \\cos \\theta - mg \\\\\n          I\\ddot{\\theta} &amp;= rF_1 \n      \\end{align*}\n      ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "248e39ad80d9abc5",
+    "en": "Planar rigid body controlled by body fixed forces.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "caption"
+  },
+  {
+    "hash": "307d10845b158060",
+    "en": "<ol type=\"a\">\n\n        <li>Show that the system is differentially flat in the output $Z$, the center of oscillation, given by $\\mathbf{z} = (z_1, z_2)$\n          \\begin{equation*}\n          z_1 = x - \\frac{I}{mr} \\sin \\theta \\quad \\quad\n          z_2 = y + \\frac{I}{mr} \\cos \\theta\n          \\end{equation*}\n            \n          In other words, you must show that given a sufficiently differentiable trajectory $\\mathbf{z}(t)$, \n          you can uniquely determine the trajectory $\\mathbf{x}(t)$ (upto an ambiguity of $\\pi$ in $\\theta$).\n          <br>\n      \n          <i>Hint:</i> Show that $\\theta$ is uniquely determined by some high order derivatives of $z_1$ and $z_2$. \n          Then show that $\\ddot x_1$ and $\\ddot x_2$ are uniquely determined by some high order derivatives $z_1$ and $z_2$. \n          <br>\n          <i>Hint:</i> Section 10.8.1 and Example 10.3 are a good reference. Substitute $\\ddot{z}_1$, $\\ddot{z}_2$ into the expressions for $\\ddot{x}$ and $\\ddot{y}$.\n        </li>\n\n        <li>\n          Suppose we can control the magnitude of forces $F_1$ and $F_2$ that act at point $P$, and that there are no constraints on $F_1$ and $F_2$.\n          We wish to find a trajectory (control and state) such that the body passes through certain waypoints $(x_k,y_k,\\theta_k)$.\n          <ol type=\"i\">\n            <li>\n              Explain how we can use differentially flat coordinates to produce such a trajectory.\n            </li>\n            <li>\n              Explain the difference between trajectory planning formulations in the original coordinates $\\mathbf x$ and the differentially flat coordinates $\\mathbf z$.\n              Are they convex?\n              Which one is easier to solve and why?\n            </li>\n          </ol>\n          <i>Hint:</i> Section 10.8.1 and Example 10.3 are a good reference.\n        </li> \n      \n        <li>\n          Suppose the magnitudes of forces $F_1$ and $F_2$ are constrained to be less than $F_{max}$. \n          How will this affect the trajectory optimization in the differentiably flat coordinates?\n          In particular, will the resulting optimization be convex?\n        </li>\n\n      </ol>",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "53a533afe66ef09a",
+    "en": "Policy\n  Search",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "c129b15a505a7eb5",
+    "en": "Problem formulation",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Problem formulation",
+    "type": "section-title"
+  },
+  {
+    "hash": "46c3b82d45a36882",
+    "en": "Consider a static full-state feedback policy, $$\\bu =\n    \\bpi_\\balpha(\\bx),$$ where $\\bpi$ is potentially a nonlinear function, and\n    $\\balpha$ is the vector of parameters that describe the controller.  The\n    control might take time as an input, or might even have it's own internal\n    state, but let's start with this simple form.  ",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Problem formulation",
+    "type": "paragraph"
+  }
+]

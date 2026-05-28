@@ -1,0 +1,243 @@
+{
+  "id": "contact",
+  "title": {
+    "en": "Planning and\nControl through Contact",
+    "zh": "通过接触的规划与控制"
+  },
+  "sections": [
+    {
+      "id": "autonomous_hybrid_systems",
+      "title": {
+        "en": "(Autonomous) Hybrid Systems",
+        "zh": "（自主）混合系统（Autonomous Hybrid Systems）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Recall how we modeled the dynamics of the simple legged robots. First, we\n    derived the equations of motion (independently) for each possible contact\n    configuration -- for example, in the spring-loaded inverted pendulum (SLIP)\n    model we had one set of equations governing the $(x,y)$ position of the mass\n    during the flight phase, and a completely separate set of equations written\n    in polar coordinates, $(r,\\theta)$, describing the stance phase.  Then we\n    did a little additional work to describe the transitions between these\n    models -- e.g., in SLIP we transitioned from flight to stance when the foot\n    first touches the ground.  When simulating this model, it means that we have\n    a discrete \"event\" which occurs at the moment of foot collision, and an\n    immediate discontinuous change to the state of the robot (in this case we\n    even change out the state variables).",
+          "zh": "回想一下我们是如何对简单足式机器人（legged robot）的动力学（dynamics）进行建模的。首先，我们（独立地）推导了每种可能接触状态（contact configuration）的运动方程（equations of motion）——例如，在弹簧倒立摆（spring-loaded inverted pendulum，简称 SLIP）模型中，我们有一组方程在腾空相（flight phase）期间控制质量的 $(x,y)$ 位置，以及一套完全独立的用极坐标（polar coordinates）$(r,\\theta)$ 编写的方程来描述支撑相（stance phase）。然后，我们做了一些额外的工作来描述这些模型之间的过渡——例如，在 SLIP 中，当脚首次触地时，我们从腾空过渡到支撑。在仿真该模型时，这意味着在脚发生碰撞的时刻会发生一个离散的“事件”，并且机器人的状态会立即发生不连续变化（discontinuous change）（在这种情况下，我们甚至会更换状态变量（state variable））。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The language of <i>hybrid systems</i> gives us a rich language for\n    describing systems of this form, and a suite of tools for analyzing and\n    controlling them.  The term \"hybrid systems\" is a bit overloaded, here we\n    use \"hybrid\" to mean both discrete- and continuous-time, and the particular\n    systems we consider here are sometimes called <i>autonomous</i>\n    hybrid systems because the internal dynamics can cause the discrete changes\n    without any exogeneous input<sup>†</sup><sidenote><sup>†</sup>This is in contrast\n    to, for instance, the model of a power-train where a change in gears comes\n    as an external input.</sidenote>.  In the hybrid systems formulation, we describe a system by a set of <i>modes</i> each described by (ideally\n    smooth) continuous dynamics, a set of <i>guards</i> which here are\n    continuous functions whose zero-level set describes the conditions which\n    trigger an event, and a set of <i>resets</i> which describe the discrete\n    update to the state that is triggered by the guard.  Each guard is\n    associated with a particular mode, and we can have multiple guards per mode.\n    Every guard has at most one reset.  You will occasionally hear guards\n    referred to as \"witness functions\", since they play that role in simulation,\n    and resets are sometimes referred to as \"transition functions\".",
+          "zh": "<i>混合系统（hybrid systems）</i>的语言为我们提供了一种描述这种形式系统的丰富语言，以及一套用于分析和控制它们的工具。“混合系统”这一术语有点被过度使用，这里我们用“混合”来表示离散时间和连续时间，我们这里考虑的特定系统有时被称为<i>自主</i>混合系统（autonomous hybrid systems），因为内部动力学（internal dynamics）可以在没有任何外生输入（exogeneous input）的情况下引起离散变化<sup>†</sup><sidenote><sup>†</sup>这与例如动力传动系统（power-train）的模型形成对比，在动力传动系统中，换档是作为外部输入产生的。</sidenote>。在混合系统的公式表述中，我们通过一组<i>模态（modes）</i>来描述系统，每个模态都由（理想情况下光滑的）连续动力学来描述；一组<i>守卫条件（guards）</i>，这里是连续函数，其零水平集（zero-level set）描述了触发事件的条件；以及一组<i>重置映射（resets）</i>，描述了由守卫条件触发的状态离散更新。每个守卫条件都与特定的模态相关联，并且每个模态可以有多个守卫条件。每个守卫条件最多有一个重置映射。你偶尔会听到守卫条件被称为“见证函数（witness functions）”，因为它们在仿真中起到了这个作用，而重置映射有时被称为“转移函数（transition functions）”。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The imagery that I like to keep in my head for hybrid systems is\n    illustrated below for a simple example of a robot's heel striking the\n    ground.  A solution trajectory of the hybrid system has a continuous\n    trajectory inside each mode, punctuated by discrete updates when the\n    trajectory hits the zero-level set of the guard (here the distance between\n    the heel and the ground becomes zero), with the reset describing the\n    discrete change in the state variables.",
+          "zh": "我喜欢在脑海中保留的关于混合系统（hybrid systems）的意象如下图所示，这是一个机器人足跟触地的简单例子。混合系统的解轨迹（solution trajectory）在每个模态内部都有一条连续的轨迹，当轨迹命中守卫条件（guard）的零水平集（zero-level set）时（这里足跟与地面之间的距离变为零），就会被离散更新（discrete update）所打断，其中的重置映射（reset）描述了状态变量（state variable）的离散变化。"
+        },
+        {
+          "type": "image",
+          "src": "figures/hybrid.svg",
+          "width": "90%",
+          "caption": {
+            "en": "Modeling contact as a hybrid system.",
+            "zh": "将接触建模为混合系统（hybrid system）。"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": "For this robot foot, we can decompose the dynamics into distinct modes: (1) foot in the air, (2) only heel on the ground, (3) heel and toe on the ground, (4) only toe on the ground (push-off). More generally, we will write the dynamics of mode $i$ as ${\\bf f}_i$, the guard which signals the transition mode $i$ to mode $j$ as ${\\bf \\phi}_{i,j}$ (where $\\phi_{i,j}(\\bx_i) &gt; 0$ inside mode $i$), and the reset map from $i$ to $j$ as ${\\bf \\Delta}_{i,j}$, as illustrated in the following figure:",
+          "zh": "对于这个机器人足部，我们可以将其动力学（dynamics）分解为不同的模态（modes）：(1) 足部悬空，(2) 仅足跟触地，(3) 足跟和足尖触地，(4) 仅足尖触地（蹬地起步）。更一般地，我们将模态 $i$ 的动力学写为 ${\\bf f}_i$，将标志着从模态 $i$ 过渡到模态 $j$ 的守卫条件（guard）写为 ${\\bf \\phi}_{i,j}$（其中在模态 $i$ 内部满足 $\\phi_{i,j}(\\bx_i) &gt; 0$），将从 $i$ 到 $j$ 的重置映射（reset map）写为 ${\\bf \\Delta}_{i,j}$，如下图所示："
+        },
+        {
+          "type": "image",
+          "src": "figures/hybrid_guard_reset.svg",
+          "width": "100%",
+          "caption": {
+            "en": "The language of hybrid systems: modes, guards, and reset maps.",
+            "zh": "混合系统（hybrid systems）的语言：模态（modes）、守卫条件（guards）和重置映射（reset maps）。"
+          }
+        }
+      ],
+      "subsections": [
+        {
+          "id": "hybrid_trajectory_optimization",
+          "title": {
+            "en": "Hybrid trajectory optimization",
+            "zh": "混合轨迹优化（Hybrid trajectory optimization）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Using the more general language of modes, guards, and resets, we can\n      begin to formulate the \"hybrid trajectory optimization\" problem.  In\n      hybrid trajectory optimization, there is a major distinction between\n      trajectory optimization where <i>the mode sequence is known apriori</i>\n      and the optimization is just attempting to solve for the\n      continuous-time trajectories, vs one in which we must also discover the\n      mode sequence.",
+              "zh": "使用更通用的模态（modes）、守卫条件（guards）和重置映射（resets）的语言，我们可以开始构建“混合轨迹优化（hybrid trajectory optimization）”问题。在混合轨迹优化中，一种是<i>模态序列先验已知（known apriori）</i>且优化仅仅试图求解连续时间轨迹（continuous-time trajectories）的轨迹优化，另一种是我们还必须同时求解模态序列（mode sequence）的轨迹优化，这二者之间存在着重大区别。"
+            }
+          ]
+        },
+        {
+          "id": "discrete_control_between_events",
+          "title": {
+            "en": "Discrete control (between events)",
+            "zh": "离散控制（事件之间）（Discrete control (between events)）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In our discussion of the <a href=\"simple_legs.html#slip\">SLIP\n      model</a> of running robots, we introduced a surprisingly simple but\n      effective approach to achieving a <a href=\"simple_legs.html#slip_control\">\"deadbeat\" controller</a>, with\n      control decisions happening just once per cycle. There is a natural\n      generalization of this idea to more general hybrid systems...",
+              "zh": "在我们关于跑步机器人的 <a href=\"simple_legs.html#slip\">SLIP 模型</a>的讨论中，我们介绍了一种令人惊讶的简单但有效的方法来实现 <a href=\"simple_legs.html#slip_control\">“无静差（deadbeat）”控制器</a>，其控制决策在每个周期中只发生一次。将这一思想推广到更一般的混合系统（hybrid systems）中是很自然的..."
+            }
+          ]
+        },
+        {
+          "id": "hybrid_lqr",
+          "title": {
+            "en": "Hybrid LQR",
+            "zh": "混合 LQR（线性二次调节器）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Coming soon (see <a href=\"#ref-Manchester10\" class=\"citation\">[Manchester10]</a>).",
+              "zh": "敬请期待（参见 <a href=\"#ref-Manchester10\" class=\"citation\">[Manchester10]</a>）。"
+            }
+          ]
+        },
+        {
+          "id": "hybrid_lyapunov_analysis",
+          "title": {
+            "en": "Hybrid Lyapunov analysis",
+            "zh": "混合李雅普诺夫（Lyapunov）分析"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Coming soon (see <a href=\"#ref-Manchester10a+Manchester10b\" class=\"citation\">[Manchester10a+Manchester10b]</a>).",
+              "zh": "敬请期待（参见 <a href=\"#ref-Manchester10a+Manchester10b\" class=\"citation\">[Manchester10a+Manchester10b]</a>）。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contact_implicit_trajectory_optimization",
+      "title": {
+        "en": "Contact-implicit trajectory optimization",
+        "zh": "接触隐式轨迹优化（trajectory optimization）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Coming soon.  (for starters, see <a href=\"#ref-Posa13\" class=\"citation\">[Posa13]</a>, or <a href=\"#ref-Wensing22\" class=\"citation\">[Wensing22]</a> for a recent survey).",
+          "zh": "敬请期待。（作为入门，参见 <a href=\"#ref-Posa13\" class=\"citation\">[Posa13]</a>，或参见 <a href=\"#ref-Wensing22\" class=\"citation\">[Wensing22]</a> 获取最新的综述）。"
+        }
+      ]
+    },
+    {
+      "id": "leveraging_combinatorial_optimization",
+      "title": {
+        "en": "Leveraging combinatorial optimization",
+        "zh": "利用组合优化"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Basketball bounce passes (again)",
+            "zh": "篮球反弹传球（再次）"
+          },
+          "content": [],
+          "id": "basketball_bounce_passes_again"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Juggling",
+            "zh": "杂耍"
+          },
+          "content": [],
+          "id": "juggling"
+        },
+        {
+          "type": "paragraph",
+          "en": "<a href=\"#ref-Graesdal24\" class=\"citation\">[Graesdal24]</a> presents our best convex relaxations of the contact\n    dynamics when rotations are involved. The results presented there are for\n    quasi-dynamic systems, but the same relaxations can be applied for dynamic\n    constraints.",
+          "zh": "<a href=\"#ref-Graesdal24\" class=\"citation\">[Graesdal24]</a> 介绍了我们在涉及旋转时接触动力学的最佳凸松弛。那里展示的结果是针对准动态系统的，但同样的松弛也可以应用于动态约束。"
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Finding the compass gait limit cycle",
+            "zh": "寻找罗盘步态（compass gait）极限环（limit cycle）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise we use trajectory optimization to identify a limit\n      cycle for the compass gait.  We use a rather general approach: the robot\n      dynamics is described in floating-base coordinates and frictional contacts\n      are accurately modeled.  <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/contact/contact.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this notebook</a>,\n      you are asked to code many of the constraints this optimization\n      problem requires:",
+              "zh": "在本习题中，我们使用轨迹优化（trajectory optimization）来识别罗盘步态（compass gait）的极限环（limit cycle）。我们使用了一种相当通用的方法：机器人的动力学在浮动基座坐标系中描述，并且摩擦接触得到了精确建模。<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/contact/contact.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">在此 notebook 中</a>，你将被要求编写该优化问题所需的许多约束："
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Enforce the contact between the stance foot and the ground at all\n        the break points.</li>\n\n        <li>Enforce the contact between the swing foot and the ground at the\n        initial time.</li>\n\n        <li>Prevent the penetration of the swing foot in the ground at all\n        the break points. (In this analysis, we will neglect the scuffing\n        between the swing foot and the ground which arises when the swing leg\n        passes the stance leg.)</li>\n\n        <li>Ensure that the contact force at the stance foot lies in the \n        friction cone at all the break points.</li>\n\n        <li>Ensure that the impulse generated by the collision of the swing foot\n        with the ground lies in the friction cone.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>在所有断点处强制支撑脚与地面接触。</li>\n\n        <li>在初始时刻强制摆动脚与地面接触。</li>\n\n        <li>防止摆动脚在所有断点处穿透地面。（在此分析中，我们将忽略当摆动腿通过支撑腿时，摆动脚与地面之间产生的擦地现象。）</li>\n\n        <li>确保在所有断点处支撑脚的接触力位于摩擦锥内。</li>\n\n        <li>确保摆动脚与地面碰撞所产生的冲量位于摩擦锥内。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "finding_the_compass_gait_limit_cycle"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Posa15",
+      "author": "Michael Posa and Scott Kuindersma and Russ Tedrake",
+      "title": "\"Optimization and stabilization of trajectories for constrained dynamical systems\"",
+      "publisher": "Proceedings of the International Conference on Robotics and Automation (ICRA)",
+      "year": "2016"
+    },
+    {
+      "id": "Manchester10",
+      "author": "Ian R. Manchester and Uwe Mettin and Fumiya Iida and Russ Tedrake",
+      "title": "\"Stable Dynamic Walking Over Uneven Terrain\"",
+      "publisher": "The International Journal of Robotics Research (IJRR)",
+      "year": "2011"
+    },
+    {
+      "id": "Manchester10a",
+      "author": "Ian R. Manchester",
+      "title": "\"Transverse Dynamics and Regions of Stability for Nonlinear Hybrid Limit Cycles\"",
+      "publisher": "Proceedings of the 18th IFAC World Congress, extended version available online: arXiv:1010.2241 [math.OC]",
+      "year": "2011"
+    },
+    {
+      "id": "Manchester10b",
+      "author": "Ian R. Manchester and Mark M. Tobenkin and Michael Levashov and Russ Tedrake",
+      "title": "\"Regions of Attraction for Hybrid Limit Cycles of Walking Robots\"",
+      "publisher": "Proceedings of the 18th IFAC World Congress, extended version available online: arXiv:1010.2247 [math.OC]",
+      "year": "2011"
+    },
+    {
+      "id": "Posa13",
+      "author": "Michael Posa and Cecilia Cantu and Russ Tedrake",
+      "title": "\"A Direct Method for Trajectory Optimization of Rigid Bodies Through Contact\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "2014"
+    },
+    {
+      "id": "Wensing22",
+      "author": "Patrick M Wensing and Micheal Posa and Yue Hu and Adriend Escande and Nicolas Mansard and Andrea Del Prete",
+      "title": "\"Optimization-based control for dynamic legged robots\"",
+      "publisher": "arXiv preprint arXiv:2211.11644",
+      "year": "2022"
+    },
+    {
+      "id": "Graesdal24",
+      "author": "Bernhard P Graesdal and Shao Yuan Chew Chia and Tobia Marcucci and Savva Morozov and Alexandre Amice and Pablo A Parrilo and Russ Tedrake",
+      "title": "\"Towards Tight Convex Relaxations for Contact-Rich Manipulation\"",
+      "publisher": "arXiv preprint arXiv:2402.10312",
+      "year": "2024"
+    }
+  ]
+}

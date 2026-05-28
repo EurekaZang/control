@@ -1,0 +1,194 @@
+[
+  {
+    "hash": "281a814873f36a50",
+    "en": "Planning and\nControl through Contact",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "67b65dafc56882f0",
+    "en": "(Autonomous) Hybrid Systems",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "section-title"
+  },
+  {
+    "hash": "22e5bd3bae1ddd86",
+    "en": "Recall how we modeled the dynamics of the simple legged robots. First, we\n    derived the equations of motion (independently) for each possible contact\n    configuration -- for example, in the spring-loaded inverted pendulum (SLIP)\n    model we had one set of equations governing the $(x,y)$ position of the mass\n    during the flight phase, and a completely separate set of equations written\n    in polar coordinates, $(r,\\theta)$, describing the stance phase.  Then we\n    did a little additional work to describe the transitions between these\n    models -- e.g., in SLIP we transitioned from flight to stance when the foot\n    first touches the ground.  When simulating this model, it means that we have\n    a discrete \"event\" which occurs at the moment of foot collision, and an\n    immediate discontinuous change to the state of the robot (in this case we\n    even change out the state variables).",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "898d9e5ae3f92e60",
+    "en": "The language of <i>hybrid systems</i> gives us a rich language for\n    describing systems of this form, and a suite of tools for analyzing and\n    controlling them.  The term \"hybrid systems\" is a bit overloaded, here we\n    use \"hybrid\" to mean both discrete- and continuous-time, and the particular\n    systems we consider here are sometimes called <i>autonomous</i>\n    hybrid systems because the internal dynamics can cause the discrete changes\n    without any exogeneous input<sup>†</sup><sidenote><sup>†</sup>This is in contrast\n    to, for instance, the model of a power-train where a change in gears comes\n    as an external input.</sidenote>.  In the hybrid systems formulation, we describe a system by a set of <i>modes</i> each described by (ideally\n    smooth) continuous dynamics, a set of <i>guards</i> which here are\n    continuous functions whose zero-level set describes the conditions which\n    trigger an event, and a set of <i>resets</i> which describe the discrete\n    update to the state that is triggered by the guard.  Each guard is\n    associated with a particular mode, and we can have multiple guards per mode.\n    Every guard has at most one reset.  You will occasionally hear guards\n    referred to as \"witness functions\", since they play that role in simulation,\n    and resets are sometimes referred to as \"transition functions\".",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "53d1932e6123537b",
+    "en": "The imagery that I like to keep in my head for hybrid systems is\n    illustrated below for a simple example of a robot's heel striking the\n    ground.  A solution trajectory of the hybrid system has a continuous\n    trajectory inside each mode, punctuated by discrete updates when the\n    trajectory hits the zero-level set of the guard (here the distance between\n    the heel and the ground becomes zero), with the reset describing the\n    discrete change in the state variables.",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "90b06840d2daf8ba",
+    "en": "Modeling contact as a hybrid system.",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "caption"
+  },
+  {
+    "hash": "1168f67b3d0a5107",
+    "en": "For this robot foot, we can decompose the dynamics into distinct modes: (1) foot in the air, (2) only heel on the ground, (3) heel and toe on the ground, (4) only toe on the ground (push-off). More generally, we will write the dynamics of mode $i$ as ${\\bf f}_i$, the guard which signals the transition mode $i$ to mode $j$ as ${\\bf \\phi}_{i,j}$ (where $\\phi_{i,j}(\\bx_i) &gt; 0$ inside mode $i$), and the reset map from $i$ to $j$ as ${\\bf \\Delta}_{i,j}$, as illustrated in the following figure:",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "32364d5bf548b5f0",
+    "en": "The language of hybrid systems: modes, guards, and reset maps.",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "caption"
+  },
+  {
+    "hash": "6164c2a58459a461",
+    "en": "Hybrid trajectory optimization",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Hybrid trajectory optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "a86d53f6bdaffa93",
+    "en": "Using the more general language of modes, guards, and resets, we can\n      begin to formulate the \"hybrid trajectory optimization\" problem.  In\n      hybrid trajectory optimization, there is a major distinction between\n      trajectory optimization where <i>the mode sequence is known apriori</i>\n      and the optimization is just attempting to solve for the\n      continuous-time trajectories, vs one in which we must also discover the\n      mode sequence.",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Hybrid trajectory optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d1b9aed89c386a7b",
+    "en": "Discrete control (between events)",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Discrete control (between events)",
+    "type": "section-title"
+  },
+  {
+    "hash": "240395e95c438ee0",
+    "en": "In our discussion of the <a href=\"simple_legs.html#slip\">SLIP\n      model</a> of running robots, we introduced a surprisingly simple but\n      effective approach to achieving a <a href=\"simple_legs.html#slip_control\">\"deadbeat\" controller</a>, with\n      control decisions happening just once per cycle. There is a natural\n      generalization of this idea to more general hybrid systems...",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Discrete control (between events)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6ae51ea6b4d192c2",
+    "en": "Hybrid LQR",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Hybrid LQR",
+    "type": "section-title"
+  },
+  {
+    "hash": "5a15797226882133",
+    "en": "Coming soon (see <a href=\"#ref-Manchester10\" class=\"citation\">[Manchester10]</a>).",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Hybrid LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "13e39ee52c4939f9",
+    "en": "Hybrid Lyapunov analysis",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Hybrid Lyapunov analysis",
+    "type": "section-title"
+  },
+  {
+    "hash": "be0535dfee7eeb7e",
+    "en": "Coming soon (see <a href=\"#ref-Manchester10a+Manchester10b\" class=\"citation\">[Manchester10a+Manchester10b]</a>).",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Hybrid Lyapunov analysis",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8f6c9ed167ee4620",
+    "en": "Contact-implicit trajectory optimization",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Contact-implicit trajectory optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "cbdad8268b5da45c",
+    "en": "Coming soon.  (for starters, see <a href=\"#ref-Posa13\" class=\"citation\">[Posa13]</a>, or <a href=\"#ref-Wensing22\" class=\"citation\">[Wensing22]</a> for a recent survey).",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Contact-implicit trajectory optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "313ba0b2720c8369",
+    "en": "Leveraging combinatorial optimization",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "c87f00cc84673819",
+    "en": "Basketball bounce passes (again)",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "custom-title"
+  },
+  {
+    "hash": "3d53c00e20d83e25",
+    "en": "<a href=\"#ref-Graesdal24\" class=\"citation\">[Graesdal24]</a> presents our best convex relaxations of the contact\n    dynamics when rotations are involved. The results presented there are for\n    quasi-dynamic systems, but the same relaxations can be applied for dynamic\n    constraints.",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Leveraging combinatorial optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "40e78856eae1c734",
+    "en": "Finding the compass gait limit cycle",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "8a5480308b48bb58",
+    "en": "In this exercise we use trajectory optimization to identify a limit\n      cycle for the compass gait.  We use a rather general approach: the robot\n      dynamics is described in floating-base coordinates and frictional contacts\n      are accurately modeled.  <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/contact/contact.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this notebook</a>,\n      you are asked to code many of the constraints this optimization\n      problem requires:",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b0f94051398ed100",
+    "en": "<ol type=\"a\">\n\n        <li>Enforce the contact between the stance foot and the ground at all\n        the break points.</li>\n\n        <li>Enforce the contact between the swing foot and the ground at the\n        initial time.</li>\n\n        <li>Prevent the penetration of the swing foot in the ground at all\n        the break points. (In this analysis, we will neglect the scuffing\n        between the swing foot and the ground which arises when the swing leg\n        passes the stance leg.)</li>\n\n        <li>Ensure that the contact force at the stance foot lies in the \n        friction cone at all the break points.</li>\n\n        <li>Ensure that the impulse generated by the collision of the swing foot\n        with the ground lies in the friction cone.</li>\n\n      </ol>",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  }
+]

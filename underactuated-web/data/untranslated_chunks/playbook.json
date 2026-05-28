@@ -1,0 +1,98 @@
+[
+  {
+    "hash": "bcc23d3a5762b874",
+    "en": "An Optimization\n  Playbook",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "6009efe95f18eabb",
+    "en": "Matrices",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Matrices",
+    "type": "section-title"
+  },
+  {
+    "hash": "08ef0b37cce3978e",
+    "en": "Ellipsoids",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "section-title"
+  },
+  {
+    "hash": "811711cc693ae466",
+    "en": "Imagine an ellipsoid centered at the origin: $E = \\{x | x^T S x \\leq\n    1\\}$ with $S=S^T\\succ0$. The volume of this ellipse is proportional to\n    $\\left(\\det S^{-1} \\right)^\\frac{1}{2}$.  We know that $\\log\\det(S)$ is a\n    concave function in the elements of $S$ <a href=\"#ref-Boyd04a\" class=\"citation\">[Boyd04a]</a>.",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cef0a155bb81c73b",
+    "en": "maximizing volume.",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "paragraph"
+  },
+  {
+    "hash": "02f062df19443e86",
+    "en": "minimizing volume.",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4817ac5cd7ce4b21",
+    "en": "volume of a semi-algebraic set.  (via a contained ellipsoid)",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d5bf734bd09b35a4",
+    "en": "Polytopes",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Polytopes",
+    "type": "section-title"
+  },
+  {
+    "hash": "a220460bd479d8fc",
+    "en": "Perspective functions",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Perspective functions",
+    "type": "section-title"
+  },
+  {
+    "hash": "ce51a5ce479f3b88",
+    "en": "(Mixed-)Integer Programming",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "(Mixed-)Integer Programming",
+    "type": "section-title"
+  },
+  {
+    "hash": "2ea5ef228a2cbb89",
+    "en": "Bilinear Matrix Inequalities (BMIs)",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Bilinear Matrix Inequalities (BMIs)",
+    "type": "section-title"
+  },
+  {
+    "hash": "4e32e81a4e20f838",
+    "en": "Geometry (SE(3), Penetration, and\n    Contact)",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Geometry (SE(3), Penetration, and\n    Contact)",
+    "type": "section-title"
+  }
+]

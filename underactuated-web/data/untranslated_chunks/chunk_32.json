@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "776b3252b6c5c040",
+    "en": "Diffusion models have a slightly convoluted history. The term\n      \"diffusion\" came from a paper <a href=\"#ref-Sohl-Dickstein15\" class=\"citation\">[Sohl-Dickstein15]</a>\n      which used an analogy from thermodynamics to use a prescribed diffusion\n      process to slowly transform data into random noise, and then learned to\n      reverse this procedure by training an inverse diffusion. Well before\n      that, a series of work starting with <a href=\"#ref-Hyvarinen05\" class=\"citation\">[Hyvarinen05]</a> studied the\n      problem of learning the score function (the gradient of the log\n      probability of a distribution) of a data distribution, and\n      <a href=\"#ref-Vincent11\" class=\"citation\">[Vincent11]</a> made a connection to denoising autoencoders. \n      <a href=\"#ref-Song19\" class=\"citation\">[Song19]</a> put all of this together beautifully and combined it\n      with deep learning to propose denoising diffusion as a generative\n      modeling techinque. They learned a single network that was conditioned on\n      the noise level. This was followed quickly by <a href=\"#ref-Ho20\" class=\"citation\">[Ho20]</a>\n      which introduced denoise diffusion probabilistic models (DDPM) using an\n      even simpler update and showed results competitive with other leading\n      generative modeling techniques leading to <a href=\"#ref-Song20\" class=\"citation\">[Song20]</a> giving us\n      the DDIM update above. <a href=\"#ref-Permenter23\" class=\"citation\">[Permenter23]</a> gives a deterministic\n      interpretation as learning the distance function from the data manifold,\n      and sampling as performing approximate gradient descent on this\n      function.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Denoising Diffusion models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9d99ec7bc9355fa4",
+    "en": "It is straight-forward to condition the generative model on an\n      exogeneous input, by simply adding an additional signal, $\\by$, to the\n      denoiser: $f_\\theta(\\bu, \\sigma, \\by).$ ",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Denoising Diffusion models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "80be11f2086a7239",
+    "en": "Diffusion Policy",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Diffusion Policy",
+    "type": "section-title"
+  },
+  {
+    "hash": "28664932979a4980",
+    "en": "Behavior cloning is perhaps the simplest form of imitation learning --\n      it simply attempts learn a policy using supervised learning to match\n      expert demonstrations. While it is tempting to learn deterministic\n      output-feedback policies (maps from history of observations to actions),\n      one quickly finds that human demonstrations are typically not unique.\n      Perhaps this is not surprising, as we know that optimal feedback policies\n      in general are not unique! To address this non-uniqueness /\n      multi-modality in the human demonstrations, it's well understood that\n      behavior cloning benefits from learning a conditional\n      <i>distribution</i> over actions.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Diffusion Policy",
+    "type": "paragraph"
+  },
+  {
+    "hash": "eaddb0b2641722c4",
+    "en": "Diffusion Policy is the natural application of (conditional) denoising\n      diffusion models to learning these policies. It was inspired, in\n      particular, but the modeling choices in Diffuser<a href=\"#ref-Janner22\" class=\"citation\">[Janner22]</a>. In\n      particular, rather than generating a single action, the denoiser in\n      diffusion policy outputs a sequence of actions with horizon $H_u$; like\n      <a href=\"#ref-Zhao23\" class=\"citation\">[Zhao23]</a> we found experimentally that this leads to more\n      stable roll-outs. <a href=\"#ref-Block23b\" class=\"citation\">[Block23b]</a> provides some possible\n      theoretical justification for this choice. We condition the input on a\n      history of observations of length $H_y.$",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Diffusion Policy",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8afd294ea9dd7820",
+    "en": "Diffusion Policy for Linear Policies",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Diffusion Policy for Linear Policies",
+    "type": "section-title"
+  },
+  {
+    "hash": "bea5c1bc396216e6",
+    "en": "Let me be clear, it almost certainly does <i>not</i> make sense to use a\n      diffusion policy to represent a linear (output) feedback control policy. But it\n      can be helpful to understand what the Diffusion Policy looks like in this\n      extremely simplified case.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Diffusion Policy for Linear Policies",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3269ffc46843393a",
+    "en": "Consider the case where we have the standard linear-Gaussian dynamical\n      system: \\begin{gather*} \\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n], \\\\\n      \\by[n] = \\bC\\bx[n] + \\bD\\bu[n] + \\bv[n], \\\\ \\bw[n] \\sim \\mathcal{N}({\\bf\n      0}, {\\bf \\Sigma}_w), \\quad \\bv[n] \\sim \\mathcal{N}({\\bf 0}, {\\bf\n      \\Sigma}_v). \\end{gather*} Imagine that we create a dataset by rolling out\n      trajectory demonstrations using a linear (output) feedback policy -- it could be, for instance, the optimal policy from LQG design. The question is:\n      what (exactly) does the diffusion policy learn?",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Diffusion Policy for Linear Policies",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ca49e9e29554ac3d",
+    "en": "Inverse reinforcement learning",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Inverse reinforcement learning",
+    "type": "section-title"
+  },
+  {
+    "hash": "34ffd63c48729a30",
+    "en": "Vistas",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Vistas",
+    "type": "section-title"
+  },
+  {
+    "hash": "a3c053d321683862",
+    "en": "Multitask / foundation models for control",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Multitask / foundation models for control",
+    "type": "section-title"
+  },
+  {
+    "hash": "2030085a3b297a99",
+    "en": "If control directly from pixels was the first capability unlocked by imitation\n      learning, I would say that large-scale multitask decision making is the second.\n      Multitask learning has a long history in the machine learning community\n      <a href=\"#ref-Zhang21\" class=\"citation\">[Zhang21]</a>, and multitask learning for control was popular first in\n      \"multitask RL\" <todo>citation?</todo>. But the rise of foundation models\n      <a href=\"#ref-Bommasani21\" class=\"citation\">[Bommasani21]</a> in language and now in multimodal models, has completely\n      changed our capabilities and our expectations. Suddenly, one can imagine a single\n      policy, represented in a high-capacity neural network model, whose inputs are the\n      robot sensors (including RGB cameras) plus a natural language command (\"Robot,\n      please make me a pizza\"), and for the first time ever it seems like something like\n      this could plausibly work.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Multitask / foundation models for control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b05f2380e1a0353e",
+    "en": "In my view, this has potentially profound implications for how we think about\n      control. Our basic control definitions start with, e.g. we have a state $\\bx$,\n      inputs $\\bu$, outputs $\\by.$ The discussion on output feedback got us thinking a\n      little about state representations for control -- for instance a belief state is a\n      sufficient (but not necessary) state because it is a sufficient statistic of the\n      history of actions and observations. But multitask in the imitation learning\n      setting changes things. In the simple case, we'll say that our inputs $\\bu$, and\n      outputs $\\by$ are the same across all of the tasks. But it may well be that the\n      underlying state space is not. (I admit that philosophically there is a state of\n      the entire universe which is the same across tasks, but I mean the more tractable\n      representations of state that we've been using through the notes.) What does it\n      mean to learn a state representation for control across tasks where even the\n      dimension/cardinality of the state space can be different? Even our catch-all\n      definition of belief state breaks down in this case.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Multitask / foundation models for control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f3a98e5c2fa40e1c",
+    "en": "Are there tractable ways to describe distributions over tasks that are amenable\n      to our strongest theoretical tools, but still relevant for the complexity and\n      diversity of the real world? When we talked about stochastic optimal control, we\n      gave examples where taking an average over many possible rollouts can actually\n      simplify the loss landscape, avoiding some local minima and making optimization\n      easier. Can multitask control formulations have a similar effect?",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Multitask / foundation models for control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "41ca0ebabba76906",
+    "en": "Going further, how exactly is it that solving/learning one task can potentially\n      help us in solving/learning another? This brings up basic questions about\n      designing a curriculum for our control systems. Is is possible for us to soar to\n      higher and higher heights if we sequence our control problem instances\n      correctly?",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Multitask / foundation models for control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5db411910b88a655",
+    "en": "Distributed decentralized learning (aka \"fleet learning\")",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Distributed decentralized learning (aka \"fleet learning\")",
+    "type": "section-title"
+  },
+  {
+    "hash": "5f1d3022b1823e13",
+    "en": "When I start using phrases like \"learning\" and \"curriculum\", then it becomes\n      very natural to think in terms of our natural intelligence. How did we learn to\n      walk? To play tennis? But let's remember that these analogies only go so far. For\n      me, the GPT series of models are clearly unlike any single natural intelligence,\n      they are more like a collective intelligence of the entire species (though still\n      certainly deficient in some metrics). In the age of foundation models, it may not\n      be the case that every robot needs to learn to use a toaster; the dream of \"fleet\n      learning\" is that one robot will learn how to use a toaster and then they will all\n      have learned.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Distributed decentralized learning (aka \"fleet learning\")",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3915672b15fa2192",
+    "en": "This brings up fundamental questions about the learning algorithms, about data\n      efficiency (and privacy). But it also challenges our theories of dynamics and\n      control. For instance, there are open questions about how to balance being a\n      generalist and using only shared data vs being a specialist. Certainly if a\n      particular robot is solving problems in a particular warehouse, then while the\n      statistics of tasks across the world may help form robust representations, this\n      robot can almost certainly perform better if it narrows and specializes the\n      policies (and world models) to exploit the distribution of tasks in the\n      warehouse.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Distributed decentralized learning (aka \"fleet learning\")",
+    "type": "paragraph"
+  },
+  {
+    "hash": "da6c32fb4d3d5ca0",
+    "en": "A particular version of this question appears in the context of\n      \"cross-embodiment\" data and models. Right now, robot data with action labels is\n      scarce (compared with online data for text and images). This, in part, has\n      motivated the use of datasets which combine data from many robots/platforms\n      <a href=\"#ref-Shah23+Padalkar23\" class=\"citation\">[Shah23+Padalkar23]</a>, and architectures that can share representations\n      and transfer learning even when the number/types of sensors and actuators changes\n      across the fleet.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Distributed decentralized learning (aka \"fleet learning\")",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bcb887f8eebaf9ed",
+    "en": "Be rigorous",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Be rigorous",
+    "type": "section-title"
+  },
+  {
+    "hash": "594bf76b5aacd819",
+    "en": "The fact that many of these fundamental questions are now being asked makes\n      this a simply amazing time to be a roboticist. However, the pace of new\n      innovations is so fast that often researchers feel pressure to race to publication\n      before having done proper rigorous theoretical or empirical work. We are building\n      tall towers but with somewhat shakey foundations. I firmly believe that the\n      tenants of dynamics and control (amongst other rigorous technical tools) have a\n      lot to contribute to understanding and continuing to push the field forward, and\n      that some of the maturity with which we can understand these simpler (but not very\n      simple!) problems can serve as a model for what we should expect about our\n      understanding of the even more complex ones.",
+    "chapterId": "imitation",
+    "chapterTitle": "Imitation Learning",
+    "sectionTitle": "Be rigorous",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6aed8812d68d8790",
+    "en": "Drake",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "da0023985cf8d5d5",
+    "en": "Pydrake",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Pydrake",
+    "type": "section-title"
+  },
+  {
+    "hash": "5defa5217cf80378",
+    "en": "<a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> is primarily a C++ library, with rigorous coding\n    standards and a maturity level intended to support even professional\n    applications in industry.  In order to provide a gentler introduction, and\n    to facilitate rapid prototyping, I've written these notes exclusively in\n    python, using Drake's python bindings (pydrake).  These bindings are less\n    mature than the C++ backend; your feedback (and even contributions) are very\n    welcome. It is still improving rapidly.",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Pydrake",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c5fa9b55cfc1d8c2",
+    "en": "In particular, while the C++ API documentation is excellent, the autogenerated python docs are still a work in progress.  I currently recommend using the <a href=\"https://drake.mit.edu/doxygen_cxx/\">C++ documentation</a> to find what you need, then checking the <a href=\"https://drake.mit.edu/pydrake/\">Python documentation</a> only if you need to understand how the class or method is spelled in pydrake.",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Pydrake",
+    "type": "paragraph"
+  },
+  {
+    "hash": "06179c95ef710bc5",
+    "en": "There are also a number of <a href=\"https://github.com/RobotLocomotion/drake/tree/master/tutorials\">tutorials</a> in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> that can help you get started.",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Pydrake",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c6fb3d7ed38ad90a",
+    "en": "Online Jupyter Notebooks",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Online Jupyter Notebooks",
+    "type": "section-title"
+  },
+  {
+    "hash": "b28197d197b5e26f",
+    "en": "I will provide nearly all examples and exercises in the form of a <a href=\"http://jupyter.org/\">Jupyter Notebook</a> so that we can leverage the\n    fantastic and relatively recent availability of (free) cloud resources.",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Online Jupyter Notebooks",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8871a6807d8ea31c",
+    "en": "Running on Deepnote",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Running on Deepnote",
+    "type": "section-title"
+  },
+  {
+    "hash": "e4f0a6a2f3fac45a",
+    "en": "We'll use Deepnote as the primary platform for the course.  After\n    following any of the links from the chapters, you should:\n    ",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Running on Deepnote",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0a62d026eaef8b88",
+    "en": "Running on Google Colab",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Running on Google Colab",
+    "type": "section-title"
+  },
+  {
+    "hash": "e9831449e8a223b1",
+    "en": "As of now, Drake no longer supports Google Colab, which is stuck on\n      Ubuntu 18.04 and Python 3.7.  We will try to support it again if/when\n      they upgrade.",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Running on Google Colab",
+    "type": "paragraph"
+  },
+  {
+    "hash": "83e78114f9a2ae87",
+    "en": "Enabling licensed solvers",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Enabling licensed solvers",
+    "type": "section-title"
+  },
+  {
+    "hash": "cb3c1cd5beefca59",
+    "en": "You can enabled more powerful solvers for\n      <code>MathematicalProgram</code> if you have a license (most are free for\n      academics).  Please see this <a href=\"https://deepnote.com/workspace/russtedrake-b58d8141-6691-43e8-ad76-0575b319c8b8/project/Enabling-licensed-solvers-on-Deepnote-7581ca0c-04be-4632-9108-f0426b6c3fbb/%2Flicensed_solvers.ipynb\">tutorial</a>\n      for instructions.",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Enabling licensed solvers",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7ce527f7d8cbdf9d",
+    "en": "Running on your own machine",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Running on your own machine",
+    "type": "section-title"
+  }
+]

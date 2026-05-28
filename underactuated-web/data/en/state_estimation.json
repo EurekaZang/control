@@ -1,0 +1,34 @@
+{
+  "id": "state_estimation",
+  "title": {
+    "en": "State Estimation",
+    "zh": "状态估计"
+  },
+  "sections": [
+    {
+      "id": "observers_and_the_kalman_filter",
+      "title": {
+        "en": "Observers and the Kalman Filter",
+        "zh": "观测器与卡尔曼滤波器"
+      },
+      "content": []
+    },
+    {
+      "id": "recursive_bayesian_filters",
+      "title": {
+        "en": "Recursive Bayesian Filters",
+        "zh": "递归贝叶斯滤波器"
+      },
+      "content": []
+    },
+    {
+      "id": "smoothing",
+      "title": {
+        "en": "Smoothing",
+        "zh": "平滑"
+      },
+      "content": []
+    }
+  ],
+  "references": []
+}

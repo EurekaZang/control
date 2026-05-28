@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "0244759b7ca4232d",
+    "en": " In this problem, we use phase portraits to examine how linearization technique helps with local stability analysis for nonlinear systems and its limitations using the nonlinear pendulum with zero torque as an example. The pendulum parameters are chosen as $m = 1$, $l = 1$, $g = 9.81$. Follow the exercises below and complete the graphical analysis for equilibrium points $\\bx^* = [0, 0]^T$, $\\bx^* = [\\pi, 0]^T$, which will guide you to studying the systems. When you are done, populate this table:\n\n      ",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f60592cf88854399",
+    "en": "<center>\n        <table border=\"1\">\n          <tbody><tr>\n            <td>&nbsp;</td>\n            <td>sign$(Re(\\lambda_1))$</td>\n            <td>sign$(Re(\\lambda_2))$</td>\n            <td>stable i.s.L.</td>\n            <td>Asymp. Stable</td>\n            <td>Exp. Stable</td>\n          </tr>\n          <tr>\n            <td>Nonlinear<br>$b = 0$, $\\bx^* = [0, 0]^T$</td>\n            <td style=\"text-align:center;\">N/A</td>\n            <td style=\"text-align:center;\">N/A</td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n          </tr>\n          <tr>\n            <td>Nonlinear<br> $b = 0$, $\\bx^* = [\\pi, 0]^T$</td>\n            <td style=\"text-align:center;\">N/A</td>\n            <td style=\"text-align:center;\">N/A</td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n          </tr>\n          <tr>\n            <td>Linearization<br> $b = 0$, $\\bx^* = [0, 0]^T$</td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n          </tr>\n          <tr>\n            <td>Linearization<br> $b = 0$, $\\bx^* = [\\pi, 0]^T$</td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n          </tr>\n          <tr>\n            <td>Nonlinear<br> $b = 1$, $\\bx^* = [0, 0]^T$</td>\n            <td style=\"text-align:center;\">N/A</td>\n            <td style=\"text-align:center;\">N/A</td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n          </tr>\n          <tr>\n            <td>Nonlinear<br> $b = 1$, $\\bx^* = [\\pi, 0]^T$</td>\n            <td style=\"text-align:center;\">N/A</td>\n            <td style=\"text-align:center;\">N/A</td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n          </tr>\n          <tr>\n            <td>Linearization<br> $b = 1$, $\\bx^* = [0, 0]^T$</td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n          </tr>\n          <tr>\n            <td>Linearization<br> $b = 1$, $\\bx^* = [\\pi, 0]^T$</td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n            <td> </td>\n          </tr>\n        </tbody></table>\n      </center>\n        \n      <ol type=\"a\">\n        <li>Let's first look at an undamped pendulum $b = 0$.\n          <ol>\n            <li>\n              Using <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a> as an example, draw the phase portrait using <code>plot_2d_phase_portrait</code> function around equilibrium $\\bx^*$. Is the nonlinear undamped pendulum stable i.s.L.? asymptotically stable? exponentially stable?\n            </li>\n            <li>\n              Derive the linearization of the undamped nonlinear pendulum around equilibrium $\\bx^*$. Compute the eigenvalues of the Jacobian $\\left[\\frac{\\partial {\\bf f}}{\\partial \\bx} \\right]_{\\bx = \\bx^*}$, what are the signs of the real parts of these two eigenvalues, $\\text{sign}(Re(\\lambda_1))$, $\\text{sign}(Re(\\lambda_2))$?\n            </li>\n            <li>\n              Using phase portrait, is the linearized system $\\dot{\\bx} = \\left[ \\frac{\\partial {\\bf f}}{\\partial \\bx} \\right]_{\\bx = \\bx^*}(\\bx - \\bx^*)$ stable i.s.L.? exponentially stable?\n            </li>\n          </ol>\n        </li>\n\n        <li> Now let's consider a pendulum with damping coefficient $b = 1$. \n          <ol>\n            <li>\n              Using <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a> as an example, draw the phase portrait using <code>plot_2d_phase_portrait</code> function around equilibrium $\\bx^*$. Is the nonlinear damped pendulum stable i.s.L.? asymptotically stable? exponentially stable?\n            </li>\n            <li>\n              Derive the linearization of the damped nonlinear pendulum around equilibrium $\\bx^*$. Compute the eigenvalues of the Jacobian $\\left[\\frac{\\partial {\\bf f}}{\\partial \\bx} \\right]_{\\bx = \\bx^*}$, what are the signs of the real parts of these two eigenvalues, $\\text{sign}(Re(\\lambda_1))$, $\\text{sign}(Re(\\lambda_2))$?\n            </li>\n            <li>\n              Using phase portrait, is the linearized system $\\dot{\\bx} = \\left[ \\frac{\\partial {\\bf f}}{\\partial \\bx} \\right]_{\\bx = \\bx^*}(x - \\bx^*)$ stable i.s.L.? exponentially stable?\n            </li>\n          </ol>\n        </li>\n        </ol>",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5013a6b86192dcf9",
+    "en": "Van der Pol Oscillator",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Limit Cycles",
+    "type": "custom-title"
+  },
+  {
+    "hash": "197a9e927df7becf",
+    "en": "The Van der Pol oscillator is described by a second-order differential\n      equation in one variable: $$\\ddot{q} + \\mu (q^2 - 1)\\dot{q} + q = 0, \\quad\n      \\mu&gt;0$$ One can think of this system as almost a simple spring-mass-damper\n      system, except that it has nonlinear damping.  In particular, the velocity\n      term dissipates energy when $|q|&gt;1$, and adds energy when $|q|&lt;1$.\n      Therefore, it is not terribly surprising to see that the system settles\n      into a stable oscillation from almost any initial conditions (the\n      exception is the state $q=0,\\dot{q}=0$).  This can be seen nicely in the\n      phase portrait below.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Limit Cycles",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5d8e9cb56cc1ecd2",
+    "en": "System trajectories of the Van der Pol oscillator with $\\mu\n          =.2$. (Left) phase portrait.  (Right) time domain.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Limit Cycles",
+    "type": "caption"
+  },
+  {
+    "hash": "7f450a2626e0cef0",
+    "en": "However, if we examine system trajectories in the time domain (see the\n      right panel of the figure above), then we can see that our traditional\n      notion for stability of a trajectory, $\\lim_{t\\rightarrow \\infty} |\\bx(t)\n      - \\bx^*(t)| = 0$, is not satisfied here for any $\\bx^*(t)$. Although the\n      phase portrait clearly reveals that all trajectories converge to the same\n      orbit, the time domain plot reveals that these trajectories do not\n      necessarily synchronize in time.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Limit Cycles",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bc4a8efb4c1a82c7",
+    "en": "As we begin to extend our notions of stability, allow me to make a few\n    quick connections to the discussion of stability in the <a href=\"lyapunov.html\">chapter on Lyapunov analysis</a>.  It's interesting to\n    know that if we can find an <a href=\"lyapunov.html#lasalle\">invariant\n    set</a> in state space which does not contain any fixed points, then this\n    set must contain a closed orbit (this is the Poincaré-Bendixson\n    Theorem) <a href=\"#ref-Strogatz94\" class=\"citation\">[Strogatz94]</a>.  It's also interesting to note that\n    gradient potential fields (and Lyapunov functions with $\\dot{V}(\\bx) \\prec\n    0$) cannot have a closed orbit <a href=\"#ref-Strogatz94\" class=\"citation\">[Strogatz94]</a>, and consequently we\n    will also have to slightly modify the Lyapunov analysis we have introduced\n    so far to handle limit cycles. We'll discuss this in some details in an <a href=\"limit_cycles.html#lyapunov\">upcoming chapter</a>.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Limit Cycles",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f62c1513019a1d23",
+    "en": "Return map for the Van der Pol Oscillator",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Poincaré Maps",
+    "type": "custom-title"
+  },
+  {
+    "hash": "4e95b89e4f462ec4",
+    "en": "Since the state space of this system is two-dimensional, a return map\n        for the system must have dimension one.  For instance, we can take $S$\n        to be the line segment where $q = 0$, $\\dot{q} \\ge 0$.  It is easy to\n        see that all trajectories that start on S are transverse to it.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Poincaré Maps",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7d0d08525adebfaa",
+    "en": "One dimensional maps, like one dimensional flows, are amenable to\n        graphical analysis.\n        ",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Poincaré Maps",
+    "type": "paragraph"
+  },
+  {
+    "hash": "568877c215bd50f0",
+    "en": "(Left) Phase plot with the surface of section, $S$, drawn\n        with a black dashed line.  (Right) The resulting Poincaré\n        first-return map (blue), and the line of slope one (red).",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Poincaré Maps",
+    "type": "caption"
+  },
+  {
+    "hash": "19a0448d077e6478",
+    "en": "It is sometimes possible to infer more global stability properties of\n      the return map by examining ${\\bf P}$.  We will study computational\n      methods in the <a href=\"limit_cycles.html\">later chapter</a>.\n      <a href=\"#ref-Koditschek91\" class=\"citation\">[Koditschek91]</a> describes some less computational stability\n      properties known for <em>unimodal</em> maps which are useful for the\n      simple systems we study in this chapter.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Poincaré Maps",
+    "type": "paragraph"
+  },
+  {
+    "hash": "59281f213686e9a6",
+    "en": "A 3D passive dynamic walker by Steve Collins and Andy Ruina[Collins01].",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Simple Models of Walking",
+    "type": "caption"
+  },
+  {
+    "hash": "32631cae8bc5b068",
+    "en": "Well before the first passive walkers, one of the earliest models of\n    walking was proposed by McMahon<a href=\"#ref-McMahon80\" class=\"citation\">[McMahon80]</a>, who argued that\n    humans use a mostly ballistic (passive) gait.  He observed that muscle\n    activity (recorded via <a href=\"https://en.wikipedia.org/wiki/Electromyography\">EMG</a>) in the\n    \"stance leg\" is relatively high, but muscle activity in the \"swing leg\" is\n    very low, except for at the very beginning and end of swing.  He proposed a\n    \"ballistic walker\" model -- a three-link pendulum in the <a href=\"https://en.wikipedia.org/wiki/Sagittal_plane\">sagittal plane</a>,\n    with one link from the ankle to the hip representing a straight \"stance\n    leg\", the second link from the hip back down to the \"swing leg\" knee, and\n    the final link from the knee down to the swing foot -- and argued that this\n    model could largely reproduce the kinematics of gait.  This model of\n    \"walking by vaulting\" is considered overly simplistic today, as we now\n    understand much better the role of compliance in the stance leg during\n    walking.  His model was also restricted to the continuous portion of gait,\n    not the actual dynamics of taking a step.  But it was the start.  Nearly a\n    decade later, McGeer<a href=\"#ref-McGeer90\" class=\"citation\">[McGeer90]</a> followed up with a series of\n    similarly inspired walking machines, which he coined \"passive-dynamic\n    walkers\".",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Simple Models of Walking",
+    "type": "paragraph"
+  },
+  {
+    "hash": "651b9ea4269ed170",
+    "en": "Perhaps the simplest possible model of a legged robot, introduced as\n      the conceptual framework for passive-dynamic walking by\n      McGeer<a href=\"#ref-McGeer90\" class=\"citation\">[McGeer90]</a>, is the rimless wheel.  This system has rigid\n      legs and only a point mass at the hip as illustrated in the figure above.\n      To further simplify the analysis, we make the following modeling\n      assumptions:",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Rimless Wheel",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4371702759b5b10c",
+    "en": " The most comprehensive analysis of the rimless wheel was done by\n      <a href=\"#ref-Coleman98a\" class=\"citation\">[Coleman98a]</a>.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Rimless Wheel",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b2ab42ba13389f45",
+    "en": "In addition to the modeling assumptions used for the rimless wheel, we\n      also assume that the swing leg retracts in order to clear the ground\n      without disturbing the position of the mass of that leg. This model, known\n      as the compass gait, is well studied in the literature using numerical\n      methods <a href=\"#ref-Goswami96a+Goswami99+Spong03\" class=\"citation\">[Goswami96a+Goswami99+Spong03]</a>, but relatively little\n      is known about it analytically.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Compass Gait",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8ec5a4ef3cfe6550",
+    "en": "Numerical simulation of the compass gait",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Compass Gait",
+    "type": "custom-title"
+  },
+  {
+    "hash": "1c97f3c7c061b370",
+    "en": "You can simulate the passive compass gait using:",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Compass Gait",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5e24b2bb10fd04a3",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/simple_legs/compass_gait.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">compass_gait notebook</a>",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Compass Gait",
+    "type": "paragraph"
+  },
+  {
+    "hash": "25a97f5a9a259f50",
+    "en": "Try playing with the initial conditions.  You'll find this system is\n        <i>much</i> more sensitive to initial conditions than the rimless wheel.\n        It actually took some work to find the initial conditions that make it\n        walk stably.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Compass Gait",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c7ccaced4b622a1f",
+    "en": "Numerical integration of these equations reveals a stable limit cycle,\n      plotted below.  Notice that when the left leg is in stance (top part of\n      the plot), the trajectory quite resembles the familiar pendulum dynamics\n      of the rimless wheel.  But this time, when the leg impacts, it takes a\n      long arc around as the swing leg before returning to stance.  The impacts\n      are also clearly visible as discontinuous changes (decreases) in velocity.\n      The dependence of this limit cycle on the system parameters has been\n      studied extensively in <a href=\"#ref-Goswami96a\" class=\"citation\">[Goswami96a]</a>.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Compass Gait",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c55bb763e3ca5aeb",
+    "en": "To achieve a more anthropomorphic gait, as well as to acquire better\n      foot clearance and ability to walk on rough terrain, we want to model a\n      walker that includes a knee<a href=\"#ref-Hsu07\" class=\"citation\">[Hsu07]</a>.  The mathematical modeling\n      would be simpler if we used a single link for the stance leg, but we'll go\n      ahead and use two links for each leg (and each with a point mass) because\n      this robot can actually be built!",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Kneed Walker",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e41e8283531a11dd",
+    "en": "At the beginning of each step, the system is modeled as a three-link\n      pendulum, like the ballistic\n      walker<a href=\"#ref-McMahon80+Mochon80+Spong03\" class=\"citation\">[McMahon80+Mochon80+Spong03]</a>. The stance leg is the one\n      in front, and it is the first link of a pendulum, with two point masses.\n      The swing leg has two links, with the joint between them unconstrained\n      until knee-strike. Given appropriate mass distributions and initial\n      conditions, the swing leg bends the knee and swings forward. When the\n      swing leg straightens out (the lower and upper length are aligned),\n      knee-strike occurs. The knee-strike is modeled as a discrete inelastic\n      collision, conserving angular momentum and changing velocities\n      instantaneously.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Kneed Walker",
+    "type": "paragraph"
+  },
+  {
+    "hash": "974b24e52698fd11",
+    "en": "In <a href=\"#ref-Collins05\" class=\"citation\">[Collins05]</a>, we studied the benefits of adding a small\n      amount of energy to these passive dynamic walkers in order to allow them\n      to walk on flat terrain -- sometimes very efficiently! You can find the\n      videos of the Cornell biped <a href=\"https://www.youtube.com/watch?v=v2qILGYl-BM\">here</a>, the TU Delft\n      biped <a href=\"https://youtu.be/3z1D4eV0O4M\">here</a>, and the MIT\n      learning biped (aka \"Toddler\") <a href=\"https://youtu.be/V_niOay6v-w&quot;\">here</a>.  Toddler can sometimes still\n      be found in the <a href=\"http://www.cs.cmu.edu/~cga/RobotMuseum/mit-museum/\">MIT\n      Museum</a>.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Curved feet",
+    "type": "paragraph"
+  },
+  {
+    "hash": "35fb25a697138c9f",
+    "en": "These results are very real.  Robin Deits (an exceptionally talented\n      student who felt particularly inspired once on a long weekend) once\n      reproduced one of Theo's earliest creations in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "And beyond...",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2e0a6eec78fa0fe3",
+    "en": "Shortly after Marc Raibert built his machines, Dan Koditschek and Martin\n    Buehler started analyzing them with simpler models\n    <a href=\"#ref-Koditschek91\" class=\"citation\">[Koditschek91]</a>.  Years later, in collaboration with biologist Bob\n    Full, they started to realize that the simple models used to describe the\n    dynamics of Raibert's hoppers could also be used to describe experimental\n    data obtained from running animals.  In fact, they described an incredible\n    range of experimental results, for animals ranging in size from a cockroach\n    up to a horse<a href=\"#ref-Full99\" class=\"citation\">[Full99]</a> (I think the best overall summary of this\n    line of work is <a href=\"#ref-Holmes06\" class=\"citation\">[Holmes06]</a>).  The most successful of the simple\n    models was the so-called \"spring-loaded inverted pendulum\" (or \"SLIP\", for\n    short).",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Simple Models of Running",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9731fbd4bd018a2c",
+    "en": "Simulation of the SLIP model",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Spring-Loaded Inverted Pendulum (SLIP)",
+    "type": "custom-title"
+  },
+  {
+    "hash": "22d2c1268624d44c",
+    "en": "You can simulate the spring-loaded inverted pendulum using:",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Spring-Loaded Inverted Pendulum (SLIP)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "24f3dcaccfd3a593",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/simple_legs/slip.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">slip notebook</a>",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Spring-Loaded Inverted Pendulum (SLIP)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f02cb2a734dc5d15",
+    "en": "Take a moment to read the code that defines the\n        <code>SpringLoadedInvertedPendulum</code> system.  You can see that we\n        carefully register the hybrid guards (witness functions) and reset\n        maps, which tells the numerical integrator to use zero-crossing event\n        detection to isolate precisely the time of the event and to apply the\n        reset update at this event.  It is quite elegant, and we've gone to\n        some length to make sure that the numerical integration routines in\n        <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> can support it.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Spring-Loaded Inverted Pendulum (SLIP)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e8904eb26ff47fa2",
+    "en": "We used the same witness functions and resets to simulate the\n        walking models, but those were implemented in C++.  This is a purely\n        Python implementation, making it a bit easier to see those details.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "The Spring-Loaded Inverted Pendulum (SLIP)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4418c490d0364bea",
+    "en": "Although they are not technically legged robots, there is another beautiful set\n    of model systems that were developed alongside some of the results that we've been\n    describing here, making use of the same tools and analysis. Juggling in its full\n    generality is, of course, a very dynamic and dexterous task that requires great\n    skill. But clever roboticists have found a way to distill it down to its essence\n    <a href=\"#ref-Buehler90+Buehler90a+Rizzi94\" class=\"citation\">[Buehler90+Buehler90a+Rizzi94]</a>. Let's start with the absolutely simplest\n    model, because it will lead to the clearest insights, and then we'll work back up to\n    something a bit more palletable.",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Juggling",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6f922473ea5e8389",
+    "en": "The line juggler\n    [Buehler90].",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Juggling",
+    "type": "caption"
+  },
+  {
+    "hash": "03a66614df0c675a",
+    "en": "Once again, the intermittent dynamics of the juggler are most naturally expressed\n    on the Poincaré map. This map can be difficult to compute in general, but\n    there is a clever parameterization of the action space which mitigates all of the\n    potential complexity. In particular, <a href=\"#ref-Buehler90\" class=\"citation\">[Buehler90]</a> introduced the <b>mirror\n    law</b>, where we restrict our controllers to follow a (scaled) mirror image of the\n    trajectory of the ball: $$r = -k(b, \\dot{b}) b.$$ One of the beautiful things about\n    this law is that collisions always occur at $r = b = 0, \\dot{b} &lt; 0.$.  \n    In particular, <a href=\"#ref-Buehler90\" class=\"citation\">[Buehler90]</a> chose a feedback law of the form $k(b,\\dot{b})\n    = \\kappa_0 + \\frac{\\kappa_1}{m}(E_d - E),$ where $E$ is the total energy of the ball\n    ($E = mgb + \\frac{1}{2} m\\dot{b}^2$) and $E_d$ is the desired energy. This allows us\n    to once again simplify our Poincaré analysis to the one-dimensional pre-impact\n    to pre-impact map<a href=\"#ref-Rizzi94\" class=\"citation\">[Rizzi94]</a>: $$\\dot{b}[n+1] = f(\\dot{b}[n]; \\kappa_0,\n    \\kappa_1) = \\dot{b}[n] \\left[ 1 - \\frac{1+e}{2}\\kappa_1(\\dot{b}^2[n] - \\dot{b}_d^2)\n    \\right].$$ This system converges the stable fixed point for all $\\dot{b}[0] &lt;\n    0.$",
+    "chapterId": "simple_legs",
+    "chapterTitle": "Simple Models\nof Walking and Running",
+    "sectionTitle": "Juggling",
+    "type": "paragraph"
+  }
+]

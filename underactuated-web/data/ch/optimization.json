@@ -1,0 +1,448 @@
+{
+  "id": "optimization",
+  "title": {
+    "en": "Optimization and\n  Mathematical Programming",
+    "zh": "优化与数学规划（Optimization and Mathematical Programming）"
+  },
+  "sections": [
+    {
+      "id": "optimization_software",
+      "title": {
+        "en": "Optimization software",
+        "zh": "优化软件（Optimization software）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Some of the algorithms from optimization are quite simple to implement\n    yourself; stochastic gradient descent is perhaps the classic example.  Even\n    more of them are conceptually fairly simple, but for some of the algorithms,\n    the implementation details matter a great deal -- the difference between an\n    expert implementation and a novice implementation of the numerical recipe,\n    in terms of speed and/or robustness, can be dramatic.  These packages often\n    use a wealth of techniques for numerically conditioning the problems, for\n    discarding trivially valid constraints, and for warm-starting optimization\n    between solves.  Not all solvers support all types of objectives and\n    constraints, and even if we have two commercial solvers that both claim to\n    solve, e.g. quadratic programs, then they might perform differently on the\n    particular structure/conditioning of your problem.  In some cases, we also\n    have nicely designed open-source alternatives to these commercial solvers\n    (often written by academics who are experts in optimization) -- sometimes\n    they compete well with the commercial solvers or even outperform them in\n    particular problem types.",
+          "zh": "优化（optimization）中的一些算法自己实现起来非常简单；随机梯度下降（stochastic gradient descent）或许就是最经典的例子。甚至更多的算法在概念上也是相当简单的，但对于其中一些算法，实现细节至关重要——在速度和/或鲁棒性（robustness）方面，数值方法的专家级实现与新手级实现之间的差异可能是巨大的。这些软件包通常使用大量的技术来进行问题的数值调节，丢弃平凡有效的约束，并在多次求解之间对优化进行热启动（warm-starting）。并非所有的求解器都支持所有类型的目标函数 and 约束，即使我们有两个商业求解器都声称能够求解例如二次规划（quadratic programs），它们在你的问题的特定结构/条件下的表现也可能会有所不同。在某些情况下，我们也有设计精良的开源替代方案来替代这些商业求解器（通常由优化学术专家编写）——有时它们在特定问题类型中能与商业求解器媲美，甚至超越它们。"
+        },
+        {
+          "type": "paragraph",
+          "en": "As a result, there are also a handful of software packages that attempt\n    to provide a layer of abstraction between the formulation of a mathematical\n    program and the instantiation of that problem in each of the particular\n    solvers.  Famous examples of this include <a href=\"http://cvxr.com/cvx/\">CVX</a> and <a href=\"https://yalmip.github.io/\">YALMIP</a> for MATLAB, and <a href=\"https://www.juliaopt.org/JuMP.jl/stable/\">JuMP</a> for Julia.\n    <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>'s MathematicalProgram classes provide a middle layer like\n    this for C++ and Python; its creation was motivated initially and\n    specifically by the need to support the optimization formulations we use in\n    this text.",
+          "zh": "因此，也有一些软件包试图在数学规划（mathematical program）的公式化表示与该问题在每个具体求解器中的实例化之间提供一个抽象层。这方面的著名例子包括用于 MATLAB 的 <a href=\\\"http://cvxr.com/cvx/\\\">CVX</a> 和 <a href=\\\"https://yalmip.github.io/\\\">YALMIP</a>，以及用于 Julia 的 <a href=\\\"https://www.juliaopt.org/JuMP.jl/stable/\\\">JuMP</a>。<a style=\\\"font-variant:small-caps; text-decoration:none;\\\" href=\\\"http://drake.mit.edu\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Drake</a> 的 MathematicalProgram 类为 C++ 和 Python 提供了这样一个中间层；它最初的创建正是出于支持本书中使用的优化公式的特殊需求。"
+        },
+        {
+          "type": "paragraph",
+          "en": "We have a number of tutorials on mathematical programming in\n    <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>, starting with a general introduction <a href=\"https://deepnote.com/workspace/Drake-0b3b2c53-a7ad-441b-80f8-bf8350752305/project/Tutorials-2b4fc509-aef2-417d-a40d-6071dfed9199/%2Fmathematical_program.ipynb\">here</a>.  Drake <a href=\"https://drake.mit.edu/doxygen_cxx/group__solvers.html\">supports a number of custom, open-source, and commercial solvers</a> (and even some of the commercial solvers are free to academic users).",
+          "zh": "我们在 <a style=\\\"font-variant:small-caps; text-decoration:none;\\\" href=\\\"http://drake.mit.edu\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Drake</a> 中提供了许多关于数学规划（mathematical programming）的教程，首先是<a href=\\\"https://deepnote.com/workspace/Drake-0b3b2c53-a7ad-441b-80f8-bf8350752305/project/Tutorials-2b4fc509-aef2-417d-a40d-6071dfed9199/%2Fmathematical_program.ipynb\\\">这里</a>的通用介绍。Drake <a href=\\\"https://drake.mit.edu/doxygen_cxx/group__solvers.html\\\">支持许多自定义、开源和商业求解器</a>（甚至一些商业求解器对学术用户是免费的）。"
+        }
+      ]
+    },
+    {
+      "id": "general_concepts",
+      "title": {
+        "en": "General concepts",
+        "zh": "通用概念（General concepts）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "The general formulation is ... ",
+          "zh": "通用的公式形式为……"
+        },
+        {
+          "type": "paragraph",
+          "en": "It's important to realize that even though this formulation is incredibly\n    general, it does have it's limits.  As just one example, when write\n    optimizations to plan trajectories of a robot, in this formulation we\n    typically have to choose a-priori as particular number of decision variables\n    that will encode the solution.  Although we can of course write algorithms\n    that change the number of variables and call the optimizer again, somehow I\n    feel that this \"general\" formulation fails to capture, for instance, the\n    type of mathematical programming that occurs in sample-based optimization\n    planning -- where the resulting solutions can be described by any finite\n    number of parameters, and the computation flexibly transitions amongst\n    them.",
+          "zh": "需要认识到的是，尽管这种表述形式极其通用，但它确实有其局限性。仅举一个例子，当编写优化程序来规划机器人的轨迹时，在这种表述形式中，我们通常必须预先选择特定数量的决策变量（decision variables）来对解进行编码。虽然我们当然可以编写算法来改变变量的数量并再次调用优化器，但在某种程度上，我觉得这种“通用”表述形式未能捕捉到例如在基于采样的优化规划（sample-based optimization planning）中发生的数学规划（mathematical programming）类型——在这种规划中，最终的解可以由任意有限数量 of 参数来描述，且计算能在它们之间灵活转换。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "convex_vs_nonconvex_optimization",
+          "title": {
+            "en": "Convex vs nonconvex optimization",
+            "zh": "凸优化与非凸优化（Convex vs nonconvex optimization）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Local optima.  Convex functions, convex constraints.",
+              "zh": "局部最优解（Local optima）。凸函数（Convex functions），凸约束（convex constraints）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "If an optimization problem is nonconvex, it does not necessarily mean\n      that the optimization is hard. There are many cases in deep learning where\n      we can reliably solve seemingly very high-dimensional and nonconvex\n      optimization problems.  Our understanding of these phenomenon is evolving\n      rapidly, and I suspect anything I write here will shortly become outdated.\n      But the current thinking in supervised learning mostly revolves around the\n      idea that over-parameterization is key -- that many of these success\n      stories are happening in a regime where we actually have more decision\n      variables than we have data, and that the search space is actually dense\n      with solutions that can fit the data perfectly (the so-called\n      \"interpolating solutions\"), that not all global minima are equally robust,\n      and that the optimization algorithms are performing some form of implicit\n      regularization in order to pick a \"good\" interpolating solution.",
+              "zh": "如果一个优化问题是非凸（nonconvex）的，并不一定意味着该优化是困难的。在深度学习中，有许多案例我们可以可靠地解决看似非常高维且非凸的优化问题（optimization problem）。我们对这些现象的理解正在迅速演变，我怀疑我在这里写的任何内容很快就会过时。但目前监督学习（supervised learning）中的主流思想主要围绕着过参数化（over-parameterization）是关键这一观点——许多这些成功案例都发生在决策变量实际多于数据的体系中，并且搜索空间中实际上密布着能够完美拟合数据的解（即所谓的“插值解（interpolating solutions）”），并非所有的全局极小值（global minima）都同样鲁棒，而且优化算法正在执行某种形式的隐式正则化（implicit regularization），以便挑选出一个“好”的插值解。"
+            }
+          ]
+        },
+        {
+          "id": "constrained_optimization_with_lagrange_multipliers",
+          "title": {
+            "en": "Constrained optimization with Lagrange multipliers",
+            "zh": "带拉格朗日乘子（Lagrange multipliers）的约束优化（Constrained optimization）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Given the equality-constrained optimization problem $$\\minimize_\\bz\n      \\ell(\\bz) \\quad \\subjto \\quad \\bphi(\\bz) = 0,$$ where $\\bphi$ is a vector.\n      Define a vector $\\lambda$ of Lagrange multipliers, the same size as\n      $\\phi$, and the scalar Lagrangian function, $$L(\\bz,{\\bf \\lambda}) =\n      \\ell(\\bz) + \\lambda^T\\phi(\\bz).$$ A necessary condition for $\\bz^*$ to be\n      an optimal value of the constrained optimization is that the gradients of\n      $L$ vanish with respect to both $\\bz$ and $\\lambda$: $$\\pd{L}{\\bz} = 0,\n      \\quad \\pd{L}{\\lambda} = 0.$$  Note that $\\pd{L}{\\lambda} = \\phi(\\bz)$, so\n      requiring this to be zero is equivalent to requiring the constraints to be\n      satisfied.",
+              "zh": "给定等式约束优化问题（equality-constrained optimization problem） $$\\minimize_\\bz \\ell(\\bz) \\quad \\subjto \\quad \\bphi(\\bz) = 0,$$ 其中 $\\bphi$ 是一个向量。定义一个与 $\\phi$ 大同小异的拉格朗日乘子（Lagrange multipliers）向量 $\\lambda$，以及标量拉格朗日函数（Lagrangian function）， $$L(\\bz,{\\bf \\lambda}) = \\ell(\\bz) + \\lambda^T\\phi(\\bz).$$ $\\bz^*$ 成为该约束优化（constrained optimization）最优值的必要条件是，$L$ 关于 $\\bz$ 和 $\\lambda$ 的梯度（gradients）都为零： $$\\pd{L}{\\bz} = 0, \\quad \\pd{L}{\\lambda} = 0.$$ 请注意，$\\pd{L}{\\lambda} = \\phi(\\bz)$，因此要求其为零等同于要求满足约束条件。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Optimization on the unit circle",
+                "zh": "在单位圆上的优化（Optimization on the unit circle）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider the following optimization: $$\\min_{x,y} x+y, \\quad \\subjto\n        \\quad x^2 + y^2 = 1.$$ The level sets of $x+y$ are straight lines with\n        slope $-1$, and the constraint requires that the solution lives on the\n        unit circle.",
+                  "zh": "考虑以下优化（optimization）： $$\\min_{x,y} x+y, \\quad \\subjto \\quad x^2 + y^2 = 1.$$ $x+y$ 的等值线（level sets）是斜率为 $-1$ 的直线，并且约束（constraint）要求解位于单位圆上。"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/lagrange_multipliers_unit_circle.svg",
+                  "width": "80%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Simply by inspection, we can determine that the optimal solution\n        should be $x=y=-\\frac{\\sqrt{2}}{2}.$ Let's make sure we can obtain the\n        same result using Lagrange multipliers. ",
+                  "zh": "仅通过观察，我们就可以确定最优解（optimal solution）应该是 $x=y=-\\frac{\\sqrt{2}}{2}$。让我们确保使用拉格朗日乘子也能获得相同的结果。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Formulating $$L = x+y+\\lambda(x^2+y^2-1),$$ we can take the\n        derivatives and solve\n\n        \\begin{align*}\n        \\pd{L}{x} = 1 + 2\\lambda x = 0 \\quad &amp; \\Rightarrow &amp; \\lambda = -\\frac{1}{2x}, \\\\\n        \\pd{L}{y} = 1 + 2\\lambda y = 1 - \\frac{y}{x} = 0 \\quad &amp; \\Rightarrow &amp; y = x,\\\\\n        \\pd{L}{\\lambda} = x^2+y^2-1 = 2x^2 -1 = 0 \\quad &amp; \\Rightarrow &amp; x = \\pm \\frac{1}{\\sqrt{2}}.\n        \\end{align*}\n\n        Given the two solutions which satisfy the necessary conditions, the\n        negative solution is clearly the minimizer of the objective.",
+                  "zh": "构建公式 $$L = x+y+\\lambda(x^2+y^2-1),$$ 我们可以求导数并求解：\\n\\n        \\\\begin{align*}\\n        \\\\pd{L}{x} = 1 + 2\\\\lambda x = 0 \\\\quad &amp; \\\\Rightarrow &amp; \\\\lambda = -\\\\frac{1}{2x}, \\\\\\\\\\n        \\\\pd{L}{y} = 1 + 2\\\\lambda y = 1 - \\\\frac{y}{x} = 0 \\\\quad &amp; \\\\Rightarrow &amp; y = x,\\\\\\\\\\n        \\\\pd{L}{\\\\lambda} = x^2+y^2-1 = 2x^2 -1 = 0 \\\\quad &amp; \\\\Rightarrow &amp; x = \\\\pm \\\\frac{1}{\\\\sqrt{2}}.\\n        \\\\end{align*}\\n\\n        在满足必要条件的两个解中，负值解显然是目标函数（objective）的极小值点。"
+                }
+              ],
+              "id": "optimization_on_the_unit_circle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "convex_optimization",
+      "title": {
+        "en": "Convex optimization",
+        "zh": "凸优化（Convex optimization）"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "linear_programs_quadratic_programs_second_order_cones",
+          "title": {
+            "en": "Linear Programs/Quadratic Programs/Second-Order Cones",
+            "zh": "线性规划（Linear Programs）/二次规划（Quadratic Programs）/二阶锥（Second-Order Cones）"
+          },
+          "content": []
+        },
+        {
+          "id": "semidefinite_programming_and_linear_matrix_inequalities",
+          "title": {
+            "en": "Semidefinite Programming and Linear Matrix Inequalities",
+            "zh": "半正定规划（Semidefinite Programming）与线性矩阵不等式（Linear Matrix Inequalities）"
+          },
+          "content": []
+        },
+        {
+          "id": "sums_of_squares_optimization",
+          "title": {
+            "en": "Sums-of-squares optimization",
+            "zh": "平方和优化（Sums-of-squares optimization）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "It turns out that in the same way that we can use SDP to search over\n      the positive quadratic equations, we can generalize this to search over\n      the positive polynomial equations.  To be clear, for quadratic equations\n      we have \\[ {\\bf P}\\succeq 0 \\quad \\Rightarrow \\quad \\bx^T {\\bf P} \\bx \\ge\n      0, \\quad \\forall \\bx. \\]  It turns out that we can generalize this to \\[\n      {\\bf P}\\succeq 0 \\quad \\Rightarrow \\quad {\\bf m}^T(\\bx) {\\bf P} {\\bf\n      m}(\\bx) \\ge 0, \\quad \\forall \\bx, \\] where ${\\bf m}(\\bx)$ is a vector of\n      polynomial equations, typically chosen as a vector of <em>monomials</em>\n      (polynomials with only one term).  The set of positive polynomials\n      parameterized in this way is exactly the set of polynomials that can be\n      written as a <em>sum of squares</em><a href=\"#ref-Parrilo00\" class=\"citation\">[Parrilo00]</a>.  While it is\n      known that not all positive polynomials can be written in this form, much\n      is known about the gap.  For our purposes this gap is very small (papers\n      have been written about trying to find polynomials which are uniformly\n      positive but not sums of squares); we should remember that it exists but\n      it won't hinder too many of our use cases.",
+              "zh": "事实证明，以类似于我们可以使用 SDP（半正定规划）来搜索正二次方程（positive quadratic equations）的相同方式，我们可以将其推广到搜索正多项式方程（positive polynomial equations）。具体来说，对于二次方程，我们有 \\[ {\\bf P}\\succeq 0 \\quad \\Rightarrow \\quad \\bx^T {\\bf P} \\bx \\ge 0, \\quad \\forall \\bx. \\] 事实证明，我们可以将其推广为 \\[ {\\bf P}\\succeq 0 \\quad \\Rightarrow \\quad {\\bf m}^T(\\bx) {\\bf P} {\\bf m}(\\bx) \\ge 0, \\quad \\forall \\bx, \\] 其中 ${\\bf m}(\\bx)$ 是一个多项式方程向量，通常选择为<em>单项式</em>（monomials，即只有一项的多项式）向量。以此方式参数化的正多项式集合正是可以写成<em>平方和</em>（sum of squares）<a href=\\\"#ref-Parrilo00\\\" class=\\\"citation\\\">[Parrilo00]</a>的多项式集合。虽然众所周知并不是所有的正多项式都可以写成这种形式，但关于它们之间差距的研究已经非常深入。对于我们的目的，这个差距是非常小的（已经有论文专门研究试图寻找全局正但不是平方和的多项式）；我们应该记住它的存在，但它不会阻碍我们太多的使用场景。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Even better, there is quite a bit that is known about how to choose\n      the terms in ${\\bf m}(\\bx)$.  For example, if you give me the polynomial\n      \\[ p(x) = 2 - 4x + 5x^2 \\] and ask if it is positive for all real $x$, I\n      can convince you that it is by producing the sums-of-squares\n      factorization \\[ p(x) = 1 + (1-2x)^2 + x^2, \\] or the factorization \\[\n      p(x) = \\begin{bmatrix} 1 \\\\ x \\end{bmatrix}^T \\begin{bmatrix} 2 &amp; -2 \\\\\n      -2 &amp; 5 \\end{bmatrix} \\begin{bmatrix} 1 \\\\ x \\end{bmatrix}, \\] since the\n      matrix in this quadratic form is PSD.  In general, I can produce a\n      monomial vector containing all monomials with degree up to the the half\n      of the degree of $p$ (we can actually do much better, but I will not\n      cover those details). In practice, what this means for us is that people\n      have authored optimization front-ends which take a high-level\n      specification with constraints on the positivity of polynomials and they\n      automatically generate the SDP problem for you, without having to think\n      about what terms should appear in ${\\bf m}(\\bx)$ (c.f.\n      <a href=\"#ref-Prajna04\" class=\"citation\">[Prajna04]</a>). This class of optimization problems is called\n      Sums-of-Squares (SOS) optimization.",
+              "zh": "更好的是，关于如何选择 ${\\bf m}(\\bx)$ 中的项，目前已有非常多的研究。例如，如果你给我多项式 \\[ p(x) = 2 - 4x + 5x^2 \\] 并询问它对于所有实数 $x$ 是否均为正，我可以通过给出平方和分解（sums-of-squares factorization） \\[ p(x) = 1 + (1-2x)^2 + x^2, \\] 或者分解式 \\[ p(x) = \\begin{bmatrix} 1 \\\\ x \\end{bmatrix}^T \\begin{bmatrix} 2 &amp; -2 \\\\ -2 &amp; 5 \\end{bmatrix} \\begin{bmatrix} 1 \\\\ x \\end{bmatrix}, \\] 来使你确信它是正的，因为这个二次型中的矩阵是 PSD（半正定）的。通常，我可以构建一个单项式向量，其中包含次数最高达 $p$ 的次数一半的所有单项式（我们实际上可以做得很更好，但我不会讨论这些细节）。在实践中，这对我们意味着，有人已经编写了优化前端，它们接受包含多项式正性约束的高级描述，并自动为你生成 SDP 问题，而无需考虑 ${\\bf m}(\\bx)$ 中应该出现哪些项（参见 <a href=\\\"#ref-Prajna04\\\" class=\\\"citation\\\">[Prajna04]</a>）。这类优化问题被称为平方和（SOS）优化（Sums-of-Squares (SOS) optimization）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "As it happens, the particular choice of ${\\bf m}(\\bx)$ can have a huge\n      impact on the numerics of the resulting semidefinite program (and on your\n      ability to solve it with commercial solvers). <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> implements\n      some particularly novel/advanced algorithms to make this work well\n      <a href=\"#ref-Permenter17\" class=\"citation\">[Permenter17]</a>.",
+              "zh": "碰巧的是，对 ${\\bf m}(\\bx)$ 的特定选择会对所得半正定规划（semidefinite program）的数值特性产生巨大影响（并影响你使用商业求解器求解它的能力）。<a style=\\\"font-variant:small-caps; text-decoration:none;\\\" href=\\\"http://drake.mit.edu\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Drake</a> 实现了一些特别新颖/先进的算法来使这一工作运行良好 <a href=\\\"#ref-Permenter17\\\" class=\\\"citation\\\">[Permenter17]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "We will write optimizations using sums-of-squares constraints as \\[\n      p(\\bx) \\sos \\] as shorthand for the constraint that $p(\\bx) \\ge 0$ for all\n      $\\bx$, as demonstrated by finding a sums-of-squares decomposition.",
+              "zh": "我们将使用平方和约束（sums-of-squares constraints）的优化表示为 \\[ p(\\bx) \\sos \\]，作为所有 $\\bx$ 下 $p(\\bx) \\ge 0$ 约束的简写，这可以通过寻找平方和分解（sums-of-squares decomposition）来证明。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This is surprisingly powerful.  It allows us to use convex\n      optimization to solve what appear to be very non-convex optimization\n      problems.",
+              "zh": "这是出乎意料地强大。它允许我们使用凸优化（convex optimization）来解决看似非常非凸的优化问题（non-convex optimization problems）。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Global minimization via SOS",
+                "zh": "通过 SOS（平方和）进行全局极小化"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider the following famous non-linear function of two variables\n        (called the \"six-hump-camel\": $$p(x) = 4x^2 + xy - 4y^2 - 2.1x^4 + 4y^4\n        + \\frac{1}{3}x^6.$$  This function has six local minima, two of them\n        being global minima <a href=\"#ref-Henrion09a\" class=\"citation\">[Henrion09a]</a>.",
+                  "zh": "考虑以下著名的双变量非线性（non-linear）函数（被称为“六峰驼（six-hump-camel）”）：$$p(x) = 4x^2 + xy - 4y^2 - 2.1x^4 + 4y^4\n        + \\frac{1}{3}x^6.$$ 该函数有六个局部极小值（local minima），其中两个是全局极小值（global minima） <a href=\"#ref-Henrion09a\" class=\"citation\">[Henrion09a]</a>。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<div style=\"text-align:center\"><img src=\"figures/six_hump_camel.svg\" width=\"90%\"></div>",
+                  "zh": "<div style=\"text-align:center\"><img src=\"figures/six_hump_camel.svg\" width=\"90%\"></div>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "By formulating a simple sums-of-squares optimization, we can\n        actually find the minimum value of this function (technically, it is\n        only a lower bound, but in this case and many cases, it is surprisingly\n        tight) by writing: \\begin{align*} \\max_\\lambda \\ \\ &amp; \\lambda \\\\\n        \\text{s.t. } &amp; p(x) - \\lambda \\text{ is sos.} \\end{align*}  Go ahead\n        and play with the code (most of the lines are only for plotting; the\n        actual optimization problem is nice and simple to formulate). ",
+                  "zh": "通过构建一个简单的平方和优化（sums-of-squares optimization），我们实际上可以通过写下：\\begin{align*} \\max_\\lambda \\ \\ &amp; \\lambda \\\\\n        \\text{s.t. } &amp; p(x) - \\lambda \\text{ is sos.} \\end{align*} 来寻找该函数的最小值（从技术上讲，这仅是一个下界（lower bound），但在本例和许多情况下，它出奇地紧（tight））。尽情去尝试这些代码吧（大部分行仅用于绘图；实际的优化问题（optimization problem）形式非常简单漂亮）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/optimization/sos_six_hump_camel.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sos_six_hump_camel notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/optimization/sos_six_hump_camel.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sos_six_hump_camel 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Note that this finds the minimum value, but does not immediately\n        produce the $\\bx$ value which minimizes it.  To extract the minimizer,\n        one needs to examine the dual program (see, for instance \n        <a href=\"#ref-Henrion09a\" class=\"citation\">[Henrion09a]</a>). In many applications, such as <a href=\"lyapunov.html#optimization\">Lyapunov analysis</a>, obtaining the\n        minimizer is not even necessary.",
+                  "zh": "请注意，这找到了最小值，但并不会立即产生使其最小化的 $\\bx$ 值。要提取极小值点（minimizer），需要研究对偶规划（dual program）（例如，参见 <a href=\"#ref-Henrion09a\" class=\"citation\">[Henrion09a]</a>）。在许多应用中，例如 <a href=\"lyapunov.html#optimization\">李雅普诺夫分析（Lyapunov analysis）</a>，获取极小值点甚至不是必需的。"
+                }
+              ],
+              "id": "global_minimization_via_sos"
+            }
+          ]
+        },
+        {
+          "id": "solution_techniques",
+          "title": {
+            "en": "Solution techniques",
+            "zh": "求解技术"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "nonlinear_programming",
+      "title": {
+        "en": "Nonlinear programming",
+        "zh": "非线性规划"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "The generic formulation of a nonlinear optimization problem is     \\[\n    \\min_z c(z) \\quad \\subjto \\quad \\bphi(z) \\le 0, \\]     where $z$ is a\n    vector of <em>decision variables</em>, $c$ is a scalar <em>objective\n    function</em> and $\\phi$ is a vector     of <em>constraints</em>.  Note\n    that, although we write $\\phi \\le 0$, this formulation     captures\n    positivity constraints on the decision variables (simply multiply the\n    constraint by $-1$) and equality constraints (simply list both $\\phi\\le0$\n    and $-\\phi\\le0$) as well. ",
+          "zh": "非线性优化问题（nonlinear optimization problem）的通用形式为 \\[\n    \\min_z c(z) \\quad \\subjto \\quad \\bphi(z) \\le 0, \\] 其中 $z$ 是<em>决策变量（decision variables）</em>的向量，$c$ 是标量<em>目标函数（objective function）</em>，而 $\\phi$ 是<em>约束（constraints）</em>的向量。请注意，虽然我们写为 $\\phi \\le 0$，但该形式同样包含决策变量的正值约束（positivity constraints）（只需将约束乘以 $-1$）以及等式约束（equality constraints）（只需同时列出 $\\phi\\le0$ 和 $-\\phi\\le0$）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The picture that you should have in your head is a nonlinear, potentially\n    non-convex objective function defined over (multi-dimensional) $z$, with a\n    subset of possible $z$ values satisfying the constraints.",
+          "zh": "你应该在脑海中构想的画面是一个在（多维）$z$ 上定义的非线性（nonlinear）、且可能非凸（non-convex）的目标函数（objective function），并且有一部分可能的 $z$ 值满足约束（constraints）。"
+        },
+        {
+          "type": "image",
+          "src": "figures/nonlinear_optimization_w_minima.svg",
+          "width": "80%",
+          "caption": {
+            "en": "One-dimensional cartoon of a nonlinear optimization problem. The\n    red dots represent local minima.  The blue dot represents the optimal\n    solution.",
+            "zh": "一维非线性优化问题（nonlinear optimization problem）示意图。红点代表局部极小值（local minima）。蓝点代表最优解（optimal solution）。"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": "Note that minima can be the result of the objective function having zero\n    derivative <em>or</em> due to a sloped objective up against a\n    constraint.",
+          "zh": "请注意，极小值（minima）可能是由于目标函数（objective function）的导数为零，<em>或者</em>是由于有斜率的目标函数受限于约束（constraint）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Numerical methods for solving these optimization problems require an\n    initial guess, $\\hat{z}$, and proceed by trying to move down the objective\n    function to a minima.  Common approaches include <em>gradient descent</em>,\n    in which the gradient of the objective function is computed or estimated, or\n    second-order methods such as <em>sequential quadratic programming (SQP)</em>\n    which attempts to make a local quadratic approximation of the objective\n    function and local linear approximations of the constraints and solves a\n    quadratic program on each iteration to jump directly to the minimum of the\n    local approximation.",
+          "zh": "求解这些优化问题（optimization problems）的数值方法（numerical methods）需要一个初始猜测（initial guess） $\\hat{z}$，并通过尝试沿着目标函数（objective function）向下移动到极小值（minima）来进行。常用的方法包括<em>梯度下降（gradient descent）</em>——其中计算或估计目标函数的梯度（gradient），或者二阶方法（second-order methods），例如<em>序列二次规划（sequential quadratic programming, SQP）</em>——它尝试对目标函数进行局部二次近似（quadratic approximation），对约束（constraints）进行局部线性近似（linear approximations），并在每次迭代中求解一个二次规划（quadratic program）以直接跳到局部近似的极小值。"
+        },
+        {
+          "type": "paragraph",
+          "en": "While not strictly required, these algorithms can often benefit a great\n    deal from having the gradients of the objective and constraints computed\n    explicitly; the alternative is to obtain them from numerical\n    differentiation.  Beyond pure speed considerations, I strongly prefer to\n    compute the gradients explicitly because it can help avoid numerical\n    accuracy issues that can creep in with finite difference methods.  The\n    desire to calculate these gradients will be a major theme in the discussion\n    below, and we have gone to great lengths to provide explicit gradients of\n    our provided functions and automatic differentiation of user-provided\n    functions in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.",
+          "zh": "虽然不是严格要求，但如果能显式计算目标函数和约束（constraints）的梯度（gradients），这些算法通常能大为受益；另一种选择是通过数值微分（numerical differentiation）来获取它们。除了纯粹的速度考量外，我强烈倾向于显式计算梯度，因为这有助于避免使用有限差分法（finite difference methods）时可能引入的数值精度问题。计算这些梯度的需求将是下文讨论的一个主要主题，我们在 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 中竭尽全力为我们提供的函数提供了显式梯度（explicit gradients），并对用户提供的函数提供了自动微分（automatic differentiation）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "When I started out, I was of the opinion that there is nothing difficult\n    about implementing gradient descent or even a second-order method, and I\n    wrote all of the solvers myself.  I now realize that I was wrong.  The\n    commercial solvers available for nonlinear programming are substantially\n    higher performance than anything I wrote myself, with a number of tricks,\n    subtleties, and parameter choices that can make a huge difference in\n    practice.  Some of these solvers can exploit sparsity in the problem (e.g.,\n    if the constraints operate in a sparse way on the decision variables).\n    Nowadays, we make heaviest use of SNOPT <a href=\"#ref-Gill06\" class=\"citation\">[Gill06]</a>, which now comes\n    bundled with the binary distributions of <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>, but also <a href=\"http://drake.mit.edu/doxygen_cxx/group__solvers.html\">support a large\n    suite of numerical solvers</a>.  Note that while I do advocate using these\n    tools, you do not need to use them as a black box.  In many cases you can\n    improve the optimization performance by understanding and selecting\n    non-default configuration parameters.",
+          "zh": "刚开始时，我认为实现梯度下降（gradient descent）甚至二阶方法（second-order method）并没有什么困难，所有的求解器（solvers）都是我自己写的。现在我意识到我错了。现有的非线性规划（nonlinear programming）商用求解器性能明显高于我自己写的内容，其包含的大量技巧、微妙细节和参数选择在实际应用中会产生巨大的差异。其中一些求解器可以利用问题的稀疏性（sparsity）（例如，如果约束以稀疏的方式作用在决策变量（decision variables）上）。如今，我们最常用的是 SNOPT <a href=\"#ref-Gill06\" class=\"citation\">[Gill06]</a>，它现在与 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 的二进制发行版（binary distributions）捆绑在一起，但也<a href=\"http://drake.mit.edu/doxygen_cxx/group__solvers.html\">支持一大套数值求解器（numerical solvers）</a>。请注意，虽然我提倡使用这些工具，但你不需要把它们当作黑盒（black box）来使用。在许多情况下，你可以通过理解并选择非默认配置参数来提高优化性能（optimization performance）。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "second_order_methods_sqp_interior_point",
+          "title": {
+            "en": "Second-order methods (SQP /\n    Interior-Point)",
+            "zh": "二阶方法（Second-order methods）（SQP / 内点法（Interior-Point））"
+          },
+          "content": []
+        },
+        {
+          "id": "first_order_methods_sgd_admm",
+          "title": {
+            "en": "First-order methods (SGD / ADMM)",
+            "zh": "一阶方法（First-order methods）（SGD / ADMM）"
+          },
+          "content": []
+        },
+        {
+          "id": "zero_order_methods_cma",
+          "title": {
+            "en": "Zero-order methods (CMA)",
+            "zh": "零阶方法（Zero-order methods）（CMA）"
+          },
+          "content": []
+        },
+        {
+          "id": "example_inverse_kinematics",
+          "title": {
+            "en": "Example: Inverse Kinematics",
+            "zh": "示例：逆运动学（Inverse Kinematics）"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "mixed_discrete_combinatorial_and_continuous_optimization",
+      "title": {
+        "en": "Mixed-discrete (combinatorial) and continuous optimization",
+        "zh": "混合离散（Mixed-discrete）（组合（combinatorial））与连续优化（continuous optimization）"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "search_sat_first_order_logic_smt_solvers_lp_interpretation",
+          "title": {
+            "en": "Search, SAT, First order logic, SMT solvers, LP interpretation",
+            "zh": "搜索（Search）、SAT、一阶逻辑（First order logic）、SMT 求解器（SMT solvers）、线性规划解释（LP interpretation）"
+          },
+          "content": []
+        },
+        {
+          "id": "mixed_integer_convex_optimization",
+          "title": {
+            "en": "Mixed-integer convex optimization",
+            "zh": "混合整数凸优化（Mixed-integer convex optimization）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "An advanced, but very readable book on MIP <a href=\"#ref-Conforti14\" class=\"citation\">[Conforti14]</a>.  Nice survey paper on MILP <a href=\"#ref-Vielma15\" class=\"citation\">[Vielma15]</a>.",
+              "zh": "一本关于混合整数规划（Mixed-Integer Programming, MIP）的高级但非常易读的书籍 <a href=\"#ref-Conforti14\" class=\"citation\">[Conforti14]</a>。关于混合整数线性规划（Mixed-Integer Linear Programming, MILP）的一篇很好的综述论文（survey paper） <a href=\"#ref-Vielma15\" class=\"citation\">[Vielma15]</a>。"
+            }
+          ]
+        },
+        {
+          "id": "graphs_of_convex_sets",
+          "title": {
+            "en": "Graphs of Convex Sets",
+            "zh": "凸集图（Graphs of Convex Sets）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Graphs of Convex Sets (GCS) is a general optimization framework for combining\n      combinatorial optimization problems that are naturally described on a graph (e.g.\n      shortest path problems <a href=\"#ref-Ahuja93\" class=\"citation\">[Ahuja93]</a>, traveling salesperson, minimum\n      spanning tree, facility location, etc) with continuous optimization. It was\n      originally introduced in <a href=\"#ref-Marcucci21\" class=\"citation\">[Marcucci21]</a>, and we have a mature <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1geometry_1_1optimization_1_1_graph_of_convex_sets.html\">implementation\n      in Drake</a>. GCS extensions to the \"shortest path problem\" are very natural in\n      optimal control, so I will use the shortest path problem as the running example\n      here. See <a href=\"#ref-Marcucci24a\" class=\"citation\">[Marcucci24a]</a> for an excellent and much more complete\n      treatment of GCS as an optimization framework.\n      ",
+              "zh": "凸集图（Graphs of Convex Sets, GCS）是一个通用的优化框架，用于将自然地在图上描述的组合优化问题（combinatorial optimization problems）（例如最短路径问题（shortest path problems） <a href=\"#ref-Ahuja93\" class=\"citation\">[Ahuja93]</a>、旅行商问题（traveling salesperson）、最小生成树（minimum spanning tree）、设施选址问题（facility location）等）与连续优化（continuous optimization）结合起来。它最初由 <a href=\"#ref-Marcucci21\" class=\"citation\">[Marcucci21]</a> 引入，并且我们有成熟的 <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1geometry_1_1optimization_1_1_graph_of_convex_sets.html\">Drake 中的实现</a>。GCS 在“最短路径问题”上的扩展在最优控制（optimal control）中非常自然，因此我将在此处使用最短路径问题作为贯穿示例（running example）。有关将 GCS 作为优化框架（optimization framework）的极好且更完整的阐述，请参见 <a href=\"#ref-Marcucci24a\" class=\"citation\">[Marcucci24a]</a>。\n      "
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "black_box_optimization",
+      "title": {
+        "en": "\"Black-box\" optimization",
+        "zh": "“黑盒”优化（“Black-box” optimization）"
+      },
+      "content": []
+    }
+  ],
+  "references": [
+    {
+      "id": "Nocedal06",
+      "author": "Jorge Nocedal and Stephen J. Wright",
+      "title": "\"Numerical optimization\"",
+      "year": "2006"
+    },
+    {
+      "id": "Boyd04a",
+      "author": "Stephen Boyd and Lieven Vandenberghe",
+      "title": "\"Convex Optimization\"",
+      "year": "2004"
+    },
+    {
+      "id": "Parrilo23",
+      "author": "Pablo Parrilo",
+      "title": "\"Lecture notes from MIT 6.7230 - Algebraic techniques and semidefinite optimization\"",
+      "year": "2023"
+    },
+    {
+      "id": "Park17",
+      "author": "Jaehyun Park and Stephen Boyd",
+      "title": "\"General heuristics for nonconvex quadratically constrained quadratic programming\"",
+      "publisher": "arXiv preprint arXiv:1703.07870",
+      "year": "2017"
+    },
+    {
+      "id": "Parrilo00",
+      "author": "Pablo A. Parrilo",
+      "title": "\"Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization\"",
+      "year": "2000"
+    },
+    {
+      "id": "Prajna04",
+      "author": "Stephen Prajna and Antonis Papachristodoulou and Peter Seiler and Pablo A. Parrilo",
+      "title": "\"SOSTOOLS: Sum of Squares Optimization Toolbox for MATLAB User's guide\"",
+      "year": "2004"
+    },
+    {
+      "id": "Permenter17",
+      "author": "Frank Noble Permenter",
+      "title": "\"Reduction methods in semidefinite and conic optimization\"",
+      "year": "2017"
+    },
+    {
+      "id": "Henrion09a",
+      "author": "Didier Henrion and Jean-Bernard Lasserre and Johan Lofberg",
+      "title": "\"GloptiPoly 3: moments, optimization and semidefinite programming\"",
+      "publisher": "Optimization Methods & Software",
+      "year": "2009"
+    },
+    {
+      "id": "Gill06",
+      "author": "Philip E. Gill and Walter Murray and Michael A. Saunders",
+      "title": "\"User's Guide for SNOPT Version 7: Software for Large -Scale Nonlinear Programming\"",
+      "year": "2006"
+    },
+    {
+      "id": "Conforti14",
+      "author": "Michele Conforti and Gérard Cornuéjols and Giacomo Zambelli and others",
+      "title": "\"Integer programming\"",
+      "year": "2014"
+    },
+    {
+      "id": "Vielma15",
+      "author": "Juan Pablo Vielma",
+      "title": "\"Mixed integer linear programming formulation techniques\"",
+      "publisher": "Siam Review",
+      "year": "2015"
+    },
+    {
+      "id": "Ahuja93",
+      "author": "Ravindra K Ahuja and Thomas L Magnanti and James B Orlin",
+      "title": "\"Network flows: theory, algorithms, and applications\"",
+      "year": "1993"
+    },
+    {
+      "id": "Marcucci21",
+      "author": "Tobia Marcucci and Jack Umenberger and Pablo A. Parrilo and Russ Tedrake",
+      "title": "\"Shortest Paths in Graphs of Convex Sets\"",
+      "publisher": "arxiv",
+      "year": "2023"
+    },
+    {
+      "id": "Marcucci24a",
+      "author": "Tobia Marcucci",
+      "title": "\"Graphs of Convex Sets with Applications to Optimal Control and Motion Planning\"",
+      "year": "2024"
+    }
+  ]
+}

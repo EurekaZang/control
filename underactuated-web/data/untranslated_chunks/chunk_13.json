@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "01116039a20365fa",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/double_integrator.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">double_integrator notebook</a>",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Transcription",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d904ec60dbfd0cfe",
+    "en": "For nonlinear dynamics, we have many choices for how to approximate\n      the discrete dynamics $$\\bx[n+1] = \\bx[n] + \\int_{t[n]}^{t[n+1]}\n      f(\\bx(t), \\bu(t)) dt, \\quad \\bx(t[n]) = \\bx[n].$$  For instance, in\n      <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> we have an entire <a href=\"https://drake.mit.edu/doxygen_cxx/group__integrators.html\">suite of\n      numerical integrators</a> that achieve different levels of simulation\n      speed and/or accuracy, both of which can be highly dependent on the\n      details of ${\\bf f}(\\bx,\\bu)$.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Transcription and Direct Shooting",
+    "type": "paragraph"
+  },
+  {
+    "hash": "33b1766ce6ca6fdf",
+    "en": " In direct collocation (c.f., <a href=\"#ref-Hargraves87\" class=\"citation\">[Hargraves87]</a>), both the\n      input trajectory and the state trajectory are represented explicitly as\n      piecewise-polynomial functions.  In particular, the sweet spot for this\n      algorithm is taking $\\bu(t)$ to be a first-order polynomial and $\\bx(t)$\n      to be a cubic polynomial.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Collocation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9df5dee00a2c84c6",
+    "en": "Once again, direct collocation effectively integrates the equations of\n      motion by satisfying the constraints of the optimization -- this time\n      producing an integration of the dynamics that is accurate to third order\n      with effectively two evaluations of the plant dynamics per segment (since\n      we use $\\dot\\bx(t_k)$ for two intervals). <a href=\"#ref-Hargraves87\" class=\"citation\">[Hargraves87]</a>\n      claims, without proof, that as the break points are brought closer\n      together, the trajectory will converge to a true solution of the\n      differential equation. Once again it is very natural to add additional\n      terms to the cost function or additional input/state constraints, and\n      very easy to calculate the gradients of the objective and constraints.\n      I personally find it very nice to explicitly account for the parametric\n      encoding of the trajectory in the solution technique.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Collocation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "633f84992e83905e",
+    "en": "Direct Collocation for the Pendulum, Acrobot,\n      and Cart-Pole",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Collocation",
+    "type": "custom-title"
+  },
+  {
+    "hash": "fc8b93822aaaa02c",
+    "en": "A swing-up trajectory for the simple pendulum (with\n          severe torque limits) optimized using direct\n          collocation.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Collocation",
+    "type": "caption"
+  },
+  {
+    "hash": "15a7e1b24b8501cc",
+    "en": "Direct collocation also easily solves the swing-up problem for\n        the pendulum, Acrobot, and cart-pole system.  Try it for\n        yourself:",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Collocation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d6977a8b0ebdbea1",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/trajopt/dircol.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">dircol notebook</a>\n\n        As always, make sure you take a look at the code!",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Direct Collocation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "702ff4262ba5d8f0",
+    "en": "The direct collocation method of <a href=\"#ref-Hargraves87\" class=\"citation\">[Hargraves87]</a> was our first example\n      of explicitly representing the solution of the optimal control problem as a\n      parameterized trajectory, and adding constraints to the derivatives at a series of\n      collocation times.  In the algorithm above, the representation of choice was\n      <i>piecewise-polynomials</i>, e.g. cubic spines, and the trajectory values at the\n      break points were the decision variables. A closely related approach, often\n      called \"pseudo-spectral\" optimal control, uses the same collocation idea, but\n      represents the trajectories instead using a linear combination of <i>global,\n      polynomial</i> basis functions. These methods use typically much higher-degree\n      polynomials, but can leverage clever parameterizations to write sparse collocation\n      objectives and to select the collocation times <a href=\"#ref-Garg11+Ross12a\" class=\"citation\">[Garg11+Ross12a]</a>.\n      Interestingly, the continuously-differentiable nature of the representation of\n      these methods has led to comparatively more theorems and analysis than we have\n      seen for other direct trajectory optimization methods <a href=\"#ref-Ross12a\" class=\"citation\">[Ross12a]</a> -- but\n      despite some of the language used in these articles please remember they are still\n      local optimization methods trying to solve a nonconvex optimization problem.\n      While the direct collocation method above might be expected to converge to the\n      true optimal solution by adding more segments to the piecewise polynomial (and\n      having each segment represent a smaller interval of time), here we expect\n      convergence to happen as we increase the degree of the polynomials.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Pseudo-spectral Methods",
+    "type": "paragraph"
+  },
+  {
+    "hash": "dabdcec2bfad71ea",
+    "en": "Interestingly, a number of papers have also considered\n      infinite-horizon pseudo-spectral optimization by the nonlinear rescaling\n      of the time interval $t\\in[0, \\infty)$ to the half-open interval\n      $\\tau\\in[-1, 1)$ via $\\tau = \\frac{t-1}{t+1}$\n      <a href=\"#ref-Garg11+Ross12a\" class=\"citation\">[Garg11+Ross12a]</a>.  In this case, one chooses the collocation\n      times so that they include $\\tau = -1$ but do not include $\\tau=1$, using\n      the so-called \"Gauss-Radau\" points\n      <a href=\"#ref-Garg11\" class=\"citation\">[Garg11]</a>.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Pseudo-spectral Methods",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f124ddf7bc1bd9a7",
+    "en": "Solution techniques",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Solution techniques",
+    "type": "section-title"
+  },
+  {
+    "hash": "a392d8acc78d084e",
+    "en": "The different transcriptions presented above represent different ways to\n    map the (potentially continuous-time) optimal control problem into a finite\n    set of decision variables, objectives, and constraints.  But even once that\n    choice is made, there are numerous approaches to solving this optimization\n    problem.  Any general approach to <a href=\"optimization.html#nonlinear\">nonlinear programming</a>\n    can be applied here; in the python examples we've included so far, the\n    problems are handed directly to the sequential-quadratic programming (SQP)\n    solver SNOPT, or to the interior-point solver IPOPT.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Solution techniques",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d47b2187988225d4",
+    "en": "There is also quite a bit of exploitable problem-specific structure in\n    these trajectory optimization problems due to the sequential nature of the\n    problem. As a result, there are some ideas that are fairly specific to the\n    trajectory optimization formulation of optimal control, and customized\n    solvers can often (and sometimes dramatically) outperform general purpose\n    solvers.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Solution techniques",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e63148114e3361ea",
+    "en": "This trajectory-optimization structure is easiest to discuss, and\n    implement, in unconstrained formulations, so we will start there.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Solution techniques",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fc6aadbb4791656b",
+    "en": "Efficiently computing gradients",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Efficiently computing gradients",
+    "type": "section-title"
+  },
+  {
+    "hash": "d05ab1e448050a0d",
+    "en": "Providing gradients of the objectives and constraints to the solver is\n      not strictly required -- most solvers will obtain them from finite\n      differences if they are not provided -- but I feel strongly that for\n      smooth problems the solvers are faster and more robust when exact\n      gradients are provided (systems that make and break contact might be a\n      different story<a href=\"#ref-Suh22b\" class=\"citation\">[Suh22b]</a>). Providing the gradients for the\n      direct transcription methods is very straight-forward -- we simply\n      provide the gradients for each constraint individually.  But in the\n      direct shooting approach, where we have removed the $\\bx$ decision\n      variables from the program but still write objectives and constraints in\n      terms of $\\bx$, it would become very inefficient to compute the gradients\n      of each objective/constraint independently.  We need to leverage the\n      chain rule.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Efficiently computing gradients",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a6f2c701bc12aefb",
+    "en": "To be concise (and slightly more general),   let us define\n      $\\bx[n+1]=f_d(\\bx[n],\\bu[n])$ as the discrete-time approximation of the\n      continuous dynamics; for example, the forward Euler integration scheme\n      used above would give $f_d(\\bx[n],\\bu[n]) = \\bx[n]+f(\\bx[n],\\bu[n])dt.$\n      Then we have \\[\\pd{J}{\\bu_k} = \\pd{\\ell_f(\\bx[N])}{\\bu_k} +\n      \\sum_{n=0}^{N-1} \\left(\\pd{\\ell(\\bx[n],\\bu[n])}{\\bx[n]}\n      \\pd{\\bx[n]}{\\bu_k} + \\pd{\\ell(\\bx[n],\\bu[n])}{\\bu_k} \\right), \\]   where\n      the gradient of the state with respect to the inputs can be computed\n      during the \"forward simulation\",   \\[ \\pd{\\bx[n+1]}{\\bu_k} =\n      \\pd{f_d(\\bx[n],\\bu[n])}{\\bx[n]} \\pd{\\bx[n]}{\\bu_k} +\n      \\pd{f_d(\\bx[n],\\bu[n])}{\\bu_k}.  \\]   These simulation gradients can also\n      be used in the chain rule to provide the gradients of any constraints.\n      Note that there are a lot of terms to keep around here, on the order of\n      (state dim) $\\times$ (control dim) $\\times$ (number of time steps).\n      Ouch.  Note also that many of these terms are zero; for instance with the\n      Euler integration scheme above $\\pd{\\bu[n]}{\\bu_k} = 0$ if $k\\ne n$.  (If\n      this looks like I'm mixing two notations here, recall that I'm using\n      $\\bu_k$ to represent the decision variable and $\\bu[n]$ to represent the\n      input used in the $n$th step of the simulation.)",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Efficiently computing gradients",
+    "type": "paragraph"
+  },
+  {
+    "hash": "209ed4b078005468",
+    "en": "The special case of direct shooting without state constraints",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "The special case of direct shooting without state constraints",
+    "type": "section-title"
+  },
+  {
+    "hash": "e6f0af895eb2fad2",
+    "en": "By solving for $\\bx(\\cdot)$ ourselves, we've removed a large number of\n      constraints from the optimization.  If no additional state constraints\n      are present, and the only gradients we need to compute are the gradients\n      of the objective, then a surprisingly efficient algorithm emerges.  I'll\n      give the steps here without derivation, but will derive it in the\n      Pontryagin section below: ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "The special case of direct shooting without state constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "05fec2c4579cd800",
+    "en": "Here $\\lambda[n]$ is a\n      vector the same size as $\\bx[n]$ which has an interpretation as\n      $\\lambda[n]=\\pd{J}{\\bx[n+1]}^T$.  The equation governing $\\lambda$ is\n      known as the <em>adjoint equation</em>, and it represents a dramatic\n      efficiency improvement over calculating the huge number of simulation\n      gradients described above. In case you are interested, yes the adjoint\n      equation is exactly the <em>backpropagation algorithm</em> that is famous\n      in the neural networks literature, or more generally a bespoke version of\n      reverse-mode <a href=\"https://en.wikipedia.org/wiki/Automatic_differentiation\">automatic\n      differentiation</a>. (The previous section would correspond to\n      forward-mode automatic differentiation.)",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "The special case of direct shooting without state constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c0c00fdd0c8fa4a1",
+    "en": "Penalty methods and the Augmented Lagrangian",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Penalty methods and the Augmented Lagrangian",
+    "type": "section-title"
+  },
+  {
+    "hash": "d2fa26c83d841183",
+    "en": "In fact, in recent years we have seen a surge in popularity in\n      robotics for doing trajectory optimization using (often special-purpose)\n      solvers for unconstrained trajectory optimization, where the constrained\n      problems are transformed into unconstrained problem via penalty\n      methods.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Penalty methods and the Augmented Lagrangian",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d8308611f5a5b5a6",
+    "en": "Manually adding penalty terms to the cost function with user-specified\n      cost weighting can be nasty business. Often this generates a significant\n      amount of effort in \"cost function tuning\"; setting the weights too large\n      can cause the problems to become numerically ill-conditioned, but setting\n      them too small can allow unwanted constraint violations. The <a href=\"https://en.wikipedia.org/wiki/Augmented_Lagrangian_method\"><i>augmented\n      Lagrangian</i></a> approach offers a principled solution to this problem,\n      by automatically scheduling the weights in order to achieve \"essentially\n      exact\" satisfaction of the constraints with finite penalties\n      <a href=\"#ref-Bertsekas82\" class=\"citation\">[Bertsekas82]</a>, <a href=\"#ref-Nocedal06\" class=\"citation\">[Nocedal06, Ch. 17]</a>.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Penalty methods and the Augmented Lagrangian",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1e9d86e099d2228b",
+    "en": "Methods based on the augmented Lagrangian are particularly popular for\n      trajectory optimization these days <a href=\"#ref-Lin91+Toussaint14\" class=\"citation\">[Lin91+Toussaint14]</a>.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Penalty methods and the Augmented Lagrangian",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b3159b3df9bba44d",
+    "en": "Zero-order optimization",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Zero-order optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "64117637aa71c7f2",
+    "en": "Cross-entropy method (CEM) <a href=\"#ref-Kobilarov12\" class=\"citation\">[Kobilarov12]</a> and\n      Model-predictive path-integral control (MPPI)\n      <a href=\"#ref-Williams17\" class=\"citation\">[Williams17]</a>.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Zero-order optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7cb3fed1539c5dfd",
+    "en": "In the last few years, we've seen trajectory optimization playing a\n      major role in \"model-based reinforcement learning\", especially when the\n      model is represented using a deep neural network (e.g.\n      <a href=\"#ref-Li18+Li18a\" class=\"citation\">[Li18+Li18a]</a>). Despite the fact that neural network toolboxes\n      can provide efficient gradients, the gradient-free trajectory\n      optimization methods described here normally the tool of choice. There\n      are a few possible explanations for this. The trajectory optimization\n      problem has local minima, and the zero-order optimizers do provide some\n      aspect of \"global optimization\" (at least they tend to explore multiple\n      possible minima before converging). Neural network models fit with\n      limited data may even have more local minima than if one used the\n      original physics model -- the standard regression loss could be small\n      even if the neural representation of the function is locally\n      bumpy/non-smooth.  But I think the biggest reason for the popularity of\n      the zero-order methods is that they are trivially parallelizable, and\n      very nicely compatible with the existing GPU neural-network workflows.\n      When rolling out 10,000 samples in parallel costs approximately the same\n      as rolling out 1, then this certainly makes the zero-order methods more\n      appealing.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Zero-order optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8565e9812d225046",
+    "en": "Getting good solutions... in practice.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Getting good solutions... in practice.",
+    "type": "section-title"
+  },
+  {
+    "hash": "53b2db17ad7f1cab",
+    "en": "As you begin to play with these algorithms on your own problems, you\n      might feel like you're on an emotional roller-coaster.  You will have\n      moments of incredible happiness -- the solver may find very impressive\n      solutions to highly nontrivial problems.  But you will also have moments\n      of frustration, where the solver returns an awful solution, or simply\n      refuses to return a solution (saying \"infeasible\").  The frustrating\n      thing is, you cannot distinguish between a problem that is actually\n      infeasible, vs. the case where the solver was simply stuck in a local\n      minima.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Getting good solutions... in practice.",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c4343aa81ef47729",
+    "en": "So the next phase of your journey is to start trying to \"help\" the\n      solver along.  There are two common approaches.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Getting good solutions... in practice.",
+    "type": "paragraph"
+  },
+  {
+    "hash": "871c1f2ff6734b9b",
+    "en": "The first is tuning your cost function -- some people spend a lot of\n      time adding new elements to the objective or adjusting the relative\n      weight of the different components of the objective.  This is a slippery\n      slope, and I tend to try to avoid it (possibly to a fault; other groups\n      tend to put out more compelling videos!).",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Getting good solutions... in practice.",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9724744d3f38f96c",
+    "en": "The second approach is to give a better initial guess to your solver\n      to put it in the vicinity of the \"right\" local minimal.  I find this\n      approach more satisfying, because for most problems I think there really\n      is a \"correct\" formulation for the objective and constraints, and we\n      should just aim to find the optimal solution.  Once again, we do see a\n      difference here between the direct shooting algorithms and the direct\n      transcription / collocation algorithms.  For shooting, we can only\n      provide the solver with an initial guess for $\\bu(\\cdot)$, whereas the\n      other methods allow us to also specify an initial guess for $\\bx(\\cdot)$\n      directly.  I find that this can help substantially, even with very simple\n      initializations.  In the direct collocation examples for the swing-up\n      problem of the Acrobot and cart-pole, simply providing the initial guess\n      for $\\bx(\\cdot)$ as a straight line trajectory between the start and the\n      goal was enough to help the solver find a good solution; in fact it was\n      necessary.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Getting good solutions... in practice.",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6a071d73f0d978fd",
+    "en": "I'm old enough now, though, that I've tired of playing games with finicky\n      solvers that require hand-holding. In recent work, my group has been working on\n      more robust \"global\" solutions to the motion planning problem, based on an idea\n      call Graphs of Convex Sets (GCS) <a href=\"#ref-Marcucci21\" class=\"citation\">[Marcucci21]</a>. The initial\n      transcriptions of motion planning into GCS were focused on kinematic trajectory\n      optimization (as needed in robotic manipulation) <a href=\"#ref-Marcucci23a\" class=\"citation\">[Marcucci23a]</a>, but we\n      are growing the capability towards dynamic (underactuated) trajectory\n      optimization. <a href=\"https://manipulation.mit.edu/trajectories.html#gcs\">You can\n      read more about here</a>. ",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Getting good solutions... in practice.",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4325f74975eb3d2e",
+    "en": "Local Trajectory Feedback Design",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Local Trajectory Feedback Design",
+    "type": "section-title"
+  },
+  {
+    "hash": "6b7c8c9f1db396fd",
+    "en": "Once we have obtained a locally optimal trajectory from trajectory\n    optimization, we have found an open-loop trajectory that (at least locally)\n    minimizes our optimal control cost.  Up to numerical tolerances, this pair\n    $\\bu_0(t), \\bx_0(t)$ represents a feasible solution trajectory of the\n    system.  But we haven't done anything, yet, to ensure that this trajectory\n    is locally stable.",
+    "chapterId": "trajopt",
+    "chapterTitle": "Trajectory\n  Optimization",
+    "sectionTitle": "Local Trajectory Feedback Design",
+    "type": "paragraph"
+  }
+]

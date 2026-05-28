@@ -1,0 +1,906 @@
+{
+  "id": "dp",
+  "title": {
+    "en": "Dynamic Programming",
+    "zh": "动态规划"
+  },
+  "sections": [
+    {
+      "id": "formulating_control_design_as_an_optimization",
+      "title": {
+        "en": "Formulating control design as an optimization",
+        "zh": "将控制设计表述为优化"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "In this chapter, we will introduce optimal control. <i>Reinforcement\n    learning</i> is the machine learning name for optimal control; we'll\n    discuss that machine learning perspective later in the notes. Optimal\n    control is powerful for a number of reasons. First and foremost, it is very\n    general - allowing us to specify the goal of control equally well for\n    fully-actuated or underactuated, linear or nonlinear, deterministic or\n    stochastic, and continuous or discrete systems. Second, it permits concise\n    descriptions of potentially very complex desired behaviors, specifying the\n    goal of control as a scalar objective (plus a list of constraints).\n    Finally, and most importantly, optimal control is very amenable to\n    numerical solutions. <a href=\"#ref-Bertsekas00a\" class=\"citation\">[Bertsekas00a]</a> is a fantastic reference on\n    this material for those who want a somewhat rigorous treatment;\n    <a href=\"#ref-Sutton18\" class=\"citation\">[Sutton18]</a> is an excellent (free) reference for those who want\n    something more approachable.",
+          "zh": "在本章中，我们将介绍最优控制。<i>强化学习（Reinforcement learning）</i>是最优控制在机器学习中的名称；我们将在后面的讲义中讨论机器学习这一视角。最优控制之所以强大，有几个原因。首要的一点是，它非常通用——它允许我们同样好地为全驱动或欠驱动（underactuated）、线性或非线性、确定性或随机（stochastic）、连续或离散系统指定控制目标。其次，它允许对潜在非常复杂的期望行为进行简洁的描述，将控制目标指定为标量目标（加上一系列约束条件）。最后，也是最重要的一点，最优控制非常适合数值求解。<a href=\"#ref-Bertsekas00a\" class=\"citation\">[Bertsekas00a]</a> 对于那些想要进行某种程度上严谨处理的人来说，是一本关于该内容的极佳参考书；而 <a href=\"#ref-Sutton18\" class=\"citation\">[Sutton18]</a> 对于那些想要更通俗易懂内容的人来说，是一本优秀的（免费）参考书。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The fundamental idea in optimal control is to formulate the goal of\n    control as the <em>long-term</em> optimization of a scalar cost function.\n    Let's introduce the basic concepts by considering a system that is even\n    simpler than the simple pendulum.",
+          "zh": "最优控制（optimal control）的基本思想是将控制的目标表述为对一个标量代价函数（scalar cost function）的<em>长期</em>优化。让我们通过考虑一个比简单摆（pendulum）还要简单的系统来介绍基本概念。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Optimal Control Formulations for the Double Integrator",
+            "zh": "双积分器的最优控制表述"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider the \"double integrator\" system $$\\ddot{q} = u, \\quad |u| \\le\n      1.$$ If you would like a mechanical analog of the system (I always do),\n      then you can think about this as a unit mass brick moving along the\n      $x$-axis on a frictionless surface, with a control input which provides a\n      horizontal force, $u$. The task is to design a control system, $u =\n      \\pi(\\bx,t)$, $\\bx=[q,\\dot{q}]^T$ to regulate this brick to $\\bx =\n      [0,0]^T$.",
+              "zh": "考虑“双积分器（double integrator）”系统 $$\\ddot{q} = u, \\quad |u| \\le\n      1.$$如果你想要该系统的一个力学类比（我总是习惯这么做），那么你可以将其想象为在无摩擦表面上沿 $x$ 轴运动的单位质量砖块，其中控制输入提供了一个水平力 $u$。任务是设计一个控制系统 $u =\n      \\pi(\\bx,t)$，$\\bx=[q,\\dot{q}]^T$，以将该砖块调节到 $\bx =\n      [0,0]^T$。"
+            },
+            {
+              "type": "image",
+              "src": "figures/double_integrator_brick.svg",
+              "width": "70%",
+              "caption": {
+                "en": "The double integrator as a unit-mass brick on a frictionless\n      surface",
+                "zh": "作为无摩擦表面上单位质量砖块的双积分器（double integrator）"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "In order to formulate this control design problem using optimal control, we\n      must define a scalar objective which scores the long-term performance of running\n      each candidate control policy, $\\pi(\\bx,t)$, from each initial condition,\n      $(\\bx_0,t_0)$, and a list of constraints that must be satisfied. For the task of\n      driving the double integrator to the origin, one could imagine a number of optimal\n      control formulations which would accomplish the task, e.g.: ",
+              "zh": "为了使用最优控制来表述这一控制设计问题，我们必须定义一个标量目标函数，用于对从每个初始条件 $(\\bx_0,t_0)$ 开始运行每个候选控制策略（policy） $\\pi(\\bx,t)$ 的长期性能进行评分，并列出必须满足的约束条件。对于将双积分器驱动到原点的任务，人们可以设想许多能够完成该任务的最优控制表述，例如："
+            },
+            {
+              "type": "paragraph",
+              "en": "<ul> <li> Minimum\n      time:  $\\min_\\pi t_f,$ subject to $\\bx(t_0) = \\bx_0,$ $\\bx(t_f) = {\\bf 0}.$ </li>\n      <li> Quadratic cost:  $\\min_\\pi \\int_{t_0}^{\\infty} \\left[ \\bx^T(t) {\\bf Q} \\bx(t)\n      \\right] dt,$ ${\\bf Q}\\succ0$.</li> </ul> The first is a constrained optimization\n      formulation which optimizes time, and the second accrues a penalty at every\n      instance according to the distance that the state is away from the origin (with\n      weights defined by the matrix ${\\bf Q}$), and therefore encourages trajectories\n      that go more directly towards the goal, possibly at the expense of requiring a\n      longer time to reach the goal. In fact the quadratic cost will result in an\n      exponential approach to the goal, where as the minimum-time formulation will\n      arrive at the goal in finite time. Note that there are some requirements for these\n      optimization problems to have achieve a finite cost and have a well-defined\n      optimal solution: for the minimum-time problem we must be able to drive the system\n      to the origin in finite time, and for the quadratic cost, the (infinite) cost\n      integral must converge to a finite value for all initial conditions. Fortunately\n      both of these conditions are satisfied for the double integrator system, which is\n      <a href=\"acrobot.html#stabilizable\">stabilizable</a>\n      and <a href=\"acrobot.html#controllability\">controllable</a>, and therefore can be\n      driven to the origin in finite time.",
+              "zh": "<ul> <li> 最短时间： $\\min_\\pi t_f,$ 满足 $\\bx(t_0) = \\bx_0,$ $\\bx(t_f) = {\\bf 0}.$ </li>\n      <li> 二次型代价： $\\min_\\pi \\int_{t_0}^{\\infty} \\left[ \\bx^T(t) {\\bf Q} \\bx(t)\n      \\right] dt,$ ${\\bf Q}\\succ0$。</li> </ul> 第一种是优化时间的约束优化表述，第二种是在每一个瞬间根据状态偏离原点的距离累积惩罚（其权重由矩阵 ${\\bf Q}$ 定义），因此鼓励更直接朝向目标的轨迹，但这可能以需要更长的时间到达目标为代价。事实上，二次型代价将导致系统呈指数级接近目标，而最短时间表述将在有限时间内到达目标。请注意，这些优化问题要想获得有限的代价并具有明确定义的最优解，需要满足一些要求：对于最短时间问题，我们必须能够把系统在有限时间内驱动到原点；对于二次型代价，其（无穷）代价积分对于所有初始条件都必须收敛到一个有限值。幸运的是，这两个条件对于双积分器系统都满足，该系统是\n      <a href=\"acrobot.html#stabilizable\">可镇定</a>\n      且 <a href=\"acrobot.html#controllability\">能控（controllability）</a> 的，因此可以在有限时间内被驱动到原点。"
+            },
+            {
+              "type": "paragraph",
+              "en": " Note that the input limits, $|u|\\le1$ are also required to make this\n      problem well-posed; otherwise both optimizations would result in the\n      optimal policy using infinite control input to approach the goal\n      infinitely fast. Besides input limits, another common approach to\n      limiting the control effort is to add an additional quadratic cost on the\n      input (or \"effort\"), e.g. $\\int \\left[ \\bu^T(t) {\\bf R} \\bu(t) \\right]\n      dt,$   ${\\bf R}\\succ0$. This could be added to either formulation above.\n      We will examine many of these formulations in some detail in the examples\n      worked out at the end of this chapter. ",
+              "zh": "请注意，输入限制 $|u|\\le1$ 也是使该问题适定所必需的；否则两种优化都将导致最优策略（policy）使用无限的控制输入来无限快地逼近目标。除了输入限制外，另一种限制控制作用的常见方法是对输入（或“努力程度”）添加额外的二次型代价，例如 $\\int \\left[ \\bu^T(t) {\\bf R} \\bu(t) \\right]\n      dt,$   ${\\bf R}\\succ0$。这可以添加到上述任何一种表述中。我们将在本章末尾给出的示例中详细研究其中许多表述。"
+            }
+          ],
+          "id": "optimal_control_formulations_for_the_double_integrator"
+        },
+        {
+          "type": "paragraph",
+          "en": "Optimal control has a long history in robotics. It started out motivated\n    by achieving peak performance in niche applications like programming\n    minimum-time paths for a pick-and-place robot in a factory.  But it is the\n    <i>generality</i> of the approach (one can program almost any task using\n    similar tools) that has made optimization-based and now\n    machine-learning-based control dominate the way that state-of-the-art robot\n    control systems are developed.",
+          "zh": "最优控制（optimal control）在机器人学中有着悠久的历史。它最初是为了在特定应用中实现极致性能而兴起的，例如为工厂里的拾放机器人规划时间最短路径。但正是这种方法的<i>通用性</i>——人们可以使用类似的工具来编程实现几乎任何任务——使得基于优化以及如今基于机器学习的控制，主导了最先进机器人控制系统的开发方式。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "The minimum time problem\n    for the double integrator",
+            "zh": "双积分器的最短时间问题"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "For more intuition, let's do an informal derivation of the solution to\n      the minimum time problem for the double integrator with input constraints:\n      \\begin{align*}\n        \\minimize_{\\pi} \\quad &amp; t_f\\\\\n        \\subjto \\quad &amp; \\bx(t_0) = \\bx_0, \\\\\n        &amp; \\bx(t_f) = {\\bf 0}, \\\\\n        &amp; \\ddot{q}(t) = u(t), \\\\\n        &amp; |u(t)| \\le 1.\n      \\end{align*}\n      What behavior would you expect an optimal controller to exhibit?",
+              "zh": "为了获得更多直觉，让我们对带有输入约束的双积分器的最短时间问题的解进行非正式推导：\n      \\begin{align*}\n        \\minimize_{\\pi} \\quad &amp; t_f\\\\\n        \\subjto \\quad &amp; \\bx(t_0) = \\bx_0, \\\\\n        &amp; \\bx(t_f) = {\\bf 0}, \\\\\n        &amp; \\ddot{q}(t) = u(t), \\\\\n        &amp; |u(t)| \\le 1.\n      \\end{align*}\n      你期望最优控制器表现出什么样的行为？"
+            },
+            {
+              "type": "paragraph",
+              "en": " Your intuition might tell you that the best thing that the brick can\n      do, to reach the goal in minimum time with limited control input, is to\n      accelerate maximally towards the goal until reaching a critical point,\n      then hitting the brakes in order to come to a stop exactly at the goal.\n      This is called a <em>bang-bang</em> control policy; these are often\n      optimal for systems with bounded input, and it is in fact optimal for the\n      double integrator although we will not prove it until we have developed\n      more tools.  <!-- leave the proof to the pontryagin notes -->",
+              "zh": "直觉可能会告诉你，为了在有限控制输入下以最短时间到达目标，砖块能做的最好事情就是向着目标最大程度地加速，直到到达一个临界点，然后踩下刹车，以便恰好在目标处停下来。这被称为 <em>砰-砰（bang-bang）</em> 控制策略（policy）；对于输入有界的系统，这类策略往往是最优的，实际上它对于双积分器确实是最优的，尽管在我们开发出更多工具之前我们不会证明它。  <!-- leave the proof to the pontryagin notes -->"
+            },
+            {
+              "type": "paragraph",
+              "en": " Let's work out the details of this bang-bang policy.  First, we can\n      figure out the states from which, when the brakes are fully applied, the\n      system comes to rest precisely at the origin.  Let's start with the case\n      where $q(0) &lt; 0$, and $\\dot{q}(0)&gt;0$, and \"hitting the brakes\" implies\n      that $u=-1.$ Integrating the equations, we have \\begin{gather*}\n      \\ddot{q}(t) = u = -1, \\\\\\dot{q}(t) = \\dot{q}(0) - t, \\\\ q(t) = q(0) +\n      \\dot{q}(0) t - \\frac{1}{2} t^2.  \\end{gather*} Substituting $t =\n      \\dot{q}(0) - \\dot{q}$ into the solution reveals that the system trajectories\n      are parabolic arcs: \\[ q = -\\frac{1}{2} \\dot{q}^2 + c_{-}, \\] with $c_{-}\n      = q(0) + \\frac{1}{2}\\dot{q}^2(0)$.",
+              "zh": "让我们来计算一下这个砰-砰策略（policy）的细节。首先，我们可以找出当完全施加刹车时，系统能精确地在原点停止的所有状态。让我们从 $q(0) &lt; 0$ 且 $\\dot{q}(0)&gt;0$ 的情况开始，此时“踩下刹车”意味着 $u=-1$。对这些方程进行积分，我们有 \\begin{gather*}\n      \\ddot{q}(t) = u = -1, \\\\\\dot{q}(t) = \\dot{q}(0) - t, \\\\ q(t) = q(0) +\n      \\dot{q}(0) t - \\frac{1}{2} t^2。  \\end{gather*} 将 $t =\n      \\dot{q}(0) - \\dot{q}$ 代入解中，可以发现系统轨迹是抛物线弧： \\[ q = -\\frac{1}{2} \\dot{q}^2 + c_{-}, \\] 其中 $c_{-}\n      = q(0) + \\frac{1}{2}\\dot{q}^2(0)$。"
+            },
+            {
+              "type": "image",
+              "src": "figures/double_integrator_orbits.svg",
+              "width": "80%",
+              "caption": {
+                "en": "Two solutions for the system with $u=-1$",
+                "zh": "当 $u=-1$ 时系统的两个解"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "<!-- t = qdot - qdot0,\n      q = q0 + qdot0(qdot-qdot0) + 1/2(qdot-qdot0)^2\n        = q0 + qdot0*qdot - qdot0^2 + 1/2qdot^2 - qdot*qdot0 + 1/2qdot0^2\n        = 1/2qdot^2 + (q0 - 1/2 qdot0^2)\n      -->",
+              "zh": "<!-- t = qdot - qdot0,\n      q = q0 + qdot0(qdot-qdot0) + 1/2(qdot-qdot0)^2\n        = q0 + qdot0*qdot - qdot0^2 + 1/2qdot^2 - qdot*qdot0 + 1/2qdot0^2\n        = 1/2qdot^2 + (q0 - 1/2 qdot0^2)\n      -->"
+            },
+            {
+              "type": "paragraph",
+              "en": "Similarly, the solutions for $u=1$ are $q = \\frac{1}{2} \\dot{q}^2 +\n      c_{+}$, with $c_{+}=q(0)-\\frac{1}{2}\\dot{q}^2(0)$.",
+              "zh": "类似地，当 $u=1$ 时的解为 $q = \\frac{1}{2} \\dot{q}^2 +\n      c_{+}$，其中 $c_{+}=q(0)-\\frac{1}{2}\\dot{q}^2(0)$。"
+            },
+            {
+              "type": "paragraph",
+              "en": " Perhaps the most important of these trajectories are the ones that pass\n      directly through the origin (e.g., $c_{-}=0$). Following our initial\n      logic, if the system is going slower than this $\\dot{q}$ for any $q$, then\n      the optimal thing to do is to slam on the accelerator\n      ($u=-\\text{sgn}(q)$).  If it's going faster than the $\\dot{q}$ that we've\n      solved for, then still the best thing to do is to brake; but inevitably\n      the system will overshoot the origin and have to come back.  We can\n      summarize this policy with: \\[ u = \\begin{cases}  +1, &amp; \\text{if } (\\dot{q}\n      &lt; 0 \\text{ and } q \\le \\frac{1}{2} \\dot{q}^2) \\text{ or } (\\dot{q}\\ge 0\n      \\text{ and } q &lt; -\\frac{1}{2} \\dot{q}^2), \\\\ 0, &amp; \\text{if } q=0 \\text{ and\n      } \\dot{q}=0, \\text{ or} \\\\ -1, &amp; \\text{otherwise.} \\end{cases} \\]",
+              "zh": "在这些轨迹中，也许最重要的是那些直接穿过原点的轨迹（例如，$c_{-}=0$）。按照我们最初的逻辑，对于任何 $q$，如果系统运行速度比这个 $\\dot{q}$ 慢，那么最优的做法就是全力加速（即 $u=-\\text{sgn}(q)$）。如果它的运行速度比我们求解出的 $\\dot{q}$ 快，那么最好的选择依然是刹车；但系统不可避免地会越过原点，然后再返回。我们可以将这个策略（policy）总结为： \\[ u = \\begin{cases}  +1, &amp; \\text{if } (\\dot{q}\n      &lt; 0 \\text{ and } q \\le \\frac{1}{2} \\dot{q}^2) \\text{ or } (\\dot{q}\\ge 0\n      \\text{ and } q &lt; -\\frac{1}{2} \\dot{q}^2), \\\\ 0, &amp; \\text{if } q=0 \\text{ and\n      } \\dot{q}=0, \\text{ or} \\\\ -1, &amp; \\text{otherwise.} \\end{cases} \\]"
+            },
+            {
+              "type": "paragraph",
+              "en": "<!--This policy is\n      cartooned in Figure xxx.  %Trajectories of the\n      system %executing this policy are also included - the fundamental\n      %characteristic is that the system is accelerated as quickly as %possible\n      toward the switching surface, then rides the switching %surface in to the\n      origin. -->",
+              "zh": "<!--This policy is\n      cartooned in Figure xxx.  %Trajectories of the\n      system %executing this policy are also included - the fundamental\n      %characteristic is that the system is accelerated as quickly as %possible\n      toward the switching surface, then rides the switching %surface in to the\n      origin. -->"
+            },
+            {
+              "type": "image",
+              "src": "figures/double_integrator_mintime_policy.svg",
+              "width": "80%",
+              "caption": {
+                "en": "Candidate optimal (bang-bang) policy for the minimum-time\n        double integrator problem.",
+                "zh": "最短时间双积分器问题的候选最优（砰-砰）策略（policy）。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "We can illustrate some of the optimal solution trajectories:",
+              "zh": "我们可以展示一些最优解的轨迹："
+            },
+            {
+              "type": "image",
+              "src": "figures/double_integrator_mintime_orbits.svg",
+              "width": "80%",
+              "caption": {
+                "en": "Solution trajectories of system using the optimal\n      policy",
+                "zh": "使用最优策略（policy）的系统解的轨迹"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "And for completeness, we can compute the optimal time to the goal by\n      solving for the amount of time required to reach the switching surface\n      plus the amount of time spent moving along the switching surface to the\n      goal.  With a little algebra, you will find that the time to the goal,\n      $J(\\bx)$, is given by \\[ J(\\bx) = \\begin{cases}\n      2\\sqrt{\\frac{1}{2}\\dot{q}^2-q} - \\dot{q}, &amp; \\text{for } u=+1 \\text{\n      regime}, \\\\ 0, &amp; \\text{for } u=0, \\\\ \\dot{q} +\n      2\\sqrt{\\frac{1}{2}\\dot{q}^2+q}, &amp; \\text{for } u=-1, \\end{cases} \\]<!-- call\n      t_m the time to the surface, then the time on switching surface =\n      |qdot(t_m)|\n      for u=1\n      q0,qdot0 => qm,qdotm with qm = -1/2 qdotm^2\n      -1/2 qdotm^2 = 1/2 qdotm^2 + c+\n      qdotm^2 = - c+  , qdotm = sqrt(-c+)\n      T = (qdotm-qdot0)+qdotm = 2*sqrt(-c+) - qdot0\n      for u=-1, qdotm^2 = c- , qdotm = -sqrt(c-)\n      T = (qdot0-qdotm)-qdotm = qdot0 + 2*sqrt(c-)\n      -->\n      which is plotted here:",
+              "zh": "为了完整性，我们可以通过求解到达切换面所需的时间加上沿切换面移动到目标所需的时间，来计算到达目标的最优时间。通过简单的代数运算，你会发现到达目标的时间 $J(\\bx)$ 由下式给出： \\[ J(\\bx) = \\begin{cases}\n      2\\sqrt{\\frac{1}{2}\\dot{q}^2-q} - \\dot{q}, &amp; \\text{for } u=+1 \\text{\n      regime}, \\\\ 0, &amp; \\text{for } u=0, \\\\ \\dot{q} +\n      2\\sqrt{\\frac{1}{2}\\dot{q}^2+q}, &amp; \\text{for } u=-1, \\end{cases} \\]<!-- call\n      t_m the time to the surface, then the time on switching surface =\n      |qdot(t_m)|\n      for u=1\n      q0,qdot0 => qm,qdotm with qm = -1/2 qdotm^2\n      -1/2 qdotm^2 = 1/2 qdotm^2 + c+\n      qdotm^2 = - c+  , qdotm = sqrt(-c+)\n      T = (qdotm-qdot0)+qdotm = 2*sqrt(-c+) - qdot0\n      for u=-1, qdotm^2 = c- , qdotm = -sqrt(c-)\n      T = (qdot0-qdotm)-qdotm = qdot0 + 2*sqrt(c-)\n      -->\n      其图线绘制如下："
+            },
+            {
+              "type": "paragraph",
+              "en": " Notice that the \"time-to-the-origin function\" is continuous over\n      state (though not smooth), even though the policy is discontinuous.",
+              "zh": "请注意，即使策略（policy）是不连续的，但“到达原点时间函数”在整个状态空间上是连续的（尽管不是光滑的）。"
+            }
+          ],
+          "id": "minimum_time_double_integrator"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "additive_cost",
+          "title": {
+            "en": "Additive cost",
+            "zh": "加性代价（Additive cost）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " As we begin to develop theoretical and algorithmic tools for optimal\n      control, we will see that some formulations are much easier to deal with\n      than others. One important example is the dramatic simplification that\n      can come from formulating objective functions using <em>additive\n      cost</em>, because they often yield recursive solutions.  In the additive\n      cost formulation, the long-term objective for a trajectory can be written\n      as $$\\int_0^T \\ell(x(t),u(t)) dt,$$ where $\\ell()$ is the instantaneous\n      cost (also referred to as the \"running cost\"), and $T$ can be either a\n      finite real number or $\\infty$.  We will call a problem specification\n      with a finite $T$ a \"finite-horizon\" problem, and $T=\\infty$ an\n      \"infinite-horizon\" problem.  Problems and solutions for infinite-horizon\n      problems tend to be more elegant, but care is required to make sure that\n      the integral converges for the optimal controller (typically by having an\n      achievable goal that allows the robot to accrue zero cost, or by having\n      costs that discount/decay to zero as time increases).",
+              "zh": "当我们开始为最优控制开发理论和算法工具时，我们会发现某些公式比其他公式更容易处理。一个重要的例子是，使用<em>加性代价</em>来构造目标函数可以带来显著的简化，因为它们通常会产生递归解。在加性代价公式中，轨迹的长期目标可以写为 $$\\int_0^T \\ell(x(t),u(t)) dt,$$ 其中 $\\ell()$ 是瞬时代价（也称为“运行代价”），而 $T$ 可以是有限实数或 $\\infty$。我们将 $T$ 有限的问题称为“有限时域”问题，将 $T=\\infty$ 的问题称为“无限时域”问题。无限时域问题的问题和解往往更加优雅，但需要小心确保积分对于最优控制器收敛（通常通过设定一个可实现的目标，使得机器人能够累积零代价，或者通过使代价随时间增加而折扣/衰减至零）。"
+            },
+            {
+              "type": "paragraph",
+              "en": " The \"quadratic cost\" formulation we considered in the double\n      integrator example above is clearly written as an additive cost.  At\n      first glance, our \"minimum-time\" formulation doesn't appear to be of this\n      form, but we actually can write it as an additive cost problem using an\n      infinite horizon and the instantaneous cost  $$\\ell(x,u) = \\begin{cases}\n      0 &amp; \\text{if } x=0, \\\\ 1 &amp; \\text{otherwise.} \\end{cases}$$",
+              "zh": "我们在上述双积分器（double integrator）示例中考虑的“二次代价（quadratic cost）”表述显然可以写成加性代价（additive cost）的形式。乍一看，我们的“最小时间（minimum-time）”表述似乎不属于这种形式，但实际上我们可以通过使用无限时域（infinite horizon）和瞬时代价 $$\\ell(x,u) = \\begin{cases} 0 & \\text{if } x=0, \\\\ 1 & \\text{otherwise.} \\end{cases}$$ 将其写成一个加性代价问题。"
+            },
+            {
+              "type": "paragraph",
+              "en": " We will examine a number of approaches to solving optimal control\n      problems throughout the next few chapters.  For the remainder of this\n      chapter, we will focus on additive-cost problems and their solution via\n      <em>dynamic programming</em>.",
+              "zh": "在接下来的几章中，我们将探讨求解最优控制（optimal control）问题的多种方法。在本章的剩余部分，我们将重点关注加性代价（additive cost）问题及其通过<em>动态规划（dynamic programming）</em>的求解。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "optimal_control_as_graph_search",
+      "title": {
+        "en": "Optimal control as graph search",
+        "zh": "最优控制（Optimal control）作为图搜索（graph search）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " For systems with continuous states and continuous actions, dynamic\n    programming is a set of theoretical ideas surrounding additive-cost optimal\n    control problems. For systems with a finite, discrete set of states and a\n    finite, discrete set of actions, dynamic programming also represents a set\n    of very efficient numerical <em>algorithms</em> which can compute optimal\n    feedback controllers. Many of you will have seen it introduced before as a\n    tool for graph search.",
+          "zh": "对于具有连续状态（continuous states）和连续动作（continuous actions）的系统，动态规划（dynamic programming）是围绕加性代价（additive-cost）最优控制（optimal control）问题的一系列理论思想。对于具有有限、离散的状态集合与动作集合的系统，动态规划也代表了一组非常高效的数值 <em>algorithms</em> ，能够计算出最优反馈控制器（feedback controllers）。你们中许多人曾见过它作为图搜索（graph search）的工具被引入。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Imagine you have a directed graph with states (or nodes) $\\{s_1,s_2,...\\}\n    \\in S$ and \"actions\" associated with edges labeled as $\\{a_1,a_2,...\\} \\in\n    A$, as in the following trivial example:",
+          "zh": "想象你有一个有向图，其中状态（或节点）为 $\\{s_1,s_2,...\\} \\in S$，与边关联的“动作”标记为 $\\{a_1,a_2,...\\} \\in A$，如下面这个简单的例子所示："
+        },
+        {
+          "type": "image",
+          "src": "figures/graph_search.svg",
+          "width": "70%",
+          "caption": {
+            "en": "A\n    simple directed graph.",
+            "zh": "一个简单的有向图。"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": "Let us also assume that each edge has an associate weight or cost, using\n    $\\ell(s,a)$ to denote the cost of being in state $s$ and taking action $a$.\n    Furthermore we will denote the transition \"dynamics\" using \\[ s[n+1] =\n    f(s[n],a[n]). \\] For instance, in the graph above, $f(s_1,a_1) = s_2$.",
+          "zh": "同时还假设每条边都有一个关联的权重或成本（cost），用 $\\ell(s,a)$ 表示处于状态（state） $s$ 并采取动作（action） $a$ 时的代价。此外，我们用 \\[ s[n+1] = f(s[n],a[n]) \\] 表示转移“动力学”（transition \"dynamics\"）。例如，在上图中， $f(s_1,a_1) = s_2$。"
+        },
+        {
+          "type": "paragraph",
+          "en": "There are many algorithms for finding (or approximating) the optimal\n    path from a start to a goal on directed graphs.  In dynamic programming,\n    the key insight is that we can find the shortest path from every node by\n    solving recursively for the <em>optimal cost-to-go</em> (the cost that will\n    be accumulated when running the optimal controller), which we'll denote\n    $J^*(s)$, from every node to the goal. One such algorithm starts by\n    initializing an estimate $\\hat{J}^*(s)=0$ for all $s_i$, then proceeds with\n    an iterative algorithm which sets \\begin{equation} \\forall i \\quad\n    \\hat{J}^*(s_i) \\Leftarrow \\min_{a \\in A} \\left[ \\ell(s_i,a) +\n    \\hat{J}^*\\left({f(s_i,a)}\\right) \\right]. \\label{eq:value_update}\n    \\end{equation} This notation assumes that the update $f(s,a)$ and cost\n    $\\ell(s,a)$ are defined for every state-action pair; we can add self\n    transitions at each state for any missing actions which have zero cost for\n    the goal state and sufficiently high cost anywhere else. In software,\n    $\\hat{J}^*(s)$ can be represented as a vector with dimension equal to the\n    number of discrete states, and equation \\eqref{eq:value_update} gives us an\n    update for the entire vector.  This algorithm, appropriately known as\n    <em>value iteration</em>, is guaranteed to converge to the optimal\n    cost-to-go up to a constant factor, $\\hat{J}^* \\rightarrow J^* + c$\n    <a href=\"#ref-Bertsekas96\" class=\"citation\">[Bertsekas96]</a>, and in practice does so rapidly. Typically the\n    update is done in <em>batch</em> -- e.g. the estimate is updated for all\n    $i$ at once -- but the <em>asynchronous</em> version where states are\n    updated one at a time is also known to converge, so long as every state is\n    eventually updated infinitely often. ",
+          "zh": "有许多算法用于在有向图上寻找（或近似）从起点到终点的最优路径。在动态规划（dynamic programming）中，核心见解是，我们可以通过递归地求解从每个节点到目标的 <em>最优余下代价（optimal cost-to-go）</em>（运行最优控制器时将累积的代价，我们将其记为 $J^*(s)$），来找到从每个节点出发的最短路径。其中一种算法首先将所有 $s_i$ 的估计值初始化为 $\\hat{J}^*(s)=0$，然后通过迭代算法进行计算，该迭代算法设定： \\begin{equation} \\forall i \\quad\n    \\hat{J}^*(s_i) \\Leftarrow \\min_{a \\in A} \\left[ \\ell(s_i,a) +\n    \\hat{J}^*\\left({f(s_i,a)}\\right) \\right]。 \\label{eq:value_update}\n    \\end{equation} 此符号表示假设为每个“状态-动作”对定义了更新 $f(s,a)$ 和代价 $\\ell(s,a)$；对于任何缺失的动作，我们可以在每个状态添加自转移动作，这些动作用于目标状态时其代价为零，而在其他任何地方都具有足够高的代价。在软件中，\n    $\\hat{J}^*(s)$ 可以表示为一个维度等于离散状态数量的向量，而方程 \\eqref{eq:value_update} 给出了整个向量的更新。该算法被恰当地称为\n    <em>值迭代（value iteration）</em>，它保证能够收敛到相差一个常数因子的最优余下代价，即 $\\hat{J}^* \\rightarrow J^* + c$\n    <a href=\"#ref-Bertsekas96\" class=\"citation\">[Bertsekas96]</a>，并且在实践中收敛迅速。通常更新是以 <em>批处理（batch）</em> 形式进行的——例如，同时更新所有 $i$ 的估计值——但已知只要每个状态最终都被无限次地更新，一次更新一个状态的 <em>异步（asynchronous）</em> 版本也是收敛的。"
+        },
+        {
+          "type": "paragraph",
+          "en": " Value iteration is an amazingly simple algorithm, but it accomplishes\n    something quite amazing: it efficiently computes the long-term cost of an\n    optimal policy from <i>every</i> state by iteratively evaluating the\n    one-step cost.  If we know the optimal cost-to-go, then it's easy to extract\n    the optimal policy, $a = \\pi^*(s)$: \\begin{equation} \\pi^*(s_i) = \\argmin_a\n    \\left[ \\ell(s_i,a) + J^*\\left( f(s_i,a) \\right) \\right].\n    \\label{eq:policy_update} \\end{equation} It's a simple algorithm, but playing\n    with an example can help our intuition.",
+          "zh": "值迭代（Value Iteration）是一个简单得惊人的算法，但它却完成了非常了不起的事情：它通过迭代地评估一步代价（one-step cost），高效地计算出从<i>每一个</i>状态出发的最优策略（policy）的长期代价。如果我们知道了最优的代价-to-go（cost-to-go），那么就很容易提取出最优策略，$a = \\pi^*(s)$: \\begin{equation} \\pi^*(s_i) = \\argmin_a \\left[ \\ell(s_i,a) + J^*\\left( f(s_i,a) \\right) \\right]. \\label{eq:policy_update} \\end{equation} 算法本身很简单，但动手玩一个例子可以帮助我们建立直觉。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Grid World",
+            "zh": "网格世界"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Imagine a robot living in a grid (finite state) world\n      <a href=\"#ref-Sutton98\" class=\"citation\">[Sutton98]</a>.  The robot wants to get to the goal location, but\n      has to negotiate cells with obstacles (denoted by the red pit in the\n      animation below). The robot's actions are to move up, down, left, right,\n      or do nothing.",
+              "zh": "想象一个生活在网格（有限状态）世界中的机器人 <a href=\"#ref-Sutton98\" class=\"citation\">[Sutton98]</a>。机器人想要到达目标位置，但必须绕过含有障碍物的单元格（在下方的动画中由红坑表示）。机器人的动作是向上、向下、向左、向右移动，或者什么都不做。"
+            },
+            {
+              "type": "paragraph",
+              "en": "As always, I encourage you to run the notebook and play with the code\n      yourself:",
+              "zh": "一如既往，我鼓励你亲自运行 notebook 并体验代码："
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/grid_world.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">grid_world notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/grid_world.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">grid_world notebook</a>"
+            }
+          ],
+          "id": "grid_world"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Dynamic Programming for the Double Integrator",
+            "zh": "双积分器（double integrator）的动态规划（dynamic programming）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "You can run value iteration for the double integrator (using\n      barycentric interpolation to discretize the continuous state space, as\n      we'll describe below) in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>\n      using: ",
+              "zh": "你可以在 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 中运行双积分器（double integrator）的值迭代（value iteration）（使用重心插值（barycentric interpolation）来离散化连续状态空间（continuous state space），如下文所述），使用："
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/on_a_mesh.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">on_a_mesh notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/on_a_mesh.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">on_a_mesh notebook</a>"
+            },
+            {
+              "type": "paragraph",
+              "en": "Please do take some time to try different cost functions by\n      editing the code yourself.",
+              "zh": "请务必花些时间通过自己修改代码来尝试不同的代价函数（cost function）。"
+            }
+          ],
+          "id": "dynamic_programming_for_the_double_integrator"
+        },
+        {
+          "type": "paragraph",
+          "en": " Let's take a minute to appreciate how amazing this is.  Our solution to\n    finding the optimal controller for the double integrator wasn't all that\n    hard, but it required some mechanical intuition and solutions to\n    differential equations.  The resulting policy was non-trivial -- bang-bang\n    control with a parabolic switching surface. The value iteration algorithm\n    doesn't use any of this directly -- it's a simple algorithm for graph\n    search.  But remarkably, it can generate effectively the same policy with\n    just a few moments of computation.",
+          "zh": "让我们花一点时间来体会一下这是多么令人惊叹。我们为双积分器（double integrator）寻找最优控制器的解决方案并不是特别困难，但它需要一些力学直觉以及求解微分方程。最终得到的策略很不平凡——一种具有抛物线切换面（parabolic switching surface）的砰砰控制（bang-bang control）。值迭代（value iteration）算法并没有直接用到这些——它是一种简单的图搜索（graph search）算法。但引人注目的是，它只需片刻的计算就能有效地生成几乎相同的策略。"
+        },
+        {
+          "type": "paragraph",
+          "en": "It's important to note that there <em>are</em> some differences between\n    the computed policy and the optimal policy that we derived, due to\n    discretization errors.  We will ask you to explore these in the\n    exercises.",
+          "zh": "需要注意的是，由于离散化误差（discretization errors），计算出的策略（policy）与我们推导出的最优策略之间<em>确实</em>存在一些差异。我们将在练习中请你探索这些差异。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The real value of this numerical solution, however, is unlike our\n    analytical solution for the double integrator, we can apply this same\n    algorithm to any number of dynamical systems virtually without modification.\n    Let's apply it now to the simple pendulum, which was intractable\n    analytically.",
+          "zh": "这一数值解法的真正价值在于，与我们对双积分器求得的解析解不同，我们几乎无需修改就可以将同一种算法应用于任意数量的动力学系统。现在让我们把它应用到简单摆上，这是解析上难以处理的系统。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Dynamic Programming for the Simple Pendulum",
+            "zh": "单摆（simple pendulum）的动态规划（dynamic programming）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "You can run value iteration for the simple pendulum (again using\n      barycentric interpolation) in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> using:",
+              "zh": "你可以在 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 中运行单摆（simple pendulum）的值迭代（value iteration）（同样使用重心插值（barycentric interpolation）），使用："
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/on_a_mesh.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">on_a_mesh notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/on_a_mesh.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">on_a_mesh notebook</a>"
+            },
+            {
+              "type": "paragraph",
+              "en": "Again, you can easily try different cost functions by\n      editing the code yourself.",
+              "zh": "同样，你可以通过自己修改代码来轻松尝试不同的代价函数（cost function）。"
+            }
+          ],
+          "id": "dynamic_programming_for_the_simple_pendulum"
+        }
+      ]
+    },
+    {
+      "id": "continuous_dynamic_programming",
+      "title": {
+        "en": "Continuous dynamic programming",
+        "zh": "连续动态规划（Continuous dynamic programming）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": " I find the graph search algorithm extremely satisfying as a first step,\n    but also become quickly frustrated by the limitations of the discretization\n    required to use it. In many cases, we can do better; coming up with\n    algorithms which work more natively on continuous dynamical systems.  We'll\n    explore those extensions in this section.",
+          "zh": "我发现图搜索算法作为第一步非常令人满意，但很快就对其所需的离散化所带来的局限性感到沮丧。在许多情况下，我们可以做得更好；设计出在连续动态系统上更原生工作的算法。我们将在本节中探索这些扩展。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "the_hamilton_jacobi_bellman_equation",
+          "title": {
+            "en": "The Hamilton-Jacobi-Bellman Equation",
+            "zh": "Hamilton-Jacobi-Bellman 方程"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " It's important to understand that the value iteration equations,\n      equations (\\ref{eq:value_update}) and (\\ref{eq:policy_update}), are more\n      than just an algorithm.  They are also sufficient conditions for\n      optimality: if we can produce a $J^*$ and $\\pi^*$ which satisfy these\n      equations, then $\\pi^*$ must be an optimal controller.  There are an\n      analogous set of conditions for the continuous systems.  For a system\n      $\\dot{\\bx} = f(\\bx,\\bu)$ and an infinite-horizon additive cost\n      $\\int_0^\\infty \\ell(\\bx,\\bu)dt,$ we have: \\begin{gather} 0 = \\min_\\bu \\left[\n      \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx}f(\\bx,\\bu) \\right], \\label{eq:HJB} \\\\\n      \\pi^*(\\bx) = \\argmin_\\bu \\left[ \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx}f(\\bx,\\bu)\n      \\right]. \\end{gather} Equation \\ref{eq:HJB} is known as the\n      <em>Hamilton-Jacobi-Bellman</em> (HJB) equation. \n      <sidenote>Technically, a Hamilton-Jacobi equation is a PDE whose <em>time\n      derivative</em> depends on the first-order partial derivatives over\n      state, which we get in the finite-time deriviation; Eq \\ref{eq:HJB} is\n      the steady-state solution of the Hamilton-Jacobi equation.</sidenote>\n      <a href=\"#ref-Bertsekas05\" class=\"citation\">[Bertsekas05]</a><!-- chapter 3 --> gives an informal derivation\n      of these equations as the limit of a discrete-time approximation of the\n      dynamics, and also gives the famous \"sufficiency theorem\".  The treatment\n      in <a href=\"#ref-Bertsekas05\" class=\"citation\">[Bertsekas05]</a> is for the finite-horizon case; I have\n      modified it to one particular form of an infinite-horizon case here.",
+              "zh": "理解值迭代（value iteration）方程——方程 (\\ref{eq:value_update}) 和 (\\ref{eq:policy_update})——不仅仅是一个算法，这一点非常重要。它们也是最优性（optimality）的充分条件（sufficient conditions）：如果我们可以得到满足这些方程的 $J^*$ 和 $\\pi^*$，那么 $\\pi^*$ 就必定是最优控制器（optimal controller）。对于连续系统（continuous systems），也有一套类似的条件。对于系统 $\\dot{\\bx} = f(\\bx,\\bu)$ 和无限时间水平的累加代价（infinite-horizon additive cost） $\\int_0^\\infty \\ell(\\bx,\\bu)dt,$ 我们有：\\begin{gather} 0 = \\min_\\bu \\left[\n      \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx}f(\\bx,\\bu) \\right], \\label{eq:HJB} \\\\\n      \\pi^*(\\bx) = \\argmin_\\bu \\left[ \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx}f(\\bx,\\bu)\n      \\right]. \\end{gather} 方程 \\ref{eq:HJB} 被称为 <em>Hamilton-Jacobi-Bellman</em>（HJB）方程。<sidenote>从技术上讲，Hamilton-Jacobi 方程（Hamilton-Jacobi equation）是一个偏微分方程，其<em>时间导数</em>取决于状态上的一阶偏导数（我们在有限时间推导中得到）；方程 \\ref{eq:HJB} 是 Hamilton-Jacobi 方程的稳态解（steady-state solution）。</sidenote> <a href=\"#ref-Bertsekas05\" class=\"citation\">[Bertsekas05]</a><!-- chapter 3 --> 将这些方程作为动力学（dynamics）的离散时间近似（discrete-time approximation）的极限，给出了非正式的推导，并给出了著名的“充分性定理（sufficiency theorem）”。<a href=\"#ref-Bertsekas05\" class=\"citation\">[Bertsekas05]</a> 中的讨论是针对有限时间水平情况（finite-horizon case）的；我在这里将其修改为无限时间水平情况的一种特殊形式。"
+            },
+            {
+              "type": "custom",
+              "label": "theorem",
+              "title": {
+                "en": "HJB Sufficiency Theorem (stated informally)",
+                "zh": "HJB 充分性定理（sufficiency theorem）（非正式叙述）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider a system $\\dot{\\bx}=f(\\bx,\\bu)$ and an infinite-horizon\n        additive cost $\\int_0^\\infty \\ell(\\bx,\\bu)dt$, with $f$ and $\\ell$\n        continuous functions, and $\\ell$ a strictly-positive-definite function\n        that obtains zero only at a unique state $\\bx^*$. Suppose $J(\\bx)$ is a\n        solution to the HJB equation: $J$ is continuously differentiable in\n        $\\bx$ and satisfies \\[ 0 = \\min_{\\bu \\in U} \\left[\\ell(\\bx,\\bu) +\n        \\pd{J}{\\bx}f(\\bx,\\bu) \\right],\\quad \\text{for all } \\bx. \\] Further\n        assume that $J(\\bx)$ is positive definite and that $\\pi(\\bx)$ is the\n        minimizer for all $\\bx$.  Then, under some technical conditions on the\n        existence and boundedness of solutions, we have that $J(\\bx) -\n        J(\\bx^*)$ is the optimal cost-to-go and $\\pi$ is an optimal policy.",
+                  "zh": "考虑系统 $\\dot{\\bx}=f(\\bx,\\bu)$ 和无限时间水平的累加代价（infinite-horizon additive cost） $\\int_0^\\infty \\ell(\\bx,\\bu)dt$，其中 $f$ 和 $\\ell$ 为连续函数（continuous functions），且 $\\ell$ 为严格正定（strictly-positive-definite）函数，仅在唯一状态 $\\bx^*$ 处为零。假设 $J(\\bx)$ 是 HJB 方程的一个解：$J$ 在 $\\bx$ 上连续可微（continuously differentiable），且对于所有 $\\bx$ 满足 \\[ 0 = \\min_{\\bu \\in U} \\left[\\ell(\\bx,\\bu) + \\pd{J}{\\bx}f(\\bx,\\bu) \\right],\\quad \\text{for all } \\bx. \\] 并进一步假设 $J(\\bx)$ 是正定（positive definite）的，且 $\\pi(\\bx)$ 是对于所有 $\\bx$ 的极小值点（minimizer）。那么，在关于解的存在性和有界性（existence and boundedness of solutions）的一些技术条件下，我们有 $J(\\bx) - J(\\bx^*)$ 为最优余留代价（optimal cost-to-go），且 $\\pi$ 为最优策略（optimal policy）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<details><summary>Here is a more formal version from a personal communication with <a href=\"http://www.mit.edu/~ameg/\">Sasha Megretski</a>.</summary> \n          \n        <p>Given an open subset $\\Omega\\subset\\mathbb R^n$, with a selected\n        element $x^*$, a subset $U\\subset\\mathbb R^m$, continuous functions\n        $f:~\\Omega\\times U\\to\\mathbb R^n$, $g:~\\Omega\\times U\\to[0,\\infty)$,\n        continuously differentiable function $V:~\\Omega\\to[0,\\infty)$, and a\n        function $\\mu:~\\Omega\\to U$, such that </p><ol type=\"a\"> <li>\n        $g(x,u)$ is strictly positive definite, in the sense that\n        $\\lim_{k\\to\\infty}x_k=x^*$ for every sequence of vectors\n        $x_k\\in\\Omega$, $u_k\\in U$ ($k=1,2,\\dots$) such that\n        $\\lim_{k\\to\\infty}g(x_k,u_k)=0$; </li><li> the function\n        $g_V:~\\Omega\\times U\\to\\mathbb R$, defined by\n        \\begin{equation}\\label{e0}\n        g_V(x,u)=g(x,u)+\\frac{dV(x)}{dx}f(x,u),\\end{equation} is non-negative,\n        and achieves zero value whenever $u=\\mu(x)$; </li><li> for every\n        $x_0\\in\\Omega$, the system of equations \\begin{equation}\\label{e1} \\dot\n        x(t)=f(x(t),u(t)),~x(0)=x_0~\\left(\\text{i.e.,}~\n        x(t)=x_0+\\int_0^tf(x(\\tau),u(\\tau)d\\tau\\right)\\end{equation}\n        \\begin{equation}\\label{e2}   u(t)=\\mu(x(t)),\\end{equation} has at least\n        one piecewise continuous solution $x:~[0,\\infty)\\to\\Omega$,\n        $u:~[0,\\infty)\\to U$. </li></ol>Then, for every $x_0\\in\\Omega$, the\n        functional \\[   J(x,u)=\\int_0^\\infty g(x(t),u(t))dt,\\] defined on the\n        set of all piecewise continuous pairs $(x,u)$ satisfying (\\ref{e1}),\n        achieves its minimal value of $V(x_0)-V(x^*)$ at every piecewise\n        continuous solution of (\\ref{e1}), (\\ref{e2}).\n        <p></p>\n          \n        <p><b>Proof.</b>\n          First, observe that, for all piecewise continuous $(x,u)$ satisfying\n          (\\ref{e1}),\n          </p><ol type=\"I\">\n          <li> due to (\\ref{e0}), \n          \\begin{equation}\\label{e3}     \n          \\int_0^Tg(x(t),u(t))dt=V(x_0)-V(x(T))+\\int_0^Tg_V(x(t),u(t))dt;\n          \\end{equation}\n          </li>\n          <li> whenever $J(x,u)&lt;\\infty$, there exists a sequece  \n          of positive numbers $T_k$, $k=1,2,\\dots$, $T_k\\to+\\infty$, such that\n          $g(x(T_k),u(T_k))\\to0$, which, according to assumption (a), implies\n          $x(T_k)\\to x^*$ as $k\\to\\infty$.</li>\n          </ol>\n          In particular, for a piecewise continuous solution $(x,u)$ of\n          (\\ref{e1}), satisfying, in addition, equation (\\ref{e2}), condition\n          (I) means \\[ \\int_0^Tg(x(t),u(t))dt=V(x_0)-V(x(T))\\le V(x_0).\\] Since\n          the upper bound $V(x_0)$ does not depend on $T$, and\n          $g(x(t),u(t))\\ge0$ is non-negative, we conclude that \\[ \\int_0^\\infty\n          g(x(t),u(t))dt&lt;\\infty.\\] Therefore observation (**) applies, and, for\n          the corresponding $T_k$, \\begin{align*} J(x,u)&amp;=\\int_0^\\infty\n          g(x(t),u(t))dt=\\lim_{k\\to\\infty}\\int_0^{T_k}g(x(t),u(t))dt \\\\&amp;=\n          \\lim_{k\\to\\infty}V(x_0)-V(x(T_k))=V(x_0)-V(x^*).\\end{align*}\n          Moreover, since $g$ is non-negative, the inequality $V(x_0)\\ge\n          V(x^*)$ must hold for every $x_0\\in\\Omega$.<p></p> \n          \n          <p>To finish the proof, for an arbitrary piecewise continuous\n          solution of (\\ref{e1}), equation (\\ref{e3}), together with\n          non-negativity of $g_V$, implies \\[  J(x,u)=\\int_0^Tg(x(t),u(t))dt\\ge\n          V(x_0)-V(x(T)).\\] When $J(x,u)&lt;\\infty$, applying this to $T=T_k$,\n          where $T_k$ are described in observation (II), and taking the limit\n          as $k\\to\\infty$ (and $x(T_k)\\to x^*$) yields $J(x,u)\\ge\n          V(x_0)-V(x^*)$. $\\Box$\n          </p></details>",
+                  "zh": "<details><summary>这是来自与 <a href=\"http://www.mit.edu/~ameg/\">Sasha Megretski</a> 的私人交流（personal communication）中的一个更正式的版本。</summary> \n          \n        <p>给定开子集（open subset） $\\Omega\\subset\\mathbb R^n$ 及选定元素 $x^*$，子集 $U\\subset\\mathbb R^m$，连续函数（continuous functions） $f:~\\Omega\\times U\\to\\mathbb R^n$、$g:~\\Omega\\times U\\to[0,\\infty)$，连续可微函数（continuously differentiable function） $V:~\\Omega\\to[0,\\infty)$，以及函数 $\\mu:~\\Omega\\to U$，使得 </p><ol type=\"a\"> <li>\n        $g(x,u)$ 是严格正定（strictly positive definite）的，即对于满足 $\\lim_{k\\to\\infty}g(x_k,u_k)=0$ 的任意向量序列 $x_k\\in\\Omega$, $u_k\\in U$ ($k=1,2,\\dots$)，均有 $\\lim_{k\\to\\infty}x_k=x^*$； </li><li> 由 \\begin{equation}\\label{e0}\n        g_V(x,u)=g(x,u)+\\frac{dV(x)}{dx}f(x,u),\\end{equation} 定义的函数 $g_V:~\\Omega\\times U\\to\\mathbb R$ 是非负（non-negative）的，且当 $u=\\mu(x)$ 时达到零值； </li><li> 对于每个 $x_0\\in\\Omega$，方程组 \\begin{equation}\\label{e1} \\dot\n        x(t)=f(x(t),u(t)),~x(0)=x_0~\\left(\\text{i.e.,}~\n        x(t)=x_0+\\int_0^tf(x(\\tau),u(\\tau)d\\tau\\right)\\end{equation}\n        \\begin{equation}\\label{e2}   u(t)=\\mu(x(t)),\\end{equation} 具有至少一个分段连续（piecewise continuous）解 $x:~[0,\\infty)\\to\\Omega$,\n        $u:~[0,\\infty)\\to U$。 </li></ol>那么，对于每个 $x_0\\in\\Omega$，在满足 (\\ref{e1}) 的所有分段连续对 $(x,u)$ 的集合上定义的泛函（functional） \\[   J(x,u)=\\int_0^\\infty g(x(t),u(t))dt,\\] 在 (\\ref{e1})、(\\ref{e2}) 的每个分段连续解处达到其极小值 $V(x_0)-V(x^*)$。<p></p>\n          \n        <p><b>证明。</b>\n          首先观察到，对于满足 (\\ref{e1}) 的所有分段连续对 $(x,u)$，\n          </p><ol type=\"I\">\n          <li> 由于 (\\ref{e0})， \n          \\begin{equation}\\label{e3}     \n          \\int_0^Tg(x(t),u(t))dt=V(x_0)-V(x(T))+\\int_0^Tg_V(x(t),u(t))dt;\n          \\end{equation}\n          </li>\n          <li> 每当 $J(x,u)&lt;\\infty$ 时，存在正数序列 $T_k$, $k=1,2,\\dots$, $T_k\\to+\\infty$，使得 $g(x(T_k),u(T_k))\\to0$，根据假设 (a)，这意味着当 $k\\to\\infty$ 时 $x(T_k)\\to x^*$。</li>\n          </ol>\n          特别地，对于另外满足方程 (\\ref{e2}) 的 (\\ref{e1}) 的分段连续解 $(x,u)$，条件 (I) 意味着 \\[ \\int_0^Tg(x(t),u(t))dt=V(x_0)-V(x(T))\\le V(x_0).\\] 由于上界（upper bound） $V(x_0)$ 不依赖于 $T$，且 $g(x(t),u(t))\\ge0$ 是非负的，我们得出结论 \\[ \\int_0^\\infty\n          g(x(t),u(t))dt&lt;\\infty.\\] 因此，观察 (**) 适用，并且对于相应的 $T_k$，有 \\begin{align*} J(x,u)&amp;=\\int_0^\\infty\n          g(x(t),u(t))dt=\\lim_{k\\to\\infty}\\int_0^{T_k}g(x(t),u(t))dt \\\\&amp;=\n          \\lim_{k\\to\\infty}V(x_0)-V(x(T_k))=V(x_0)-V(x^*).\\end{align*}\n          此外，由于 $g$ 是非负的，不等式 $V(x_0)\\ge\n          V(x^*)$ 必须对每个 $x_0\\in\\Omega$ 都成立。<p></p> \n          \n          <p>为了完成证明，对于 (\\ref{e1}) 的任意分段连续解，方程 (\\ref{e3}) 结合 $g_V$ 的非负性，意味着 \\[  J(x,u)=\\int_0^Tg(x(t),u(t))dt\\ge\n          V(x_0)-V(x(T)).\\] 当 $J(x,u)&lt;\\infty$ 时，将此应用于 $T=T_k$（其中 $T_k$ 在观察 (II) 中描述），并取 $k\\to\\infty$ 的极限（并且 $x(T_k)\\to x^*$），得到 $J(x,u)\\ge\n          V(x_0)-V(x^*)$。$\\Box$\n          </p></details>"
+                }
+              ],
+              "id": "hjb_sufficiency_theorem_stated_informally"
+            },
+            {
+              "type": "paragraph",
+              "en": "It is possible to prove sufficiency under different assumptions, too.\n      The particular assumptions here were chosen to ensure that $J(\\bx(0)) &lt;\n      \\infty$ implies that $\\bx(t) \\rightarrow \\bx^*$.  As Sasha says, \"without\n      something like this, all sorts of counter-examples emerge.\"",
+              "zh": "在不同的假设下，也有可能证明充分性。这里选择的特定假设是为了确保 $J(\\bx(0)) < \\infty$ 意味着 $\\bx(t) \\rightarrow \\bx^*$。正如 Sasha 所说，“没有这样的条件，各种反例都会出现。”"
+            },
+            {
+              "type": "paragraph",
+              "en": "As a tool for verifying optimality, the HJB equations are actually\n      surprisingly easy to work with: we can verify optimality for an\n      infinite-horizon objective without doing any integration; we simply have\n      to check a derivative condition on the optimal cost-to-go function $J^*$.\n      Let's see this play out on the double integrator example.",
+              "zh": "作为验证最优性的工具，Hamilton-Jacobi-Bellman（HJB）方程实际上出奇地容易使用：我们无需进行任何积分，就能验证无限时域目标的最优性；我们只需检查最优代价函数 $J^*$ 上的导数条件即可。让我们看看这在双积分器示例中如何体现。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "HJB for the Double\n      Integrator",
+                "zh": "双积分器（double integrator）的 HJB"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider the problem of regulating the double integrator (this time\n        without input limits) to the origin   using a quadratic cost: $$\n        \\ell(\\bx,\\bu) = q^2 + \\dot{q}^2 + u^2. $$  I claim   (without\n        derivation) that the optimal controller for this objective is\n        $$\\pi(\\bx) = -q - \\sqrt{3}\\dot{q}.$$   To convince you that this is\n        indeed optimal, I have produced the following cost-to-go function:\n        $$J(\\bx) = \\sqrt{3} q^2 + 2 q \\dot{q} + \\sqrt{3} \\dot{q}^2.$$",
+                  "zh": "考虑使用二次代价（quadratic cost）将双积分器（double integrator）（这一次没有输入限制（input limits））调节（regulating）到原点的问题：$$ \\ell(\\bx,\\bu) = q^2 + \\dot{q}^2 + u^2. $$ 我声称（不经推导）用于该目标的最优控制器（optimal controller）为 $$\\pi(\\bx) = -q - \\sqrt{3}\\dot{q}.$$ 为了让你确信这确实是最优的，我给出了如下的余留代价函数（cost-to-go function）：$$J(\\bx) = \\sqrt{3} q^2 + 2 q \\dot{q} + \\sqrt{3} \\dot{q}^2.$$"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Taking \\begin{gather*} \\pd{J}{q} = 2\\sqrt{3} q + 2\\dot{q}, \\qquad\n        \\pd{J}{\\dot{q}} = 2q + 2\\sqrt{3}\\dot{q}, \\end{gather*}   we can write\n        \\begin{align*} \\ell(\\bx,\\bu) + \\pd{J}{\\bx}f(\\bx,\\bu) &amp;= q^2 + \\dot{q}^2\n        + u^2 + (2\\sqrt{3} q + 2\\dot{q}) \\dot{q} + (2q + 2\\sqrt{3}\\dot{q}) u\n        \\end{align*}   This is a convex quadratic function in $u$, so we can\n        find the minimum with respect to $u$ by finding where the gradient with\n        respect to $u$ evaluates to zero.   \\[ \\pd{}{u} \\left[ \\ell(\\bx,\\bu) +\n        \\pd{J}{\\bx} f(\\bx,\\bu) \\right] = 2u + 2q + 2\\sqrt{3}\\dot{q}. \\]\n        Setting this equal to $0$ and   solving for $u$ yields: $$u^* = -q -\n        \\sqrt{3} \\dot{q},$$ thereby confirming that our policy $\\pi$ is in fact\n        the minimizer.  Substituting $u^*$ back into the HJB reveals that the\n        right side does in fact simplify to zero.  I hope you are\n        convinced!",
+                  "zh": "由 \\begin{gather*} \\pd{J}{q} = 2\\sqrt{3} q + 2\\dot{q}, \\qquad \\pd{J}{\\dot{q}} = 2q + 2\\sqrt{3}\\dot{q}, \\end{gather*} 我们可写出 \\begin{align*} \\ell(\\bx,\\bu) + \\pd{J}{\\bx}f(\\bx,\\bu) &= q^2 + \\dot{q}^2 + u^2 + (2\\sqrt{3} q + 2\\dot{q}) \\dot{q} + (2q + 2\\sqrt{3}\\dot{q}) u \\end{align*} 这是关于 $u$ 的凸二次函数（convex quadratic function），因此我们可以通过求关于 $u$ 的梯度（gradient）为零处来找到关于 $u$ 的极小值。 \\[ \\pd{}{u} \\left[ \\ell(\\bx,\\bu) + \\pd{J}{\\bx} f(\\bx,\\bu) \\right] = 2u + 2q + 2\\sqrt{3}\\dot{q}. \\] 将此设为 $0$ 并求解 $u$ 得到：$$u^* = -q - \\sqrt{3} \\dot{q},$$ 从而证实了我们的策略（policy） $\\pi$ 确实是极小值点（minimizer）。将 $u^*$ 代回 HJB 可以看出，右侧确实简化为零。我希望你已被说服！"
+                }
+              ],
+              "id": "hjb_double_integrator"
+            },
+            {
+              "type": "paragraph",
+              "en": "Note that evaluating the HJB for the time-to-go of the minimum-time\n      problem for the double integrator will also reveal that the HJB is\n      satisfied wherever that gradient is well-defined.  This is certainly\n      mounting evidence in support of our bang-bang policy being optimal, but\n      since $\\pd{J}{\\bx}$ is not defined everywhere, it does not actually\n      satisfy the requirements of the sufficiency theorem as stated above.\n      Since cusps are commonplace in optimal value functions, one could say\n      that the assumption in the sufficiency theorem that $\\pd{J}{\\bx}$ is\n      defined everywhere makes our current statement very weak.",
+              "zh": "请注意，对双积分器的最小时间问题评估到达时间的 HJB（Hamilton-Jacobi-Bellman）方程也会发现，在梯度定义良好的任何地方，HJB 方程都成立。这无疑进一步证明了我们 bang-bang 策略的最优性，但由于 $\\pd{J}{\\bx}$ 并非处处有定义，它实际上并不满足上述充分性定理的要求。由于最优值函数中尖点普遍存在，可以说充分性定理中关于 $\\pd{J}{\\bx}$ 处处有定义的假设，使得我们现有的表述非常薄弱。"
+            }
+          ]
+        },
+        {
+          "id": "solving_for_the_minimizing_control",
+          "title": {
+            "en": "Solving for the minimizing\n    control",
+            "zh": "求解最小化控制"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We still face a few barriers to actually using the HJB in an algorithm.\n      The first barrier is the minimization over $\\bu$.  When the action set was\n      discrete, as in the graph search version, we could evaluate the one-step\n      cost plus cost-to-go for every possible action, and then simply take the\n      best.  For continuous action spaces, in general we cannot rely on the\n      strategy of evaluating a finite number of possible $\\bu$'s to find the\n      minimizer.",
+              "zh": "在实际算法中使用 Hamilton-Jacobi-Bellman（HJB）方程，我们仍然面临一些障碍。第一个障碍是对 $\\bu$ 的最小化。当动作集是离散的，如同在图搜索版本中那样，我们可以针对每一个可能的动作评估单步代价加上剩余代价（cost-to-go），然后简单地选取最佳者。对于连续动作空间，一般来说，我们不能依赖评估有限个可能的 $\\bu$ 来寻找最小值的策略。"
+            },
+            {
+              "type": "paragraph",
+              "en": "All is not lost.  In the quadratic cost double integrator example\n      above, we were able   to solve explicitly for the minimizing $\\bu$ in\n      terms of the cost-to-go.  It turns out that   this strategy will actually\n      work for a number of the problems we're interested in, even   when the\n      system (which we are given) or cost function (which we are free to pick,\n      but which   should be expressive) gets more complicated.",
+              "zh": "并非毫无办法。在上文二次代价双积分器（double integrator）的例子中，我们能够根据代价函数显式地求解出最小化控制量 $\\bu$。事实证明，这一策略实际上适用于我们关注的许多问题，即使当系统（给定的）或代价函数（我们可以自由选取，但应具有表达能力）变得更加复杂时也是如此。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Recall that I've already tried to convince you that a majority of the\n      systems of interest   are <em>control affine</em>, e.g. I can write \\[\n      f(\\bx,\\bu) = f_1(\\bx) + f_2(\\bx)\\bu. \\]   We can make another\n      simplification by restricting ourselves to running cost functions\n      of the form \\[ \\ell(\\bx,\\bu) = \\ell_1(\\bx) + \\bu^T {\\bf R} \\bu, \\qquad\n      {\\bf R}={\\bf R}^T \\succ 0. \\] In my view, this is not very restrictive -\n      many of the cost functions that I find myself choosing to write down can\n      be expressed in this form.  Given these assumptions, we can write the HJB\n      as \\[ 0 = \\min_{\\bu} \\left[ \\ell_1(\\bx) + \\bu^T {\\bf R} \\bu + \\pd{J}{\\bx}\n      \\left[ f_1(\\bx) + f_2(\\bx)\\bu \\right]\\right]. \\]  Since this is a\n      positive quadratic function in $\\bu$, if the system does not have any\n      constraints on $\\bu$, then we can solve in closed-form for the minimizing\n      $\\bu$ by taking the gradient of the right-hand side: \\[ \\pd{}{\\bu} =\n      2\\bu^T {\\bf R} + \\pd{J}{\\bx} f_2(\\bx) = 0, \\] and setting it equal to\n      zero to obtain \\[ \\bu^* = -\\frac{1}{2}{\\bf R}^{-1}f_2^T(\\bx)\n      \\pd{J}{\\bx}^T.\\] If there are linear constraints on the input, such as\n      torque limits, then more generally this could be solved (at any\n      particular $\\bx$) as a quadratic program.",
+              "zh": "回想一下，我已经试图让你相信，我们感兴趣的多数系统都是 <em>控制仿射（control affine）</em> 的，即可以写成 \\[ f(\\bx,\\bu) = f_1(\\bx) + f_2(\\bx)\\bu. \\] 我们还可以通过将运行代价函数限定为以下形式来做进一步简化：\\[ \\ell(\\bx,\\bu) = \\ell_1(\\bx) + \\bu^T {\\bf R} \\bu, \\qquad {\\bf R}={\\bf R}^T \\succ 0. \\] 在我看来，这并不算很严格的限制——我发现自己所选择的许多代价函数都可以表达成这种形式。基于这些假设，我们可以将 HJB（Hamilton-Jacobi-Bellman）方程写为 \\[ 0 = \\min_{\\bu} \\left[ \\ell_1(\\bx) + \\bu^T {\\bf R} \\bu + \\pd{J}{\\bx} \\left[ f_1(\\bx) + f_2(\\bx)\\bu \\right]\\right]. \\] 由于这是关于 $\\bu$ 的正定二次函数，如果系统对 $\\bu$ 没有任何约束，那么我们可以通过对右边求梯度，并令其等于零，来得到最小化 $\\bu$ 的闭式解：\\[ \\pd{}{\\bu} = 2\\bu^T {\\bf R} + \\pd{J}{\\bx} f_2(\\bx) = 0, \\] 从而得到 \\[ \\bu^* = -\\frac{1}{2}{\\bf R}^{-1}f_2^T(\\bx) \\pd{J}{\\bx}^T.\\] 如果对输入存在线性约束，例如力矩限制，那么在任意 $\\bx$ 处，更一般地可以将该问题作为二次规划来求解。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Exploiting the ability to solve for the optimal action in closed form\n      is also nice for generating benchmark problems for numerical optimal\n      control, as it can be used for \"converse optimal control\"\n      <a href=\"#ref-Doyle96\" class=\"citation\">[Doyle96]</a>.",
+              "zh": "利用以解析形式（closed form）求解最优动作的能力，对于生成数值最优控制（numerical optimal control）的基准问题（benchmark problems）也非常有用，因为它可以用于“逆最优控制（converse optimal control）” <a href=\"#ref-Doyle96\" class=\"citation\">[Doyle96]</a>。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Converse optimal control for a cubic polynomial",
+                "zh": "三次多项式（cubic polynomial）的逆最优控制（converse optimal control）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider a one-dimensional system of the form $\\dot{x} = f_1(x) +\n        xu,$ and the running cost function $\\ell(x,u) = x^2 + u^2.$ The optimal\n        policy is $u^* = -\\frac{1}{2}x\\pd{J^*}{x},$ leading to the HJB $$0 =\n        x^2 - \\frac{1}{4}x^2\\left[\\pd{J^*}{x}\\right]^2 + \\pd{J^*}{x} f_1(x).$$\n        Choosing $J^*(x) = x^2$, we find that this is the cost-to-go when\n        $f_1(x) = -\\frac{1}{2}x + \\frac{1}{2}x^3$ and $u^* = -x^2.$\n        ",
+                  "zh": "考虑形式为 $\\dot{x} = f_1(x) + xu,$ 的一维系统（one-dimensional system）以及瞬时代价函数（running cost function） $\\ell(x,u) = x^2 + u^2.$ 最优策略（optimal policy）为 $u^* = -\\frac{1}{2}x\\pd{J^*}{x},$ 从而导出 HJB $$0 = x^2 - \\frac{1}{4}x^2\\left[\\pd{J^*}{x}\\right]^2 + \\pd{J^*}{x} f_1(x).$$ 选择 $J^*(x) = x^2$，我们发现当 $f_1(x) = -\\frac{1}{2}x + \\frac{1}{2}x^3$ 且 $u^* = -x^2$ 时，这就是其余留代价（cost-to-go）。"
+                }
+              ],
+              "id": "optimal_cubic_polynomial"
+            },
+            {
+              "type": "paragraph",
+              "en": " What happens in the case where our system is not control affine or if\n      we really   do need to specify an instantaneous cost function on $\\bu$\n      that is not simply quadratic?   If the goal is to produce an iterative\n      algorithm, like value iteration, then one   common approach is to make a\n      (positive-definite) quadratic approximation in $\\bu$ of the HJB, and\n      updating   that approximation on every iteration of the algorithm.  This\n      broad approach is often referred to as <em>differential dynamic\n      programming</em> (c.f. <a href=\"#ref-Jacobson70\" class=\"citation\">[Jacobson70]</a>).   ",
+              "zh": "如果我们的系统不是控制仿射（control affine）的，或者我们确实需要指定一个不仅是简单的二次的关于 $\\bu$ 的瞬时代价函数（instantaneous cost function），会发生什么？如果目标是产生一个诸如值迭代（value iteration）之类的迭代算法（iterative algorithm），那么一种常见的方法是对 HJB 进行关于 $\\bu$ 的（正定（positive-definite））二次近似（quadratic approximation），并在算法的每次迭代中更新该近似。这种大体的方法通常被称为<em>微分动态规划（differential dynamic programming）</em>（参见 <a href=\"#ref-Jacobson70\" class=\"citation\">[Jacobson70]</a>）。"
+            }
+          ]
+        },
+        {
+          "id": "numerical_solutions_for_j",
+          "title": {
+            "en": "Numerical solutions for $J^*$",
+            "zh": "动态规划（Dynamic Programming） - $J^*$ 的数值解"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " The other major barrier to using the HJB in a value iteration\n      algorithm is that  the estimated optimal cost-to-go function, $\\hat{J}^*$,\n      must somehow be represented with a finite set of numbers, but we don't yet\n      know anything about the potential form it must take. In fact, knowing the\n      time-to-goal solution for minimum-time problem with the double integrator,\n      we see that this function might need to be non-smooth for even very simple\n      dynamics and objectives.",
+              "zh": "使用 HJB（Hamilton-Jacobi-Bellman）方程进行值迭代（value iteration）算法的另一个主要障碍是，估计的最优剩余代价函数（optimal cost-to-go function）$\\hat{J}^*$ 必须以某种有限的数字集合表示，但我们尚不知道它必然具有的潜在形式。事实上，已知双积分器最短时间问题的到达目标时间解，我们看到即使对于非常简单的动力学和目标，这个函数也可能需要是非光滑的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One natural way to parameterize $\\hat{J}^*$ -- a scalar\n      valued-function defined over the state space -- is to define the values\n      on a mesh.  This approach then admits algorithms with close ties to the\n      relatively very advanced numerical methods used to solve other partial\n      differential equations (PDEs), such as the ones that appear in finite\n      element modeling or fluid dynamics. One important difference, however, is\n      that our PDE lives in the dimension of the state space, while many of the\n      <a href=\"https://en.wikipedia.org/wiki/Types_of_mesh\">mesh\n      representations</a> from the other disciplines are optimized for two or\n      three dimensional space.  Also, our PDE may have discontinuities (or at\n      least discontinuous gradients) at locations in the state space which are\n      not known apriori.",
+              "zh": "参数化 $\\hat{J}^*$ —— 一个定义在状态空间（state space）上的标量值函数——的一种自然方式是在网格（mesh）上定义其值。这种方法于是允许使用与其他偏微分方程（partial differential equations，PDEs）求解中相对非常先进的数值方法紧密相关的算法，比如在有限元建模（finite element modeling）或流体动力学（fluid dynamics）中出现的方法。然而，一个重要的区别是，我们的 PDE 存在于状态空间的维度中，而来自其他学科的许多<a href=\"https://en.wikipedia.org/wiki/Types_of_mesh\">网格表示</a>是针对二维或三维空间优化的。此外，我们的 PDE 可能在状态空间中事先未知的位置处具有不连续性（discontinuities）（或至少是不连续的梯度）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "These days, the other natural choice is to represent $J^*$ using a\n      neural network, or some similarly richly parameterized <a href=\"https://en.wikipedia.org/wiki/Function_approximation\">function\n      approximator</a>. This is common practice in <a href=\"http://rail.eecs.berkeley.edu/deeprlcourse/\">reinforcement\n      learning</a>, which we will discuss more later in the book.",
+              "zh": "如今，另一种很自然的选择是用神经网络（neural network）或某种类似的高参数化<a href=\"https://en.wikipedia.org/wiki/Function_approximation\">函数逼近器（function approximator）</a>来表示 $J^*$。这在<a href=\"http://rail.eecs.berkeley.edu/deeprlcourse/\">强化学习（reinforcement learning）</a>中是常见做法，我们将在本书后面进一步讨论。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extensions",
+      "title": {
+        "en": "Extensions",
+        "zh": "扩展"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "There are many many nice extensions to the basic formulations that we've\n    presented so far.  I'll try to list a few of the most important ones here.\n    I've also had a number of students in this course explore very interesting\n    extensions; for example <a href=\"#ref-Yang20\" class=\"citation\">[Yang20]</a> looked at imposing a low-rank\n    structure on the (discrete-state) value function using ideas from matrix\n    completion to obtain good estimates despite updating only a small fraction\n    of the states.",
+          "zh": "到目前为止，我们介绍的基本表述（basic formulations）有许多非常好的扩展（extensions）。我将尝试在此列出其中几个最重要的扩展。这门课程的许多学生也探索了非常有趣的扩展；例如 <a href=\"#ref-Yang20\" class=\"citation\">[Yang20]</a> 研究了利用矩阵补全（matrix completion）的思想对（离散状态（discrete-state））值函数（value function）施加低秩结构（low-rank structure），以便在仅更新一小部分状态的情况下获得良好的估计。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "discounted_and_average_cost_formulations",
+          "title": {
+            "en": "Discounted and average cost formulations",
+            "zh": "折扣代价（Discounted cost）与平均代价（Average cost）形式"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Throughout this chapter, we have focused primarily on minimizing an\n      infinite-horizon sum of running costs.  Whenever you write an infinite\n      sum (or integral), one should immediately question whether that sum\n      converges to a finite value. For many control problems, it does -- for\n      instance, if we set the cost to be zero at the goal and the controller\n      can drive the system to the goal in finite time, or exponentially at a\n      rate that is faster than cost is accrued. However, once we enter the\n      realm of approximate optimal control, we can run into problems. For\n      instance, if we form a discrete state and action approximation of the\n      dynamics, it may not be possible for the discretized system to arrive\n      <i>exactly</i> at the zero-cost goal.",
+              "zh": "在本章中，我们主要关注最小化无限时域运行代价的累加和。每当写出一个无限求和（或积分）时，我们都应立即质疑该求和是否收敛到一个有限值。对于许多控制问题，它确实是收敛的——例如，如果我们将目标处的代价设为零，并且控制器能在有限时间内将系统驱动至目标，或者以快于代价累积的速率指数收敛至目标。然而，一旦我们进入近似最优控制的领域，就可能遇到问题。例如，如果我们对动力学构造一个离散状态和动作的近似，离散化后的系统可能无法<i>精确地</i>到达零代价目标。"
+            },
+            {
+              "type": "paragraph",
+              "en": "A common way to protect oneself from this is to add an exponential\n      discount factor to the integral cost. This is a natural choice since it\n      preserves the recursive structure of the Bellman equation. In discrete\n      time, it takes the form $$\\min_{\\bu[\\cdot]} \\sum_{n=0}^\\infty \\gamma^n\n      \\ell(\\bx[n], \\bu[n]),$$ which leads to the Bellman equation $$J^*(\\bx) =\n      \\min_\\bu \\left[ \\ell(\\bx, \\bu) + \\gamma J^*(f(\\bx,\\bu) \\right].$$  In\n      continuous time we have<a href=\"#ref-Doya00\" class=\"citation\">[Doya00]</a> $$\\min_\\bu(\\cdot)\n      \\int_0^\\infty e^{-\\frac{t}{\\tau}} \\ell(\\bx(t), \\bu(t)) dt,$$ which leads\n      to the corresponding HJB: $$\\frac{1}{\\tau} J^*(\\bx) = \\min_\\bu \\left[\n      \\ell(\\bx, \\bu) + \\pd{J^*}{\\bx} f(\\bx,\\bu)\\right].$$\n      ",
+              "zh": "一种防止出现此问题的常见方法是在积分代价（integral cost）中加入指数折扣因子（exponential discount factor）。这是一个自然的选择，因为它保留了 Bellman 方程（Bellman equation）的递归结构（recursive structure）。在离散时间（discrete time）中，其形式为 $$\\min_{\\bu[\\cdot]} \\sum_{n=0}^\\infty \\gamma^n \\ell(\\bx[n], \\bu[n]),$$ 从而导出 Bellman 方程 $$J^*(\\bx) = \\min_\\bu \\left[ \\ell(\\bx, \\bu) + \\gamma J^*(f(\\bx,\\bu) \\right].$$ 在连续时间（continuous time）中，我们有 <a href=\"#ref-Doya00\" class=\"citation\">[Doya00]</a> $$\\min_\\bu(\\cdot) \\int_0^\\infty e^{-\\frac{t}{\\tau}} \\ell(\\bx(t), \\bu(t)) dt,$$ 从而导出相应的 HJB：$$\\frac{1}{\\tau} J^*(\\bx) = \\min_\\bu \\left[ \\ell(\\bx, \\bu) + \\pd{J^*}{\\bx} f(\\bx,\\bu)\\right].$$"
+            },
+            {
+              "type": "paragraph",
+              "en": "A word of warning: this discount factor <i>does</i> change the optimal\n      policy; and it is not without its pitfalls. We'll work out a specific\n      case of the discounted cost for the LQR problem, and see that the\n      discounted controller is exactly a controller which assumes that the\n      plant is more stable than it actually is. It is possible to find an\n      optimal controller for the discounted cost that results in an unstable\n      controller.",
+              "zh": "一句警告：这个折扣因子（discount factor）<i>确实</i>会改变最优策略（policy）；并且它并非毫无陷阱。我们将针对LQR（线性二次调节器）问题，详细求解一个折扣成本（discounted cost）的具体情形，并看到该折扣控制器（discounted controller）恰恰是一个假设被控对象（plant）比实际更稳定的控制器。对于折扣成本，有可能求出一个导致控制器不稳定的最优控制器。"
+            },
+            {
+              "type": "paragraph",
+              "en": "A more robust alternative is to consider an average-cost\n      formulations... (details coming soon!)       <!-- : $$J^\\pi(\\bx) =\n      \\liminf_{N \\rightarrow \\infty} \\frac{1}{N} \\sum_{n=0}^N\n      \\ell(\\bx[n],\\pi(\\bx[n])) \\qquad \\text{or} \\qquad J^\\pi(\\bx) = \\liminf_{T\n      \\rightarrow \\infty} \\int_0^T \\ell(\\bx(t), \\pi(\\bx(t)) dt.$$ The\n      corresponding Bellman equations are: $$J^*(\\bx) + c^* = \\min_u \\left[\n      \\ell(\\bx, \\bu) + J^*(f(\\bx,\\bu))\\right],$$ and $$c^* = \\min_\\bu \\left[\n      \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx} f(\\bx,\\bu)\\right],$$ respectively, where\n      $c^*$ is a constant.-->\n      ",
+              "zh": "一种更鲁棒（robust）的替代方案是考虑平均代价（average-cost）形式……（详细信息即将推出！）       <!-- : $$J^\\pi(\\bx) =\n      \\liminf_{N \\rightarrow \\infty} \\frac{1}{N} \\sum_{n=0}^N\n      \\ell(\\bx[n],\\pi(\\bx[n])) \\qquad \\text{or} \\qquad J^\\pi(\\bx) = \\liminf_{T\n      \\rightarrow \\infty} \\int_0^T \\ell(\\bx(t), \\pi(\\bx(t)) dt.$$ 对应的 Bellman 方程为：$$J^*(\\bx) + c^* = \\min_u \\left[\n      \\ell(\\bx, \\bu) + J^*(f(\\bx,\\bu))\\right],$$ 以及 $$c^* = \\min_\\bu \\left[\n      \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx} f(\\bx,\\bu)\\right],$$ 分别地，其中 $c^*$ 为常数。-->"
+            }
+          ]
+        },
+        {
+          "id": "stochastic_control_for_finite_mdps",
+          "title": {
+            "en": "Stochastic control for finite MDPs",
+            "zh": "有限马尔可夫决策过程的随机控制"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " One of the most amazing features of the dynamic programming, additive\n      cost approach to optimal control is the relative ease with which it\n      extends to optimizing stochastic systems. ",
+              "zh": "动态规划（dynamic programming）的加性代价方法在最优控制中最令人惊叹的特点之一，就是它能够相对容易地扩展到随机（stochastic）系统的优化中。"
+            },
+            {
+              "type": "paragraph",
+              "en": "For discrete systems, we can generalize our dynamics on a graph by\n      adding action-dependent transition probabilities to the edges. This new\n      dynamical system is known as a Markov Decision Process (MDP), and we\n      write the dynamics completely in terms of the transition probabilities\n      \\[\\Pr(s[n+1] = s' | s[n] = s, a[n] = a). \\] For discrete systems, this is\n      simply a big lookup table.  The cost that we incur for any execution of\n      system is now a random variable, and so we formulate the goal of control\n      as optimizing the expected cost, e.g. \\begin{equation} J^*(s[0]) =\n      \\min_{a[\\cdot]} E \\left[ \\sum_{n=0}^\\infty \\ell(s[n],a[n]) \\right].\n      \\label{eq:stochastic_dp_optimality_cond} \\end{equation}  Note that there\n      are many other potential objectives, such as minimizing the worst-case\n      error, but the expected cost is special because it preserves the dynamic\n      programming recursion: \\[ J^*(s) = \\min_a E \\left[\\ell(s,a) +\n      J^*(s')\\right] = \\min_a \\left[ \\ell(s,a) + \\sum_{s'} \\Pr(s'|s,a) J^*(s')\n      \\right].\\] Remarkably, if we use these optimality conditions to construct\n      our value iteration algorithm \\[ \\hat{J}(s) \\Leftarrow \\min_a \\left[\n      \\ell(s,a) + \\sum_{s'} \\Pr(s'|s,a) \\hat{J}(s') \\right],\\] then this\n      algorithm has the same strong convergence guarantees of its counterpart\n      for deterministic systems.  And it is essentially no more expensive to\n      compute!",
+              "zh": "对于离散系统，我们可以通过在图的边上添加依赖于动作的转移概率（transition probabilities），来推广我们基于图的动力学。这个新的动力学系统被称为马尔可夫决策过程（Markov Decision Process，MDP），并且我们完全用转移概率来描述其动力学：\n\\[\\Pr(s[n+1] = s' | s[n] = s, a[n] = a). \\]\n对于离散系统，这只是一张大查找表。系统任意一次执行所产生的代价（cost）现在是一个随机变量（random variable），因此我们将控制目标表述为优化期望代价（expected cost），例如\n\\begin{equation} J^*(s[0]) = \\min_{a[\\cdot]} E \\left[ \\sum_{n=0}^\\infty \\ell(s[n],a[n]) \\right]. \\label{eq:stochastic_dp_optimality_cond} \\end{equation}\n请注意，还有许多其他潜在的目标，例如最小化最坏情况误差，但期望代价的特殊之处在于它保持了动态规划（dynamic programming）的递归性质：\n\\[ J^*(s) = \\min_a E \\left[\\ell(s,a) + J^*(s')\\right] = \\min_a \\left[ \\ell(s,a) + \\sum_{s'} \\Pr(s'|s,a) J^*(s') \\right].\\]\n值得注意的是，如果我们用这些最优性条件来构造值迭代（value iteration）算法\n\\[ \\hat{J}(s) \\Leftarrow \\min_a \\left[ \\ell(s,a) + \\sum_{s'} \\Pr(s'|s,a) \\hat{J}(s') \\right],\\]\n那么该算法具有与确定性系统对应算法同样强的收敛保证。而且其计算开销基本上不会更高！"
+            },
+            {
+              "type": "paragraph",
+              "en": "We will continue to develop a much more general toolkit for for <a href=\"robust.html\">stochastic and robust control</a> later in the\n      notes.",
+              "zh": "在后面的笔记中，我们将继续为<a href=\"robust.html\">随机（stochastic）和鲁棒控制（robust control）</a>开发一个更为通用的工具包。"
+            }
+          ]
+        },
+        {
+          "id": "linear_programming_dynamic_programming",
+          "title": {
+            "en": "Linear Programming Dynamic Programming",
+            "zh": "线性规划（Linear Programming）动态规划（Dynamic Programming）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "For discrete MDPs, value iteration is a magical algorithm because it\n      is simple, but known to converge to the global optimal, $J^*$.\n      However, other important algorithms are known; one of the most\n      important is a solution approach using linear programming.  This\n      formulation provides an alternative view, but may also be more\n      generalizable and even more efficient for some instances of the\n      problem.",
+              "zh": "对于离散马尔可夫决策过程（MDP），值迭代（value iteration）是一种神奇的算法，因为它简单，但已知能收敛到全局最优解 $J^*$。然而，其他重要算法也已为人所知；其中最重要的一种是使用线性规划（linear programming）的求解方法。这种形式化提供了另一种视角，但对于某些问题实例来说，可能更具泛化性，甚至更高效。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Recall the optimality conditions from Eq. \\eqref{eq:value_update}.\n      If we describe the cost-to-go function as a vector, $J_i = J(s_i)$,\n      then these optimality conditions can be rewritten in vector form as\n      \\begin{equation} \\bJ = \\min_a \\left[ {\\bf \\ell}(a) + \\bT(a) \\bJ\n      \\right], \\label{eq:vector_stochastic_dp} \\end{equation} where\n      $\\ell_i(a) = \\ell(s_i,a)$ is the cost vector, and $T_{i,j}(a) =\n      \\Pr(s_j|s_i,a)$ is the transition probability matrix.  Let us take\n      $\\bJ$ as the vector of decision variables, and replace Eq.\n      (\\ref{eq:vector_stochastic_dp}) with the constraints: \\begin{equation}\n      \\forall a, \\bJ \\le {\\bf \\ell}(a) + \\bT(a) \\bJ.\\end{equation}  Clearly,\n      for finite $a$, this is finite list of linear constraints, and for any\n      vector $\\bJ$ satisfying these constraints we have $\\bJ \\le \\bJ^*$\n      (elementwise).  Now write the linear program: \\begin{gather*}\n      \\maximize_\\bJ \\quad \\bc^T \\bJ, \\\\ \\subjto \\quad \\forall a, \\bJ \\le {\\bf\n      \\ell}(a) + \\bT(a) \\bJ, \\end{gather*} where $c$ is any positive vector.\n      The solution to this problem is $\\bJ = \\bJ^*$.",
+              "zh": "回顾方程 \\eqref{eq:value_update} 中的最优性条件。如果我们把代价函数（cost-to-go function）描述为向量，$J_i = J(s_i)$，那么这些最优性条件可以重写为向量形式：\n\\begin{equation} \\bJ = \\min_a \\left[ {\\bf \\ell}(a) + \\bT(a) \\bJ \\right], \\label{eq:vector_stochastic_dp} \\end{equation}\n其中 $\\ell_i(a) = \\ell(s_i,a)$ 是代价向量（cost vector），$T_{i,j}(a) = \\Pr(s_j|s_i,a)$ 是状态转移概率矩阵（transition probability matrix）。将 $\\bJ$ 视为决策变量（decision variables）向量，并用以下约束代替方程 (\\ref{eq:vector_stochastic_dp})：\n\\begin{equation} \\forall a, \\bJ \\le {\\bf \\ell}(a) + \\bT(a) \\bJ.\\end{equation}\n显然，对于有限的 $a$，这是一组有限的线性约束，并且对于任意满足这些约束的向量 $\\bJ$，都有 $\\bJ \\le \\bJ^*$（逐元素）。现在写出线性规划（linear program）：\n\\begin{gather*} \\maximize_\\bJ \\quad \\bc^T \\bJ, \\\\ \\subjto \\quad \\forall a, \\bJ \\le {\\bf \\ell}(a) + \\bT(a) \\bJ, \\end{gather*}\n其中 $c$ 是任意正向量。该问题的解为 $\\bJ = \\bJ^*$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Perhaps even more interesting is that this approach can be\n      generalized to linear function approximators.  Taking a vector form of\n      my notation above, now we have a matrix of features with $\\bPsi_{i,j} =\n      \\psi^T_j(\\bx_i)$ and we can write the LP \\begin{gather}\n      \\maximize_\\balpha \\quad \\bc^T \\bPsi \\balpha, \\\\ \\subjto \\quad \\forall\n      a, \\bPsi \\balpha \\le {\\bf \\ell}(a) + \\bT(a) \\bPsi \\balpha. \\end{gather}\n      This time the solution is not necessarily optimal, because $\\bPsi\n      \\balpha^*$ only approximates $\\bJ^*$, and the relative values of the\n      elements of $\\bc$ (called the \"state-relevance weights\") can determine\n      the relative tightness of the approximation for different features\n      <a href=\"#ref-Farias02\" class=\"citation\">[Farias02]</a>.",
+              "zh": "也许更有趣的是，这种方法可以推广到线性函数逼近器（linear function approximators）。采用上述记号的向量形式（vector form），现在我们有一个特征矩阵（matrix of features） $\\bPsi_{i,j} = \\psi^T_j(\\bx_i)$，我们可以写出线性规划（LP） \\begin{gather} \\maximize_\\balpha \\quad \\bc^T \\bPsi \\balpha, \\\\ \\subjto \\quad \\forall a, \\bPsi \\balpha \\le {\\bf \\ell}(a) + \\bT(a) \\bPsi \\balpha. \\end{gather} 此时，解并不一定是最优的，因为 $\\bPsi \\balpha^*$ 仅是 $\\bJ^*$ 的近似，而 $\\bc$ 元素的相对值（称为“状态相关权重（state-relevance weights）”）可以决定不同特征相对紧密度（relative tightness）的近似效果 <a href=\"#ref-Farias02\" class=\"citation\">[Farias02]</a>。"
+            }
+          ]
+        },
+        {
+          "id": "sums_of_squares_dynamic_programming",
+          "title": {
+            "en": "Sums-of-Squares Dynamic Programming",
+            "zh": "平方和（Sums-of-Squares）动态规划（Dynamic Programming）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "There are some cases where the linear programming approach to dynamic\n      programming can be extended to continuous states and actions, with strong\n      guarantees.  This approach follows naturally from our study of Lyapunov\n      functions in an upcoming chapter, and builds on the computational tools\n      we develop there.  Feel free to <a href=\"lyapunov.html#adp\">skip\n      ahead</a>.",
+              "zh": "有些情况下，线性规划（linear programming）方法可以扩展到连续状态和动作的动态规划（dynamic programming），并具有强有力的保证。这种方法自然源自我们在后续章节中对李雅普诺夫函数（Lyapunov functions）的研究，并建立在我们将在那里开发的计算工具之上。请随意<a href=\"lyapunov.html#adp\">提前跳转阅读</a>。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Discounting and the Convergence\n      of Value Iteration",
+            "zh": "折扣机制（discounting）与值迭代（value iteration）的收敛性（convergence）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's consider the discrete time, state, and action version of value\n      iteration: \\begin{equation} \\hat{J}^*(s_i) \\Leftarrow \\min_{a \\in A}\n      \\left[ \\ell(s_i,a) + \\hat{J}^*\\left({f(s_i,a)}\\right)\n      \\right],\\end{equation} which finds the optimal policy for the infinite\n      horizon cost function $\\sum_{n=0}^\\infty \\ell(s[n],a[n]).$",
+              "zh": "让我们考虑值迭代（value iteration）的离散时间、状态和动作版本（discrete time, state, and action version）：\\begin{equation} \\hat{J}^*(s_i) \\Leftarrow \\min_{a \\in A} \\left[ \\ell(s_i,a) + \\hat{J}^*\\left({f(s_i,a)}\\right) \\right],\\end{equation} 它为无限时间水平代价函数（infinite horizon cost function） $\\sum_{n=0}^\\infty \\ell(s[n],a[n])$ 寻找最优策略（optimal policy）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n  \n          <li>If $J^*$ is the true optimal cost-to-go, show that any solution\n          $\\hat{J}^* = J^* + c$, where $c$ is any constant scalar, is a fixed\n          point of this value iteration update.</li>\n  \n          <li>Is the controller still optimal, even if the estimated cost-to-go \n          function is off by a constant factor?</li>\n  \n        </ol>",
+              "zh": "<ol type=\"a\">\n  \n          <li>如果 $J^*$ 是真实的最优余留代价（optimal cost-to-go），证明任何解 $\\hat{J}^* = J^* + c$（其中 $c$ 为任意常标量（constant scalar））都是该值迭代更新（value iteration update）的不动点（fixed point）。</li>\n  \n          <li>即使估计 of 余留代价函数（estimated cost-to-go function）相差一个常数，控制器（controller）是否仍然是最优的（optimal）？</li>\n  \n        </ol>"
+            },
+            {
+              "type": "paragraph",
+              "en": "Surprisingly, adding a discount factor can help with this.  Consider\n      the infinite-horizon discounted cost: $\\sum_{n=0}^\\infty \\gamma^n\n      \\ell(s[n],a[n])$, where $0 &lt; \\gamma \\le 1$ is the discount factor.  The\n      corresponding value iteration update is \\begin{equation} \\hat{J}^*(s_i)\n      \\Leftarrow \\min_{a \\in A} \\left[ \\ell(s_i,a) +\n      \\gamma\\hat{J}^*\\left({f(s_i,a)}\\right) \\right].\\end{equation} For\n      simplicity, assume that there exists a state $s_i$ that is a zero-cost\n      fixed point under the optimal policy; e.g. $\\ell(s_i, \\pi^*(s_i)) = 0$\n      and $f(s_i, \\pi^*(s_i)) = s_i$.",
+              "zh": "令人惊讶的是，加入折扣因子（discount factor）可以解决这个问题。考虑无限时间水平折扣代价（infinite-horizon discounted cost）：$\\sum_{n=0}^\\infty \\gamma^n \\ell(s[n],a[n])$，其中 $0 &lt; \\gamma \\le 1$ 是折扣因子。相应的值迭代更新（value iteration update）为 \\begin{equation} \\hat{J}^*(s_i) \\Leftarrow \\min_{a \\in A} \\left[ \\ell(s_i,a) + \\gamma\\hat{J}^*\\left({f(s_i,a)}\\right) \\right]。\\end{equation} 为简单起见，假设存在一个状态 $s_i$，它在最优策略（optimal policy）下是一个零代价不动点（zero-cost fixed point）；例如，$\\ell(s_i, \\pi^*(s_i)) = 0$ 且 $f(s_i, \\pi^*(s_i)) = s_i$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\" start=\"3\">\n  \n          <li>Is $\\hat{J}^* = J^* + c$ still a fixed point of the value\n          iteration update when $\\gamma &lt; 1$?  Show your work.</li>\n        \n        </ol>",
+              "zh": "<ol type=\"a\" start=\"3\">\n  \n          <li>当 $\\gamma &lt; 1$ 时，$\\hat{J}^* = J^* + c$ 是否仍然是值迭代更新（value iteration update）的不动点（fixed point）？请写出推导过程。</li>\n        \n        </ol>"
+            }
+          ],
+          "id": "discounting_convergence"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Choosing a Cost Function",
+            "zh": "选择代价函数（cost function）"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "figures/exercises/choosing_cost.svg",
+              "width": "50%",
+              "caption": {
+                "en": "Autonomous car moving at velocity $v$ on a straight\n        road.",
+                "zh": "在直道上以速度 $v$ 行驶的自动驾驶汽车。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "The figure above shows an autonomous car moving at constant velocity\n      $v&gt;0$ on a straight road.  Let $x$ be the (longitudinal) position of the\n      car along the road, $y$ its (transversal) distance from the centerline,\n      and $\\theta$ the angle between the centerline and the direction of\n      motion.  The only control action is the steering velocity $u$, which is\n      constrained in the interval $[u_{\\text{min}}, u_{\\text{max}}]$ (where\n      $u_{\\text{min}}&lt;0$ and $u_{\\text{max}}&gt;0$).  We describe the car dynamics\n      with the simple kinematic model \\begin{align*}\\dot x &amp;= v \\cos \\theta, \\\\\n      \\dot y &amp;= v \\sin \\theta, \\\\ \\dot \\theta &amp;= u.\\end{align*}  Let $\\bx = [x,\n      y, \\theta]^T$ be the state vector.  To optimize the car trajectory we\n      consider a quadratic objective function $$J = \\int_{0}^{\\infty} [\\bx^T(t)\n      \\bQ \\bx(t)  + R u^2(t)] dt,$$ where $\\bQ$ is a constant\n      positive-semidefinite (hence symmetric) matrix and $R$ is a constant\n      nonnegative scalar (note that $R=0$ is allowed here).",
+              "zh": "上图显示了一辆在直道上以恒定速度（constant velocity） $v&gt;0$ 行驶的自动驾驶汽车。令 $x$ 为汽车沿道路 of 纵向（longitudinal）位置，$y$ 为其距离中心线（centerline） of 横向（transversal）距离，$\\theta$ 为中心线与运动方向之间的夹角。唯一的控制动作（control action）是转向速度（steering velocity） $u$，它被限制在区间 $[u_{\\text{min}}, u_{\\text{max}}]$ 内（其中 $u_{\\text{min}}&lt;0$ 且 $u_{\\text{max}}&gt;0$）。我们用简单的运动学模型（kinematic model）来描述汽车动力学（car dynamics）：\\begin{align*}\\dot x &amp;= v \\cos \\theta, \\\\ \\dot y &amp;= v \\sin \\theta, \\\\ \\dot \\theta &amp;= u.\\end{align*} 令 $\\bx = [x, y, \\theta]^T$ 为状态向量（state vector）。为了优化汽车轨迹，我们考虑一个二次目标函数（quadratic objective function） $$J = \\int_{0}^{\\infty} [\\bx^T(t) \\bQ \\bx(t) + R u^2(t)] dt,$$ 其中 $\\bQ$ 是一个常半正定（positive-semidefinite）（因此也是对称的（symmetric））矩阵，$R$ 是一个常非负标量（nonnegative scalar）（注意这里允许 $R=0$）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Suppose our only goal is to keep the distance $y$ between the car\n        and the centerline as small as possible, as fast as possible, without\n        worrying about anything else.  What would be your choice for $\\bQ$ and\n        $R$?</li>\n\n        <li>How would the behavior of the car change if you were to multiply\n        the weights $\\bQ$ and $R$ from the previous point by an arbitrary\n        positive coefficient $\\alpha$?</li>\n\n        <li>The cost function from point (a) might easily lead to excessively\n        sharp turns.  Which entry of $\\bQ$ or $R$ would you increase to\n        mitigate this issue?</li>\n\n        <li>Country roads are more slippery on the sides than in the center.\n        Is this class of objective functions (quadratic objectives) rich enough\n        to include a penalty on sharp turns that increases with the distance of\n        the car from the centerline?</li>\n\n        <li>With this dynamics model and this objective function, would you\n        ever choose a weight matrix $\\bQ$ which is strictly positive definite\n        (independent of the task you want the car to accomplish)? Why?</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>假设我们唯一的目标是使汽车与中心线（centerline）之间的距离 $y$ 尽可能快地保持尽可能小，而不担心其他任何事情。你对 $\\bQ$ 和 $R$ 的选择会是什么？</li>\n\n        <li>如果你将上一步中的权重 $\\bQ$ 和 $R$ 乘以一个任意的正系数（positive coefficient） $\\alpha$，汽车的行为会发生什么变化？</li>\n\n        <li>来自 (a) 点的代价函数（cost function）可能很容易导致过度急转弯。你会增加 $\\bQ$ 或 $R$ 的哪个元素来缓解这个问题？</li>\n\n        <li>乡村道路两侧比中心更滑。这类目标函数（objective functions）（二次目标（quadratic objectives））是否足够丰富，能够包含随着汽车偏离中心线的距离增加而增加的对急转弯的惩罚？</li>\n\n        <li>利用该动力学模型（dynamics model）和目标函数，你是否会选择一个严格正定（strictly positive definite）的权重矩阵（weight matrix） $\\bQ$（与你希望汽车完成的任务无关）？为什么？</li>\n\n      </ol>"
+            }
+          ],
+          "id": "choosing_a_cost_function"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Ill-Posed Optimal Control Problem",
+            "zh": "不适定最优控制问题"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise we will see how seemingly simple cost functions can\n      give surprising results.  Consider the single-integrator system $\\dot x =\n      u$ with initial state $x(0)=0$.  We would like to find the control signal\n      $u(t)$ that minimizes the seemingly innocuous cost function $$J =\n      \\int_0^T x^2(t) + (u^2(t) - 1)^2 dt,$$ with $T$ finite.  To this end, we\n      consider a <a href=\"https://en.wikipedia.org/wiki/Square_wave\">square-wave</a> control\n      parameterized by $\\tau&gt;0$: $$u_\\tau(t) = \\begin{cases} 1 &amp;\\text{if} &amp; t\n      \\in [0, \\tau) \\cup [3 \\tau, 5 \\tau) \\cup [7 \\tau, 9 \\tau) \\cup \\cdots \\\\\n      -1 &amp;\\text{if} &amp; t \\in [\\tau, 3 \\tau) \\cup [5 \\tau, 7 \\tau) \\cup [9 \\tau,\n      11 \\tau) \\cup \\cdots \\end{cases}.$$",
+              "zh": "在本练习中，我们将看到看似简单的成本函数（cost function）如何产生出乎意料的结果。考虑单积分器系统 $\\dot x = u$，初始状态为 $x(0)=0$。我们希望找到控制信号（control signal）$u(t)$ 以最小化这个看似简单的成本函数 $$J = \\int_0^T x^2(t) + (u^2(t) - 1)^2 dt,$$ 其中 $T$ 为有限值。为此，我们考虑一个由参数 $\\tau>0$ 定义的<a href=\"https://en.wikipedia.org/wiki/Square_wave\">方波</a>控制： $$u_\\tau(t) = \\begin{cases} 1 &\\text{if} & t \\in [0, \\tau) \\cup [3 \\tau, 5 \\tau) \\cup [7 \\tau, 9 \\tau) \\cup \\cdots \\\\ -1 &\\text{if} & t \\in [\\tau, 3 \\tau) \\cup [5 \\tau, 7 \\tau) \\cup [9 \\tau, 11 \\tau) \\cup \\cdots \\end{cases}.$$"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>What are the states $x$ and the inputs $u$ for which the running\n        cost $$\\ell(x, u) = x^2 + (u^2 - 1)^2$$ is equal to zero?</li>\n\n        <li>Consider now two control signals $u_{\\tau_1}(t)$ and\n        $u_{\\tau_2}(t)$, with $\\tau_1 = \\tau_2 / 2$.  Which one of the two\n        incurs the lower cost $J$? (Hint: start by sketching how the system\n        state $x(t)$ evolves under these two control signals.)</li>\n\n        <li>What happens to the cost $J$ when $\\tau$ gets smaller and smaller?\n        What does the optimal control signal look like?  Could you implement it\n        with a finite-bandwidth controller?</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>对于运行成本 $$\\ell(x, u) = x^2 + (u^2 - 1)^2$$ 等于零的情况，状态 $x$ 和输入 $u$ 分别是什么？</li>\n\n        <li>现在考虑两个控制信号 $u_{\\tau_1}(t)$ 和 $u_{\\tau_2}(t)$，其中 $\\tau_1 = \\tau_2 / 2$。这两个控制信号中哪一个会产生更低的成本 $J$？（提示：首先画出在这两个控制信号下系统状态 $x(t)$ 演变的草图。）</li>\n\n        <li>当 $\\tau$ 变得越来越小时，成本 $J$ 会发生什么变化？最优控制信号看起来像什么？你能用有限带宽的控制器实现它吗？</li>\n\n</ol>"
+            }
+          ],
+          "id": "ill_posed_optimal_control_problem"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "A Linear System with Quadratic Cost",
+            "zh": "二次成本线性系统"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider the scalar control differential equation $$\\dot{x} = x + u,$$\n      and the infinite horizon cost function $$J = \\int_0^{\\infty} [3x^2(t) +\n      u^2(t)] dt.$$  As we will see in the <a href=\"lqr.html\">chapter on\n      linear-quadratic regulation</a>, the optimal cost-to-go for a problem of\n      this kind assumes the form $J^* = S x^2$.  It is not hard to see that\n      this, in turn, implies that the optimal controller has the form $u^* = -\n      K x$.",
+              "zh": "考虑标量控制微分方程 $$\\dot{x} = x + u,$$ 以及无穷时域代价函数 $$J = \\int_0^{\\infty} [3x^2(t) +\n  u^2(t)] dt.$$ 正如我们将在<a href=\"lqr.html\">线性二次调节器（Linear Quadratic Regulation）章节</a>中所见，此类问题的最优代价值函数（optimal cost-to-go）具有 $J^* = S x^2$ 的形式。不难看出，这进而意味着最优控制器（optimal controller）具有 $u^* = -\n  K x$ 的形式。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Imagine that you plugged the expression $J^* = S x^2$ in the HJB\n        equations for this problem, you solved them for $S$, and you got $S\n        \\leq 0$.  Would this result ring any alarm bells?  Explain your\n        answer.</li>\n\n        <li>Use the HJB sufficiency theorem to derive the optimal values of $S$\n        and $K$.</li>\n\n        <li>\n\n          Working with digital controllers, we typically have to sample the\n          dynamics of our systems, and approximate them with discrete-time\n          models.  Let us introduce a time step $h &gt; 0$ and discretize the\n          dynamics as $$\\frac{x[n+1] - x[n]}{h} = x[n] + u[n],$$ and the\n          objective as $$h \\sum_{n=0}^{\\infty} (3 x^2[n] + u^2[n]).$$  One of\n          the following expressions is the correct cost-to-go $J_h^*(x)$ for\n          this discretized problem.  Can you identify it without solving the\n          discrete-time HJB equation? Explain your answer.\n\n          <ol ol=\"\" type=\"i\">\n\n            <li>$J_h^* (x)= S_h x^4$ with $S_h = 3 + h + \\sqrt{6}h^2$.</li>\n\n            <li>$J_h^* (x)= S_h x^2$ with $S_h = 1 + 2h + 2 \\sqrt{h^2 + h\n            +1}$.</li>\n\n            <li>$J_h^* (x)= S_h x^2$ with $S_h = 3 + 2h^2 + \\sqrt{h^2 + h +\n            2}$.</li>\n\n          </ol>\n\n        </li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>假设你将表达式 $J^* = S x^2$ 代入该问题的 Hamilton-Jacobi-Bellman 方程，你求解了 $S$ 并得到 $S \\leq 0$。这个结果会敲响警钟吗？请解释你的答案。</li>\n\n        <li>使用 HJB 充分性定理推导 $S$ 和 $K$ 的最优值。</li>\n\n        <li>\n\n          在使用数字控制器时，我们通常需要对系统的动力学进行采样，并用离散时间模型进行近似。让我们引入一个时间步长 $h &gt; 0$，并将动力学离散化为 $$\\frac{x[n+1] - x[n]}{h} = x[n] + u[n],$$ 同时将目标函数离散化为 $$h \\sum_{n=0}^{\\infty} (3 x^2[n] + u^2[n]).$$ 以下表达式之一是此离散问题正确的代价函数 $J_h^*(x)$。你能不求解离散时间 HJB 方程就识别出它吗？解释你的答案。\n\n          <ol ol=\"\" type=\"i\">\n\n            <li>$J_h^* (x)= S_h x^4$，其中 $S_h = 3 + h + \\sqrt{6}h^2$。</li>\n\n            <li>$J_h^* (x)= S_h x^2$，其中 $S_h = 1 + 2h + 2 \\sqrt{h^2 + h +1}$。</li>\n\n            <li>$J_h^* (x)= S_h x^2$，其中 $S_h = 3 + 2h^2 + \\sqrt{h^2 + h + 2}$。</li>\n\n          </ol>\n\n        </li>\n\n      </ol>"
+            }
+          ],
+          "id": "a_linear_system_with_quadratic_cost"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Value Iteration for Minimum-Time Problems",
+            "zh": "值迭代（Value Iteration）用于最短时间问题"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise we analyze the performance of the value-iteration\n      algorithm, considering its application to the <a href=\"#minimum_time_double_integrator\">minimum time problem for the\n      double integrator</a>.  <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/dp.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this python notebook</a>, you will find everything you\n      need for this analysis.  Take the time to go through the notebook and\n      understand the code in it, then answer the following questions.",
+              "zh": "在本练习中，我们将分析值迭代（value-iteration）算法的性能，考虑其应用于<a href=\"#minimum_time_double_integrator\">双积分器最小时间问题</a>的情况。您可以在<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/dp.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个Python笔记本</a>中找到进行此分析所需的所有内容。请花时间查阅笔记本并理解其中的代码，然后回答以下问题。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>\n\n          At the end of the notebook section \"Performance of the\n          Value-Iteration Policy\", we plot the state trajectory of the double\n          integrator in closed loop with the value-iteration policy, as well as\n          the resulting control signal.\n\n          <ol ol=\"\" type=\"i\">\n\n            <li>Does the state-space trajectory follow the\n            theoretically-optimal quadratic arcs we have seen in <a href=\"#minimum_time_double_integrator\">the example</a>?</li>\n\n            <li>Is the control policy we get from value iteration a bang-bang\n            policy? In other words, does the control signal take values in the\n            set $\\{-1, 0, 1\\}$ exclusively?</li>\n\n            <li>Explain in a couple of sentences, what is the reason for this\n            behavior.</li>\n\n          </ol>\n\n        </li>\n\n        <li>In the \"Value Iteration Algorithm\" section of the notebook,\n        increase the number of knot points on the $q$ and the $\\dot q$ axes to\n        refine the state-space mesh used in the value iteration.  Does this fix\n        the issues you have seen in point (a)?</li>\n\n        <li>In the final section of the notebook, implement the\n        theoretically-optimal control policy from <a href=\"#minimum_time_double_integrator\">the example</a>, and use the\n        plots to verify that the closed-loop system behaves as expected.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>\n\n          在笔记本章节\"值迭代（Value Iteration）策略的性能\"末尾，我们绘制了双重积分器（Double Integrator）在值迭代策略下的闭环状态轨迹，以及由此产生的控制信号。\n\n          <ol ol=\"\" type=\"i\">\n\n            <li>状态空间轨迹是否遵循我们在<a href=\"#minimum_time_double_integrator\">示例</a>中见过的理论最优的二次弧线？</li>\n\n            <li>我们从值迭代得到的控制策略是 bang-bang 策略吗？换句话说，控制信号是否只取 $\\{-1, 0, 1\\}$ 这个集合中的值？</li>\n\n            <li>用几句话解释造成这种行为的原因。</li>\n\n          </ol>\n\n        </li>\n\n        <li>在笔记本的\"值迭代算法\"章节中，增加 $q$ 和 $\\dot q$ 轴上的节点数，以细化值迭代中使用的状态空间网格。这是否解决了你在 (a) 部分中看到的问题？</li>\n\n        <li>在笔记本的最后部分，实现<a href=\"#minimum_time_double_integrator\">示例</a>中的理论最优控制策略，并使用图表来验证闭环系统是否如预期那样运行。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "value_iteration_for_minimum_time_problems"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Linear Program for Dynamic Programming",
+            "zh": "动态规划的线性规划"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise we solve the dynamic programming using a linear\n      program, considering its application to the <a href=\"#grid_world\">grid\n      world</a>.  <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/dp.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this python notebook</a>, you will write a linear\n      program for solving the optimal cost-to-go in the grid world. ",
+              "zh": "在本练习中，我们使用线性规划（linear program）来求解<a href=\"#grid_world\">网格世界</a>（grid world）中的动态规划（dynamic programming）问题。<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/dp.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">在本 Python 笔记本</a>中，您将编写一个用于求解网格世界中最优成本代价的线性规划。"
+            }
+          ],
+          "id": "linear_program_for_dynamic_programming"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Continuous Fitted Value Iteration for Pendulum Swingup",
+            "zh": "连续拟合值迭代（Continuous Fitted Value Iteration）用于摆（Pendulum）起摆控制"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this excercise we will implement value iteration for a continuous\n      time system with continuous actions and states. We will achieve by\n      training a neural network to approximate our value function. You will\n      work exclusively in\n      <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/dp.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a> \n         to implement the algorithms described in <a href=\"#continuous\">the\n         Continuous Dynamic Programming</a> section.",
+              "zh": "在本练习中，我们将针对一个具有连续动作和连续状态的连续时间系统，实现值迭代（value iteration）。我们将通过训练一个神经网络来近似我们的值函数（value function）以实现该目标。您将完全在<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/dp.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">此 Python notebook</a> 中工作，以实现<a href=\"#continuous\">连续动态规划</a>一节中描述的算法。"
+            }
+          ],
+          "id": "continuous_fitted_value_iteration_for_pendulum_swingup"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Ordering of the Value Iteration Updates",
+            "zh": "值迭代更新的次序"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The batched Bellman update used in batched value iteration is as follows:\n      $$\\forall i \\in |S| \\quad \\hat{J}^{\\ast}(s_i) \\leftarrow \\min_{a \\in A} [l (s_i, a) + \\hat{J}^{\\ast} (f(s_i, a))]$$\n      \n      The batched Bellman update consists of $|S|$ individual Bellman updates on each iteration of the algorithm.\n      \n      Throughout this problem, we use the following goal reaching cost: \n      \n      \\begin{align*}\n      l(s_i, a) = \\left\\{\n          \\begin{array}{lr}\n             0 &amp; \\text{if } s_i = s_5\\\\\n              1 &amp; \\text{else}\n          \\end{array}\n      \\right\\}\n      \\end{align*}\n      \n      <ol type=\"a\">\n        <li>Suppose we represent our dynamics with a graph $G = (V, E)$ where the vertices represent the states and edges represent the available actions/state transitions. \n      \n      Calculate the batched value iteration tables until convergence for the following directed acyclic graph (DAG), and calculate the total number of individual Bellman updates. Note: You do not need to include the updates required to check convergence.\n\n      <figure>\n        <img src=\"figures/exercises/order_of_value_iteration_updates.svg\">\n      </figure>\n      </li>\n\n      <li>Suppose we are performing asynchronous value iteration with a hand-specified update order. Produce the update order for the above graph that minimizes the number of individual Bellman updates till convergence, and calculate the total number of individual updates. Note: You do not need to include the updates required to check convergence. </li>\n\n      <li>Generalize the update order in part (b) to arbitrary DAGs with a single start node and single goal node by defining the set of states to be updated at iteration $n+1$ in terms of the set of states that were updated at iteration $n$. Note: Describe the update sequence iteratively in terms of sets of states instead of individual states (as defined by asynchronous VI) because this simplifies the description of the update sequence.</li>\n      \n      <li>Suppose we extend the class of dynamics graphs in part c) to allow cycles. Take an instance of this class of graphs and apply value iteration to get an optimal value function. Can an optimal policy associated with this value function contain a cycle? Explain your answer.</li>\n      \n      <li>(Optional, ungraded) Suppose we are uniformly sampling states under asynchronous value iteration (updating each $i$ one at a time in a random order). What is the probability that asynchronous value iteration converges with less total Bellman updates than batched value iteration?</li>\n      \n      </ol>",
+              "zh": "批量式（Batched）值迭代（Value Iteration）中使用的批量式Bellman更新如下：\n      $$\\forall i \\in |S| \\quad \\hat{J}^{\\ast}(s_i) \\leftarrow \\min_{a \\in A} [l (s_i, a) + \\hat{J}^{\\ast} (f(s_i, a))]$$\n      \n      批量式Bellman更新在算法的每次迭代中包含$|S|$个独立的Bellman更新。\n      \n      在这个问题中，我们使用以下目标到达代价：\n      \n      \\begin{align*}\n      l(s_i, a) = \\left\\{\n          \\begin{array}{lr}\n             0 &amp; \\text{if } s_i = s_5\\\\\n              1 &amp; \\text{else}\n          \\end{array}\n      \\right\\}\n      \\end{align*}\n      \n      <ol type=\"a\">\n        <li>假设我们用图 $G = (V, E)$ 来表示动力学（Dynamics），其中顶点代表状态，边代表可用的动作/状态转移。\n      \n      对于下面的有向无环图（directed acyclic graph, DAG），计算批量式值迭代表直至收敛，并计算独立Bellman更新的总数。注：你不需要包含检查收敛所需的更新。\n\n      <figure>\n        <img src=\"figures/exercises/order_of_value_iteration_updates.svg\">\n      </figure>\n      </li>\n\n      <li>假设我们使用手动指定的更新顺序进行异步值迭代（Asynchronous Value Iteration）。为上述图生成一个能使独立Bellman更新次数最少直至收敛的更新顺序，并计算独立更新的总数。注：你不需要包含检查收敛所需的更新。</li>\n\n      <li>将第(b)部分中的更新顺序推广到具有单一起始节点和单一目标节点的任意DAG，方法是定义在迭代 $n+1$ 处要更新的状态集合，该集合基于在迭代 $n$ 处已更新的状态集合。注：使用状态集合（而非由异步VI定义的单个状态）迭代地描述更新序列，因为这可以简化对更新序列的描述。</li>\n      \n      <li>假设我们将第(c)部分中的动力学图类别扩展为允许存在环（Cycles）。取一个此类图的实例，并应用值迭代来获得一个最优值函数。与该值函数相关的最优策略（Policy）是否可能包含环？解释你的答案。</li>\n      \n      <li>（可选，不计分）假设我们在异步值迭代下均匀采样状态（每次随机顺序更新一个 $i$）。异步值迭代比批量式值迭代以更少的总Bellman更新次数收敛的概率是多少？</li>\n      \n      </ol>"
+            }
+          ],
+          "id": "ordering_of_the_value_iteration_updates"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Bertsekas00a",
+      "author": "Dimitri P. Bertsekas",
+      "title": "\"Dynamic Programming and Optimal Control\"",
+      "year": "2000"
+    },
+    {
+      "id": "Sutton18",
+      "author": "Richard S. Sutton and Andrew G. Barto",
+      "title": "\"Reinforcement Learning: An Introduction\"",
+      "year": "2018"
+    },
+    {
+      "id": "Bertsekas96",
+      "author": "Dimitri P. Bertsekas and John N. Tsitsiklis",
+      "title": "\"Neuro-Dynamic Programming\"",
+      "year": "1996"
+    },
+    {
+      "id": "Sutton98",
+      "author": "Richard S. Sutton and Andrew G. Barto",
+      "title": "\"Reinforcement Learning: An Introduction\"",
+      "year": "1998"
+    },
+    {
+      "id": "Bertsekas05",
+      "author": "Dimitri P. Bertsekas",
+      "title": "\"Dynamic Programming & Optimal Control\"",
+      "year": "2005"
+    },
+    {
+      "id": "Doyle96",
+      "author": "John Doyle and James A Primbs and Benjamin Shapiro and Vesna Nevistic",
+      "title": "\"Nonlinear games: examples and counterexamples\"",
+      "publisher": "Proceedings of 35th IEEE Conference on Decision and Control",
+      "year": "1996"
+    },
+    {
+      "id": "Jacobson70",
+      "author": "David H. Jacobson and David Q. Mayne",
+      "title": "\"Differential Dynamic Programming\"",
+      "year": "1970"
+    },
+    {
+      "id": "Tsitsiklis97",
+      "author": "John Tsitsiklis and Ben Van Roy",
+      "title": "\"An Analysis of Temporal-Difference Learning with Function Approximation\"",
+      "publisher": "IEEE Transactions on Automatic Control",
+      "year": "1997"
+    },
+    {
+      "id": "Munos08",
+      "author": "Rémi Munos and Csaba Szepesvári",
+      "title": "\"Finite-Time Bounds for Fitted Value Iteration\"",
+      "publisher": "J. Mach. Learn. Res.",
+      "year": "2008"
+    },
+    {
+      "id": "Konda03",
+      "author": "V. R. Konda and J. N. Tsitsiklis",
+      "title": "\"Actor-Critic Algorithms\"",
+      "publisher": "SIAM Journal on Control and Optimization",
+      "year": "2003"
+    },
+    {
+      "id": "Munos98",
+      "author": "Remi Munos and Andrew Moore",
+      "title": "\"Barycentric Interpolators for Continuous Space and Time Reinforcement Learning\"",
+      "publisher": "Advances in Neural Information Processing Systems",
+      "year": "1998"
+    },
+    {
+      "id": "Kingma14",
+      "author": "Diederik P Kingma and Jimmy Ba",
+      "title": "\"Adam: A method for stochastic optimization\"",
+      "publisher": "arXiv preprint arXiv:1412.6980",
+      "year": "2014"
+    },
+    {
+      "id": "Silver16",
+      "author": "David Silver and Aja Huang and Chris J Maddison and Arthur Guez and Laurent Sifre and George Van Den Driessche and Julian Schrittwieser and Ioannis Antonoglou and Veda Panneershelvam and Marc Lanctot and others",
+      "title": "\"Mastering the game of Go with deep neural networks and tree search\"",
+      "publisher": "nature",
+      "year": "2016"
+    },
+    {
+      "id": "Lutter21",
+      "author": "Michael Lutter and Shie Mannor and Jan Peters and Dieter Fox and Animesh Garg",
+      "title": "\"Value Iteration in Continuous Actions, States and Time\"",
+      "publisher": "International Conference on Machine Learning",
+      "year": "2021"
+    },
+    {
+      "id": "Bansal21",
+      "author": "Somil Bansal and Claire J Tomlin",
+      "title": "\"Deepreach: A deep learning approach to high-dimensional reachability\"",
+      "publisher": "2021 IEEE International Conference on Robotics and Automation (ICRA)",
+      "year": "2021"
+    },
+    {
+      "id": "Osher03",
+      "author": "Stanley Osher and Ronald Fedkiw",
+      "title": "\"Level Set Methods and Dynamic Implicit Surfaces\"",
+      "year": "2003"
+    },
+    {
+      "id": "Mitchell05",
+      "author": "Ian M. Mitchell and Jeremy A. Templeton",
+      "title": "\"A Toolbox of Hamilton-Jacobi Solvers for Analysis of Nondeterministic Continuous and Hybrid Systems\"",
+      "publisher": "Proceedings of Hybrid Systems Computation and Control",
+      "year": "2005"
+    },
+    {
+      "id": "Yang20",
+      "author": "Yuzhe Yang and Guo Zhang and Zhi Xu and Dina Katabi",
+      "title": "\"Harnessing Structures for Value-Based Planning and Reinforcement Learning\"",
+      "publisher": "International Conference on Learning Representations",
+      "year": "2020"
+    },
+    {
+      "id": "Doya00",
+      "author": "Doya and K.",
+      "title": "\"Reinforcement Learning in Continuous Time and Space\"",
+      "publisher": "Neural Computation",
+      "year": "2000"
+    },
+    {
+      "id": "Farias02",
+      "author": "Daniela Pucci de Farias",
+      "title": "\"The Linear Programming Approach to Approximate Dynamic Programming: Theory and Application\"",
+      "year": "2002"
+    }
+  ]
+}

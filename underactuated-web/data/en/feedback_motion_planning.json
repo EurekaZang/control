@@ -1,0 +1,196 @@
+{
+  "id": "feedback_motion_planning",
+  "title": {
+    "en": "Feedback Motion\n  Planning",
+    "zh": "反馈运动规划（Feedback Motion Planning）"
+  },
+  "sections": [
+    {
+      "id": "parameterized_feedback_policies_as_skills",
+      "title": {
+        "en": "Parameterized feedback policies as \"skills\"",
+        "zh": "作为“技能”的参数化反馈策略（policy）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "When I first introduced the notion of a controller, the job for the controller was\n  to e.g. stabilize a fixed point, or minimize the long-term cost, for all possible\n  initial conditions. Motivated initially by the ability to use linearization and linear\n  optimal control to find feedback controllers even for nonlinear systems, we started to\n  admit that some controllers have a more limited applicablity, and to develop tools for\n  estimating their regions of attraction and/or invariant funnels around\n  trajectories.",
+          "zh": "当我最初引入控制器的概念时，控制器的任务是（例如）针对所有可能的初始条件来稳定不动点，或最小化长期代价。最初，由于能够利用线性化和线性最优控制来寻找反馈控制器（即使对于非线性系统），我们开始承认某些控制器具有更局限的适用性，并开始开发估计它们的吸引域（regions of attraction）以及/或者围绕轨迹的不变漏斗（invariant funnels）的工具。"
+        },
+        {
+          "type": "paragraph",
+          "en": "One of the very original approaches to planning in artificial intelligence research\n  was the <a href=\"https://en.wikipedia.org/wiki/Stanford_Research_Institute_Problem_Solver\">Stanford\n  Research Institute Problem Solver</a> (STRIPS) framework. The original STRIPS\n  framework was for discrete states (actually boolean propositions), with the initial\n  state specifid by a set of propositions and the goal state specified by another set of\n  propositions. Most importantly for our discussion here, the \"dynamics\" were given by a\n  set of actions (or \"skills\") which were defined by a set of <i>preconditions</i> (what\n  propositions must be satisfied for the skill to be executed), and a set of\n  <i>postconditions</i> (what propositions will be true if the action is executed).",
+          "zh": "人工智能研究中最早期的一种规划方法是 <a href=\"https://en.wikipedia.org/wiki/Stanford_Research_Institute_Problem_Solver\">斯坦福研究所问题求解器（Stanford Research Institute Problem Solver）</a>（STRIPS）框架。原始的 STRIPS 框架针对的是离散状态（实际上是布尔命题），其初始状态由一组命题指定，目标状态由另一组命题指定。对于我们这里的讨论，最重要的是其“动力学”是由一组动作（或“技能”）给出的，这些动作由一组<i>前置条件（preconditions）</i>（为执行该技能必须满足哪些命题）和一组<i>后置条件（postconditions）</i>（如果执行该动作，哪些命题将为真）来定义。"
+        },
+        {
+          "type": "paragraph",
+          "en": "I'll credit <a href=\"#ref-Burridge99\" class=\"citation\">[Burridge99]</a> as the paper that first gave me the mental\n  imagery for how regions of attraction and Lyapunov functions can help us lift the\n  notions of continuous control up into this space of \"skills\" that can potentially be\n  combined with a high-level planning framework like STRIPS. (Ironically, when I asked\n  Dan Koditschek about the sequential composition of funnels idea, he credited Matt\n  Mason; when I asked Matt Mason, he credited Marc Raibert; when I asked Marc Raibert,\n  he said something along the lines of \"oh, that's interesting...\"). The picture in that\n  paper is simple but powerful: a local controller combined with an estimate of its\n  region of attraction defined the preconditions (also commonly referred to as the\n  <i>initiation set</i>) of the skill. An associated Lyapunov function gives us the\n  framework to talk about the postconditions.",
+          "zh": "我会将 <a href=\"#ref-Burridge99\" class=\"citation\">[Burridge99]</a> 视为第一篇让我产生直觉画面的论文，它展示了吸引域（regions of attraction）和李雅普诺夫函数（Lyapunov function）如何帮助我们将连续控制的概念提升到“技能”的这一空间中，这些“技能”可以潜在地与像 STRIPS 这样的高级规划框架相结合。（具有讽刺意味的是，当我问 Dan Koditschek 关于漏斗的顺序组合想法时，他归功于 Matt Mason；当我问 Matt Mason 时，他归功于 Marc Raibert；当我问 Marc Raibert 时，他说类似于“哦，这很有意思……”之类的话）。那篇论文中的图景简单但强大：一个局部控制器结合对其吸引域的估计，定义了该技能的前置条件（通常也称为<i>启动集（initiation set）</i>）。一个相关的李雅普诺夫函数则为我们提供了讨论后置条件的框架。"
+        },
+        {
+          "type": "image",
+          "src": "figures/funnels.png",
+          "width": "45%",
+          "caption": {
+            "en": "A controller equipped\n  with a Lyapunov function can be thought of as a \"skill\" with preconditions and\n  postconditions, providing rules for composition.",
+            "zh": "配备了李雅普诺夫函数（Lyapunov function）的控制器可以被视为一个具有前置条件和后置条件的“技能”，从而提供了组合规则。"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": "The field of automated reasoning / task-level planning has evolved dramatically\n  since the introduction of STRIPS. The planning domain definition language (PDDL)\n  <a href=\"#ref-Aeronautiques98+Haslum19\" class=\"citation\">[Aeronautiques98+Haslum19]</a> extended the STRIPS representation to include\n  more expressive features such as typed variables, conditional effects, and (even\n  temporal logic) quantifiers, and served as the specification language for a\n  long-running and highly influential series of <a href=\"https://www.icaps-conference.org/competitions/\">ICAPS planning competitions</a>.\n  ",
+          "zh": "自引入 STRIPS 以来，自动推理/任务级规划领域发生了巨大的变化。规划领域定义语言（PDDL） <a href=\"#ref-Aeronautiques98+Haslum19\" class=\"citation\">[Aeronautiques98+Haslum19]</a> 扩展了 STRIPS 表述，以包含更具表达能力的特征，例如类型变量、条件效果以及（甚至是时序逻辑）量词，并作为长期运行且极具影响力的一系列 <a href=\"https://www.icaps-conference.org/competitions/\">ICAPS 规划竞赛</a> 的规范语言。\n  "
+        },
+        {
+          "type": "paragraph",
+          "en": "This idea of planning with primitives which are feedback controllers instead of\n  trajectories is potentially very powerful. Let me emphasize one of the key points:\n  <i>trajectories can't be robust, but funnels can</i>.",
+          "zh": "这种利用反馈控制器（而不是轨迹）作为基元来进行规划的想法可能非常强大。让我强调其中的一个关键点：<i>轨迹无法做到鲁棒，但漏斗（funnels）可以</i>。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "the_rules_of_composition",
+          "title": {
+            "en": "The rules of composition",
+            "zh": "组合规则"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Imagine I have two controllers, $\\pi_1(\\bx)$ and $\\pi_2(\\bx)$, each equipped with\n    a corresponding function $V_1(\\bx)$ and $V_2(\\bx)$ which has been certified\n    to satisfy the Lyapunov conditions over their respective sublevel sets, $V_1(\\bx)\n    \\le \\rho_1$, $V_2(\\bx) \\le \\rho_2.$",
+              "zh": "想象我有两个控制器 $\\pi_1(\\bx)$ and $\\pi_2(\\bx)$，每个都配备了相应的函数 $V_1(\\bx)$ 和 $V_2(\\bx)$，这些函数已被证明在各自的子水平集（sublevel sets） $V_1(\\bx) \\le \\rho_1$ 和 $V_2(\\bx) \\le \\rho_2$ 上满足李雅普诺夫条件（Lyapunov conditions）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let's remember a slightly subtle point. If $\\dot{V} \\prec 0$, then I'm guaranteed\n    to move down the Lyapunov function, but if $\\dot{V} \\preceq 0$, then my Lyapunov\n    function only guarantees invariance. For robust stability (again unknown\n    disturbances or modeling errors), it might be unlikely that we can achieve true\n    asymptotic stability. However the cartoon illustration with the funnels above may\n    still be very reasonable. It requires that we have $0 \\le \\bar{\\rho}_{i} \\le \\rho_i$\n    such that $$\\bar\\rho_{i} \\le V_i(\\bx) \\le \\rho_i \\rightarrow \\dot{V}_i(\\bx) \\prec\n    0.$$ In words, we would like to have some (asymptotic) convergence from the\n    initiation set $V_i(\\bx) \\le \\rho_i$ to a smaller invariant set $V_i(\\bx) \\le\n    \\bar\\rho_i.$ Then we can guarantee that a higher-level planner/controller can\n    transition from executing skill $i$ to executing skill $j$ if $V_i(\\bx) \\le\n    \\bar\\rho_i \\rightarrow V_j(\\bx) \\le \\rho_j$. For polynomial Lyapunov functions, one\n    can certify these containment conditions using sum-of-squares optimization with the\n    S-procedure; for quadratic Lyapunov functions this reduces nicely to ellipsoidal\n    containment.\n    ",
+              "zh": "让我们记住一个稍微有些微妙的点。如果 $\\dot{V} \\prec 0$，那么我可以保证沿着李雅普诺夫函数（Lyapunov function）下降；但如果 $\\dot{V} \\preceq 0$，那么我的李雅普诺夫函数仅能保证不变性（invariance）。对于鲁棒稳定性（robust stability）（再次考虑到未知扰动或建模误差），我们可能不太可能实现真正的渐近稳定性（asymptotic stability）。然而，上文用漏斗（funnels）绘制的简笔示意图可能仍然非常合理。它要求存在 $0 \\le \\bar{\\rho}_{i} \\le \\rho_i$，使得 $$\\bar\\rho_{i} \\le V_i(\\bx) \\le \\rho_i \\rightarrow \\dot{V}_i(\\bx) \\prec 0.$$ 换言之，我们希望从启动集（initiation set） $V_i(\\bx) \\le \\rho_i$ 到更小的不变集（invariant set） $V_i(\\bx) \\le \\bar\\rho_i$ 具有某种（渐近）收敛性。那么我们可以保证，如果满足 $V_i(\\bx) \\le \\bar\\rho_i \\rightarrow V_j(\\bx) \\le \\rho_j$，高层规划器/控制器就可以从执行技能 $i$ 过渡到执行技能 $j$。对于多项式李雅普诺夫函数，我们可以利用平方和（sum-of-squares）优化与 S-程序（S-procedure）来验证这些包容条件；对于二次李雅普诺夫函数，这可以很好地简化为椭球包容（ellipsoidal containment）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The other form of Lyapunov functions which we have studied are the <a href=\"lyapunov.html#finite-time\">time-varying Lyapunov functions</a> associated e.g.\n    with stabilizing a trajectory. In this case, if the Lyapunov conditions,\n    $\\dot{V}(t, \\bx) \\le \\dot\\rho_i(t)$, are satisfied for all $\\{t, \\bx | V_i(t, \\bx) =\n    \\rho_i(t), t_0 \\le t \\le t_f \\},$ and the underlying dynamics are time-invariant,\n    then it is sufficient to satisfy the containment conditions $V_i(t_i,\\bx) \\le\n    \\rho_i(t_i) \\rightarrow V_j(t_j, \\bx) \\le \\rho_j(t_j)$ for any valid $t_i, t_j.$",
+              "zh": "我们研究过的另一种形式的李雅普诺夫函数（Lyapunov functions）是与（例如）稳定一条轨迹相关联的<a href=\"lyapunov.html#finite-time\">时变李雅普诺夫函数（time-varying Lyapunov functions）</a>。在这种情况下，如果对于所有的 $\\{t, \\bx | V_i(t, \\bx) = \\rho_i(t), t_0 \\le t \\le t_f \\}$，李雅普诺夫条件 $\\dot{V}(t, \\bx) \\le \\dot\\rho_i(t)$ 都满足，并且底层动力学是时不变（time-invariant）的，那么对于任何有效的 $t_i, t_j$，只需满足包容条件 $V_i(t_i,\\bx) \\le \\rho_i(t_i) \\rightarrow V_j(t_j, \\bx) \\le \\rho_j(t_j)$ 即可。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Pendulum: transitioning from swing-up to balance",
+                "zh": "摆（pendulum）：从起摆到平衡的过渡"
+              },
+              "content": [],
+              "id": "pendulum_transitioning_from_swing_up_to_balance"
+            }
+          ]
+        },
+        {
+          "id": "parameterized_controllers_and_lyapunov_functions",
+          "title": {
+            "en": "Parameterized controllers and Lyapunov functions",
+            "zh": "参数化控制器与李雅普诺夫函数（Lyapunov functions）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We can similarly extend our notion of a continuous feedback skills to include\n      parameterized skills/funnels, for instance when the skills are \"goal-conditioned\".",
+              "zh": "我们同样可以扩展连续反馈（feedback）技能的概念，以包含参数化的技能/漏斗（funnels），例如当这些技能是“目标条件化（goal-conditioned）”时。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Koditschek's juggling robots",
+                "zh": "Koditschek 的杂耍机器人"
+              },
+              "content": [],
+              "id": "koditschek_s_juggling_robots"
+            },
+            {
+              "type": "paragraph",
+              "en": "Polynomial parameterizations and SOS. But there are a few special cases that can\n    work out particularly nicely...",
+              "zh": "多项式参数化（Polynomial parameterizations）与平方和（SOS）。但有少数几种特殊情况可以处理得特别漂亮……"
+            },
+            {
+              "type": "paragraph",
+              "en": "Equivariance (cyclic coordinates) <a href=\"#ref-Majumdar16a\" class=\"citation\">[Majumdar16a]</a>.",
+              "zh": "等变性（Equivariance）（循环坐标（cyclic coordinates））<a href=\"#ref-Majumdar16a\" class=\"citation\">[Majumdar16a]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "State-dependent Riccati equations (SDRE) <a href=\"#ref-Majumdar12\" class=\"citation\">[Majumdar12]</a>.",
+              "zh": "状态相关 Riccati 方程（State-dependent Riccati equations, SDRE）<a href=\"#ref-Majumdar12\" class=\"citation\">[Majumdar12]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Parameterizing via a nominal trajectory.",
+              "zh": "通过标称轨迹（nominal trajectory）进行参数化。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probabilistic_feedback_coverage",
+      "title": {
+        "en": "Probabilistic feedback coverage",
+        "zh": "概率反馈覆盖（Probabilistic feedback coverage）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "There is a nice way to combine the ideas from sampling-based motion planning with\n  this idea of (guaranteed) sequential composition with funnels\n  <a href=\"#ref-Tedrake10\" class=\"citation\">[Tedrake10]</a>.",
+          "zh": "有一种极好的方法，可以将基于采样的运动规划（sampling-based motion planning）思想与这种利用漏斗（funnels）进行（有保证的）顺序组合（sequential composition）的思想结合起来 <a href=\"#ref-Tedrake10\" class=\"citation\">[Tedrake10]</a>。"
+        }
+      ]
+    },
+    {
+      "id": "online_planning",
+      "title": {
+        "en": "Online planning",
+        "zh": "在线规划（Online planning）"
+      },
+      "content": []
+    }
+  ],
+  "references": [
+    {
+      "id": "Burridge99",
+      "author": "R. R. Burridge and A. A. Rizzi and D. E. Koditschek",
+      "title": "\"Sequential Composition of Dynamically Dexterous Robot Behaviors\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "1999"
+    },
+    {
+      "id": "Aeronautiques98",
+      "author": "Constructions Aeronautiques and Adele Howe and Craig Knoblock and ISI Drew McDermott and Ashwin Ram and Manuela Veloso and Daniel Weld and David Wilkins SRI and Anthony Barrett and Dave Christianson and others",
+      "title": "\"PDDL| the planning domain definition language\"",
+      "publisher": "Technical Report, Tech. Rep.",
+      "year": "1998"
+    },
+    {
+      "id": "Haslum19",
+      "author": "Patrik Haslum and Nir Lipovetzky and Daniele Magazzeni and Christian Muise and Ronald Brachman and Francesca Rossi and Peter Stone",
+      "title": "\"An introduction to the planning domain definition language\"",
+      "year": "2019"
+    },
+    {
+      "id": "Majumdar16a",
+      "author": "Anirudha Majumdar",
+      "title": "\"Funnel Libraries for Real-Time Robust Feedback Motion Planning\"",
+      "year": "2016"
+    },
+    {
+      "id": "Majumdar12",
+      "author": "Anirudha Majumdar and Mark Tobenkin and Russ Tedrake",
+      "title": "\"Algebraic Verification for Parameterized Motion Planning Libraries\"",
+      "publisher": "Proceedings of the 2012 American Control Conference (ACC)",
+      "year": "2012"
+    },
+    {
+      "id": "Tedrake10",
+      "author": "Russ Tedrake and Ian R. Manchester and Mark M. Tobenkin and John W. Roberts",
+      "title": "\"LQR-Trees: Feedback Motion Planning via Sums of Squares Verification\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "2010"
+    }
+  ]
+}

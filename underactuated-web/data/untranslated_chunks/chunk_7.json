@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "663b1cf0cb23cb74",
+    "en": "Grid World",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "custom-title"
+  },
+  {
+    "hash": "9d671e311d3a4a2b",
+    "en": "Imagine a robot living in a grid (finite state) world\n      <a href=\"#ref-Sutton98\" class=\"citation\">[Sutton98]</a>.  The robot wants to get to the goal location, but\n      has to negotiate cells with obstacles (denoted by the red pit in the\n      animation below). The robot's actions are to move up, down, left, right,\n      or do nothing.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f4afcf14eb0a8328",
+    "en": "As always, I encourage you to run the notebook and play with the code\n      yourself:",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f49b7123d660acf7",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/grid_world.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">grid_world notebook</a>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e582c5076244c9d9",
+    "en": "Dynamic Programming for the Double Integrator",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "custom-title"
+  },
+  {
+    "hash": "03da7336cc70c988",
+    "en": "You can run value iteration for the double integrator (using\n      barycentric interpolation to discretize the continuous state space, as\n      we'll describe below) in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>\n      using: ",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "79baac394b36e3e9",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/on_a_mesh.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">on_a_mesh notebook</a>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b0272137517d923b",
+    "en": "Please do take some time to try different cost functions by\n      editing the code yourself.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "74b4f10c00146028",
+    "en": "Dynamic Programming for the Simple Pendulum",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "custom-title"
+  },
+  {
+    "hash": "d73da58d9ea22894",
+    "en": "You can run value iteration for the simple pendulum (again using\n      barycentric interpolation) in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> using:",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "79baac394b36e3e9",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/on_a_mesh.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">on_a_mesh notebook</a>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "de5c645bf775fe02",
+    "en": "Again, you can easily try different cost functions by\n      editing the code yourself.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  },
+  {
+    "hash": "249d7600e49d5bc4",
+    "en": " It's important to understand that the value iteration equations,\n      equations (\\ref{eq:value_update}) and (\\ref{eq:policy_update}), are more\n      than just an algorithm.  They are also sufficient conditions for\n      optimality: if we can produce a $J^*$ and $\\pi^*$ which satisfy these\n      equations, then $\\pi^*$ must be an optimal controller.  There are an\n      analogous set of conditions for the continuous systems.  For a system\n      $\\dot{\\bx} = f(\\bx,\\bu)$ and an infinite-horizon additive cost\n      $\\int_0^\\infty \\ell(\\bx,\\bu)dt,$ we have: \\begin{gather} 0 = \\min_\\bu \\left[\n      \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx}f(\\bx,\\bu) \\right], \\label{eq:HJB} \\\\\n      \\pi^*(\\bx) = \\argmin_\\bu \\left[ \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx}f(\\bx,\\bu)\n      \\right]. \\end{gather} Equation \\ref{eq:HJB} is known as the\n      <em>Hamilton-Jacobi-Bellman</em> (HJB) equation. \n      <sidenote>Technically, a Hamilton-Jacobi equation is a PDE whose <em>time\n      derivative</em> depends on the first-order partial derivatives over\n      state, which we get in the finite-time deriviation; Eq \\ref{eq:HJB} is\n      the steady-state solution of the Hamilton-Jacobi equation.</sidenote>\n      <a href=\"#ref-Bertsekas05\" class=\"citation\">[Bertsekas05]</a><!-- chapter 3 --> gives an informal derivation\n      of these equations as the limit of a discrete-time approximation of the\n      dynamics, and also gives the famous \"sufficiency theorem\".  The treatment\n      in <a href=\"#ref-Bertsekas05\" class=\"citation\">[Bertsekas05]</a> is for the finite-horizon case; I have\n      modified it to one particular form of an infinite-horizon case here.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "The Hamilton-Jacobi-Bellman Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ab8b277208ed01a6",
+    "en": "HJB Sufficiency Theorem (stated informally)",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "The Hamilton-Jacobi-Bellman Equation",
+    "type": "custom-title"
+  },
+  {
+    "hash": "7f02a9af8c88e923",
+    "en": "Consider a system $\\dot{\\bx}=f(\\bx,\\bu)$ and an infinite-horizon\n        additive cost $\\int_0^\\infty \\ell(\\bx,\\bu)dt$, with $f$ and $\\ell$\n        continuous functions, and $\\ell$ a strictly-positive-definite function\n        that obtains zero only at a unique state $\\bx^*$. Suppose $J(\\bx)$ is a\n        solution to the HJB equation: $J$ is continuously differentiable in\n        $\\bx$ and satisfies \\[ 0 = \\min_{\\bu \\in U} \\left[\\ell(\\bx,\\bu) +\n        \\pd{J}{\\bx}f(\\bx,\\bu) \\right],\\quad \\text{for all } \\bx. \\] Further\n        assume that $J(\\bx)$ is positive definite and that $\\pi(\\bx)$ is the\n        minimizer for all $\\bx$.  Then, under some technical conditions on the\n        existence and boundedness of solutions, we have that $J(\\bx) -\n        J(\\bx^*)$ is the optimal cost-to-go and $\\pi$ is an optimal policy.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "The Hamilton-Jacobi-Bellman Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b88d0bb6e0e093ca",
+    "en": "<details><summary>Here is a more formal version from a personal communication with <a href=\"http://www.mit.edu/~ameg/\">Sasha Megretski</a>.</summary> \n          \n        <p>Given an open subset $\\Omega\\subset\\mathbb R^n$, with a selected\n        element $x^*$, a subset $U\\subset\\mathbb R^m$, continuous functions\n        $f:~\\Omega\\times U\\to\\mathbb R^n$, $g:~\\Omega\\times U\\to[0,\\infty)$,\n        continuously differentiable function $V:~\\Omega\\to[0,\\infty)$, and a\n        function $\\mu:~\\Omega\\to U$, such that </p><ol type=\"a\"> <li>\n        $g(x,u)$ is strictly positive definite, in the sense that\n        $\\lim_{k\\to\\infty}x_k=x^*$ for every sequence of vectors\n        $x_k\\in\\Omega$, $u_k\\in U$ ($k=1,2,\\dots$) such that\n        $\\lim_{k\\to\\infty}g(x_k,u_k)=0$; </li><li> the function\n        $g_V:~\\Omega\\times U\\to\\mathbb R$, defined by\n        \\begin{equation}\\label{e0}\n        g_V(x,u)=g(x,u)+\\frac{dV(x)}{dx}f(x,u),\\end{equation} is non-negative,\n        and achieves zero value whenever $u=\\mu(x)$; </li><li> for every\n        $x_0\\in\\Omega$, the system of equations \\begin{equation}\\label{e1} \\dot\n        x(t)=f(x(t),u(t)),~x(0)=x_0~\\left(\\text{i.e.,}~\n        x(t)=x_0+\\int_0^tf(x(\\tau),u(\\tau)d\\tau\\right)\\end{equation}\n        \\begin{equation}\\label{e2}   u(t)=\\mu(x(t)),\\end{equation} has at least\n        one piecewise continuous solution $x:~[0,\\infty)\\to\\Omega$,\n        $u:~[0,\\infty)\\to U$. </li></ol>Then, for every $x_0\\in\\Omega$, the\n        functional \\[   J(x,u)=\\int_0^\\infty g(x(t),u(t))dt,\\] defined on the\n        set of all piecewise continuous pairs $(x,u)$ satisfying (\\ref{e1}),\n        achieves its minimal value of $V(x_0)-V(x^*)$ at every piecewise\n        continuous solution of (\\ref{e1}), (\\ref{e2}).\n        <p></p>\n          \n        <p><b>Proof.</b>\n          First, observe that, for all piecewise continuous $(x,u)$ satisfying\n          (\\ref{e1}),\n          </p><ol type=\"I\">\n          <li> due to (\\ref{e0}), \n          \\begin{equation}\\label{e3}     \n          \\int_0^Tg(x(t),u(t))dt=V(x_0)-V(x(T))+\\int_0^Tg_V(x(t),u(t))dt;\n          \\end{equation}\n          </li>\n          <li> whenever $J(x,u)&lt;\\infty$, there exists a sequece  \n          of positive numbers $T_k$, $k=1,2,\\dots$, $T_k\\to+\\infty$, such that\n          $g(x(T_k),u(T_k))\\to0$, which, according to assumption (a), implies\n          $x(T_k)\\to x^*$ as $k\\to\\infty$.</li>\n          </ol>\n          In particular, for a piecewise continuous solution $(x,u)$ of\n          (\\ref{e1}), satisfying, in addition, equation (\\ref{e2}), condition\n          (I) means \\[ \\int_0^Tg(x(t),u(t))dt=V(x_0)-V(x(T))\\le V(x_0).\\] Since\n          the upper bound $V(x_0)$ does not depend on $T$, and\n          $g(x(t),u(t))\\ge0$ is non-negative, we conclude that \\[ \\int_0^\\infty\n          g(x(t),u(t))dt&lt;\\infty.\\] Therefore observation (**) applies, and, for\n          the corresponding $T_k$, \\begin{align*} J(x,u)&amp;=\\int_0^\\infty\n          g(x(t),u(t))dt=\\lim_{k\\to\\infty}\\int_0^{T_k}g(x(t),u(t))dt \\\\&amp;=\n          \\lim_{k\\to\\infty}V(x_0)-V(x(T_k))=V(x_0)-V(x^*).\\end{align*}\n          Moreover, since $g$ is non-negative, the inequality $V(x_0)\\ge\n          V(x^*)$ must hold for every $x_0\\in\\Omega$.<p></p> \n          \n          <p>To finish the proof, for an arbitrary piecewise continuous\n          solution of (\\ref{e1}), equation (\\ref{e3}), together with\n          non-negativity of $g_V$, implies \\[  J(x,u)=\\int_0^Tg(x(t),u(t))dt\\ge\n          V(x_0)-V(x(T)).\\] When $J(x,u)&lt;\\infty$, applying this to $T=T_k$,\n          where $T_k$ are described in observation (II), and taking the limit\n          as $k\\to\\infty$ (and $x(T_k)\\to x^*$) yields $J(x,u)\\ge\n          V(x_0)-V(x^*)$. $\\Box$\n          </p></details>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "The Hamilton-Jacobi-Bellman Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "076d16ffb063fbd0",
+    "en": "HJB for the Double\n      Integrator",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "The Hamilton-Jacobi-Bellman Equation",
+    "type": "custom-title"
+  },
+  {
+    "hash": "b6ff40373b80e46d",
+    "en": "Consider the problem of regulating the double integrator (this time\n        without input limits) to the origin   using a quadratic cost: $$\n        \\ell(\\bx,\\bu) = q^2 + \\dot{q}^2 + u^2. $$  I claim   (without\n        derivation) that the optimal controller for this objective is\n        $$\\pi(\\bx) = -q - \\sqrt{3}\\dot{q}.$$   To convince you that this is\n        indeed optimal, I have produced the following cost-to-go function:\n        $$J(\\bx) = \\sqrt{3} q^2 + 2 q \\dot{q} + \\sqrt{3} \\dot{q}^2.$$",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "The Hamilton-Jacobi-Bellman Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4ce845797f9af869",
+    "en": "Taking \\begin{gather*} \\pd{J}{q} = 2\\sqrt{3} q + 2\\dot{q}, \\qquad\n        \\pd{J}{\\dot{q}} = 2q + 2\\sqrt{3}\\dot{q}, \\end{gather*}   we can write\n        \\begin{align*} \\ell(\\bx,\\bu) + \\pd{J}{\\bx}f(\\bx,\\bu) &amp;= q^2 + \\dot{q}^2\n        + u^2 + (2\\sqrt{3} q + 2\\dot{q}) \\dot{q} + (2q + 2\\sqrt{3}\\dot{q}) u\n        \\end{align*}   This is a convex quadratic function in $u$, so we can\n        find the minimum with respect to $u$ by finding where the gradient with\n        respect to $u$ evaluates to zero.   \\[ \\pd{}{u} \\left[ \\ell(\\bx,\\bu) +\n        \\pd{J}{\\bx} f(\\bx,\\bu) \\right] = 2u + 2q + 2\\sqrt{3}\\dot{q}. \\]\n        Setting this equal to $0$ and   solving for $u$ yields: $$u^* = -q -\n        \\sqrt{3} \\dot{q},$$ thereby confirming that our policy $\\pi$ is in fact\n        the minimizer.  Substituting $u^*$ back into the HJB reveals that the\n        right side does in fact simplify to zero.  I hope you are\n        convinced!",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "The Hamilton-Jacobi-Bellman Equation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "74f870a3589f8b36",
+    "en": "Exploiting the ability to solve for the optimal action in closed form\n      is also nice for generating benchmark problems for numerical optimal\n      control, as it can be used for \"converse optimal control\"\n      <a href=\"#ref-Doyle96\" class=\"citation\">[Doyle96]</a>.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Solving for the minimizing\n    control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "080dc52c24584664",
+    "en": "Converse optimal control for a cubic polynomial",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Solving for the minimizing\n    control",
+    "type": "custom-title"
+  },
+  {
+    "hash": "3c7e8974a2cabd91",
+    "en": "Consider a one-dimensional system of the form $\\dot{x} = f_1(x) +\n        xu,$ and the running cost function $\\ell(x,u) = x^2 + u^2.$ The optimal\n        policy is $u^* = -\\frac{1}{2}x\\pd{J^*}{x},$ leading to the HJB $$0 =\n        x^2 - \\frac{1}{4}x^2\\left[\\pd{J^*}{x}\\right]^2 + \\pd{J^*}{x} f_1(x).$$\n        Choosing $J^*(x) = x^2$, we find that this is the cost-to-go when\n        $f_1(x) = -\\frac{1}{2}x + \\frac{1}{2}x^3$ and $u^* = -x^2.$\n        ",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Solving for the minimizing\n    control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8fd9b80b0b6d39b2",
+    "en": " What happens in the case where our system is not control affine or if\n      we really   do need to specify an instantaneous cost function on $\\bu$\n      that is not simply quadratic?   If the goal is to produce an iterative\n      algorithm, like value iteration, then one   common approach is to make a\n      (positive-definite) quadratic approximation in $\\bu$ of the HJB, and\n      updating   that approximation on every iteration of the algorithm.  This\n      broad approach is often referred to as <em>differential dynamic\n      programming</em> (c.f. <a href=\"#ref-Jacobson70\" class=\"citation\">[Jacobson70]</a>).   ",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Solving for the minimizing\n    control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "35ee01b36d234f34",
+    "en": "There are many many nice extensions to the basic formulations that we've\n    presented so far.  I'll try to list a few of the most important ones here.\n    I've also had a number of students in this course explore very interesting\n    extensions; for example <a href=\"#ref-Yang20\" class=\"citation\">[Yang20]</a> looked at imposing a low-rank\n    structure on the (discrete-state) value function using ideas from matrix\n    completion to obtain good estimates despite updating only a small fraction\n    of the states.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Extensions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c885be897be14bf7",
+    "en": "A common way to protect oneself from this is to add an exponential\n      discount factor to the integral cost. This is a natural choice since it\n      preserves the recursive structure of the Bellman equation. In discrete\n      time, it takes the form $$\\min_{\\bu[\\cdot]} \\sum_{n=0}^\\infty \\gamma^n\n      \\ell(\\bx[n], \\bu[n]),$$ which leads to the Bellman equation $$J^*(\\bx) =\n      \\min_\\bu \\left[ \\ell(\\bx, \\bu) + \\gamma J^*(f(\\bx,\\bu) \\right].$$  In\n      continuous time we have<a href=\"#ref-Doya00\" class=\"citation\">[Doya00]</a> $$\\min_\\bu(\\cdot)\n      \\int_0^\\infty e^{-\\frac{t}{\\tau}} \\ell(\\bx(t), \\bu(t)) dt,$$ which leads\n      to the corresponding HJB: $$\\frac{1}{\\tau} J^*(\\bx) = \\min_\\bu \\left[\n      \\ell(\\bx, \\bu) + \\pd{J^*}{\\bx} f(\\bx,\\bu)\\right].$$\n      ",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Discounted and average cost formulations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8235f7cd17be7c7c",
+    "en": "Perhaps even more interesting is that this approach can be\n      generalized to linear function approximators.  Taking a vector form of\n      my notation above, now we have a matrix of features with $\\bPsi_{i,j} =\n      \\psi^T_j(\\bx_i)$ and we can write the LP \\begin{gather}\n      \\maximize_\\balpha \\quad \\bc^T \\bPsi \\balpha, \\\\ \\subjto \\quad \\forall\n      a, \\bPsi \\balpha \\le {\\bf \\ell}(a) + \\bT(a) \\bPsi \\balpha. \\end{gather}\n      This time the solution is not necessarily optimal, because $\\bPsi\n      \\balpha^*$ only approximates $\\bJ^*$, and the relative values of the\n      elements of $\\bc$ (called the \"state-relevance weights\") can determine\n      the relative tightness of the approximation for different features\n      <a href=\"#ref-Farias02\" class=\"citation\">[Farias02]</a>.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Linear Programming Dynamic Programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0a2f9fe3187a7deb",
+    "en": "Discounting and the Convergence\n      of Value Iteration",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "8a64086bad5b2da9",
+    "en": "Let's consider the discrete time, state, and action version of value\n      iteration: \\begin{equation} \\hat{J}^*(s_i) \\Leftarrow \\min_{a \\in A}\n      \\left[ \\ell(s_i,a) + \\hat{J}^*\\left({f(s_i,a)}\\right)\n      \\right],\\end{equation} which finds the optimal policy for the infinite\n      horizon cost function $\\sum_{n=0}^\\infty \\ell(s[n],a[n]).$",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8ea3b381f80db19f",
+    "en": "<ol type=\"a\">\n  \n          <li>If $J^*$ is the true optimal cost-to-go, show that any solution\n          $\\hat{J}^* = J^* + c$, where $c$ is any constant scalar, is a fixed\n          point of this value iteration update.</li>\n  \n          <li>Is the controller still optimal, even if the estimated cost-to-go \n          function is off by a constant factor?</li>\n  \n        </ol>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e010a95634d4922d",
+    "en": "Surprisingly, adding a discount factor can help with this.  Consider\n      the infinite-horizon discounted cost: $\\sum_{n=0}^\\infty \\gamma^n\n      \\ell(s[n],a[n])$, where $0 &lt; \\gamma \\le 1$ is the discount factor.  The\n      corresponding value iteration update is \\begin{equation} \\hat{J}^*(s_i)\n      \\Leftarrow \\min_{a \\in A} \\left[ \\ell(s_i,a) +\n      \\gamma\\hat{J}^*\\left({f(s_i,a)}\\right) \\right].\\end{equation} For\n      simplicity, assume that there exists a state $s_i$ that is a zero-cost\n      fixed point under the optimal policy; e.g. $\\ell(s_i, \\pi^*(s_i)) = 0$\n      and $f(s_i, \\pi^*(s_i)) = s_i$.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d65e53f4ddc2b0ea",
+    "en": "<ol type=\"a\" start=\"3\">\n  \n          <li>Is $\\hat{J}^* = J^* + c$ still a fixed point of the value\n          iteration update when $\\gamma &lt; 1$?  Show your work.</li>\n        \n        </ol>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cd326dd449a4acf0",
+    "en": "Choosing a Cost Function",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "04e79c0787313a6b",
+    "en": "Autonomous car moving at velocity $v$ on a straight\n        road.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "caption"
+  },
+  {
+    "hash": "1077b4c4ee54ae7b",
+    "en": "The figure above shows an autonomous car moving at constant velocity\n      $v&gt;0$ on a straight road.  Let $x$ be the (longitudinal) position of the\n      car along the road, $y$ its (transversal) distance from the centerline,\n      and $\\theta$ the angle between the centerline and the direction of\n      motion.  The only control action is the steering velocity $u$, which is\n      constrained in the interval $[u_{\\text{min}}, u_{\\text{max}}]$ (where\n      $u_{\\text{min}}&lt;0$ and $u_{\\text{max}}&gt;0$).  We describe the car dynamics\n      with the simple kinematic model \\begin{align*}\\dot x &amp;= v \\cos \\theta, \\\\\n      \\dot y &amp;= v \\sin \\theta, \\\\ \\dot \\theta &amp;= u.\\end{align*}  Let $\\bx = [x,\n      y, \\theta]^T$ be the state vector.  To optimize the car trajectory we\n      consider a quadratic objective function $$J = \\int_{0}^{\\infty} [\\bx^T(t)\n      \\bQ \\bx(t)  + R u^2(t)] dt,$$ where $\\bQ$ is a constant\n      positive-semidefinite (hence symmetric) matrix and $R$ is a constant\n      nonnegative scalar (note that $R=0$ is allowed here).",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1bfc48f06e7ad909",
+    "en": "<ol type=\"a\">\n\n        <li>Suppose our only goal is to keep the distance $y$ between the car\n        and the centerline as small as possible, as fast as possible, without\n        worrying about anything else.  What would be your choice for $\\bQ$ and\n        $R$?</li>\n\n        <li>How would the behavior of the car change if you were to multiply\n        the weights $\\bQ$ and $R$ from the previous point by an arbitrary\n        positive coefficient $\\alpha$?</li>\n\n        <li>The cost function from point (a) might easily lead to excessively\n        sharp turns.  Which entry of $\\bQ$ or $R$ would you increase to\n        mitigate this issue?</li>\n\n        <li>Country roads are more slippery on the sides than in the center.\n        Is this class of objective functions (quadratic objectives) rich enough\n        to include a penalty on sharp turns that increases with the distance of\n        the car from the centerline?</li>\n\n        <li>With this dynamics model and this objective function, would you\n        ever choose a weight matrix $\\bQ$ which is strictly positive definite\n        (independent of the task you want the car to accomplish)? Why?</li>\n\n      </ol>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  }
+]

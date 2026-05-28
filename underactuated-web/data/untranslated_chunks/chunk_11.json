@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "913361af18e7ae8e",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_polynomial.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_polynomial notebook</a>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "73084fe48a7df487",
+    "en": "Searching for a Lyapunov function via SOS",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "b0982765a0b51b10",
+    "en": "Verifying a candidate Lyapunov function is all well and good, but\n        the real excitement starts when we use optimization to <i>find</i> the\n        Lyapunov function.  In the following code, we parameterize $V(x)$ as\n        the polynomial containing all monomials up to degree 2, with the\n        coefficients as decision variables: $$V(x) = c_0 + c_1x_0 + c_2x_1 +\n        c_3x_0^2 + c_4 x_0x_1 + c_5 x_1^2.$$  We will set the scaling\n        (arbitrarily) to avoid numerical issues by setting $V(0)=0$, $V([1,0])\n        = 1$.  Then we write: \\begin{align*} \\find_{\\bc} \\ \\ \\subjto \\ \\ &amp;\n        V\\text{ is sos, } \\\\ &amp; -\\dot{V} \\text{ is sos.}\\end{align*}",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "913361af18e7ae8e",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_polynomial.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_polynomial notebook</a>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e8329599abff73ff",
+    "en": "Up to numerical convergence tolerance, it discovers the same\n        coefficients that we chose above (zeroing out the unnecessary\n        terms).",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fe09a96f41a7e873",
+    "en": "Cart-pole swingup (again)",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "ff768cbace25406b",
+    "en": "In the <a href=\"#cartpole_swingup\">cart-pole swingup example</a>, we\n        took $$V(\\bx) = \\frac{1}{2} \\tilde{E}^2(\\bx) = \\frac{1}{2}\n        (\\frac{1}{2}\\dot\\theta^2 - \\cos\\theta - 1)^2.$$ This is clearly a sum\n        of squares.  Furthermore, we showed that $$\\dot{V}(\\bx) = -\n        \\dot\\theta^2 \\cos^2\\theta \\tilde{E}^2(\\bx),$$ which is also a sum of\n        squares.  So the proposal of using sums-of-squares optimization is not\n        so different, actually, than the recipes that nonlinear control\n        theorists have been using (on pen and paper) for years.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7d4fb2ba9499dff1",
+    "en": "The SOS approach, as presented so far, could take only the nonlinear\n        basis, ${\\bf m}(\\bx)$ for the candidate Lyapunov function, the degree\n        of that Lyapunov function, and the closed-loop nonlinear dynamics; it\n        would recover the parameters of a Lyapunov function and a certificate\n        demonstrating the $V(\\bx)$ and $-\\dot{V}(\\bx)$ are SOS. In this case, I\n        would need a basis vector that includes many more monomials: $[1,\n        \\dot\\theta, \\cos\\theta, ..., \\dot\\theta^3, ... ]^T.$",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9dbfc4f4c4f5256a",
+    "en": "You might have noticed that I did something sneaky in here. The\n        dynamics of the cart-pole are <i>not</i> simply polynomial in $\\bx$;\n        there are trigonometric terms in there. Setting up the equality\n        constraints in an optimization requires more complicated term matching\n        when trigonometric functions are involved, but the recipe still works.\n        We will discuss this in more detail below.\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "65fc4f7604bf5cf7",
+    "en": "It is important to remember that there are a handful of gaps which\n      make the existence of this solution a sufficient condition (to guarantee\n      that $V(\\bx)$ is a Lyapunov function for $\\bf{f}(\\bx)$) instead of a necessary\n      one.  First, there is no guarantee that a stable polynomial system can be\n      verified using a polynomial Lyapunov function (of any degree), and in fact\n      there are known counter-examples\n      <a href=\"#ref-Ahmadi11a\" class=\"citation\">[Ahmadi11a]</a>; here we are only searching over a fixed-degree\n      polynomial.  Second, even if a polynomial Lyapunov function does exist,\n      there is a gap between the SOS polynomials and the positive\n      polynomials<a href=\"#ref-Blekherman13\" class=\"citation\">[Blekherman13, §3.1]</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fc1a2bd1a1648b3a",
+    "en": "Closed-loop dynamics with input saturations",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Piecewise-polynomial systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "676565e74d1ea452",
+    "en": "We've been talking a lot in this chapter about numerical methods for\n      polynomial systems.  But even our simple pendulum has a $\\sin\\theta$ in\n      the dynamics.  Have I been wasting your time?  Must we just resort to\n      polynomial approximations of the non-polynomial equations?  It turns out\n      that our polynomial tools can perform exact analysis of the manipulation\n      equation for almost all<sup>†</sup><sidenote><sup>†</sup>the most notable\n      exception to this is if your robot has helical/screw joints (see\n      <a href=\"#ref-Wampler11\" class=\"citation\">[Wampler11]</a>).</sidenote>of our robots.  We just have to do a\n      little more work to reveal that structure.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "36481433e484d557",
+    "en": "Let us first observe that rigid-body kinematics are polynomial (except\n      the helical joint).  This is fundamental -- the very nature of a \"rigid\n      body\" assumption is that Euclidean distance is preserved between points on\n      the body; if $\\bp_1$ and $\\bp_2$ are two points on a body, then the\n      kinematics enforce that $|\\bp_1 - \\bp_2|_2^2$ is constant -- these are\n      polynomial constraints.  Of course, we commonly write the kinematics in a\n      minimal coordinates using $\\sin\\theta$ and $\\cos\\theta$.  But because of\n      rigid body assumption, these terms only appear in the simplest forms, and\n      we can simply make new variables $s_i = \\sin\\theta_i, c_i = \\cos\\theta_i$,\n      and add the constraint that $s_i^2 + c_i^2 = 1.$  For a more thorough\n      discussion see, for instance, <a href=\"#ref-Wampler11\" class=\"citation\">[Wampler11]</a> and\n      <a href=\"#ref-Sommese05\" class=\"citation\">[Sommese05]</a>. Since the potential energy of a multi-body system\n      is simply an accumulation of weight times the vertical position for all of\n      the points on the body, the potential energy is polynomial.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bbe68a673af327fb",
+    "en": "Global stability of the simple pendulum\n        via SOS",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "custom-title"
+  },
+  {
+    "hash": "88a90940036f81d9",
+    "en": " We opened this chapter using our intuition about energy to discuss\n        stability on the simple pendulum. Now we'll replace that intuition with\n        convex optimization (because it will also work for more difficult\n        systems where our intuition fails).",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0108a4653c70854b",
+    "en": "Let's change coordinates from $[\\theta,\\dot\\theta]^T$ to $\\bx =\n        [s,c,\\dot\\theta]^t$, where $s \\equiv \\sin\\theta$ and $c \\equiv\n        \\cos\\theta$.  Then we can write the pendulum dynamics as $$\\dot\\bx =\n        \\begin{bmatrix} c \\dot\\theta \\\\ -s \\dot\\theta \\\\ -\\frac{1}{m l^2}\n        \\left( b \\dot\\theta + mgls \\right) \\end{bmatrix}.$$\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "441c15f75fa4a052",
+    "en": "Now let's parameterize a Lyapunov candidate $V(s,c,\\dot\\theta)$ as\n        the polynomial with unknown coefficients which contains all monomials\n        up to degree 2:  $$V = \\alpha_0 + \\alpha_1 s + \\alpha_2 c + ...\n        \\alpha_{9} s^2 + \\alpha_{10} sc + \\alpha_{11} s\\dot\\theta.$$ Now we'll\n        formulate the feasibility problem: \\[ \\find_{\\bf \\alpha} \\quad  \\subjto\n        \\quad V \\sos, \\quad -\\dot{V} \\sos.\\] In fact, this is asking too much\n        -- really $\\dot{V}$ only needs to be negative when $s^2+c^2=1$.  We can\n        accomplish this with the S-procedure, and instead write \\[ \\find_{{\\bf\n        \\alpha},\\lambda} \\quad  \\subjto \\quad V \\sos, \\quad -\\dot{V}\n        -\\lambda(\\bx)(s^2+c^2-1) \\sos.\\] (Recall that $\\lambda(\\bx)$ is another\n        polynomial with free coefficients which the optimization can use to\n        make terms arbitrarily more positive when $s^2+c^2 \\neq 1$.) Finally,\n        for style points, in the code example in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> we ask for\n        exponential stability:",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e630926c531f430b",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_pend notebook</a>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "179b64190a4cd4cb",
+    "en": "As always, make sure that you open up the code and take a look.  The\n          result is a Lyapunov function that looks familiar (visualized as a\n          contour plot here):",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "82a9c51049114a41",
+    "en": "<div style=\"text-align:center\"><img src=\"figures/pend_global_sos.svg\" width=\"400px\"></div>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "db1b3fb610f67280",
+    "en": "Aha!  Not only does the optimization finds us coefficients for the\n        Lyapunov function which satisfy our Lyapunov conditions, but the result\n        looks a lot like mechanical energy.  In fact, the result is a little\n        better than energy... there are some small extra terms added which prove\n        exponential stability without having to invoke LaSalle's Theorem.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "129ee5ec37c78097",
+    "en": "Typically we write our differential equations in the form $\\dot\\bx =\n      {\\bf f}(\\bx, \\bu).$  But let us consider for a moment the case where the\n      dynamics are given in the form $${\\bf g}(\\bx, \\bu, \\dot\\bx ) = 0.$$ This\n      form is strictly more general because I can always write ${\\bf\n      g}(\\bx, \\bu, \\dot\\bx) = f(\\bx \\bu) - \\dot\\bx$, but importantly here I can\n      also write the bottom rows of ${\\bf g}$ as $\\bM(\\bq)\\ddot\\bq +\n      \\bC(\\bq,\\dot\\bq)\\dot\\bq - \\btau_g - \\bB \\bu$.  This form can also\n      represent <a href=\"https://en.wikipedia.org/wiki/Differential-algebraic_system_of_equations\">differential\n      algebraic equations (DAEs)</a> which are more general than ODEs; $\\bg$\n      could even include algebraic constraints like $s_i^2 + c_i^2 - 1$.  Most\n      importantly, for manipulators, ${\\bf g}$ can be polynomial, even if ${\\bf\n      f}$ would have been rational.  <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> provides access to\n      continuous-time dynamics in implicit form via the <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1systems_1_1_system.html#a2bb4c1e3572a8009863b5a342fcb5c49\"><code>CalcImplicitTimeDerivativesResidual</code></a>\n      method.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Verifying dynamics in implicit form",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c0e257d563551b48",
+    "en": "We typically write a linear system in implicit form as $${\\bf\n      E}\\dot\\bx = \\bA\\bx + \\bB\\bu.$$ Systems in this form are particularly\n      interesting when ${\\bf E}$ is singular, and are known as descriptor\n      systems, semistate systems, generalized state-space systems or just\n      singular systems (c.f. <a href=\"#ref-Mehrmann91\" class=\"citation\">[Mehrmann91]</a>).  Just like our standard\n      approach to linearization, we can potentially obtain the matrices ${\\bf\n      E}, \\bA, \\bB$ from a first-order Taylor approximation of the nonlinear\n      equations in ${\\bf g}(\\bx,\\dot\\bx,\\bu).$  When it comes to Lyapunov\n      analysis, linear systems are often analyzed using the so-called\n      \"generalized Lyapunov equation\".",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Verifying dynamics in implicit form",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2e109e45101e4052",
+    "en": "Lyapunov analysis for implicit linear systems",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Verifying dynamics in implicit form",
+    "type": "custom-title"
+  },
+  {
+    "hash": "8b993c552e1d8657",
+    "en": "Given a linear system in the form ${\\bf E}\\dot\\bx = \\bA\\bx,$ the\n        origin is asymptotically stable if there exists a matrix ${\\bf P}$ such\n        that $${\\bf P} = {\\bf P}^T \\succ 0, \\quad \\bA^T {\\bf P}{\\bf E} + {\\bf\n        E}^T {\\bf P} \\bA \\prec 0.$$ Furthermore, if such a ${\\bf P}$ exists,\n        then we can obtain one by solving the <i>generalized Lyapunov\n        equation</i>: $$\\bA^T {\\bf P}{\\bf E} + {\\bf E}^T {\\bf P} \\bA = -{\\bf\n        Q},$$ for any ${\\bf Q} \\succ 0$ <a href=\"#ref-Stykel02\" class=\"citation\">[Stykel02, Ch 4]</a>.\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Verifying dynamics in implicit form",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a88c9c73ac8237ee",
+    "en": "In practice, we often certify the Lyapunov conditions over $\\bx$ at\n      only a finite set of samples $t_i \\in [t_1, t_2]$.  I don't actually have\n      anything against sampling in one dimension; there are no issues with\n      scaling to higher dimensions, and one can make practical rigorous\n      statement about bounding the sampling error.  And in these systems,\n      adding $t$ into all of the equation otherwise can dramatically increase\n      the degree of the polynomials required for the SOS certificates.  All of\n      this was written up nicely in <a href=\"#ref-Tobenkin10b\" class=\"citation\">[Tobenkin10b]</a>, and robust\n      variants of it were developed in <a href=\"#ref-Majumdar16a\" class=\"citation\">[Majumdar16a]</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Reachability via Lyapunov functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3bcbeb9d4586f574",
+    "en": "Let's re-examine the Lyapunov conditions for linear systems from Eq.\n      \\ref{eq:lyap}, but now add in a linear state feedback $\\bu = \\bK\\bx$,\n      resulting in the closed-loop dynamics $\\dot{\\bx} = (\\bA + \\bB\\bK)\\bx.$\n      One can show that the set of all stabilizing $\\bK$ can be characterized\n      by the following two matrix inequalities <a href=\"#ref-Boyd94\" class=\"citation\">[Boyd94]</a>: \\[{\\bf P} =\n      {\\bf P}^T \\succ 0, \\qquad {\\bf P}(\\bA + \\bB\\bK) + (\\bA + \\bB\\bK)^T{\\bf P}\n      \\prec 0. \\]  Unfortunately, these inequalities are <i>bilinear</i> in the\n      decision variables, ${\\bf P}$ and $\\bK$, and therefore non-convex.  It\n      turns out that we can turn these into <i>linear</i> matrix inequalities\n      (LMIs) through a simple change of coordinates, $\\bQ = {\\bf P}^{-1}, {\\bf\n      Y} = \\bK{\\bf P}^{-1}$, resulting in \\[ \\bQ = \\bQ^T \\succ 0, \\qquad \\bA\\bQ\n      + \\bQ\\bA^T + \\bB{\\bf Y} + {\\bf Y}^T \\bB^T \\prec 0. \\]  Furthermore, given\n      matrices $\\bA$ and $\\bB$, there exists a matrix $\\bK$ such that $(\\bA +\n      \\bB\\bK)$ is stable if and only if there exist matrices $\\bQ$ and ${\\bf\n      Y}$ which satisfy this (strict) linear matrix inequality.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "State feedback for linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a95d2fa218d115f8",
+    "en": "For global stability, there is a nice extension of this using sums of\n      squares <a href=\"#ref-Prajna04b\" class=\"citation\">[Prajna04b]</a>\n      to the case of $$\\dot{\\bx} = {\\bf f}_1(\\bx){\\bf m}(\\bx) + {\\bf\n      f}_2(\\bx)\\bu,$$ where ${\\bf m}(\\bx)$ is a vector of monomials with ${\\bf\n      m}(\\bx)=0$ iff $\\bx=0$, and the elements of ${\\bf f}_1(\\bx)$ and ${\\bf\n      f}_2$ are polynomial. The search is over polynomial feedback controllers\n      of the form $\\bu = \\bK(\\bx){\\bf m}(\\bx).$",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "State feedback for linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f39aeb1cbf274af8",
+    "en": "In the outer-approximation, we produce a barrier certificate to find\n      the set of states where the controller cannot go (for any $\\bu$).  Our\n      barrier certificate now has the form $$\\forall \\bx, \\forall \\bu, \\quad\n      \\dot{\\mathcal{B}}(\\bx, \\bu) \\le 0.$$  Certainly, $\\mathcal{B}(\\bx) \\ge 0$\n      is now an outer-approximation of the true \"backward-reachable set\" (BRS)\n      of the fixed point <a href=\"#ref-Henrion14+Korda13\" class=\"citation\">[Henrion14+Korda13]</a>.  Again\n      <a href=\"#ref-Posa17\" class=\"citation\">[Posa17]</a>\n      has some nice examples of this written directly in sums-of-squares\n      form.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Control-Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a21804648cfd98d9",
+    "en": "Now here is where it gets a little frustrating.  Certainly, sublevel\n      sets of $\\mathcal{B}(\\bx)$ are control-invariant (via the proper choice\n      of $\\bu$).  But we do not (cannot) expect that the entire estimated\n      region (the 0-superlevel set) can be rendered invariant.  The estimated\n      region is an <i>outer</i> approximation of the backward reachable set.\n      <todo>it's more than that... \\dot{B}=0 happens somewhere in the interior,\n      and it's conservative due to the forall u.</todo>\n      <a href=\"#ref-Majumdar13b\" class=\"citation\">[Majumdar13b]</a> gave a recipe for extracting a polynomial\n      control law from the BRS; an inner approximation of this control law can\n      be obtained via the original SOS region of attraction tools.  This is\n      unfortunatley suboptimal/conservative.  Although we would like to\n      certify the control-Lyapunov conditions directly in an inner\n      approximation, the $\\exists$ quantifier remains as an obstacle.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Control-Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3ed473d491326fd2",
+    "en": "<a href=\"#ref-Shen20\" class=\"citation\">[Shen20]</a>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Sampling Quotient-Ring Sum-of-Squares",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5739ad22f31300b2",
+    "en": "<a href=\"https://en.wikipedia.org/wiki/Satisfiability_modulo_theories\">Satisiability\n        modulo theories (SMT)</a>. <a href=\"https://dreal.github.io/\">dReal</a> is available in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "\"Satisfiability modulo theories\" (SMT)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b33e43a8f7f5a32f",
+    "en": "Details coming soon.  For some recent work with a fairly extensive\n    bibliography, see <a href=\"#ref-Dai21\" class=\"citation\">[Dai21]</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Neural Lyapunov functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "04446e17c380624b",
+    "en": "The analog of Lyapunov functions for stochastic verification are\n    super-martingales <a href=\"#ref-Steinhardt11a\" class=\"citation\">[Steinhardt11a]</a>.  We will discuss that more in\n    the stochastic and robust control chapter.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Other variations and extensions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "940604185d4bcebe",
+    "en": "Valid Lyapunov Function for Global Stability",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  }
+]

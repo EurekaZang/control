@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "301f03edde2301b4",
+    "en": "Feedback design",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Feedback design",
+    "type": "section-title"
+  },
+  {
+    "hash": "910a81a7bfdc5ff7",
+    "en": "Many of the tools we've developed for stabilization of fixed points or\n    stabilization of trajectories can be adapted to this new setting.  When we\n    discussed <a href=\"simple_legs.html#slip_control\">control for the\n    spring-loaded inverted pendulum model</a>, we considered discrete control\n    decisions, made once per cycle, which could stabilize the discrete Poincare\n    map, $\\bx_p[n+1] = f_p(\\bx_p[n], \\bu[n]),$ with $\\bu[n]$ the once-per-cycle\n    decisions.  While it's possible to get the local linear approximations of\n    this map using our adjoint methods, remember that we rarely have an\n    analytical expression for the nonlinear $f_p$.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Feedback design",
+    "type": "paragraph"
+  },
+  {
+    "hash": "66fa15cd5d70eb6a",
+    "en": "How limiting is it to restrict ourselves to once-per-cycle decisions? Of\n    course we can improve performance in general with continuous feedback. But\n    there are also some cases where once-per-cycle decisions feel quite\n    reasonable.  Foot placement for legged robots is a good example -- once\n    we've chosen a foot placement we might make minor corrections just before\n    we place the foot, but rarely change that decision once the foot is on the\n    ground; once per footstep seems like a reasonable approximation.  Another\n    good example is flapping flight: here the wing beat cycle times can be much\n    faster than the dynamic timescales of the center of mass, and changing the\n    parameters of the wing stroke one per flap seems pretty reasonable.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Feedback design",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fce5a875ab12e498",
+    "en": "But the tools we've developed above also give us the machinery we need\n    to consider continuous feedback throughout the trajectory.  Let's look at a\n    few important formulations.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Feedback design",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e3c2cbf607a2b866",
+    "en": "For underactuation degree one.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "For underactuation degree one.",
+    "type": "section-title"
+  },
+  {
+    "hash": "84956e294c0b5c45",
+    "en": "It turns out many of our simple walking models -- particularly ones\n      with a point foot that are derived in the minimal coordinates -- are only\n      short one actuator (between the foot and the ground).  One can represent\n      even fairly complex robots this way; much of the theory that I'll elude\n      to here was originally developed by Jessy Grizzle and his group in the\n      context of the bipedal robot <a href=\"https://grizzle.robotics.umich.edu/robot-videos/rabbit.html\">RABBIT</a>.\n      Jessy's key observation was that limit cycle stability is effectively\n      stability in $n-1$ degrees of freedom, and you can often achieve it\n      easily with $n-1$ actuators -- he called this line of work \"Hybrid Zero\n      Dynamics\" (HZD).  We'll deal with the \"hybrid\" part of that in the next\n      chapter, but here is a simple example to illustrate the \"zero dynamics\"\n      concept.  [Coming soon...] ",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "For underactuation degree one.",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6072fb1e38140cb8",
+    "en": "Stabilizing the zero dynamics is synonymous with achieving orbital\n      stability.  Interestingly, it doesn't actually guarantee that you will go\n      around the limit cycle.  One \"feature\" of the HZD walkers is that you can\n      actually stand in front of them and stop their forward progress with your\n      hand -- the control system will continue to act, maintaining itself on the\n      cycle, but progress along the cycle has stopped.  In some of the robots\n      you could even push them backwards and they would move through the same\n      walking cycle in reverse.  If one wants to certify that forward progress\n      will be achieved, then the tasks is reduced to inspecting the\n      one-dimensional dynamics of the phase variable along the cycle.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "For underactuation degree one.",
+    "type": "paragraph"
+  },
+  {
+    "hash": "364caab36bf76973",
+    "en": "The notion of \"zero dynamics\" is certainly not restricted to systems\n      with underactuation of degree one.  In general, we can easily stabilize a\n      manifold of dimension $m$ with $m$ actuators (we saw this in the section\n      on <a href=\"acrobot.html#task_space_pfl\"> task-space partial feedback\n      linearization</a>), and if being on that manifold is sufficient to achieve\n      our task, or if we can certify that the resulting dynamics on the manifold\n      are sufficient for our task, then life is good.  But in the\n      \"underactuation degree one\" case, the manifold under study is a\n      trajectory/orbit, and the tools from this chapter are immediately\n      applicable.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "For underactuation degree one.",
+    "type": "paragraph"
+  },
+  {
+    "hash": "56743242d8144c06",
+    "en": "Transverse LQR",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Transverse LQR",
+    "type": "section-title"
+  },
+  {
+    "hash": "4d5dfe217b285c97",
+    "en": "Another natural approach to stabilizing a cycle uses the transverse\n      linearization.  In particular, for a nominal (control) trajectory,\n      $[\\bx_0(t), \\bu_0(t)],$ with $\\dot{\\bx}_0 = f(\\bx_0, \\bu_0)$, we can\n      approximate the  transverse dynamics: $$\\dot{\\bx}_\\perp =\n      f_\\perp(\\bx_\\perp, \\tau, \\bu) \\approx \\pd{f_\\perp}{\\bx_\\perp} \\bx_\\perp +\n      \\pd{f_\\perp}{\\bu}(\\bu - \\bu_0(\\tau)) = \\bA_\\perp(\\tau)\\bx_\\perp +\n      \\bB_\\perp(\\tau) \\bar{\\bu}.$$ <a href=\"#ref-Shiriaev08\" class=\"citation\">[Shiriaev08]</a> showed that the\n      (periodic) time-varying LQR controller that stabilized this system\n      achieves <i>orbital</i> stabilization of the original system.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Transverse LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8ab0e812f12cee03",
+    "en": "Let's take a minute to appreciate the difference between this approach\n      and time-varying LQR in the full coordinates.  Of course, the behavior is\n      quite different: time-varying LQR in the full coordinates will try to\n      slow down or speed up to keep time with the nominal trajectory, where\n      this controller makes no attempt to stabilize the phase variable.  You\n      might think you could design the original time-varying controller,\n      $\\bar\\bu = \\bK(t)\\bar\\bx,$ and just \"project to the closest time\" during\n      execution (e.g. find the time $t = \\argmin_\\tau |\\bx - \\bx_0(\\tau)|)$ and\n      use the feedback corresponding to that time.  But this projection is not\n      guaranteed to be safe; you can find systems that are stabilizable by the\n      transverse linearization are unstable in closed-loop using a feedback\n      based on this projection.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Transverse LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "798ce549c8bd494d",
+    "en": "Time-varying LQR simply projected in time can lead to\n      instability.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Transverse LQR",
+    "type": "custom-title"
+  },
+  {
+    "hash": "0c47ae112d18c257",
+    "en": "Coming soon...",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Transverse LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "17881db3b94bb72e",
+    "en": "But there is an even more important reason to like the transverse LQR\n      approach.  If orbital stability is all you need, then this is a better\n      formulation of the problem because you are asking for less.  As we've\n      just discussed with hybrid zero-dynamics, stabilizing $m$ degrees of\n      freedom with $m$ actuators is potentially very different than stabilizing\n      $m+1$ degrees of freedom.  In the transverse formulation, we are asking\n      LQR to minimize the cost only in the transverse coordinates (it is\n      mathematically equivalent to designing a cost function in the full\n      coordinates that is zero in the direction of the nominal trajectory). In\n      practice, this can result is much smaller cost-to-go matrices, ${\\bf\n      S}(t)$, and smaller feedback gains, $\\bK(t)$.  For underactuated systems,\n      this difference can be dramatic.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Transverse LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2eb2fc5baae3932d",
+    "en": "Orbital stabilization for non-periodic trajectories",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Orbital stabilization for non-periodic trajectories",
+    "type": "section-title"
+  },
+  {
+    "hash": "0c3f21ff5954a48c",
+    "en": "The observation that orbital stabilization of a trajectory can ask\n      much less of your underactuated control system (and lead to smaller LQR\n      feedback gains), is quite powerful.  It is not limited to stabilizing\n      periodic motions.  If your aim is to stabilize a non-periodic path\n      through state-space, but do not actually care about the timing, then\n      formulating your stabilization can be a very good choice.  You can find\n      examples where a system is stabilizable in the transverse coordinates,\n      but not in the full coordinates.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Orbital stabilization for non-periodic trajectories",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a32e4d09f6186e3f",
+    "en": "Stabilizable in the transverse coordinates, but not the full\n      coordinates.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Orbital stabilization for non-periodic trajectories",
+    "type": "custom-title"
+  },
+  {
+    "hash": "0c47ae112d18c257",
+    "en": "Coming soon...",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Orbital stabilization for non-periodic trajectories",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7c510c350bcc39a8",
+    "en": "Take care, though, as the converse can also be true: it's possible\n      that a system could be stabilizable in the full coordinates but\n      <i>not</i> in some transverse coordinates; if you choose those\n      coordinates badly.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Orbital stabilization for non-periodic trajectories",
+    "type": "paragraph"
+  },
+  {
+    "hash": "46f05079c3f1063c",
+    "en": "Stabilizable in the full coordinates, but not the transverse\n      coordinates.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Orbital stabilization for non-periodic trajectories",
+    "type": "custom-title"
+  },
+  {
+    "hash": "73151ddcbd769d84",
+    "en": "Consider a trajectory with $u(t) = 1$ (from any initial condition)\n        for <a href=\"dp.html#minimum_time_double_integrator\"> \n        the double integrator</a>. We can certainly stablize this trajectory in\n        the full coordinates using LQR.  Technically, one can choose transverse\n        coordinates $\\tau = \\dot{q},$ and $x_\\perp = q.$  Clearly $x_\\perp$ is\n        transverse to the nominal trajectory everywhere.  But this transverse\n        linearization is also clearly not stabilizable.  It's a bad choice!",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Orbital stabilization for non-periodic trajectories",
+    "type": "paragraph"
+  },
+  {
+    "hash": "91a6787343e0244f",
+    "en": "The general approach to designing the transverse coordinates\n      <a href=\"#ref-Manchester10a\" class=\"citation\">[Manchester10a]</a> could address this concern by including a\n      criteria for controllability when optimizing the transverse\n      coordinates.",
+    "chapterId": "limit_cycles",
+    "chapterTitle": "Algorithms\nfor Limit Cycles",
+    "sectionTitle": "Orbital stabilization for non-periodic trajectories",
+    "type": "paragraph"
+  },
+  {
+    "hash": "281a814873f36a50",
+    "en": "Planning and\nControl through Contact",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "67b65dafc56882f0",
+    "en": "(Autonomous) Hybrid Systems",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "section-title"
+  },
+  {
+    "hash": "22e5bd3bae1ddd86",
+    "en": "Recall how we modeled the dynamics of the simple legged robots. First, we\n    derived the equations of motion (independently) for each possible contact\n    configuration -- for example, in the spring-loaded inverted pendulum (SLIP)\n    model we had one set of equations governing the $(x,y)$ position of the mass\n    during the flight phase, and a completely separate set of equations written\n    in polar coordinates, $(r,\\theta)$, describing the stance phase.  Then we\n    did a little additional work to describe the transitions between these\n    models -- e.g., in SLIP we transitioned from flight to stance when the foot\n    first touches the ground.  When simulating this model, it means that we have\n    a discrete \"event\" which occurs at the moment of foot collision, and an\n    immediate discontinuous change to the state of the robot (in this case we\n    even change out the state variables).",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "898d9e5ae3f92e60",
+    "en": "The language of <i>hybrid systems</i> gives us a rich language for\n    describing systems of this form, and a suite of tools for analyzing and\n    controlling them.  The term \"hybrid systems\" is a bit overloaded, here we\n    use \"hybrid\" to mean both discrete- and continuous-time, and the particular\n    systems we consider here are sometimes called <i>autonomous</i>\n    hybrid systems because the internal dynamics can cause the discrete changes\n    without any exogeneous input<sup>†</sup><sidenote><sup>†</sup>This is in contrast\n    to, for instance, the model of a power-train where a change in gears comes\n    as an external input.</sidenote>.  In the hybrid systems formulation, we describe a system by a set of <i>modes</i> each described by (ideally\n    smooth) continuous dynamics, a set of <i>guards</i> which here are\n    continuous functions whose zero-level set describes the conditions which\n    trigger an event, and a set of <i>resets</i> which describe the discrete\n    update to the state that is triggered by the guard.  Each guard is\n    associated with a particular mode, and we can have multiple guards per mode.\n    Every guard has at most one reset.  You will occasionally hear guards\n    referred to as \"witness functions\", since they play that role in simulation,\n    and resets are sometimes referred to as \"transition functions\".",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "53d1932e6123537b",
+    "en": "The imagery that I like to keep in my head for hybrid systems is\n    illustrated below for a simple example of a robot's heel striking the\n    ground.  A solution trajectory of the hybrid system has a continuous\n    trajectory inside each mode, punctuated by discrete updates when the\n    trajectory hits the zero-level set of the guard (here the distance between\n    the heel and the ground becomes zero), with the reset describing the\n    discrete change in the state variables.",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "90b06840d2daf8ba",
+    "en": "Modeling contact as a hybrid system.",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "caption"
+  },
+  {
+    "hash": "1168f67b3d0a5107",
+    "en": "For this robot foot, we can decompose the dynamics into distinct modes: (1) foot in the air, (2) only heel on the ground, (3) heel and toe on the ground, (4) only toe on the ground (push-off). More generally, we will write the dynamics of mode $i$ as ${\\bf f}_i$, the guard which signals the transition mode $i$ to mode $j$ as ${\\bf \\phi}_{i,j}$ (where $\\phi_{i,j}(\\bx_i) &gt; 0$ inside mode $i$), and the reset map from $i$ to $j$ as ${\\bf \\Delta}_{i,j}$, as illustrated in the following figure:",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "32364d5bf548b5f0",
+    "en": "The language of hybrid systems: modes, guards, and reset maps.",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "(Autonomous) Hybrid Systems",
+    "type": "caption"
+  },
+  {
+    "hash": "6164c2a58459a461",
+    "en": "Hybrid trajectory optimization",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Hybrid trajectory optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "a86d53f6bdaffa93",
+    "en": "Using the more general language of modes, guards, and resets, we can\n      begin to formulate the \"hybrid trajectory optimization\" problem.  In\n      hybrid trajectory optimization, there is a major distinction between\n      trajectory optimization where <i>the mode sequence is known apriori</i>\n      and the optimization is just attempting to solve for the\n      continuous-time trajectories, vs one in which we must also discover the\n      mode sequence.",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Hybrid trajectory optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d1b9aed89c386a7b",
+    "en": "Discrete control (between events)",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Discrete control (between events)",
+    "type": "section-title"
+  },
+  {
+    "hash": "240395e95c438ee0",
+    "en": "In our discussion of the <a href=\"simple_legs.html#slip\">SLIP\n      model</a> of running robots, we introduced a surprisingly simple but\n      effective approach to achieving a <a href=\"simple_legs.html#slip_control\">\"deadbeat\" controller</a>, with\n      control decisions happening just once per cycle. There is a natural\n      generalization of this idea to more general hybrid systems...",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Discrete control (between events)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6ae51ea6b4d192c2",
+    "en": "Hybrid LQR",
+    "chapterId": "contact",
+    "chapterTitle": "Planning and\nControl through Contact",
+    "sectionTitle": "Hybrid LQR",
+    "type": "section-title"
+  }
+]

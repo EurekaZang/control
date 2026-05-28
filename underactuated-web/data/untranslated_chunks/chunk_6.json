@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "4cf5959a7e3bd362",
+    "en": "Discretized cubic polynomial w/ noise",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Dynamics of a Markov chain",
+    "type": "custom-title"
+  },
+  {
+    "hash": "def3841fc4b79691",
+    "en": "I used the discrete-time approximation of <a href=\"stochastic.html#cubic\">cubic polynomial with Gaussian noise</a> as an\n        example when we were first building our intuition about stochastic dynamics.\n        Let's now make a finite-state Markov chain approximation of those dynamics, by\n        discretizing the state space in 100 bins over the domain $x \\in [-2, 2].$",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Dynamics of a Markov chain",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2946830f194d28f3",
+    "en": "Let's examine the eigenvalues of this stochastic transition matrix...",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Dynamics of a Markov chain",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c53e2db4d61c5856",
+    "en": "<todo>Finish coding up the example...</todo>",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Dynamics of a Markov chain",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1f62a94aa8729d24",
+    "en": "One of my favorite examples of a meaningful source of randomness on a model\n    underactuated system is the <a href=\"simple_legs.html#rimless_wheel\">rimless\n    wheel</a> rolling down stochastically \"rough\" terrain<a href=\"#ref-Byl08f\" class=\"citation\">[Byl08f]</a>. Generating\n    interesting/relevant probabilistic models of terrain in general can be quite\n    complex, but the rimless wheel makes it easy -- since the robot only contacts that\n    ground at the point foot, we can model almost arbitrary rough terrain by simply\n    taking the ramp angle, $\\gamma$, to be a random variable. If we restrict our\n    analysis to rolling only in one direction (e.g. only downhill), then we can even\n    consider this ramp angle to be i.i.d.; after each footstep we will independently\n    draw a new ramp angle $\\gamma[n]$ for the next step.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Extended Example: The Rimless Wheel on Rough\n  Terrain",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9f8e6a7594fbfb7c",
+    "en": "More coming soon.  Read the paper <a href=\"#ref-Byl08f\" class=\"citation\">[Byl08f]</a> and/or watch the <a href=\"https://youtu.be/TaaJgvjYBQc\">video</a>.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Extended Example: The Rimless Wheel on Rough\n  Terrain",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c1de1e0639a3e3de",
+    "en": "First we have to think about a simplest reasonable model for the process\n    noise/dynamics. In the multibody appendix, we develop the time-stepping dynamic\n    models of contact as the solution to an optimization problem, which strictly\n    enforces contact constraints (e.g. non-penetration) at the end of every time step.\n    Let's use that idea again here, following the ideas developed in\n    <a href=\"#ref-Suh22a+Pang22\" class=\"citation\">[Suh22a+Pang22]</a>.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Randomized smoothing of contact dynamics",
+    "type": "paragraph"
+  },
+  {
+    "hash": "02ad30cb4cd96764",
+    "en": "A (stochastic) block near a wall",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Randomized smoothing of contact dynamics",
+    "type": "custom-title"
+  },
+  {
+    "hash": "a87bcb5b1ff9a8c4",
+    "en": "Consider the dynamics of an unactuated 1D block with a wall occupying $q\n      \\leq 0$, such that the physical dynamics is identity <i>if</i> the block is in a\n      non-penetrating configuration, $q[n+1] = f(q[n])=q[n]$ if $q[n]\\geq 0$. The\n      dynamics within the penetrating regime is not well-defined physically; yet,\n      applying the quasi-dynamic equations of motions from\n      <a href=\"#ref-Pang20b\" class=\"citation\">[Pang20b]</a> gives us a model that defines a minimal projection $\\delta q$\n      which gets applied to the system to project it back out of collision via:\n      \\begin{align} \\underset{\\delta q}{\\minimize} \\; &amp;\\frac{1}{2} m (\\delta q)^2, \\;\n      \\text{subject to} \\\\ &amp; q + \\delta q \\geq 0. \\end{align} which leads to the\n      following deterministic dynamics: \\begin{equation}\n      \\label{eq:1d_projection_solution} f(q) = q + \\delta q = \\begin{cases} q &amp; \\text{\n      if } q \\geq 0,  \\text{ (no penetration) }\\\\ 0 &amp; \\text{ otherwise. } \\text{\n      (penetration) } \\end{cases} \\end{equation} This model extends naturally to more\n      complicated contact systems.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Randomized smoothing of contact dynamics",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1cbf8b558623448b",
+    "en": "This now gives us a natural model for adding noise while respecting the\n      non-penetration conditions. On each time step, we will apply a Gaussian\n      perturbation (e.g. Brownian motion), $w[n]$, and apply the dynamics $q[n+1] =\n      f(q[n] + w[n]).$ In this model, if we start the system from a known initial\n      condition, $p_0(q) = \\delta(q-q_0),$ then after one step we obtain the\n      distribution pictured in the bottom left:",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Randomized smoothing of contact dynamics",
+    "type": "paragraph"
+  },
+  {
+    "hash": "40654ffa48b34481",
+    "en": "(a) The block near a wall. (b) The distribution $q+w$ (green) and\n        $f(q+w)$ (pink). (c) The expected value of the one-step stochastic dynamics\n        looks like a \"smoothed\" version of the deterministic dynamics. (d) This has\n        important implications for gradient-based optimization [Suh22b].",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Randomized smoothing of contact dynamics",
+    "type": "caption"
+  },
+  {
+    "hash": "ac58b3bca7e6fdae",
+    "en": "In some stochastic optimal control frameworks (and almost all reinforcement\n      learning algorithms), the optimization objective is specified in terms of the\n      expected value of the cost/reward. So it is very interesting to think about the\n      effect that the stochasticity has on the expected value of simulation roll-outs.\n      Here we see that, even after a single step, the stochasticity has the effect of\n      \"smoothing\" the hard contact dynamics, and giving a form of \"contact forces at a\n      distance\". <a href=\"#ref-Suh22b\" class=\"citation\">[Suh22b]</a> studied the effect that this can have on the\n      optimization landscape.",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Randomized smoothing of contact dynamics",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cbbd128557257134",
+    "en": "<todo>What is the stationary distribution of this system?</todo>",
+    "chapterId": "stochastic",
+    "chapterTitle": "Model Systems\nwith Stochasticity",
+    "sectionTitle": "Randomized smoothing of contact dynamics",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5a210918a4f9a763",
+    "en": "In this chapter, we will introduce optimal control. <i>Reinforcement\n    learning</i> is the machine learning name for optimal control; we'll\n    discuss that machine learning perspective later in the notes. Optimal\n    control is powerful for a number of reasons. First and foremost, it is very\n    general - allowing us to specify the goal of control equally well for\n    fully-actuated or underactuated, linear or nonlinear, deterministic or\n    stochastic, and continuous or discrete systems. Second, it permits concise\n    descriptions of potentially very complex desired behaviors, specifying the\n    goal of control as a scalar objective (plus a list of constraints).\n    Finally, and most importantly, optimal control is very amenable to\n    numerical solutions. <a href=\"#ref-Bertsekas00a\" class=\"citation\">[Bertsekas00a]</a> is a fantastic reference on\n    this material for those who want a somewhat rigorous treatment;\n    <a href=\"#ref-Sutton18\" class=\"citation\">[Sutton18]</a> is an excellent (free) reference for those who want\n    something more approachable.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0c6ac408262d4bc0",
+    "en": "Optimal Control Formulations for the Double Integrator",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "custom-title"
+  },
+  {
+    "hash": "653b98d91df089cf",
+    "en": "Consider the \"double integrator\" system $$\\ddot{q} = u, \\quad |u| \\le\n      1.$$ If you would like a mechanical analog of the system (I always do),\n      then you can think about this as a unit mass brick moving along the\n      $x$-axis on a frictionless surface, with a control input which provides a\n      horizontal force, $u$. The task is to design a control system, $u =\n      \\pi(\\bx,t)$, $\\bx=[q,\\dot{q}]^T$ to regulate this brick to $\\bx =\n      [0,0]^T$.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3bda12245a984aea",
+    "en": "The double integrator as a unit-mass brick on a frictionless\n      surface",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "caption"
+  },
+  {
+    "hash": "5ccd027abdf683a8",
+    "en": "In order to formulate this control design problem using optimal control, we\n      must define a scalar objective which scores the long-term performance of running\n      each candidate control policy, $\\pi(\\bx,t)$, from each initial condition,\n      $(\\bx_0,t_0)$, and a list of constraints that must be satisfied. For the task of\n      driving the double integrator to the origin, one could imagine a number of optimal\n      control formulations which would accomplish the task, e.g.: ",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f302c88816a2d0f0",
+    "en": "<ul> <li> Minimum\n      time:  $\\min_\\pi t_f,$ subject to $\\bx(t_0) = \\bx_0,$ $\\bx(t_f) = {\\bf 0}.$ </li>\n      <li> Quadratic cost:  $\\min_\\pi \\int_{t_0}^{\\infty} \\left[ \\bx^T(t) {\\bf Q} \\bx(t)\n      \\right] dt,$ ${\\bf Q}\\succ0$.</li> </ul> The first is a constrained optimization\n      formulation which optimizes time, and the second accrues a penalty at every\n      instance according to the distance that the state is away from the origin (with\n      weights defined by the matrix ${\\bf Q}$), and therefore encourages trajectories\n      that go more directly towards the goal, possibly at the expense of requiring a\n      longer time to reach the goal. In fact the quadratic cost will result in an\n      exponential approach to the goal, where as the minimum-time formulation will\n      arrive at the goal in finite time. Note that there are some requirements for these\n      optimization problems to have achieve a finite cost and have a well-defined\n      optimal solution: for the minimum-time problem we must be able to drive the system\n      to the origin in finite time, and for the quadratic cost, the (infinite) cost\n      integral must converge to a finite value for all initial conditions. Fortunately\n      both of these conditions are satisfied for the double integrator system, which is\n      <a href=\"acrobot.html#stabilizable\">stabilizable</a>\n      and <a href=\"acrobot.html#controllability\">controllable</a>, and therefore can be\n      driven to the origin in finite time.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "78df72c93f7a1b2d",
+    "en": " Note that the input limits, $|u|\\le1$ are also required to make this\n      problem well-posed; otherwise both optimizations would result in the\n      optimal policy using infinite control input to approach the goal\n      infinitely fast. Besides input limits, another common approach to\n      limiting the control effort is to add an additional quadratic cost on the\n      input (or \"effort\"), e.g. $\\int \\left[ \\bu^T(t) {\\bf R} \\bu(t) \\right]\n      dt,$   ${\\bf R}\\succ0$. This could be added to either formulation above.\n      We will examine many of these formulations in some detail in the examples\n      worked out at the end of this chapter. ",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4dc3e300f2b877f3",
+    "en": "The minimum time problem\n    for the double integrator",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "custom-title"
+  },
+  {
+    "hash": "6a16739c80c09834",
+    "en": "For more intuition, let's do an informal derivation of the solution to\n      the minimum time problem for the double integrator with input constraints:\n      \\begin{align*}\n        \\minimize_{\\pi} \\quad &amp; t_f\\\\\n        \\subjto \\quad &amp; \\bx(t_0) = \\bx_0, \\\\\n        &amp; \\bx(t_f) = {\\bf 0}, \\\\\n        &amp; \\ddot{q}(t) = u(t), \\\\\n        &amp; |u(t)| \\le 1.\n      \\end{align*}\n      What behavior would you expect an optimal controller to exhibit?",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "079e7a42ebf2dce1",
+    "en": " Your intuition might tell you that the best thing that the brick can\n      do, to reach the goal in minimum time with limited control input, is to\n      accelerate maximally towards the goal until reaching a critical point,\n      then hitting the brakes in order to come to a stop exactly at the goal.\n      This is called a <em>bang-bang</em> control policy; these are often\n      optimal for systems with bounded input, and it is in fact optimal for the\n      double integrator although we will not prove it until we have developed\n      more tools.  <!-- leave the proof to the pontryagin notes -->",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8206c5fb26e5eee4",
+    "en": " Let's work out the details of this bang-bang policy.  First, we can\n      figure out the states from which, when the brakes are fully applied, the\n      system comes to rest precisely at the origin.  Let's start with the case\n      where $q(0) &lt; 0$, and $\\dot{q}(0)&gt;0$, and \"hitting the brakes\" implies\n      that $u=-1.$ Integrating the equations, we have \\begin{gather*}\n      \\ddot{q}(t) = u = -1, \\\\\\dot{q}(t) = \\dot{q}(0) - t, \\\\ q(t) = q(0) +\n      \\dot{q}(0) t - \\frac{1}{2} t^2.  \\end{gather*} Substituting $t =\n      \\dot{q}(0) - \\dot{q}$ into the solution reveals that the system trajectories\n      are parabolic arcs: \\[ q = -\\frac{1}{2} \\dot{q}^2 + c_{-}, \\] with $c_{-}\n      = q(0) + \\frac{1}{2}\\dot{q}^2(0)$.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5d145af6e6f17d63",
+    "en": "Two solutions for the system with $u=-1$",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "caption"
+  },
+  {
+    "hash": "8b1b89dd62a3a176",
+    "en": "<!-- t = qdot - qdot0,\n      q = q0 + qdot0(qdot-qdot0) + 1/2(qdot-qdot0)^2\n        = q0 + qdot0*qdot - qdot0^2 + 1/2qdot^2 - qdot*qdot0 + 1/2qdot0^2\n        = 1/2qdot^2 + (q0 - 1/2 qdot0^2)\n      -->",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b71b3b9ad0bb2cf8",
+    "en": "Similarly, the solutions for $u=1$ are $q = \\frac{1}{2} \\dot{q}^2 +\n      c_{+}$, with $c_{+}=q(0)-\\frac{1}{2}\\dot{q}^2(0)$.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "81ff43ec340973cb",
+    "en": " Perhaps the most important of these trajectories are the ones that pass\n      directly through the origin (e.g., $c_{-}=0$). Following our initial\n      logic, if the system is going slower than this $\\dot{q}$ for any $q$, then\n      the optimal thing to do is to slam on the accelerator\n      ($u=-\\text{sgn}(q)$).  If it's going faster than the $\\dot{q}$ that we've\n      solved for, then still the best thing to do is to brake; but inevitably\n      the system will overshoot the origin and have to come back.  We can\n      summarize this policy with: \\[ u = \\begin{cases}  +1, &amp; \\text{if } (\\dot{q}\n      &lt; 0 \\text{ and } q \\le \\frac{1}{2} \\dot{q}^2) \\text{ or } (\\dot{q}\\ge 0\n      \\text{ and } q &lt; -\\frac{1}{2} \\dot{q}^2), \\\\ 0, &amp; \\text{if } q=0 \\text{ and\n      } \\dot{q}=0, \\text{ or} \\\\ -1, &amp; \\text{otherwise.} \\end{cases} \\]",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "28e97470ad047a47",
+    "en": "<!--This policy is\n      cartooned in Figure xxx.  %Trajectories of the\n      system %executing this policy are also included - the fundamental\n      %characteristic is that the system is accelerated as quickly as %possible\n      toward the switching surface, then rides the switching %surface in to the\n      origin. -->",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c09b7f34aae8047a",
+    "en": "Candidate optimal (bang-bang) policy for the minimum-time\n        double integrator problem.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "caption"
+  },
+  {
+    "hash": "ce6e97635e940259",
+    "en": "We can illustrate some of the optimal solution trajectories:",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "01337ba5072fe089",
+    "en": "Solution trajectories of system using the optimal\n      policy",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "caption"
+  },
+  {
+    "hash": "1f2e23c2f0ba6e56",
+    "en": "And for completeness, we can compute the optimal time to the goal by\n      solving for the amount of time required to reach the switching surface\n      plus the amount of time spent moving along the switching surface to the\n      goal.  With a little algebra, you will find that the time to the goal,\n      $J(\\bx)$, is given by \\[ J(\\bx) = \\begin{cases}\n      2\\sqrt{\\frac{1}{2}\\dot{q}^2-q} - \\dot{q}, &amp; \\text{for } u=+1 \\text{\n      regime}, \\\\ 0, &amp; \\text{for } u=0, \\\\ \\dot{q} +\n      2\\sqrt{\\frac{1}{2}\\dot{q}^2+q}, &amp; \\text{for } u=-1, \\end{cases} \\]<!-- call\n      t_m the time to the surface, then the time on switching surface =\n      |qdot(t_m)|\n      for u=1\n      q0,qdot0 => qm,qdotm with qm = -1/2 qdotm^2\n      -1/2 qdotm^2 = 1/2 qdotm^2 + c+\n      qdotm^2 = - c+  , qdotm = sqrt(-c+)\n      T = (qdotm-qdot0)+qdotm = 2*sqrt(-c+) - qdot0\n      for u=-1, qdotm^2 = c- , qdotm = -sqrt(c-)\n      T = (qdot0-qdotm)-qdotm = qdot0 + 2*sqrt(c-)\n      -->\n      which is plotted here:",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c52850c64cca7de2",
+    "en": " Notice that the \"time-to-the-origin function\" is continuous over\n      state (though not smooth), even though the policy is discontinuous.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Formulating control design as an optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "35425f57e2e2b840",
+    "en": "There are many algorithms for finding (or approximating) the optimal\n    path from a start to a goal on directed graphs.  In dynamic programming,\n    the key insight is that we can find the shortest path from every node by\n    solving recursively for the <em>optimal cost-to-go</em> (the cost that will\n    be accumulated when running the optimal controller), which we'll denote\n    $J^*(s)$, from every node to the goal. One such algorithm starts by\n    initializing an estimate $\\hat{J}^*(s)=0$ for all $s_i$, then proceeds with\n    an iterative algorithm which sets \\begin{equation} \\forall i \\quad\n    \\hat{J}^*(s_i) \\Leftarrow \\min_{a \\in A} \\left[ \\ell(s_i,a) +\n    \\hat{J}^*\\left({f(s_i,a)}\\right) \\right]. \\label{eq:value_update}\n    \\end{equation} This notation assumes that the update $f(s,a)$ and cost\n    $\\ell(s,a)$ are defined for every state-action pair; we can add self\n    transitions at each state for any missing actions which have zero cost for\n    the goal state and sufficiently high cost anywhere else. In software,\n    $\\hat{J}^*(s)$ can be represented as a vector with dimension equal to the\n    number of discrete states, and equation \\eqref{eq:value_update} gives us an\n    update for the entire vector.  This algorithm, appropriately known as\n    <em>value iteration</em>, is guaranteed to converge to the optimal\n    cost-to-go up to a constant factor, $\\hat{J}^* \\rightarrow J^* + c$\n    <a href=\"#ref-Bertsekas96\" class=\"citation\">[Bertsekas96]</a>, and in practice does so rapidly. Typically the\n    update is done in <em>batch</em> -- e.g. the estimate is updated for all\n    $i$ at once -- but the <em>asynchronous</em> version where states are\n    updated one at a time is also known to converge, so long as every state is\n    eventually updated infinitely often. ",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Optimal control as graph search",
+    "type": "paragraph"
+  }
+]

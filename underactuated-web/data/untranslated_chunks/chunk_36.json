@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "9e5cbb22613cef90",
+    "en": "Consider the following famous non-linear function of two variables\n        (called the \"six-hump-camel\": $$p(x) = 4x^2 + xy - 4y^2 - 2.1x^4 + 4y^4\n        + \\frac{1}{3}x^6.$$  This function has six local minima, two of them\n        being global minima <a href=\"#ref-Henrion09a\" class=\"citation\">[Henrion09a]</a>.",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Sums-of-squares optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3ad26e5319b33104",
+    "en": "<div style=\"text-align:center\"><img src=\"figures/six_hump_camel.svg\" width=\"90%\"></div>",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Sums-of-squares optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2f171456c97c284e",
+    "en": "By formulating a simple sums-of-squares optimization, we can\n        actually find the minimum value of this function (technically, it is\n        only a lower bound, but in this case and many cases, it is surprisingly\n        tight) by writing: \\begin{align*} \\max_\\lambda \\ \\ &amp; \\lambda \\\\\n        \\text{s.t. } &amp; p(x) - \\lambda \\text{ is sos.} \\end{align*}  Go ahead\n        and play with the code (most of the lines are only for plotting; the\n        actual optimization problem is nice and simple to formulate). ",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Sums-of-squares optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1abdf1b3af13cd5a",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/optimization/sos_six_hump_camel.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">sos_six_hump_camel notebook</a>",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Sums-of-squares optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2e28acfc56545885",
+    "en": "Note that this finds the minimum value, but does not immediately\n        produce the $\\bx$ value which minimizes it.  To extract the minimizer,\n        one needs to examine the dual program (see, for instance \n        <a href=\"#ref-Henrion09a\" class=\"citation\">[Henrion09a]</a>). In many applications, such as <a href=\"lyapunov.html#optimization\">Lyapunov analysis</a>, obtaining the\n        minimizer is not even necessary.",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Sums-of-squares optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f124ddf7bc1bd9a7",
+    "en": "Solution techniques",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Solution techniques",
+    "type": "section-title"
+  },
+  {
+    "hash": "c86fddd7eb4ef65e",
+    "en": "Nonlinear programming",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Nonlinear programming",
+    "type": "section-title"
+  },
+  {
+    "hash": "771045ccac8779ec",
+    "en": "The generic formulation of a nonlinear optimization problem is     \\[\n    \\min_z c(z) \\quad \\subjto \\quad \\bphi(z) \\le 0, \\]     where $z$ is a\n    vector of <em>decision variables</em>, $c$ is a scalar <em>objective\n    function</em> and $\\phi$ is a vector     of <em>constraints</em>.  Note\n    that, although we write $\\phi \\le 0$, this formulation     captures\n    positivity constraints on the decision variables (simply multiply the\n    constraint by $-1$) and equality constraints (simply list both $\\phi\\le0$\n    and $-\\phi\\le0$) as well. ",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Nonlinear programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c94c5156f4e7764e",
+    "en": "The picture that you should have in your head is a nonlinear, potentially\n    non-convex objective function defined over (multi-dimensional) $z$, with a\n    subset of possible $z$ values satisfying the constraints.",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Nonlinear programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bd619bcd094ca338",
+    "en": "One-dimensional cartoon of a nonlinear optimization problem. The\n    red dots represent local minima.  The blue dot represents the optimal\n    solution.",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Nonlinear programming",
+    "type": "caption"
+  },
+  {
+    "hash": "22b1b519a68a1119",
+    "en": "Note that minima can be the result of the objective function having zero\n    derivative <em>or</em> due to a sloped objective up against a\n    constraint.",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Nonlinear programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3ecbae62e254047a",
+    "en": "Numerical methods for solving these optimization problems require an\n    initial guess, $\\hat{z}$, and proceed by trying to move down the objective\n    function to a minima.  Common approaches include <em>gradient descent</em>,\n    in which the gradient of the objective function is computed or estimated, or\n    second-order methods such as <em>sequential quadratic programming (SQP)</em>\n    which attempts to make a local quadratic approximation of the objective\n    function and local linear approximations of the constraints and solves a\n    quadratic program on each iteration to jump directly to the minimum of the\n    local approximation.",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Nonlinear programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1991e7db19b98501",
+    "en": "While not strictly required, these algorithms can often benefit a great\n    deal from having the gradients of the objective and constraints computed\n    explicitly; the alternative is to obtain them from numerical\n    differentiation.  Beyond pure speed considerations, I strongly prefer to\n    compute the gradients explicitly because it can help avoid numerical\n    accuracy issues that can creep in with finite difference methods.  The\n    desire to calculate these gradients will be a major theme in the discussion\n    below, and we have gone to great lengths to provide explicit gradients of\n    our provided functions and automatic differentiation of user-provided\n    functions in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Nonlinear programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6609b55c79e3ecbb",
+    "en": "When I started out, I was of the opinion that there is nothing difficult\n    about implementing gradient descent or even a second-order method, and I\n    wrote all of the solvers myself.  I now realize that I was wrong.  The\n    commercial solvers available for nonlinear programming are substantially\n    higher performance than anything I wrote myself, with a number of tricks,\n    subtleties, and parameter choices that can make a huge difference in\n    practice.  Some of these solvers can exploit sparsity in the problem (e.g.,\n    if the constraints operate in a sparse way on the decision variables).\n    Nowadays, we make heaviest use of SNOPT <a href=\"#ref-Gill06\" class=\"citation\">[Gill06]</a>, which now comes\n    bundled with the binary distributions of <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>, but also <a href=\"http://drake.mit.edu/doxygen_cxx/group__solvers.html\">support a large\n    suite of numerical solvers</a>.  Note that while I do advocate using these\n    tools, you do not need to use them as a black box.  In many cases you can\n    improve the optimization performance by understanding and selecting\n    non-default configuration parameters.",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Nonlinear programming",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8bcd1d308099552e",
+    "en": "Second-order methods (SQP /\n    Interior-Point)",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Second-order methods (SQP /\n    Interior-Point)",
+    "type": "section-title"
+  },
+  {
+    "hash": "abd3d2ab02711f2c",
+    "en": "First-order methods (SGD / ADMM)",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "First-order methods (SGD / ADMM)",
+    "type": "section-title"
+  },
+  {
+    "hash": "60f46b3bb0d3f1a3",
+    "en": "Zero-order methods (CMA)",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Zero-order methods (CMA)",
+    "type": "section-title"
+  },
+  {
+    "hash": "91b709cc2fafe393",
+    "en": "Example: Inverse Kinematics",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Example: Inverse Kinematics",
+    "type": "section-title"
+  },
+  {
+    "hash": "c5f1a562d02ac278",
+    "en": "Mixed-discrete (combinatorial) and continuous optimization",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Mixed-discrete (combinatorial) and continuous optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "ab218e16e41d6a90",
+    "en": "Search, SAT, First order logic, SMT solvers, LP interpretation",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Search, SAT, First order logic, SMT solvers, LP interpretation",
+    "type": "section-title"
+  },
+  {
+    "hash": "d529a6d64c7c59ee",
+    "en": "Mixed-integer convex optimization",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Mixed-integer convex optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "18ba19e0c27e72ed",
+    "en": "An advanced, but very readable book on MIP <a href=\"#ref-Conforti14\" class=\"citation\">[Conforti14]</a>.  Nice survey paper on MILP <a href=\"#ref-Vielma15\" class=\"citation\">[Vielma15]</a>.",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Mixed-integer convex optimization",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bad0568b72d45ee2",
+    "en": "Graphs of Convex Sets",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Graphs of Convex Sets",
+    "type": "section-title"
+  },
+  {
+    "hash": "e6b455fd1a333f25",
+    "en": "Graphs of Convex Sets (GCS) is a general optimization framework for combining\n      combinatorial optimization problems that are naturally described on a graph (e.g.\n      shortest path problems <a href=\"#ref-Ahuja93\" class=\"citation\">[Ahuja93]</a>, traveling salesperson, minimum\n      spanning tree, facility location, etc) with continuous optimization. It was\n      originally introduced in <a href=\"#ref-Marcucci21\" class=\"citation\">[Marcucci21]</a>, and we have a mature <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1geometry_1_1optimization_1_1_graph_of_convex_sets.html\">implementation\n      in Drake</a>. GCS extensions to the \"shortest path problem\" are very natural in\n      optimal control, so I will use the shortest path problem as the running example\n      here. See <a href=\"#ref-Marcucci24a\" class=\"citation\">[Marcucci24a]</a> for an excellent and much more complete\n      treatment of GCS as an optimization framework.\n      ",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "Graphs of Convex Sets",
+    "type": "paragraph"
+  },
+  {
+    "hash": "aef10b704ba6cc35",
+    "en": "\"Black-box\" optimization",
+    "chapterId": "optimization",
+    "chapterTitle": "Optimization and\n  Mathematical Programming",
+    "sectionTitle": "\"Black-box\" optimization",
+    "type": "section-title"
+  },
+  {
+    "hash": "bcc23d3a5762b874",
+    "en": "An Optimization\n  Playbook",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "6009efe95f18eabb",
+    "en": "Matrices",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Matrices",
+    "type": "section-title"
+  },
+  {
+    "hash": "08ef0b37cce3978e",
+    "en": "Ellipsoids",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "section-title"
+  },
+  {
+    "hash": "811711cc693ae466",
+    "en": "Imagine an ellipsoid centered at the origin: $E = \\{x | x^T S x \\leq\n    1\\}$ with $S=S^T\\succ0$. The volume of this ellipse is proportional to\n    $\\left(\\det S^{-1} \\right)^\\frac{1}{2}$.  We know that $\\log\\det(S)$ is a\n    concave function in the elements of $S$ <a href=\"#ref-Boyd04a\" class=\"citation\">[Boyd04a]</a>.",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cef0a155bb81c73b",
+    "en": "maximizing volume.",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "paragraph"
+  },
+  {
+    "hash": "02f062df19443e86",
+    "en": "minimizing volume.",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4817ac5cd7ce4b21",
+    "en": "volume of a semi-algebraic set.  (via a contained ellipsoid)",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Ellipsoids",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d5bf734bd09b35a4",
+    "en": "Polytopes",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Polytopes",
+    "type": "section-title"
+  },
+  {
+    "hash": "a220460bd479d8fc",
+    "en": "Perspective functions",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "Perspective functions",
+    "type": "section-title"
+  },
+  {
+    "hash": "ce51a5ce479f3b88",
+    "en": "(Mixed-)Integer Programming",
+    "chapterId": "playbook",
+    "chapterTitle": "An Optimization\n  Playbook",
+    "sectionTitle": "(Mixed-)Integer Programming",
+    "type": "section-title"
+  }
+]

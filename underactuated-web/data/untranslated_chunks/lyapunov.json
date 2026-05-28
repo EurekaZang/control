@@ -1,0 +1,922 @@
+[
+  {
+    "hash": "3852f52eb1794fb1",
+    "en": "Stability of the Damped Pendulum",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "9675d24561d90214",
+    "en": "<center><img width=\"25%\" src=\"figures/simple_pend.svg\"></center>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "abb683bfec2cdbdc",
+    "en": "Recall that the equations of motion of the damped simple pendulum are\n      given by \\[ ml^2 \\ddot{\\theta} + mgl\\sin\\theta = -b\\dot{\\theta}, \\] which\n      I've written with the damping on the right-hand side to remind us that it\n      is an external torque that we've modeled.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6553427f39407be9",
+    "en": "These equations represent a simple second-order differential equation;\n      in chapter 2 we discussed at some length what was known about the\n      solutions to this differential equation--in practice we do not have a\n      closed-form solution for $\\theta(t)$ as a function of the initial\n      conditions.  Since we couldn't provide a solution analytically, in chapter\n      2 we resorted to a graphical analysis, and confirmed the intuition that\n      there are fixed points in the system (at $\\theta = k\\pi$ for every integer\n      $k$) and that the fixed points at $\\theta = 2\\pi k$ are asymptotically\n      stable with a large basin of attraction.  The graphical analysis gave us\n      this intuition, but can we actually prove this stability property?  In a\n      way that might also work for much more complicated systems?",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "64beeb75637e507a",
+    "en": "One route forward was from looking at the total system energy (kinetic\n      + potential), which we can write down: \\[ E(\\theta,\\dot{\\theta}) =\n      \\frac{1}{2} ml^2\\dot{\\theta}^2 - mgl \\cos\\theta. \\] Recall that the\n      contours of this energy function are the orbits of the undamped\n      pendulum.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c9764bd2c0e8e728",
+    "en": "<center><img width=\"50%\" src=\"figures/pend_undamped_phase.svg\"></center>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "04a825e855a847cc",
+    "en": "A natural route to proving the stability of the downward fixed points\n      is by arguing that energy (almost always) decreases for the damped\n      pendulum ($b&gt;0$) and so the system will eventually come to rest at\n      the minimum energy, $E = -mgl$, which happens at $\\theta=2\\pi k$.  Let's\n      make that argument slightly more precise. ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f3c535508f7c7bbd",
+    "en": "Evaluating the time derivative of the energy reveals \\[ \\frac{d}{dt} E\n      = \\pd{E}{\\theta}\\dot\\theta + \\pd{E}{\\dot\\theta}\\ddot\\theta = \\dot\\theta(ml^2\\ddot\\theta + mgl\\sin\\theta) = - b\\dot\\theta^2 \\le 0. \\] \n      So we know that energy will never increase, that energy is bounded, and that it obtains it's minima at the downward (stable) fixed points.  Moreover, we now know that energy is strictly decreasing whenever $\\dot\\theta \\neq 0$. We're getting close.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "39ebcc178dfca4e7",
+    "en": "In order to show that the system converges asymptotically to some\n      fixed point, we need one more observation. For non-fixed-point states\n      with $\\dot\\theta = 0$, we have $\\dot{E} = 0$, but only for an instant. A\n      moment later, we'll have some non-zero velocity once again, and again\n      start dissipating energy. All together, these arguments are sufficient to demonstrate that $\\bx \\rightarrow$ a fixed point as $t \\rightarrow \\infty$. We'll make this argument more general and more\n      precise below.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8531346812a9aad3",
+    "en": "Lyapunov's Direct Method (for local stability)",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "cba889533ee40b5e",
+    "en": "Given a system $\\dot{\\bx} = f(\\bx)$, with $f$ continuous, and for some\n      region ${\\cal D}$ around the origin (specifically an open subset of\n      $\\mathbf{R}^n$ containing the origin), if I can produce a scalar,\n      continuously-differentiable function $V(\\bx)$, such that \\begin{gather*}\n      V(\\bx) &gt; 0, \\forall \\bx \\in {\\cal D} \\setminus \\{0\\} \\quad V(0) = 0,\n      \\text{ and} \\\\ \\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) \\le 0, \\forall \\bx \\in\n      {\\cal D} \\setminus \\{0\\} \\quad \\dot{V}(0) = 0, \\end{gather*} then the\n      origin $(\\bx = 0)$ is stable in the sense of Lyapunov (i.s.L.).   [Note: the notation $A \\setminus B$ represents the set $A$ with the elements of $B$ removed.]",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d4eb39e68db5f3b3",
+    "en": "If, additionally, we have $$\\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) &lt; 0,\n      \\forall \\bx \\in {\\cal D} \\setminus \\{0\\},$$ then the origin is (locally)\n      asymptotically stable.  And if we have $$\\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx)\n      \\le -\\alpha V(x), \\forall \\bx \\in {\\cal D} \\setminus \\{0\\},$$ for some $\\alpha&gt;0,$\n      then the origin is (locally) exponentially stable. ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ea1b72706839b4e4",
+    "en": "Lyapunov analysis for global stability",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global Stability",
+    "type": "custom-title"
+  },
+  {
+    "hash": "2df4cd312447d80f",
+    "en": "Given a system $\\dot{\\bx} = f(\\bx)$, with $f$ continuous, if I can\n        produce a scalar, continuously-differentiable function $V(\\bx)$, such\n        that \\begin{gather*} V(\\bx) \\succ 0, \\\\ \\dot{V}(\\bx) = \\pd{V}{\\bx}\n        f(\\bx) \\prec 0, \\text{ and} \\\\ V(\\bx) \\rightarrow \\infty \\text{ whenever\n        } ||\\bx||\\rightarrow \\infty,\\end{gather*} then the origin $(\\bx = 0)$ is\n        globally asymptotically stable (G.A.S.).",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global Stability",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7b3e11178d25c09d",
+    "en": "If additionally we have that $$\\dot{V}(\\bx) \\preceq -\\alpha V(\\bx),$$\n        for some $\\alpha&gt;0$, then the origin is globally exponentially\n        stable.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global Stability",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3e5b6ce7c20d9eb8",
+    "en": "LaSalle's Theorem",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "LaSalle's Invariance Principle",
+    "type": "custom-title"
+  },
+  {
+    "hash": "ab52cefb388ec481",
+    "en": "Given a system $\\dot{\\bx} = f(\\bx)$ with $f$ continuous. If we can\n        produce a scalar function $V(\\bx)$ with continuous derivatives for\n        which we have $$V(\\bx) \\succ 0,\\quad \\dot{V}(\\bx) \\preceq 0,$$ and\n        $V(\\bx)\\rightarrow \\infty$ as $||\\bx||\\rightarrow \\infty$, then $\\bx$\n        will converge to the largest <i>invariant set</i> where $\\dot{V}(\\bx) =\n        0$.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "LaSalle's Invariance Principle",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5efcae7d5371b7f6",
+    "en": "To be clear, an <em>invariant set</em>, ${\\cal G}$, of the dynamical\n      system is a set for which $\\bx(0)\\in{\\cal G} \\Rightarrow \\forall t&gt;0,\n      \\bx(t) \\in {\\cal G}$.  In other words, once you enter the set you never\n      leave.  The \"largest invariant set\" with $\\dot{V}(\\bx) = 0$ need not be\n      connected; in fact for the pendulum example each fixed point is an\n      invariant set with $\\dot{V} = 0$, so the largest invariant set is the\n      <em>union</em> of all the fixed points of the system.  There are also variants of\n      LaSalle's Theorem which work over a region. For example, the total energy of the\n      pendulum does not actually satisfy the radially-unbounded condition (the energy is\n      finite as $\\theta \\rightarrow \\infty$), but observing that $\\bx(t)$ is bounded for\n      all initial conditions is sufficient to invoke a variant of LaSalle's theorem\n      <a href=\"#ref-Khalil01\" class=\"citation\">[Khalil01, §4.2]</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "LaSalle's Invariance Principle",
+    "type": "paragraph"
+  },
+  {
+    "hash": "46c18d9327bf5c62",
+    "en": "Swing-up for the Cart-Pole System",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "LaSalle's Invariance Principle",
+    "type": "custom-title"
+  },
+  {
+    "hash": "377459ffef3ecf74",
+    "en": "Recall the <a href=\"acrobot.html#cartpole_swingup\">example of using partial-feedback linearization to generate a swing-up controller for the cart-pole system</a>.  We first examined the dynamics of the pole (pendulum) only, by writing it's energy: $$E(\\bx) = \\frac{1}{2}\\dot\\theta^2 - \\cos\\theta,$$ desired energy, $E^d = 1$, and the difference $\\tilde{E}(\\bx) = E(\\bx) - E^d.$  We were able to show that our proposed controller produced $$\\dot{\\tilde{E}} = -k \\dot\\theta^2 \\cos^2\\theta \\tilde{E},$$ where $k$ is a positive gain that we get to choose.  And we said that was good!",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "LaSalle's Invariance Principle",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c591b8a9d68d2407",
+    "en": "Now we have the tools to understand that really we have a Lyapunov function $$V(\\bx) = \\frac{1}{2}\\tilde{E}^2(\\bx),$$ and what we have shown is that $\\dot{V} \\le 0$.  By LaSalle, we can only argue that the closed-loop system will converge to the largest invariant set, which here is the entire homoclinic orbit: $\\tilde{E}(\\bx) = 0$.  We have to switch to the LQR controller in order to stabilize the upright.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "LaSalle's Invariance Principle",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e9e982d9c85c98c6",
+    "en": "As you can see from the plots, $\\dot{V}(\\bx)$ ends up being a quite non-trivial function!  We'll develop the computational tools for verifying the Lyapunov/LaSalle conditions for systems of this complexity in the upcoming sections.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "LaSalle's Invariance Principle",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f978e7c547cbc342",
+    "en": "Lyapunov invariant set and region of attraction\n        theorem",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov functions for estimating regions of\n      attraction",
+    "type": "custom-title"
+  },
+  {
+    "hash": "12ac2f3555418cdc",
+    "en": "Given a system $\\dot{\\bx} = f(\\bx)$ with $f$ continuous, if we can\n          find a scalar function $V(\\bx) \\succ 0$ and a bounded sublevel set\n          $${\\cal G}: \\{ \\bx | V(\\bx) \\le \\rho \\}$$ on which $$\\forall \\bx \\in\n          {\\cal G}, \\dot{V}(\\bx) \\preceq 0,$$ then ${\\cal G}$ is an invariant set.\n          By LaSalle, $\\bx$ will converge to the largest invariant subset of ${\\cal\n          G}$ on which $\\dot{V}=0$.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov functions for estimating regions of\n      attraction",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f85b217e0d5f82b9",
+    "en": "If $\\dot{V}(\\bx) \\prec 0$ in ${\\cal G}$, then the origin is\n          locally asymptotically stable and furthermore the set ${\\cal G}$ is\n          inside the region of attraction of this fixed point.  Alternatively,\n          if $\\dot{V}(\\bx) \\preceq 0$ in ${\\cal G}$ and $\\bx = 0$ is the only\n          invariant subset of ${\\cal G}$ where $\\dot{V}=0$, then the origin is\n          asymptotically stable and the set ${\\cal G}$ is inside the region of\n          attraction of this fixed point.\n          ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov functions for estimating regions of\n      attraction",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f8135d4173fdeb93",
+    "en": "Region of attraction for a one-dimensional system",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov functions for estimating regions of\n      attraction",
+    "type": "custom-title"
+  },
+  {
+    "hash": "374159732fcc5cbc",
+    "en": " Consider the first-order, one-dimensional system $\\dot{x} = -x +\n          x^3.$ We can quickly understand this system using our tools for\n          graphical analysis.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov functions for estimating regions of\n      attraction",
+    "type": "paragraph"
+  },
+  {
+    "hash": "522bd24e0dbd9d49",
+    "en": "In the\n          vicinity of the origin, $\\dot{x}$ looks like $-x$, and as we move\n          away it looks increasingly like $x^3$.  There is a stable fixed point\n          at the origin and unstable fixed points at $\\pm 1$.  In fact, we can\n          deduce visually that the region of attraction to the stable fixed\n          point at the origin is $\\bx \\in (-1,1)$.  Let's see if we can\n          demonstrate this with a Lyapunov argument.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov functions for estimating regions of\n      attraction",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5b1da878c9c030d1",
+    "en": "First, let us linearize the dynamics about the origin and use the\n          Lyapunov equation for linear systems to find a candidate $V(\\bx)$.\n          Since the linearization is $\\dot{x} = -x$, if we take ${\\bf Q}=1$,\n          then we find ${\\bf P}=\\frac{1}{2}$ is the positive definite solution\n          to the algebraic Lyapunov equation (\\ref{eq:algebraic_lyapunov}).\n          Proceeding with $$V(\\bx) = \\frac{1}{2} x^2,$$ we have $$\\dot{V} = x\n          (-x + x^3) = -x^2 + x^4.$$ This function is zero at the origin,\n          negative for $|x| &lt; 1$, and positive for $|x| &gt; 1$.  Therefore we can\n          conclude that the sublevel set $V &lt; \\frac{1}{2}$ is invariant and the\n          set $x \\in (-1,1)$ is inside the region of attraction of the\n          nonlinear system.  In fact, this estimate is tight.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov functions for estimating regions of\n      attraction",
+    "type": "paragraph"
+  },
+  {
+    "hash": "39c862b01cbad64b",
+    "en": "A one-dimensional system with gain uncertainty",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Robustness analysis using \"common Lyapunov functions\"",
+    "type": "custom-title"
+  },
+  {
+    "hash": "88ca77b08e7c49d7",
+    "en": "Let's consider the same one-dimensional example used above, but add\n          an uncertain parameter into the dynamics.  In particular, consider the\n          system: $$\\dot{x} = -x + \\alpha x^3, \\quad \\frac{3}{4} &lt; \\alpha &lt;\n          \\frac{3}{2}.$$ Plotting the graph of the one-dimensional dynamics for a\n          few values of $\\alpha$, we can see that the fixed point at the origin is\n          still stable, but the <em>robust region of attraction</em> to this fixed\n          point (shaded in blue below) is smaller than the region of attraction\n          for the system with $\\alpha=1$.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Robustness analysis using \"common Lyapunov functions\"",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c656b2cd5a0e970d",
+    "en": "Taking the same Lyapunov candidate as above, $V = \\frac{1}{2} x^2$,\n          we have $$\\dot{V} = -x^2 + \\alpha x^4.$$  This function is zero at the\n          origin, and negative for all $\\alpha$ whenever $x^2 &gt; \\alpha x^4$, or\n          $$|x| &lt; \\frac{1}{\\sqrt{\\alpha_{max}}} = \\sqrt{\\frac{2}{3}}.$$ Therefore,\n          we can conclude that $|x| &lt; \\sqrt{\\frac{2}{3}}$ is inside the robust\n          region of attraction of the uncertain system.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Robustness analysis using \"common Lyapunov functions\"",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b835673d0457653f",
+    "en": "A one-dimensional system with additive uncertainty",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Robustness analysis using \"common Lyapunov functions\"",
+    "type": "custom-title"
+  },
+  {
+    "hash": "a6d5421ec309daa8",
+    "en": "Now consider the system: $$\\dot{x} = -x + x^3 + \\alpha, \\quad\n          -\\frac{1}{4} &lt; \\alpha &lt; \\frac{1}{4}.$$  Plotting the graph of the\n          one-dimensional dynamics for a few values of $\\alpha$, this time we can\n          see that the fixed point is not necessarily at the origin;  the location\n          of the fixed point moves depending on the value of $\\alpha$.  But we\n          should be able to guarantee that the uncertain system will stay near the\n          origin if it starts near the origin, using an invariant set\n          argument.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Robustness analysis using \"common Lyapunov functions\"",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4611f689a9e4c910",
+    "en": "Taking the same Lyapunov candidate as above, $V = \\frac{1}{2} x^2$,\n          we have $$\\dot{V} = -x^2 + x^4 + \\alpha x.$$ This Lyapunov function\n          allows us to easily verify, for instance, that $V \\le \\frac{1}{3}$ is a\n          <em>robust invariant set</em>, because whenever $V = \\frac{1}{3}$, we\n          have $$\\forall \\alpha \\in [\\alpha_{min},\\alpha_{max}],\\quad\n          \\dot{V}(x,\\alpha) &lt; 0.$$  Therefore $V$ can never start at less than\n          one-third and cross over to greater than one-third.  To see this, see\n          that $$ V=\\frac{1}{3} \\quad \\Rightarrow \\quad x = \\pm \\sqrt{\\frac{2}{3}}\n          \\quad \\Rightarrow \\quad \\dot{V} = -\\frac{2}{9} \\pm \\alpha\n          \\sqrt{\\frac{2}{3}} &lt; 0, \\forall \\alpha \\in\n          \\left[-\\frac{1}{4},\\frac{1}{4} \\right]. $$  Note that not all sublevel\n          sets of this invariant set are invariant.  For instance $V &lt;\n          \\frac{1}{32}$ does not satisfy this condition, and by visual inspection\n          we can see that it is in fact not robustly invariant.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Robustness analysis using \"common Lyapunov functions\"",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fdc9505ad5dc3a76",
+    "en": "Given a continuously-differentiable dynamical system described by\n        $\\dot{\\bx} = {\\bf f}(\\bx)$, if I can find a function $\\mathcal{B}(\\bx)$\n        such that $\\forall \\bx, \\dot{\\mathcal{B}}(\\bx) \\le 0$, then the system\n        will never visit states with $\\mathcal{B}(\\bx(t)) &gt;\n        \\mathcal{B}(\\bx(0)).$",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Barrier functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "902761aa897eb1f6",
+    "en": "In particular, if we ensure that $\\forall \\bx$ in \"failure\" regions\n        of state space, we have $\\mathcal{B}(\\bx) &gt; 0$, then the level-set\n        $\\mathcal{B}(\\bx) = 0$ can serve as a <i>barrier</i> certifying that\n        trajectories starting with initial conditions with $\\mathcal{B}(\\bx) &lt;\n        0$ will never enter the failure set.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Barrier functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ac9ac22be953bb67",
+    "en": "Lyapunov analysis for stable linear systems",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "7942e2c742401bb7",
+    "en": "Imagine you have a linear system, $\\dot\\bx = {\\bf A}\\bx$, and can\n        find a Lyapunov function $$V(\\bx) = \\bx^T {\\bf P} \\bx, \\quad {\\bf P} =\n        {\\bf P^T} \\succ 0,$$ which also satisfies $$\\dot{V}(\\bx) = \\bx^T {\\bf\n        PA} \\bx + \\bx^T {\\bf A}^T {\\bf P}\\bx \\prec 0.$$ Then the origin is\n        globally exponentially stable.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6356ff63cd51220e",
+    "en": "Common Lyapunov analysis for\n      linear systems",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "dc73e65725c90a1b",
+    "en": "Suppose you have a system governed by the equations $\\dot\\bx = {\\bf\n        A}\\bx$, where the matrix ${\\bf A}$ is unknown, but its uncertain\n        elements can be bounded.  There are a number of ways to write down this\n        uncertainty set; let us choose to write this by describing ${\\bf A}$ as\n        the convex combination of a number of known matrices, $${\\bf A} =\n        \\sum_{i} \\beta_i {\\bf A}_i, \\quad \\sum_i \\beta_i = 1, \\quad \\forall i,\n        \\beta_i &gt; 0.$$  This is just one way to specify the uncertainty;\n        geometrically it is describing a polygon of uncertain parameters (in the\n        space of elements of ${\\bf A}$ with each ${\\bf A}_i$ as one of the\n        vertices in the polygon.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1b87fd807ef07701",
+    "en": "Now we can formulate the search for a common Lyapunov function using\n        \\[ \\find_{\\bf p} \\quad  \\subjto \\quad {\\bf P} \\succeq 0,  \\quad\n        \\forall_i, {\\bf PA}_i + {\\bf A}_i^T {\\bf P} \\preceq 0.\\]  The solver\n        will then return a matrix ${\\bf P}$ which satisfies all of the\n        constraints, or return saying \"problem is infeasible\".  It can easily be\n        verified that if ${\\bf P}$ satisfies the Lyapunov condition at all of\n        the vertices, then it satisfies the condition for every ${\\bf A}$ in the\n        set:  \\[ {\\bf P}(\\sum_i \\beta_i {\\bf A}_i) + (\\sum_i \\beta_i {\\bf\n        A}_i)^T {\\bf P} = \\sum_i \\beta_i ({\\bf P A}_i + {\\bf A}_i^T {\\bf P})\n        \\preceq 0, \\] since $\\forall i$, $\\beta_i &gt; 0$.  Note that, unlike the\n        simple Lyapunov equation for a known linear system, this condition being\n        satisfied is a sufficient but not a necessary condition -- it is\n        possible that the set of uncertain matrices ${\\bf A}$ is robustly\n        stable, but that this stability cannot be demonstrated with a common\n        quadratic Lyapunov function.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "46395095a1c1e4ec",
+    "en": " You can try this example for yourself in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c9d0bd63a7650385",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/common_lyap_linear.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">common_lyap_linear notebook</a>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f02ea84bf10165b7",
+    "en": "As always, make sure that you open up the code and take a look.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ff4dd70d885f7c7a",
+    "en": "Note that the argument above does not actually make use of the\n        $\\sum_i \\beta_i = 1;$ that assumption can be safely removed. So really,\n        our common Lyapunov function, when found, has certified the convex cone\n        with the $A_i$ matrices as the extreme rays. This is not surprising,\n        since if we have any linear system/Lyapunov quadratic form pair $A, P$,\n        then $P$ also confirms that $\\beta A$ is stable for any $\\beta &gt;\n        0.$ Multiplying a system matrix by a scalar will not change the sign of\n        its eigenvalues.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "677aac212fcdfa47",
+    "en": "There are many small variants of this result that are potentially of\n        interest.  For instance, a very similar set of conditions can certify\n        \"mean-square stability\" for linear systems with multiplicative noise\n        (see e.g. <a href=\"#ref-Boyd94\" class=\"citation\">[Boyd94]</a>, § 9.1.1).",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4223157c1dd5ddda",
+    "en": "Verifying a Lyapunov candidate via SOS",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "a1cd53c2849a9b8c",
+    "en": "This example is example 7.2 from <a href=\"#ref-Parrilo00\" class=\"citation\">[Parrilo00]</a>. Consider\n        the nonlinear system: \\begin{align*} \\dot{x}_0 =&amp; -x_0 - 2x_1^2 \\\\\n        \\dot{x}_1 =&amp; -x_1 - x_0 x_1 - 2x_1^3,\\end{align*} and the <i>fixed\n        </i> Lyapunov function $V(x) = x_0^2 + 2x_1^2$, test if $\\dot{V}(x)$ is\n        negative definite.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "04d22eb5b78c0e17",
+    "en": "The numerical solution can be written in a few lines of code, and\n        is a convex optimization.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "913361af18e7ae8e",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_polynomial.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_polynomial notebook</a>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "73084fe48a7df487",
+    "en": "Searching for a Lyapunov function via SOS",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "b0982765a0b51b10",
+    "en": "Verifying a candidate Lyapunov function is all well and good, but\n        the real excitement starts when we use optimization to <i>find</i> the\n        Lyapunov function.  In the following code, we parameterize $V(x)$ as\n        the polynomial containing all monomials up to degree 2, with the\n        coefficients as decision variables: $$V(x) = c_0 + c_1x_0 + c_2x_1 +\n        c_3x_0^2 + c_4 x_0x_1 + c_5 x_1^2.$$  We will set the scaling\n        (arbitrarily) to avoid numerical issues by setting $V(0)=0$, $V([1,0])\n        = 1$.  Then we write: \\begin{align*} \\find_{\\bc} \\ \\ \\subjto \\ \\ &amp;\n        V\\text{ is sos, } \\\\ &amp; -\\dot{V} \\text{ is sos.}\\end{align*}",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "913361af18e7ae8e",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_polynomial.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_polynomial notebook</a>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e8329599abff73ff",
+    "en": "Up to numerical convergence tolerance, it discovers the same\n        coefficients that we chose above (zeroing out the unnecessary\n        terms).",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fe09a96f41a7e873",
+    "en": "Cart-pole swingup (again)",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "ff768cbace25406b",
+    "en": "In the <a href=\"#cartpole_swingup\">cart-pole swingup example</a>, we\n        took $$V(\\bx) = \\frac{1}{2} \\tilde{E}^2(\\bx) = \\frac{1}{2}\n        (\\frac{1}{2}\\dot\\theta^2 - \\cos\\theta - 1)^2.$$ This is clearly a sum\n        of squares.  Furthermore, we showed that $$\\dot{V}(\\bx) = -\n        \\dot\\theta^2 \\cos^2\\theta \\tilde{E}^2(\\bx),$$ which is also a sum of\n        squares.  So the proposal of using sums-of-squares optimization is not\n        so different, actually, than the recipes that nonlinear control\n        theorists have been using (on pen and paper) for years.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7d4fb2ba9499dff1",
+    "en": "The SOS approach, as presented so far, could take only the nonlinear\n        basis, ${\\bf m}(\\bx)$ for the candidate Lyapunov function, the degree\n        of that Lyapunov function, and the closed-loop nonlinear dynamics; it\n        would recover the parameters of a Lyapunov function and a certificate\n        demonstrating the $V(\\bx)$ and $-\\dot{V}(\\bx)$ are SOS. In this case, I\n        would need a basis vector that includes many more monomials: $[1,\n        \\dot\\theta, \\cos\\theta, ..., \\dot\\theta^3, ... ]^T.$",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9dbfc4f4c4f5256a",
+    "en": "You might have noticed that I did something sneaky in here. The\n        dynamics of the cart-pole are <i>not</i> simply polynomial in $\\bx$;\n        there are trigonometric terms in there. Setting up the equality\n        constraints in an optimization requires more complicated term matching\n        when trigonometric functions are involved, but the recipe still works.\n        We will discuss this in more detail below.\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "65fc4f7604bf5cf7",
+    "en": "It is important to remember that there are a handful of gaps which\n      make the existence of this solution a sufficient condition (to guarantee\n      that $V(\\bx)$ is a Lyapunov function for $\\bf{f}(\\bx)$) instead of a necessary\n      one.  First, there is no guarantee that a stable polynomial system can be\n      verified using a polynomial Lyapunov function (of any degree), and in fact\n      there are known counter-examples\n      <a href=\"#ref-Ahmadi11a\" class=\"citation\">[Ahmadi11a]</a>; here we are only searching over a fixed-degree\n      polynomial.  Second, even if a polynomial Lyapunov function does exist,\n      there is a gap between the SOS polynomials and the positive\n      polynomials<a href=\"#ref-Blekherman13\" class=\"citation\">[Blekherman13, §3.1]</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global analysis for polynomial systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fc1a2bd1a1648b3a",
+    "en": "Closed-loop dynamics with input saturations",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Piecewise-polynomial systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "676565e74d1ea452",
+    "en": "We've been talking a lot in this chapter about numerical methods for\n      polynomial systems.  But even our simple pendulum has a $\\sin\\theta$ in\n      the dynamics.  Have I been wasting your time?  Must we just resort to\n      polynomial approximations of the non-polynomial equations?  It turns out\n      that our polynomial tools can perform exact analysis of the manipulation\n      equation for almost all<sup>†</sup><sidenote><sup>†</sup>the most notable\n      exception to this is if your robot has helical/screw joints (see\n      <a href=\"#ref-Wampler11\" class=\"citation\">[Wampler11]</a>).</sidenote>of our robots.  We just have to do a\n      little more work to reveal that structure.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "36481433e484d557",
+    "en": "Let us first observe that rigid-body kinematics are polynomial (except\n      the helical joint).  This is fundamental -- the very nature of a \"rigid\n      body\" assumption is that Euclidean distance is preserved between points on\n      the body; if $\\bp_1$ and $\\bp_2$ are two points on a body, then the\n      kinematics enforce that $|\\bp_1 - \\bp_2|_2^2$ is constant -- these are\n      polynomial constraints.  Of course, we commonly write the kinematics in a\n      minimal coordinates using $\\sin\\theta$ and $\\cos\\theta$.  But because of\n      rigid body assumption, these terms only appear in the simplest forms, and\n      we can simply make new variables $s_i = \\sin\\theta_i, c_i = \\cos\\theta_i$,\n      and add the constraint that $s_i^2 + c_i^2 = 1.$  For a more thorough\n      discussion see, for instance, <a href=\"#ref-Wampler11\" class=\"citation\">[Wampler11]</a> and\n      <a href=\"#ref-Sommese05\" class=\"citation\">[Sommese05]</a>. Since the potential energy of a multi-body system\n      is simply an accumulation of weight times the vertical position for all of\n      the points on the body, the potential energy is polynomial.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bbe68a673af327fb",
+    "en": "Global stability of the simple pendulum\n        via SOS",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "custom-title"
+  },
+  {
+    "hash": "88a90940036f81d9",
+    "en": " We opened this chapter using our intuition about energy to discuss\n        stability on the simple pendulum. Now we'll replace that intuition with\n        convex optimization (because it will also work for more difficult\n        systems where our intuition fails).",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0108a4653c70854b",
+    "en": "Let's change coordinates from $[\\theta,\\dot\\theta]^T$ to $\\bx =\n        [s,c,\\dot\\theta]^t$, where $s \\equiv \\sin\\theta$ and $c \\equiv\n        \\cos\\theta$.  Then we can write the pendulum dynamics as $$\\dot\\bx =\n        \\begin{bmatrix} c \\dot\\theta \\\\ -s \\dot\\theta \\\\ -\\frac{1}{m l^2}\n        \\left( b \\dot\\theta + mgls \\right) \\end{bmatrix}.$$\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "441c15f75fa4a052",
+    "en": "Now let's parameterize a Lyapunov candidate $V(s,c,\\dot\\theta)$ as\n        the polynomial with unknown coefficients which contains all monomials\n        up to degree 2:  $$V = \\alpha_0 + \\alpha_1 s + \\alpha_2 c + ...\n        \\alpha_{9} s^2 + \\alpha_{10} sc + \\alpha_{11} s\\dot\\theta.$$ Now we'll\n        formulate the feasibility problem: \\[ \\find_{\\bf \\alpha} \\quad  \\subjto\n        \\quad V \\sos, \\quad -\\dot{V} \\sos.\\] In fact, this is asking too much\n        -- really $\\dot{V}$ only needs to be negative when $s^2+c^2=1$.  We can\n        accomplish this with the S-procedure, and instead write \\[ \\find_{{\\bf\n        \\alpha},\\lambda} \\quad  \\subjto \\quad V \\sos, \\quad -\\dot{V}\n        -\\lambda(\\bx)(s^2+c^2-1) \\sos.\\] (Recall that $\\lambda(\\bx)$ is another\n        polynomial with free coefficients which the optimization can use to\n        make terms arbitrarily more positive when $s^2+c^2 \\neq 1$.) Finally,\n        for style points, in the code example in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> we ask for\n        exponential stability:",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e630926c531f430b",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_pend notebook</a>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "179b64190a4cd4cb",
+    "en": "As always, make sure that you open up the code and take a look.  The\n          result is a Lyapunov function that looks familiar (visualized as a\n          contour plot here):",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "82a9c51049114a41",
+    "en": "<div style=\"text-align:center\"><img src=\"figures/pend_global_sos.svg\" width=\"400px\"></div>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "db1b3fb610f67280",
+    "en": "Aha!  Not only does the optimization finds us coefficients for the\n        Lyapunov function which satisfy our Lyapunov conditions, but the result\n        looks a lot like mechanical energy.  In fact, the result is a little\n        better than energy... there are some small extra terms added which prove\n        exponential stability without having to invoke LaSalle's Theorem.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Rigid-body dynamics are (rational) polynomial",
+    "type": "paragraph"
+  },
+  {
+    "hash": "129ee5ec37c78097",
+    "en": "Typically we write our differential equations in the form $\\dot\\bx =\n      {\\bf f}(\\bx, \\bu).$  But let us consider for a moment the case where the\n      dynamics are given in the form $${\\bf g}(\\bx, \\bu, \\dot\\bx ) = 0.$$ This\n      form is strictly more general because I can always write ${\\bf\n      g}(\\bx, \\bu, \\dot\\bx) = f(\\bx \\bu) - \\dot\\bx$, but importantly here I can\n      also write the bottom rows of ${\\bf g}$ as $\\bM(\\bq)\\ddot\\bq +\n      \\bC(\\bq,\\dot\\bq)\\dot\\bq - \\btau_g - \\bB \\bu$.  This form can also\n      represent <a href=\"https://en.wikipedia.org/wiki/Differential-algebraic_system_of_equations\">differential\n      algebraic equations (DAEs)</a> which are more general than ODEs; $\\bg$\n      could even include algebraic constraints like $s_i^2 + c_i^2 - 1$.  Most\n      importantly, for manipulators, ${\\bf g}$ can be polynomial, even if ${\\bf\n      f}$ would have been rational.  <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> provides access to\n      continuous-time dynamics in implicit form via the <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1systems_1_1_system.html#a2bb4c1e3572a8009863b5a342fcb5c49\"><code>CalcImplicitTimeDerivativesResidual</code></a>\n      method.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Verifying dynamics in implicit form",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c0e257d563551b48",
+    "en": "We typically write a linear system in implicit form as $${\\bf\n      E}\\dot\\bx = \\bA\\bx + \\bB\\bu.$$ Systems in this form are particularly\n      interesting when ${\\bf E}$ is singular, and are known as descriptor\n      systems, semistate systems, generalized state-space systems or just\n      singular systems (c.f. <a href=\"#ref-Mehrmann91\" class=\"citation\">[Mehrmann91]</a>).  Just like our standard\n      approach to linearization, we can potentially obtain the matrices ${\\bf\n      E}, \\bA, \\bB$ from a first-order Taylor approximation of the nonlinear\n      equations in ${\\bf g}(\\bx,\\dot\\bx,\\bu).$  When it comes to Lyapunov\n      analysis, linear systems are often analyzed using the so-called\n      \"generalized Lyapunov equation\".",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Verifying dynamics in implicit form",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2e109e45101e4052",
+    "en": "Lyapunov analysis for implicit linear systems",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Verifying dynamics in implicit form",
+    "type": "custom-title"
+  },
+  {
+    "hash": "8b993c552e1d8657",
+    "en": "Given a linear system in the form ${\\bf E}\\dot\\bx = \\bA\\bx,$ the\n        origin is asymptotically stable if there exists a matrix ${\\bf P}$ such\n        that $${\\bf P} = {\\bf P}^T \\succ 0, \\quad \\bA^T {\\bf P}{\\bf E} + {\\bf\n        E}^T {\\bf P} \\bA \\prec 0.$$ Furthermore, if such a ${\\bf P}$ exists,\n        then we can obtain one by solving the <i>generalized Lyapunov\n        equation</i>: $$\\bA^T {\\bf P}{\\bf E} + {\\bf E}^T {\\bf P} \\bA = -{\\bf\n        Q},$$ for any ${\\bf Q} \\succ 0$ <a href=\"#ref-Stykel02\" class=\"citation\">[Stykel02, Ch 4]</a>.\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Verifying dynamics in implicit form",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a88c9c73ac8237ee",
+    "en": "In practice, we often certify the Lyapunov conditions over $\\bx$ at\n      only a finite set of samples $t_i \\in [t_1, t_2]$.  I don't actually have\n      anything against sampling in one dimension; there are no issues with\n      scaling to higher dimensions, and one can make practical rigorous\n      statement about bounding the sampling error.  And in these systems,\n      adding $t$ into all of the equation otherwise can dramatically increase\n      the degree of the polynomials required for the SOS certificates.  All of\n      this was written up nicely in <a href=\"#ref-Tobenkin10b\" class=\"citation\">[Tobenkin10b]</a>, and robust\n      variants of it were developed in <a href=\"#ref-Majumdar16a\" class=\"citation\">[Majumdar16a]</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Reachability via Lyapunov functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3bcbeb9d4586f574",
+    "en": "Let's re-examine the Lyapunov conditions for linear systems from Eq.\n      \\ref{eq:lyap}, but now add in a linear state feedback $\\bu = \\bK\\bx$,\n      resulting in the closed-loop dynamics $\\dot{\\bx} = (\\bA + \\bB\\bK)\\bx.$\n      One can show that the set of all stabilizing $\\bK$ can be characterized\n      by the following two matrix inequalities <a href=\"#ref-Boyd94\" class=\"citation\">[Boyd94]</a>: \\[{\\bf P} =\n      {\\bf P}^T \\succ 0, \\qquad {\\bf P}(\\bA + \\bB\\bK) + (\\bA + \\bB\\bK)^T{\\bf P}\n      \\prec 0. \\]  Unfortunately, these inequalities are <i>bilinear</i> in the\n      decision variables, ${\\bf P}$ and $\\bK$, and therefore non-convex.  It\n      turns out that we can turn these into <i>linear</i> matrix inequalities\n      (LMIs) through a simple change of coordinates, $\\bQ = {\\bf P}^{-1}, {\\bf\n      Y} = \\bK{\\bf P}^{-1}$, resulting in \\[ \\bQ = \\bQ^T \\succ 0, \\qquad \\bA\\bQ\n      + \\bQ\\bA^T + \\bB{\\bf Y} + {\\bf Y}^T \\bB^T \\prec 0. \\]  Furthermore, given\n      matrices $\\bA$ and $\\bB$, there exists a matrix $\\bK$ such that $(\\bA +\n      \\bB\\bK)$ is stable if and only if there exist matrices $\\bQ$ and ${\\bf\n      Y}$ which satisfy this (strict) linear matrix inequality.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "State feedback for linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a95d2fa218d115f8",
+    "en": "For global stability, there is a nice extension of this using sums of\n      squares <a href=\"#ref-Prajna04b\" class=\"citation\">[Prajna04b]</a>\n      to the case of $$\\dot{\\bx} = {\\bf f}_1(\\bx){\\bf m}(\\bx) + {\\bf\n      f}_2(\\bx)\\bu,$$ where ${\\bf m}(\\bx)$ is a vector of monomials with ${\\bf\n      m}(\\bx)=0$ iff $\\bx=0$, and the elements of ${\\bf f}_1(\\bx)$ and ${\\bf\n      f}_2$ are polynomial. The search is over polynomial feedback controllers\n      of the form $\\bu = \\bK(\\bx){\\bf m}(\\bx).$",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "State feedback for linear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f39aeb1cbf274af8",
+    "en": "In the outer-approximation, we produce a barrier certificate to find\n      the set of states where the controller cannot go (for any $\\bu$).  Our\n      barrier certificate now has the form $$\\forall \\bx, \\forall \\bu, \\quad\n      \\dot{\\mathcal{B}}(\\bx, \\bu) \\le 0.$$  Certainly, $\\mathcal{B}(\\bx) \\ge 0$\n      is now an outer-approximation of the true \"backward-reachable set\" (BRS)\n      of the fixed point <a href=\"#ref-Henrion14+Korda13\" class=\"citation\">[Henrion14+Korda13]</a>.  Again\n      <a href=\"#ref-Posa17\" class=\"citation\">[Posa17]</a>\n      has some nice examples of this written directly in sums-of-squares\n      form.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Control-Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a21804648cfd98d9",
+    "en": "Now here is where it gets a little frustrating.  Certainly, sublevel\n      sets of $\\mathcal{B}(\\bx)$ are control-invariant (via the proper choice\n      of $\\bu$).  But we do not (cannot) expect that the entire estimated\n      region (the 0-superlevel set) can be rendered invariant.  The estimated\n      region is an <i>outer</i> approximation of the backward reachable set.\n      <todo>it's more than that... \\dot{B}=0 happens somewhere in the interior,\n      and it's conservative due to the forall u.</todo>\n      <a href=\"#ref-Majumdar13b\" class=\"citation\">[Majumdar13b]</a> gave a recipe for extracting a polynomial\n      control law from the BRS; an inner approximation of this control law can\n      be obtained via the original SOS region of attraction tools.  This is\n      unfortunatley suboptimal/conservative.  Although we would like to\n      certify the control-Lyapunov conditions directly in an inner\n      approximation, the $\\exists$ quantifier remains as an obstacle.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Control-Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3ed473d491326fd2",
+    "en": "<a href=\"#ref-Shen20\" class=\"citation\">[Shen20]</a>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Sampling Quotient-Ring Sum-of-Squares",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5739ad22f31300b2",
+    "en": "<a href=\"https://en.wikipedia.org/wiki/Satisfiability_modulo_theories\">Satisiability\n        modulo theories (SMT)</a>. <a href=\"https://dreal.github.io/\">dReal</a> is available in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "\"Satisfiability modulo theories\" (SMT)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b33e43a8f7f5a32f",
+    "en": "Details coming soon.  For some recent work with a fairly extensive\n    bibliography, see <a href=\"#ref-Dai21\" class=\"citation\">[Dai21]</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Neural Lyapunov functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "04446e17c380624b",
+    "en": "The analog of Lyapunov functions for stochastic verification are\n    super-martingales <a href=\"#ref-Steinhardt11a\" class=\"citation\">[Steinhardt11a]</a>.  We will discuss that more in\n    the stochastic and robust control chapter.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Other variations and extensions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "940604185d4bcebe",
+    "en": "Valid Lyapunov Function for Global Stability",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "c40d827105476772",
+    "en": "For the system \\begin{align*} \\dot x_1\n      &amp;=-\\frac{6x_1}{(1+x_1^2)^2}+2x_2, \\\\ \\dot x_2\n      &amp;=-\\frac{2(x_1+x_2)}{(1+x_1^2)^2}, \\end{align*} you are given the\n      positive definite function $V(\\bx) =\\frac{x_1^2}{1 + x_1^2}+ x_2^2$\n      (plotted <a href=\"https://www.geogebra.org/calculator/ynqgesf9\">here</a>)\n      and told that, for this system, $\\dot V(\\bx)$ is negative definite over\n      the entire space. Is $V(\\bx)$ a valid Lyapunov function to prove global\n      asymptotic stability of the origin for the system described by the\n      equations above? Motivate your answer.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1548d0acd9541b93",
+    "en": "Invariant Sets and Regions of Attraction",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "9153d1cca5060799",
+    "en": "You are given a dynamical system $\\dot \\bx = f(\\bx)$, with $f$\n      continuous, which has a fixed point at the origin.  Let $B_r$ be a ball\n      of (finite) radius $r &gt; 0$ centered at the origin: $B_r = \\{ \\bx : \\| \\bx\n      \\| \\leq r \\}$. Assume you found a continuously-differentiable scalar\n      function $V(\\bx)$ such that: $V(0) = 0$, $V(\\bx) &gt; 0$ for all $\\bx \\neq\n      0$ in $B_r$, and $\\dot V(\\bx) &lt; 0$ for all $\\bx \\neq 0$ in $B_r$.\n      Determine whether the following statements are true or false. Briefly\n      justify your answer.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c2ced0991df66cc9",
+    "en": "<ol type=\"a\">\n\n        <li>$B_r$ is an invariant set for the given system, i.e.: if the\n        initial state $\\bx(0)$ lies in $B_r$, then $\\bx(t)$ will belong to\n        $B_r$ for all $t \\geq 0$.</li>\n\n        <li>$B_r$ is a subset of the ROA of the fixed point $\\bx = 0$, i.e.: if\n        $\\bx(0)$ lies in $B_r$, then $\\lim_{t \\rightarrow \\infty} \\bx(t) =\n        0$.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fed0ea7baa163d98",
+    "en": "Are Lyapunov Functions Unique?",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "ed02fbc58eaadda6",
+    "en": "If $V_1(\\bx)$ and $V_2(\\bx)$ are valid Lyapunov functions that prove\n      global asymptotic stability of the origin, does $V_1(\\bx)$ necessarily\n      equal $V_2(\\bx)$?  Justify your response.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d10f0228a8ede951",
+    "en": "Proving Global Asymptotic Stability",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "02f0d7490c12ea12",
+    "en": "Consider the system given by \\begin{align*} \\dot x_1 &amp;= x_2 - x_1^3, \\\\\n      \\dot x_2 &amp;= - x_1 - x_2^3. \\end{align*} Show that the Lyapunov function\n      $V(\\bx) = x_1^2 + x_2^2$ proves global asymptotic stability of the origin\n      for this system.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "dd9604d7f102a240",
+    "en": "Lyapunov Instability Theorem and Barrier functions",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "1436130d4eb2a6ac",
+    "en": "\n        Suppose that we are given a dynamical system $\\dot \\bx = f(\\bx)$ with \n        continuous $f$, and that there exists a scalar continuously-differentiable \n        function $V(\\bx)$ such that:\n        \\begin{align*} \n        &amp;\\forall \\bx, V(\\bx)\\leq 0: \\; \\dot V (\\bx) \\leq 0,\\\\\n        &amp;\\exists \\bx_0: \\; V(\\bx_0) &lt; V(0) = 0.\n        \\end{align*}\n\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "45359adc20072ce9",
+    "en": "<ol type=\"a\">\n\n          <li>\n            Show that the trajectory $\\bx(t)$ with $\\dot \\bx = f(\\bx)$ and \n            $\\bx(0) = \\bx_0$ does not converge to $0$.\n          </li>\n  \n          <li>\n            With that in mind, can $\\dot \\bx = f(\\bx)$ be globally \n            asymptotically stable to $0$?\n          </li>\n\n          <li>\n            Can $\\dot \\bx = f(\\bx)$ be stable ISL to $0$?\n          </li>\n\n          <li>\n            Consider the set $B = \\{\\bx | V(\\bx) \\geq 0 \\}$.\n            Suppose that our system starts at $\\bx(0)$ where \n            $V\\big(\\bx(0)\\big) &lt; 0$.\n            Can there be a time $t$, such that $\\bx(t) \\in B$?\n            Explain why $V(\\bx)$ serves as a Barrier function to set $B$.\n          </li>\n  \n        </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b9d80cc094565ceb",
+    "en": "Converse Lyapunov Theorem for global exponential stability",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "72a485d7fa655d9f",
+    "en": "\n        Suppose that we are given a dynamical system $\\dot \\bx = f(\\bx)$ with \n        continuous $f$ that is globally exponentially stable to $\\bx^*$ -- i.e., \n        there exist positive constants $C$ and $\\alpha$, such that for any initial \n        condition $\\bx(0)$ and time $t$:  \n        $||\\bx(t)-\\bx^*|| &lt; Ce^{-\\alpha t} ||\\bx(0)-\\bx^*||$. \n        Define $V(\\mathbf z)$ according to:\n        $$V(\\mathbf z) = \\int_0^\\infty ||\\bx(t)-\\bx^*||^2 dt, \n        \\;\\text{ where } \\bx(0)=\\mathbf z, \\;\\;\\dot\\bx =f(\\bx).$$\n\n        In this exercise, we will show that $V(\\mathbf z)$ is a Lyapunov function \n        that proves global exponential stability of $\\dot \\bx = f(\\bx)$ as in \n        Theorem 9.2,  i.e., that $V(\\mathbf z)$ is positive definite, radially \n        unbounded, and that $\\exists \\beta&gt; 0$,  such that  \n        $\\forall \\mathbf z:\\;\\; \\dot V(\\mathbf z) \\leq -\\beta V(\\mathbf z)$.\n\n        ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bb33cd79bebdbdd1",
+    "en": "<ol type=\"a\">\n\n          <li>\n            Show that $\\big(V(\\mathbf z) - V(\\bx^*)\\big)$ is positive definite.\n          </li>\n  \n          <li>\n            Explain why $\\big(V(\\mathbf z) - V(\\bx^*)\\big)$ is radially unbounded. \n            An intuitive explanation is sufficient here.\n          </li>\n\n          <li>\n            Compute $\\dot V(\\mathbf z)$. Hint: notice that by definition, we have: \n            $$\\dot V(\\mathbf  z) \\;=\\; \n            \\frac{d}{dt}V\\big(\\bx(t)\\big)\\Big|_{t=0} \\;=\\; \n            \\lim_{t\\rightarrow 0}\\frac{V\\big(\\bx(t)\\big)-V\\big(\\bx(0)\\big)}{t},$$\n            where $\\bx(t)$ is trajectory with $\\bx(0)=\\mathbf z$. \n          </li>\n\n          <li>\n            Find $\\beta&gt; 0$, such that \n            $\\forall \\mathbf z:\\;\\; \\dot V(\\mathbf z) \\leq -\\beta V(\\mathbf z)$.\n            Hint: use the definition of global asymptotic stability.\n          </li>\n\n          <li>\n            What is the intuition for the $V(\\mathbf z)$ defined above? \n            Where have we already seen it before? \n          </li>\n\n          <li>\n            Suppose you have a dynamical system $\\dot \\bx = f(\\bx)$. \n            Why can't you \"simply\" compute (analytically or numerically) \n            $V(\\mathbf z)$ as above to check for global asymptotic stability?\n          </li>\n  \n        </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "29a9baecb2030de1",
+    "en": "Gradient Flow in Euclidean Space",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "13b7c678ad13a030",
+    "en": "We can use Lyapunov analysis to analyze the behavior of optimization\n      algorithms like gradient descent. Consider an objective function\n      $\\ell:\\mathbf{R}^n\\rightarrow \\mathbf{R}$, and we want to minimize\n      $\\ell(x)$. The gradient flow is a continuous-time analog of gradient\n      descent and is defined as $\\dot{x} = -\\frac{\\partial \\ell}{\\partial x}$.\n\n      ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bf916ace437273e0",
+    "en": "<ol type=\"a\">\n        <li>Show that the objective function $\\ell(x)-\\ell(x^*)$ is a Lyapunov\n        function of the gradient flow where $x^*$ is a unique minimizer.</li>\n\n        <li>We can use Lyapunov to argue that an optimization problem will\n        converge to a global optimum, even if it is non-convex. Suppose that\n        the Lyapunov function $\\ell$, has negative definite $\\dot{\\ell}$. Show\n        that the objective function $\\ell$ has a unique minimizer at the\n        origin.</li>\n\n        <li>Consider the objective function in the figure below. Could this be\n        a valid Lyapunov function for showing global asymptotic stability?</li>\n\n        <figure>\n          <img width=\"60%\" src=\"figures/exercises/gradient_flow.png\">\n          <figcaption>Lyapunov function candidate for asymptotic\n          stability.</figcaption>\n        </figure>\n\n        <li>Consider the objective function $\\ell(x) =\n        x_1^4-8x_1^3+18x_1^2+x_2^2$ with $x\\in\\mathbf{R}^2$. Find the largest\n        $\\rho$ such that $\\{x\\mid \\ell(x)&lt;\\rho \\}$ is a valid region of\n        attraction for the origin.</li>\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7b91e5d0368f7145",
+    "en": "Control-Lyapunov Function for a Wheeled Robot",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "034319ec93fcd837",
+    "en": "In this exercise, we examine the idea of a <a href=\"#control-lyapunov\">control-Lyapunov function</a>\n      to drive a wheeled robot, implementing the controller proposed in\n      <a href=\"#ref-Aicardi95\" class=\"citation\">[Aicardi95]</a>.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "825e69872137be06",
+    "en": "Similar to <a href=\"intro.html#wheeled_robot\">this previous\n      example</a>, we use a kinematic model of the robot.  We represent with\n      $z_1$ and $z_2$ its Cartesian position and with $z_3$ its orientation.\n      The controls are the linear $u_1$ and angular $u_2$ velocities.  The\n      equations of motion read \\begin{align*} \\dot z_1 &amp;= u_1 \\cos z_3, \\\\ \\dot\n      z_2 &amp;= u_1 \\sin z_3, \\\\ \\dot z_3 &amp;= u_2.\\end{align*}  The goal is to\n      design a feedback law $\\pi(\\bz)$ that drives the robot to the origin\n      $\\bz=0$ from any initial condition.  As pointed out in\n      <a href=\"#ref-Aicardi95\" class=\"citation\">[Aicardi95]</a>, this problem becomes dramatically easier if we\n      analyze it in polar coordinates.  As depicted below, we let $x_1$ be the\n      radial and $x_2$ the angular coordinate of the robot, and we define $x_3 =\n      x_2 - z_3$.  Analyzing the figure, basic kinematic considerations lead to\n      \\begin{align*} \\dot x_1 &amp;= u_1 \\cos x_3, \\\\ \\dot x_2 &amp;= - \\frac{u_1 \\sin\n      x_3}{x_1}, \\\\ \\dot x_3 &amp;= - \\frac{u_1 \\sin x_3}{x_1} -\n      u_2.\\end{align*}",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b3017336e83db1f8",
+    "en": "Wheeled robot with Cartesian $\\bz$ and polar $\\bx$\n        coordinate system.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "caption"
+  },
+  {
+    "hash": "fdbbef54505ca2d3",
+    "en": "<ol type=\"a\">\n\n        <li>For the candidate Lyapunov function $V(\\bx) = V_1(x_1) + V_2(x_2,\n        x_3)$, with $V_1(x_1) = \\frac{1}{2} x_1^2$ and $V_2(x_2, x_3) =\n        \\frac{1}{2}(x_2^2 + x_3^2)$, compute the time derivatives $\\dot V_1\n        (\\bx, u_1)$ and $\\dot V_2(\\bx, \\bu)$.</li>\n\n        <li>Show that the choice \\begin{align*} u_1 &amp;= \\pi_1(\\bx) = - x_1 \\cos\n        x_3, \\\\ u_2 &amp;= \\pi_2(\\bx) = x_3 + \\frac{(x_2 + x_3) \\cos x_3 \\sin\n        x_3}{x_3}, \\end{align*} makes $\\dot V_1 (\\bx, \\pi_1(\\bx)) \\leq 0$ and\n        $\\dot V_2 (\\bx, \\pi(\\bx)) \\leq 0$ for all $\\bx$.  (Technically speaking,\n        $\\pi_2(\\bx)$ is not defined for $x_3=0$.  In this case, we let\n        $\\pi_2(\\bx)$ assume its limiting value $x_2 + 2 x_3$, ensuring\n        continuity of the feedback law.)</li>\n\n        <li>Explain why Lyapunov's direct method does not allow us to establish\n        asymptotic stability of the closed-loop system.</li>\n\n        <li>Substitute the control law $\\bu = \\pi (\\bx)$ in the equations of\n        motion, and derive the closed-loop dynamics $\\dot \\bx = f(\\bx,\n        \\pi(\\bx))$.  Use LaSalle's theorem to show (global) asymptotic stability\n        of the closed-loop system.</li>\n\n        <li>In <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/control.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>\n        we set up a simulation environment for you to try the controller we\n        just derived.  Type the control law from point (b) in the dedicated\n        cell, and use the notebook plot to check your work.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "28daa19c233277da",
+    "en": "SOS Polynomials in Lyapunov Analysis",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "1b104d8bfaa0cae9",
+    "en": "<ol type=\"a\">\n\n        <li>For each of the following polynomials, using\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/sos_and_psd.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>,\n        find whether they (1) admit a sum of squares formulation, and (2) are \n        positive semi-definite functions:\n          \n          <ol type=\"i\">\n          \n            <li>$f_1(x) = x^2y^4 + x^4y^2 + 1 - 3x^2y^2$</li>\n          \n            <li>$f_2(x) = x^4 + 3y^4 - 2xy^3$</li> \n          \n            <li>$f_3(x, y, z; \\lambda) = z^6 + x^2y^2(x^2 + y^2 - 3\\lambda\n            z^2)$, where $0 &lt; \\lambda \\le 1$.</li>\n          \n          </ol>\n\n        </li>\n        \n        <li>If a fixed point of our dynamical system does not admit a SOS\n        Lyapunov function, what can we conclude about its stability?</li>\n\n        <li>If the optimal cost-to-go for a given dynamical system is not\n        representable as sum of squares, can there still exist a SOS Lyapunov\n        function? If no, explain why; otherwise, give an example of such a\n        system.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bb7092e66bf80b1f",
+    "en": "ROA Estimation for the Time-Reversed Van\n    der Pol Oscillator",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "15fed5301f8ee5e8",
+    "en": "In this exercise you will use SOS optimization to approximate the ROA\n      of the time-reversed Van der Pol oscillator (a variation of the <a href=\"https://en.wikipedia.org/wiki/Van_der_Pol_oscillator\">classical Van\n      der Pol oscillator</a> which evolves backwards in time). In\n      <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/van_der_pol.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>, you are asked to test the following SOS formulations.\n      ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2caa98a896bd92ce",
+    "en": "<ol type=\"a\">\n\n        <li>The one from <a href=\"#roa_cubic_system\">the example above</a>,\n        augmented with a line search that maximizes the area of the ROA.</li>\n\n        <li>A single-shot SOS program that can directly maximize the area of\n        the ROA, without any line search.</li>\n\n        <li>An improved version of the previous, where less SOS constraints are\n        imposed in the optimization problem.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b8f7a79c44cd0afb",
+    "en": "Lyapunov Analysis for Robustness of Pendulum Swing-up\n    Controllers",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "26545d4585c8cd0f",
+    "en": "In this problem, we examine the robustness of the swing-up controller\n      designed for the pendulum in <a href=\"pend.html#pendulum_energy_shaping\">this example</a> using Lyapunov\n      analysis. We consider an undamped pendulum in part (a)-(d), and one with\n      damping ratio $b \\neq 0$ in (e). Assume (1) we can measure $\\theta$ and\n      $\\widetilde{\\theta}$ perfectly (2) the pendulum does not start and will\n      not stay at the downright position at any time.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "dc8a7605f24b8ae2",
+    "en": "<ol type=\"a\">\n\n        <li>Suppose we have perfect measurements of mass $m$, length $l$, and\n        the gravitational constant $g$. Show\n        that the fixed point is attractive using LaSalle's Theorem and the\n        scalar function $V(x)$. </li>\n\n        <li>The swing-up controller is robust with respect to mass measurement.\n        Suppose the mass measurement is incorrect $m_i \\neq m$. Show that the\n        controller can still complete the swing-up task, i.e., the fixed point\n        is still attractive.</li>\n\n        <li>Consider the case where both mass and length measurements are\n        incorrect, $l_i \\neq l$ and $m_i \\neq m$. Is the fixed point still\n        attractive? If not, identify conditions $m_i, l_i, \\dot{\\theta},\n        \\theta, \\widetilde{E}$ could satisfy such that $\\dot{V} &gt; 0$.</li>\n\n        <li>Suppose in addition to uncertaint mass and length, the\n        gravitational constant is also uncertain, $g_i \\neq g$. Suppose the\n        pendulum's small-oscillation period $T = 2\\pi\\sqrt{\\frac{l}{g}}$ can be\n        measured precisely, and the estimated values of length and\n        gravitational constant satisfy $T = 2\\pi\\sqrt{\\frac{l_i}{g_i}}$. Show\n        that the controller can still complete the swing-up task, i.e., the\n        fixed point is still attractive.</li>\n\n        <li>Suppose we have accurate measurements of mass and length, but now\n        the pendulum is damped, i.e., $b \\neq 0$, and we have incorrect\n        estimates of the damping ratio $b_i \\neq b$. Using a swing-up\n        controller $u = -k\\dot{\\theta}\\widetilde{E} + b_i \\dot{\\theta}$, show\n        that $V(x) = \\frac{1}{2}\\widetilde{E}^2$ cannot be used as a Lyapunov\n        function to certify attractivity.</li>\n\n      </ol>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  }
+]

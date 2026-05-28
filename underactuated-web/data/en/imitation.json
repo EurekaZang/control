@@ -1,0 +1,742 @@
+{
+  "id": "imitation",
+  "title": {
+    "en": "Imitation Learning",
+    "zh": "模仿学习"
+  },
+  "sections": [
+    {
+      "id": "behavior_cloning",
+      "title": {
+        "en": "Behavior cloning",
+        "zh": "行为克隆"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Behavior cloning <a href=\"#ref-Pomerleau88+Bain95\" class=\"citation\">[Pomerleau88+Bain95]</a> attempts to learn a policy\n    directly from the policy's input-output data using supervised learning. In the case\n    of full-state feedback, where we know that the optimal policy can be represented as\n    a simple function of the state, this is typically cast as a simple regression\n    problem, e.g. $\\min_\\theta \\sum_{i} |\\bu_i - \\pi_\\theta(\\bx_i)|^2,$ where $\\theta$\n    are the parameters of e.g. the neural network. In the richer case of <a href=\"output_feedback.html\">output feedback</a>, then this becomes a sequence\n    learning problem (we are learning a dynamical system which transforms a sequence of\n    observations into a sequence of actions).",
+          "zh": "行为克隆（Behavior cloning）<a href=\"#ref-Pomerleau88+Bain95\" class=\"citation\">[Pomerleau88+Bain95]</a> 尝试直接根据策略的输入输出数据，通过监督学习（supervised learning）来学习策略。在全状态反馈（full-state feedback）的情况下，我们知道最优策略可以表示为状态的简单函数，这通常被转化为一个简单的回归问题，例如 $\\min_\\theta \\sum_{i} |\\bu_i - \\pi_\\theta(\\bx_i)|^2,$，其中 $\\theta$ 是例如神经网络的参数。在更丰富的<a href=\"output_feedback.html\">输出反馈（output feedback）</a>情况下，这变成了一个序列学习问题（我们正在学习一个动态系统，它将观测序列转换为动作序列）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Famously, Large Language Models (LLMs) are trained with behavior cloning (and\n    then fine-tuned to make them more aligned with human preferences\n    <a href=\"#ref-Ziegler19+Zhang24\" class=\"citation\">[Ziegler19+Zhang24]</a>). OpenAI's GPT models are <a href=\"sysid.html#autoregressive\">autoregressive models</a> that predict the next\n    token given a \"context\" of recent tokens\n    <a href=\"#ref-Radford18+Radford19+Brown20+Bubeck23\" class=\"citation\">[Radford18+Radford19+Brown20+Bubeck23]</a>. More recently, we've seen the\n    extension to multi-modal models, such as visually-conditioned language models (VLMs)\n    like Flamingo, GPT-4V, and LLaVa <a href=\"#ref-Liu23\" class=\"citation\">[Liu23]</a> with an increasing wealth of\n    open-source reproductions <a href=\"#ref-Karamcheti24+Laurençon24\" class=\"citation\">[Karamcheti24+Laurençon24]</a>.",
+          "zh": "众所周知，大型语言模型（LLMs）是通过行为克隆（behavior cloning）训练而成（随后通过微调使其更符合人类偏好\n<a href=\"#ref-Ziegler19+Zhang24\" class=\"citation\">[Ziegler19+Zhang24]</a>）。OpenAI 的 GPT 模型是<a href=\"sysid.html#autoregressive\">自回归模型（autoregressive models）</a>，其任务是根据近期标记构成的“上下文”预测下一个标记\n<a href=\"#ref-Radford18+Radford19+Brown20+Bubeck23\" class=\"citation\">[Radford18+Radford19+Brown20+Bubeck23]</a>。近期，我们看到该方法已扩展至多模态模型，例如视觉条件语言模型（VLMs）如 Flamingo、GPT-4V 和 LLaVa <a href=\"#ref-Liu23\" class=\"citation\">[Liu23]</a>，且其开源复现版本日益丰富\n<a href=\"#ref-Karamcheti24+Laurençon24\" class=\"citation\">[Karamcheti24+Laurençon24]</a>。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Is predicting actions fundamentally different from next-token prediction in\n    language? There are a few reasons why it might be. Actions are continuous and\n    high-dimensional, whereas language tokens are discrete. Our control systems get put\n    into the feedback loop with physics, and have to deal with stochasticity from the\n    environment that LLMs don't experience. Google DeepMind released the RT series of\n    \"vision-language-action\" (VLA) models (RT-1 <a href=\"#ref-Brohan22\" class=\"citation\">[Brohan22]</a>, RT-2 <a href=\"#ref-Brohan23\" class=\"citation\">[Brohan23]</a>, and RT-X <a href=\"#ref-O’Neill24\" class=\"citation\">[O’Neill24]</a>) which started to show\n    that predicting actions may not be so fundamentally different than language, at\n    least for simple pick-and-place tasks. Then in 2023, there were two main lines of\n    work which convincingly demonstrated this capability could even extend to\n    surprisngly dexterous manipulation. Those were the <a href=\"https://diffusion-policy.cs.columbia.edu/\">Diffusion Policy</a>\n    <a href=\"#ref-Chi24\" class=\"citation\">[Chi24]</a> and the Action Chunking Transformer (ACT) from the <a href=\"https://tonyzhaozh.github.io/aloha/\">ALOHA project</a>\n    <a href=\"#ref-Zhao23\" class=\"citation\">[Zhao23]</a>. Of course, these were built on a long line of progress on\n    \"visuomotor policies\" which we'll discuss below.",
+          "zh": "预测动作是否从根本上不同于语言中的下一个词预测？有几个原因可能表明确实如此。动作是连续且高维的，而语言词元是离散的。我们的控制系统被置于与物理系统的反馈回路中，必须处理来自环境的随机性，而这是大语言模型（LLMs）不会遇到的。谷歌 DeepMind 发布了 RT 系列“视觉-语言-动作”（VLA）模型（RT-1 <a href=\"#ref-Brohan22\" class=\"citation\">[Brohan22]</a>、RT-2 <a href=\"#ref-Brohan23\" class=\"citation\">[Brohan23]</a> 和 RT-X <a href=\"#ref-O’Neill24\" class=\"citation\">[O’Neill24]</a>），这些模型开始表明，预测动作可能并不像语言那样存在根本性的不同，至少对于简单的抓取和放置任务是这样。随后在 2023 年，有两个主要的工作方向令人信服地展示了这种能力甚至可以扩展到令人惊讶的灵巧操作。它们分别是<a href=\"https://diffusion-policy.cs.columbia.edu/\">扩散策略（Diffusion Policy）</a><a href=\"#ref-Chi24\" class=\"citation\">[Chi24]</a>和来自<a href=\"https://tonyzhaozh.github.io/aloha/\">ALOHA 项目</a>的动作分块变换器（Action Chunking Transformer, ACT）<a href=\"#ref-Zhao23\" class=\"citation\">[Zhao23]</a>。当然，这些工作建立在关于“视觉运动策略（visuomotor policies）”的长期进展之上，我们将在下文讨论。"
+        },
+        {
+          "type": "youtube",
+          "videoId": "w-CGSQAO5-Q",
+          "caption": {
+            "en": "Diffusion Policy started as an intern project(!) by Cheng Chi at TRI,\n    and blossomed into a great collaboration with Shuran Song.",
+            "zh": "扩散策略最初是程驰在TRI实习期间的一个项目(!)，后来与Shuran Song开展了精彩的合作。"
+          }
+        },
+        {
+          "type": "paragraph",
+          "en": "Diffusion Policy and ALOHA seem to have been the watershed results for dexterous\n    manipulation in robotics. Since that time, the internet is now rich with videos of\n    highly dexterous manipulation from all sorts of robots ranging from very low cost\n    manipulators up to and including humanoid robots with dexterous hands.",
+          "zh": "扩散策略（Diffusion Policy）和ALOHA似乎已成为机器人领域灵巧操作（dexterous manipulation）的分水岭式成果。自那时起，互联网上充斥着各类机器人进行高度灵巧操作的视频，这些机器人涵盖从低成本操作臂到配备灵巧手的人形机器人。"
+        },
+        {
+          "type": "paragraph",
+          "en": "In one sense, it might seem a little disappointing that, after we've spent so\n    much time in these notes exploring the rich mathematical foundations of dynamics and\n    control, that behavior cloning from human teleop demonstrations can outperform out\n    best methods for some class of problems (which are arguably more about understanding\n    the world than about dynamics and control). But think of it this way: using\n    supervised learning is an awfully clever way to explore the space of policy\n    parameterizations, and has accelerated us into bigger questions about using cameras\n    in the feedback loop, learning multitask/foundation models, and leveraging structure\n    (such as 3D geometry / objectness) in our representations or not. The success of\n    LLMs (and now multimodal models) is undeniable, and it would be a mistake to ignore\n    the great new possibilities that have opened up. And I do think that there is\n    something fundamentally about imitation learning for manipulation: in many cases the\n    \"rules of the game\" (e.g. task specification) is not fully described by physics --\n    I've come to appreciate that humans bring an amazing amount of background knowledge\n    / common sense to bear when they are performing even relatively simple manipulation\n    tasks. I'm very confident that our knowledge of dynamics and control will help us\n    penetrate the new vistas enabled by these high-capacity models.",
+          "zh": "从某种意义上说，在花了这么多时间探索动力学与控制的丰富数学基础之后，来自人类遥操作演示的行为克岭（behavior cloning）能够在某些问题类别上优于我们最好的方法（这些问题更多是关于理解世界而非动力学与控制），这可能会让人略感失望。但不妨这样思考：使用监督学习（supervised learning）是探索策略（policy）参数化空间的一种极其巧妙的方式，并且已经推动我们进入更宏大的课题——如何在反馈环路中使用摄像头、如何学习多任务/基础模型，以及如何利用表征中的结构（如3D几何/物体性）。大型语言模型（LLMs）及现在的多模态模型的成功不容忽视，忽略它们所带来的全新可能性将是错误的。我确实认为模仿学习（imitation learning）对操作任务有着根本性的重要作用：在许多情况下，“游戏规则”（例如任务规范）并不能由物理定律完全描述——我逐渐认识到，人类在执行即使是相对简单的操作任务时，也会运用惊人的背景知识/常识。我非常确信，我们对动力学与控制的掌握将帮助我们深入探索这些高容量模型所开辟的新视界。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Let me make one more important point. Sometimes people say that BC is\n    fundamentally limited because it can never outperform the human demonstrator. But\n    one of the early results from behavior cloning was that this limit that is not\n    strictly true. <todo>cite the classic result; i forget which classic paper it came from. Chowdery23\n    figure 6 is relevant, but they seem to hedge a bit because perhaps the metric isn't\n    great.</todo> Certainly Chat-GPT can produce text output that by some metrics\n    surpasses the capabilities of any one human. <a href=\"https://kempnerinstitute.harvard.edu/research/deeper-learning/transcendence-generative-models-can-outperform-the-experts-that-train-them/\">Here</a>\n    is a recent case study of this phenomenon for chess.",
+          "zh": "让我再强调一个重要观点。有时人们认为行为克隆（Behavior Cloning, BC）存在根本局限，因为它永远无法超越人类示范者的水平。但早期的行为克隆研究结果表明，这种限制并非绝对成立。<todo>引用经典结果；我忘记了具体出自哪篇经典论文。Chowdery23 的图6可能相关，但他们似乎有所保留，因为评估指标可能不够完善。</todo> 至少在某些评估指标下，Chat-GPT 生成的文本输出已经能够超越任何单个人类的能力。<a href=\"https://kempnerinstitute.harvard.edu/research/deeper-learning/transcendence-generative-models-can-outperform-the-experts-that-train-them/\">此处</a>是一则关于该现象在国际象棋领域的近期案例研究。"
+        },
+        {
+          "type": "paragraph",
+          "en": "There is also a precident for combining BC with other methods to improve beyond\n    the original demonstrations. For DeepMind's AlphaGo<a href=\"#ref-Silver16\" class=\"citation\">[Silver16]</a>, behavior\n    cloning was only the first step -- it was enough to get us to a strong Go player,\n    but not enough to be championship level. Adding \"self-play\" and improvement via\n    Monte-Carlo tree search was fundamental to \"mastering the game of Go\". ",
+          "zh": "同时，也存在将行为克隆（Behavior Cloning, BC）与其他方法结合以超越原始演示水平的先例。以DeepMind的AlphaGo<a href=\"#ref-Silver16\" class=\"citation\">[Silver16]</a>为例，行为克隆仅仅是第一步——它足以让我们达到强大的围棋选手水平，但不足以达到冠军级别。通过蒙特卡洛树搜索（Monte-Carlo tree search）添加“自我博弈”（self-play）和改进机制，对于“精通围棋”至关重要。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "visuomotor_policies_aka_control_from_pixels",
+          "title": {
+            "en": "Visuomotor policies (aka control from pixels)",
+            "zh": "视觉运动策略（基于像素的控制）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In 2016, a few years after the start of the deep learning revolution,\n      <a href=\"#ref-Levine16\" class=\"citation\">[Levine16]</a> introduced the concept of a \"visuomotor policy\", and\n      produced <a href=\"https://www.youtube.com/watch?v=Q4bMcUk6pcw\">fairly stunning\n      videos</a> of robots performing complicated tasks. The name \"visuomotor\" is chosen\n      to emphasize that the policy is trained to predict actions directly from RGB\n      camera images, using architectures similar to the one pictured below; in a sense\n      this was a return to the early ideas of <a href=\"#ref-Pomerleau88\" class=\"citation\">[Pomerleau88]</a>, but now powered\n      with deep learning architectures and pretraining.",
+              "zh": "2016年，在深度学习革命开启数年后，\n      <a href=\"#ref-Levine16\" class=\"citation\">[Levine16]</a> 引入了\"视觉运动策略（visuomotor policy）\"的概念，并\n      展示了<a href=\"https://www.youtube.com/watch?v=Q4bMcUk6pcw\">令人印象深刻的\n      视频</a>，其中机器人执行了复杂任务。选择\"视觉运动\"这一名称，\n      是为了强调该策略被训练为直接从 RGB 相机图像预测动作，其采用的架构\n      与下图所示类似；从某种意义上说，这回归了<a href=\"#ref-Pomerleau88\" class=\"citation\">[Pomerleau88]</a>的早期思想，\n      但现在由深度学习架构和预训练提供动力。"
+            },
+            {
+              "type": "image",
+              "src": "figures/visuomotor.svg",
+              "width": "60%",
+              "caption": {
+                "en": "The (now)\n      classical visuomotor policy architecture, adapted from\n      [Levine16+Florence20]. The emphasis here is that $z$ is a learned\n      state representation which encodes the state of the environment.",
+                "zh": "（现已成为）经典的视觉运动策略架构，改编自 [Levine16+Florence20]。此处重点在于 $z$ 是一个学习得到的状态表示，它编码了环境的状态。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "My own journey with imitation learning started with a <a href=\"https://sites.google.com/view/visuomotor-correspondence\">project led by Pete\n      Florence and Lucas Manuelli</a> on using a particular form of self-supervised\n      learning for 3D geometries to train the policies <a href=\"#ref-Florence20\" class=\"citation\">[Florence20]</a>. For me,\n      this was the first time I got to really experience directly how the model was\n      trained, and I got to experience the incredibly impressive robustness that was\n      possible in the roll-outs, even with a relatively modest amount of robot training\n      data.",
+              "zh": "我本人在模仿学习（imitation learning）领域的探索始于参与由Pete Florence和Lucas Manuelli领导的一个<a href=\"https://sites.google.com/view/visuomotor-correspondence\">项目</a>，该项目尝试利用一种特定形式的自监督学习（self-supervised learning）方法处理三维几何结构（3D geometries），以此来训练控制策略（policies）<a href=\"#ref-Florence20\" class=\"citation\">[Florence20]</a>。对我而言，这是第一次亲身体验模型的完整训练过程，并见证了即使在使用相对有限的机器人训练数据时，其在推演（roll-outs）中展现出的惊人鲁棒性。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Writing feedback controllers which operate directly on the RGB camera images\n      was something entirely new for me. We had been using RGB-D cameras to do some\n      amount of visual state estimation / pose estimation before that, but were leaning\n      pretty heavily on the depth channel and very explicit 3D reasoning/matching. But I\n      remember around the time of our first imitation learning project, I asked the\n      students \"if you could only choose one, RGB <i>or</i> depth, which would you\n      choose\". They chose RGB. There are many situations where a task is unclear or even\n      ambiguous when looking only at a depth image. The ambiguities can often be\n      resolved with the addition of RGB, and there are many depth cues in RGB that allow\n      us and our visuomotor policies to be successfull for 3D tasks even without an\n      explicit depth sensor. Diffusion Policy and ACT, for instance, achieve their\n      amazing performance by consuming RGB (no depth).",
+              "zh": "编写直接基于RGB相机图像工作的反馈控制器对我来说是全新的体验。在此之前，我们使用RGB-D相机进行一定量的视觉状态估计/姿态估计，但相当依赖深度通道和非常明确的3D推理/匹配。但我记得在我们首个模仿学习项目期间，曾问学生：\"如果只能选择一种，RGB<i>还是</i>深度，你会选哪个？\"他们选择了RGB。许多情况下，仅观察深度图像时任务会不清晰甚至产生歧义。这些歧义通常可以通过添加RGB信息来解决，而且RGB图像中蕴含的许多深度线索（depth cues）使我们和视觉运动策略（visuomotor policies）即使在没有显式深度传感器的情况下也能成功完成3D任务。例如，扩散策略（Diffusion Policy）和ACT仅通过处理RGB图像（不使用深度）就实现了惊人的性能。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In my experience, control theorists have very satisfying answers to almost any\n      dynamics and control problem. But (with a few rare exceptions) they didn't do\n      computer vision. This was something entirely new. The sensor model -- the mapping\n      from, e.g. the state and parameters of a <code>MultibodyPlant</code> to the output\n      image $y$ -- is potentially a full game-engine-quality renderer. Even though there\n      are lots of projects now on making differentiable renderers, these can only do so\n      much because the pixelation process is inherently very local/non-smooth. Going\n      from the image back into a manageable intermediate (latent) state representation,\n      $z$, started becoming viable with the rise of deep networks for perception.\n      Data/learning <i>does</i> feel fundamental here -- mapping from RGB into a\n      meaningful representation for control is more about the statistics of natural\n      scenes than about the model-based physics of propagating light.",
+              "zh": "根据我的经验，控制理论家们对几乎任何动力学与控制问题都能给出非常令人满意的解答。但（除极少数例外）他们并不研究计算机视觉。这是一个全新的领域。传感器模型——例如，从<code>多体动力学系统（MultibodyPlant）</code>的状态和参数到输出图像 $y$ 的映射——可能是一个具有完整游戏引擎质量的渲染器。尽管目前有许多关于可微渲染器的项目，但它们的效用有限，因为像素化过程本质上是高度局部且非平滑的。随着用于感知的深度网络的兴起，从图像回溯到一个可管理的中间（潜）状态表示 $z$ 开始变得可行。在这里，数据/学习<i>确实</i>是根本性的——将RGB映射到一个对控制有意义的表示，更多地关乎自然场景的统计特性，而非基于模型的光线传播物理。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This, for me, was the first main lesson I took from our imitation learning\n      work: closing feedback loops by directly consuming RGB at control rates is now\n      possible, and is incredibly powerful for robust performance in visually complex\n      settings. Imitation learning (and reinforcement learning) have so far enabled this\n      in a way that model-based control pipelines which require explicit state (or\n      belief) estimation do not. (Of course, techniques like teacher-student\n      distillation <a href=\"#ref-Chen20+Hwangbo19\" class=\"citation\">[Chen20+Hwangbo19]</a> and <a href=\"#ref-Chou23\" class=\"citation\">[Chou23]</a> might help us\n      bridge that gap.)",
+              "zh": "对我来说，这是我们模仿学习（Imitation Learning）工作中获得的第一个主要经验：通过直接以控制速率处理RGB图像数据来实现闭环反馈现在已成为可能，这对于在视觉复杂环境中实现鲁棒性能具有强大作用。模仿学习（以及强化学习）迄今已通过某种方式实现了这一点，而那些需要显式状态（或信念）估计的基于模型的控制流程却无法做到。（当然，诸如师生蒸馏<a href=\"#ref-Chen20+Hwangbo19\" class=\"citation\">[Chen20+Hwangbo19]</a>和<a href=\"#ref-Chou23\" class=\"citation\">[Chou23]</a>等技术可能有助于弥合这一差距。）"
+            }
+          ]
+        },
+        {
+          "id": "behavior_cloning_as_sequence_modeling",
+          "title": {
+            "en": "Behavior cloning as sequence modeling",
+            "zh": "行为克隆作为序列建模"
+          },
+          "content": []
+        },
+        {
+          "id": "supervised_learning_in_a_feedback_loop_dealing_with_distribution_shift",
+          "title": {
+            "en": "Supervised learning in a feedback loop: dealing with distribution\n    shift",
+            "zh": "反馈回路中的监督学习：处理分布偏移"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "One of the famous challenges in imitation learning is the problem of\n      distribution shift. Imagine that you are training a policy for driving a car...\n      ",
+              "zh": "模仿学习（Imitation Learning）中一个著名的挑战是**分布偏移（distribution shift）**问题。想象一下，你正在训练一个驾驶汽车的策略（policy）……"
+            },
+            {
+              "type": "paragraph",
+              "en": "DAGGER <a href=\"#ref-Ross11\" class=\"citation\">[Ross11]</a>",
+              "zh": "DAGGER <a href=\"#ref-Ross11\" class=\"citation\">[Ross11]</a>"
+            },
+            {
+              "type": "paragraph",
+              "en": "Teacher/Student.",
+              "zh": "教师/学生（Teacher/Student）"
+            }
+          ]
+        },
+        {
+          "id": "dealing_with_suboptimal_and_multimodal_demonstrations",
+          "title": {
+            "en": "Dealing with suboptimal and multimodal demonstrations",
+            "zh": "处理次优与多模态演示"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "architectures_for_visuomotor_policies",
+      "title": {
+        "en": "Architectures for visuomotor policies",
+        "zh": "视觉运动策略的架构"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "desiderata",
+          "title": {
+            "en": "Desiderata",
+            "zh": "要求"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "scalable, reliable training, ..., can cope with multimodality, ...",
+              "zh": "可扩展性，可靠的训练，......，能够处理多模态性，......"
+            }
+          ]
+        },
+        {
+          "id": "output_action_decoders",
+          "title": {
+            "en": "Output/action decoders",
+            "zh": "输出/动作解码器"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The visuomotor policies that we'll study here should output low-level robot\n      actions -- $\\bu$ in the parlance of these notes. These need not be torque commands\n      directly... in fact it's more typical for them to output a slightly higher-level\n      command like joint velocity or end-effector velocity, which gets passed to a\n      low-level controller. Note that there is also a now large body of literature where\n      people use LLMs or VLMs to determine a sequence of high level actions, but assume\n      that someone has authored or otherwise obtained a set of \"skill libraries\" that\n      map the discrete high-level actions to control; while interesting, I would not\n      call those approached visuomotor policies and will not discuss those here.",
+              "zh": "我们在此研究的视觉运动策略（visuomotor policies）应输出低级机器人动作（low-level robot actions）——按照本文术语即 $\\bu$。这些动作不一定是直接的力矩指令（torque commands）……实际上，更典型的做法是输出稍高层次的指令，如关节速度（joint velocity）或末端执行器速度（end-effector velocity），再传递给低级控制器。需要注意的是，当前已有大量研究使用大语言模型（LLMs）或视觉语言模型（VLMs）来确定高级动作序列，并假设有人已编写或获得了将离散高级动作映射到控制的\"技能库\"（skill libraries）；尽管这些研究颇具意义，但我不认为它们属于视觉运动策略，因此不在本文讨论范围内。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In all cases, the input encoders (discussed next) map the recent history of\n      observations into some latent representation, which then eventually gets mapped\n      back into actions via the action decoder. It is quite useful to categorize the\n      different visuomotor policy architectures based on the different choices that they\n      make about the action decoder.\n      ",
+              "zh": "在所有情况下，输入编码器（接下来会讨论）将近期的观察历史映射到某种潜在表示（latent representation），最终通过动作解码器（action decoder）将其映射回动作。根据动作解码器的不同选择来对视觉运动策略（visuomotor policy）架构进行分类是十分有用的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "There is a series of work, now commonly referred to as VLA\n      (vision-language-action) architectures, which leverage the successful transformer architectures from language and vision by discretizing and tokenize the robot\n      action space. Early examples include Decision Transformer <a href=\"#ref-Chen21\" class=\"citation\">[Chen21]</a>,\n      Gato<a href=\"#ref-Reed22\" class=\"citation\">[Reed22]</a>, and more recently these powered the Robot Transformer\n      (RT) line of models from Google DeepMind: RT-1 <a href=\"#ref-Brohan22\" class=\"citation\">[Brohan22]</a>, RT-2\n      <a href=\"#ref-Brohan23\" class=\"citation\">[Brohan23]</a>, RT-X\n      <a href=\"#ref-O’Neill24\" class=\"citation\">[O’Neill24]</a>. For example, in RT, the action is represented using a\n      uniform discretization with 256 bins over each coordinate (using the 1st and 99th\n      quantile of the actions in the training data as the minumum and maximum values,\n      respectively); in those models the action space was taken to be the end-effector\n      pose and gripper extension. Then they literally output a string of integers\n      corresponding to those coordinates as desired text output for the VLM; if the\n      integers not already represented as tokens in the VLM, then they simply overwrite\n      the 256 least frequently used tokens\n      <a href=\"#ref-Brohan23\" class=\"citation\">[Brohan23]</a>. You can find an strong open-source reproduction of RT-2X\n      models in the <a href=\"https://openvla.github.io/\">OpenVLA project</a>\n      <a href=\"#ref-Kim24\" class=\"citation\">[Kim24]</a>.",
+              "zh": "目前有一系列工作，通常被称为VLA（vision-language-action）架构，它们通过将机器人动作空间离散化和分词化，利用语言和视觉领域成功的transformer架构。早期的例子包括Decision Transformer <a href=\"#ref-Chen21\" class=\"citation\">[Chen21]</a>、Gato<a href=\"#ref-Reed22\" class=\"citation\">[Reed22]</a>，最近这些工作推动了Google DeepMind的Robot Transformer (RT) 系列模型：RT-1 <a href=\"#ref-Brohan22\" class=\"citation\">[Brohan22]</a>、RT-2 <a href=\"#ref-Brohan23\" class=\"citation\">[Brohan23]</a>、RT-X <a href=\"#ref-O’Neill24\" class=\"citation\">[O’Neill24]</a>。例如，在RT中，动作使用256个均匀分箱（uniform discretization）在每个坐标上表示（使用训练数据中动作的第1和第99百分位数分别作为最小值和最大值）；在这些模型中，动作空间被设定为末端执行器位姿（end-effector pose）和夹爪开合度（gripper extension）。然后，它们将对应的坐标输出为一串整数，作为VLM所需的文本输出；如果这些整数在VLM中尚未作为分词（token）存在，则直接覆盖使用频率最低的256个分词 <a href=\"#ref-Brohan23\" class=\"citation\">[Brohan23]</a>。你可以在 <a href=\"https://openvla.github.io/\">OpenVLA项目</a> <a href=\"#ref-Kim24\" class=\"citation\">[Kim24]</a> 中找到RT-2X模型的一个强大的开源复现版本。"
+            },
+            {
+              "type": "paragraph",
+              "en": "These tokenized-action architectures naturally learn a probability over next\n      tokens, which deals very directly with the potential multimodality in the training\n      data. But this comes at the cost of having discretized the action space. I don't\n      worry much about the resolution of this discretization being limiting, but I'm a\n      bit worried that the discretization destroys the natural inductive bias of the\n      continuous space. (For instance, the end-effector position 0.1 is closer to 0.2\n      than to 0.5, but this information is completely discarded in the discretization.)\n      Other people don't seem as concerned, and perhaps when we eventually have enough\n      data it will all be in the noise.",
+              "zh": "这些将动作标记化的架构自然地学会了对下一个标记的概率分布，这非常直接地处理了训练数据中潜在的多模态性（multimodality）。但代价是动作空间被离散化了。我不太担心这种离散化的分辨率会带来限制，但我有些担心离散化会破坏连续空间的自然归纳偏置（inductive bias）。（例如，末端执行器（end-effector）的位置0.1比0.5更接近0.2，但这种信息在离散化中被完全丢弃了。）其他人似乎没那么担心，也许等我们最终拥有足够的数据时，所有这些都会被淹没在噪声中。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Behavior Transformers (BeT) <a href=\"#ref-Shafiullah22\" class=\"citation\">[Shafiullah22]</a> and VQ-BeT\n      <a href=\"#ref-Lee24\" class=\"citation\">[Lee24]</a> put more work into discretizing the action space, by\n      preprocessing the data with k-means (in BeT) or Residual Vector Quantization (in\n      VQ-BeT), and then doing some continuous up-sampling.",
+              "zh": "行为Transformer（Behavior Transformers, BeT）<a href=\"#ref-Shafiullah22\" class=\"citation\">[Shafiullah22]</a> 与 VQ-BeT <a href=\"#ref-Lee24\" class=\"citation\">[Lee24]</a> 在动作空间离散化方面投入了更多工作，它们通过 k-均值聚类（k-means）（用于 BeT）或残差矢量量化（Residual Vector Quantization）（用于 VQ-BeT）对数据进行预处理，随后进行一些连续的上采样。"
+            },
+            {
+              "type": "paragraph",
+              "en": "There were a number of attempts to handle multimodality in a more natively\n      continous setting. Implicit BC <a href=\"#ref-Florence22\" class=\"citation\">[Florence22]</a> called this out very\n      explicitly, and also explored the use of Mixture Density Networks\n      <a href=\"#ref-Bishop94\" class=\"citation\">[Bishop94]</a> for behavior cloning. But things really started working well\n      when some of the new tools from generative AI started getting applied to robotics;\n      most notably in the Action-chunking transformers (ACT) <a href=\"#ref-Zhao23\" class=\"citation\">[Zhao23]</a> which\n      used Conditional <a href=\"https://towardsdatascience.com/understanding-variational-autoencoders-vaes-f70510919f73\">Variational\n      Autoencoders</a> (CVAE) and in Diffusion Policy <a href=\"#ref-Chi24\" class=\"citation\">[Chi24]</a> which used\n      Diffusion models. We'll discuss these in more detail below.",
+              "zh": "有若干尝试试图在更原生连续的设定中处理多模态（multimodality）。Implicit BC <a href=\"#ref-Florence22\" class=\"citation\">[Florence22]</a> 非常明确地指出了这一点，并探索了使用混合密度网络（Mixture Density Networks）<a href=\"#ref-Bishop94\" class=\"citation\">[Bishop94]</a> 进行行为克隆（behavior cloning）。但当生成式人工智能的一些新工具开始应用于机器人学时，情况才真正变得好转；最显著的是动作分块变换器（Action-chunking transformers, ACT）<a href=\"#ref-Zhao23\" class=\"citation\">[Zhao23]</a>，它使用了条件变分自编码器（Conditional Variational Autoencoders, CVAE）；以及扩散策略（Diffusion Policy）<a href=\"#ref-Chi24\" class=\"citation\">[Chi24]</a>，它使用了扩散模型（Diffusion models）。我们将在下文更详细地讨论这些内容。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Both the ACT paper and the Diffusion Policy paper strongly emphasized another\n      detail about the output encoding: rather than predicting a single (current) action\n      to take, these models predicted an entire sequence of future actions, and then\n      operate in a fashion similar to model-predictive control.",
+              "zh": "ACT论文和Diffusion Policy论文都着重强调了输出编码的另一个细节：这些模型并非预测单个（当前）动作，而是预测整个未来动作序列，并以类似模型预测控制（model-predictive control）的方式运行。"
+            }
+          ]
+        },
+        {
+          "id": "multi_modal_input_encoders",
+          "title": {
+            "en": "(Multi-modal) input encoders",
+            "zh": "（多模态）输入编码器"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Although researchers are rapidly adopting additional input modalities, by far\n      the most common input modalities are the robot proprioception (e.g. joint\n      sensors), which can be passed into the model directly, and image observations\n      which need to be encoded from raw RGB into some intermediate representation.\n      Although there is a torrent of literature on this, there are a few choices that\n      have clearly emerged as the standards: ResNet and ViT. For instance, the original\n      Diffusion Policy paper used a ResNet-18 (without pretraining) with small\n      modifications, e.g. to maintain spatial information <a href=\"#ref-Chi24\" class=\"citation\">[Chi24]</a>, but as the\n      scale of the experiments has increased we have seen more success with\n      CLIP-pretrained ViT <a href=\"#ref-Chi24a\" class=\"citation\">[Chi24a]</a>. \n\n      <!-- there is also considerable work on making equivariant, etc. platt, bohg, ..-->\n\n      ",
+              "zh": "尽管研究人员正在快速引入更多输入模态，但迄今为止最常见的输入模态仍是机器人本体感觉（robot proprioception）（例如关节传感器），它可以直接输入模型，以及需要从原始RGB图像编码为某种中间表示（intermediate representation）的图像观测。尽管相关文献层出不穷，但已有一些选择明显成为标准：ResNet和ViT。例如，最初的扩散策略（Diffusion Policy）论文使用了经过小幅修改的ResNet-18（未预训练），例如用于保持空间信息 <a href=\"#ref-Chi24\" class=\"citation\">[Chi24]</a>，但随着实验规模扩大，我们发现使用CLIP预训练的ViT取得了更大成功 <a href=\"#ref-Chi24a\" class=\"citation\">[Chi24a]</a>。\n\n<!-- there is also considerable work on making equivariant, etc. platt, bohg, ..-->"
+            },
+            {
+              "type": "paragraph",
+              "en": "Language-conditioned multitask policies... <a href=\"#ref-O’Neill24+Kim24\" class=\"citation\">[O’Neill24+Kim24]</a>.",
+              "zh": "语言条件多任务策略... <a href=\"#ref-O’Neill24+Kim24\" class=\"citation\">[O’Neill24+Kim24]</a>。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diffusion_policy",
+      "title": {
+        "en": "Diffusion Policy",
+        "zh": "扩散策略（Diffusion Policy）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "One particularly successful form of behavior cloning for visuomotor\n    policies with continuous action spaces is the <a href=\"https://diffusion-policy.cs.columbia.edu/\">Diffusion Policy</a>\n    <a href=\"#ref-Chi24\" class=\"citation\">[Chi24]</a>. The dexterous manipulation team at TRI had been working\n    on behavior cloning for some time, but the Diffusion Policy (which started\n    as a summer internship project!) architecture has allowed us to very\n    reliably train <a href=\"https://www.youtube.com/watch?v=w-CGSQAO5-Q\">incredibly dexterous\n    tasks</a> and really start to scale up our ambitions for manipulation.",
+          "zh": "对于具有连续动作空间的视觉运动策略（visuomotor policies），一种特别成功的行为克隆（behavior cloning）形式是<a href=\"https://diffusion-policy.cs.columbia.edu/\">扩散策略（Diffusion Policy）</a><a href=\"#ref-Chi24\" class=\"citation\">[Chi24]</a>。丰田研究院（TRI）的灵巧操作团队致力于行为克隆研究已有一段时间，但扩散策略（最初是一个暑期实习项目！）这一架构使我们能够非常可靠地训练<a href=\"https://www.youtube.com/watch?v=w-CGSQAO5-Q\">极其灵巧的任务</a>，并真正开始扩大我们在操作领域的目标。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "denoising_diffusion_models",
+          "title": {
+            "en": "Denoising Diffusion models",
+            "zh": "去噪扩散模型"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "\"Denoising Diffusion\" models are an approach to generative AI, made famous by\n      their ability to generate high-resolution photorealistic images. Inspired by the\n      \"manifold hypothesis\" (e.g. the idea that realistic images live on a\n      low-dimensional manifold in pixel space), the intuition behind denoising diffusion\n      is that we train a model by adding noise to samples drawn from the data\n      distribution, then learn to predict the noise from the noisy images, in order to\n      \"denoise\" random images back on to the manifold. While image generation made these\n      models famous, they have proven to be highly capable in generating samples from a\n      wide variety of high-dimension continuous distributions, even distributions that\n      are conditioned on high-dimensional inputs. I recommend <a href=\"https://chenyang.co/diffusion.html\">this blog post</a> and\n      <a href=\"#ref-Nakkiran24\" class=\"citation\">[Nakkiran24]</a> as excellent introductions.",
+              "zh": "去噪扩散（Denoising Diffusion）模型是一种生成式人工智能方法，因其能够生成高分辨率照片级逼真图像而闻名。受“流形假设（Manifold Hypothesis）”启发（例如，认为真实图像存在于像素空间的一个低维流形上），去噪扩散的核心直觉是：通过向从数据分布中抽取的样本添加噪声来训练模型，然后学习从带噪图像中预测噪声，从而将随机图像“去噪”回流形上。尽管图像生成使这些模型声名鹊起，但它们已被证明在生成来自各种高维连续分布的样本方面极为强大，甚至包括那些基于高维输入的条件分布。我推荐<a href=\"https://chenyang.co/diffusion.html\">这篇博客文章</a>和<a href=\"#ref-Nakkiran24\" class=\"citation\">[Nakkiran24]</a>作为优秀的入门介绍。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let's consider samples $\\bu \\in \\Re^m$ drawn from a training dataset\n      $\\mathcal{D}.$ Diffusion models are trained to estimate a noise vector\n      ${\\bf \\epsilon} \\in \\Re^m$ to minimize the loss function $$\\ell(\\theta) =\n      \\mathbb{E}_{\\bu, {\\bf \\epsilon}, \\sigma} || {\\bf f}_\\theta(\\bu + \\sigma\n      {\\bf \\epsilon}, \\sigma ) - {\\bf \\epsilon} ||^2,$$ where $\\theta$ is the\n      parameter vector, and $f_\\theta$ is typically some high-capacity neural\n      network. In practice, training is done by randomly sampling $\\bu$ from\n      $\\mathcal{D}$, ${\\bf \\epsilon}$ from $\\mathcal{N}({\\bf 0}_m, {\\bf I}_{m\n      \\times m})$, and $\\sigma$ from a uniform distribution over a positive set\n      of numbers denoted as $\\{\\sigma_k\\}_{k=0}^K,$ where we have $\\sigma_k &gt;\n      \\sigma_{k-1}.$",
+              "zh": "考虑从训练数据集 $\\mathcal{D}$ 中抽取的样本 $\\bu \\in \\Re^m$。扩散模型（Diffusion models）通过训练来估计一个噪声向量 ${\\bf \\epsilon} \\in \\Re^m$，以最小化损失函数（loss function）：\n$$\\ell(\\theta) = \\mathbb{E}_{\\bu, {\\bf \\epsilon}, \\sigma} || {\\bf f}_\\theta(\\bu + \\sigma {\\bf \\epsilon}, \\sigma ) - {\\bf \\epsilon} ||^2,$$\n其中 $\\theta$ 是参数向量，而 $f_\\theta$ 通常是一个具有高容量的神经网络。在实践中，训练过程通过随机从 $\\mathcal{D}$ 中采样 $\\bu$，从 $\\mathcal{N}({\\bf 0}_m, {\\bf I}_{m \\times m})$ 中采样 ${\\bf \\epsilon}$，以及从一组正数 $\\{\\sigma_k\\}_{k=0}^K$ 上的均匀分布中采样 $\\sigma$ 来完成，这里我们有 $\\sigma_k > \\sigma_{k-1}$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "To sample a new output from the model, the denoising diffusion\n      implicit models (DDIM) sampler <a href=\"#ref-Song20\" class=\"citation\">[Song20]</a> takes multiple steps:\n      $$\\bu_{k-1} = \\bu_k + (\\sigma_{k-1} - \\sigma_k)f_\\theta(\\bu_k,\n      \\sigma_k).$$ This specific parameterization of the update (and my\n      preferred notation more generally) comes from\n      <a href=\"#ref-Permenter23\" class=\"citation\">[Permenter23]</a>. I've presented the deterministic denoiser here, but some\n      analysis suggests that Langevin sampling can improve performance if one takes many\n      denoising steps<a href=\"#ref-Xu23\" class=\"citation\">[Xu23]</a>.",
+              "zh": "要从模型中采样新的输出，去噪扩散隐式模型（DDIM）采样器 <a href=\"#ref-Song20\" class=\"citation\">[Song20]</a> 需要执行多个步骤：\n$$\\bu_{k-1} = \\bu_k + (\\sigma_{k-1} - \\sigma_k)f_\\theta(\\bu_k, \\sigma_k).$$\n该更新步骤的具体参数化形式（以及我通常偏好的记法）来源于 <a href=\"#ref-Permenter23\" class=\"citation\">[Permenter23]</a>。这里我展示了确定性去噪器，但一些分析表明，如果采取大量的去噪步骤，朗之万采样可以提升性能<a href=\"#ref-Xu23\" class=\"citation\">[Xu23]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Diffusion models have a slightly convoluted history. The term\n      \"diffusion\" came from a paper <a href=\"#ref-Sohl-Dickstein15\" class=\"citation\">[Sohl-Dickstein15]</a>\n      which used an analogy from thermodynamics to use a prescribed diffusion\n      process to slowly transform data into random noise, and then learned to\n      reverse this procedure by training an inverse diffusion. Well before\n      that, a series of work starting with <a href=\"#ref-Hyvarinen05\" class=\"citation\">[Hyvarinen05]</a> studied the\n      problem of learning the score function (the gradient of the log\n      probability of a distribution) of a data distribution, and\n      <a href=\"#ref-Vincent11\" class=\"citation\">[Vincent11]</a> made a connection to denoising autoencoders. \n      <a href=\"#ref-Song19\" class=\"citation\">[Song19]</a> put all of this together beautifully and combined it\n      with deep learning to propose denoising diffusion as a generative\n      modeling techinque. They learned a single network that was conditioned on\n      the noise level. This was followed quickly by <a href=\"#ref-Ho20\" class=\"citation\">[Ho20]</a>\n      which introduced denoise diffusion probabilistic models (DDPM) using an\n      even simpler update and showed results competitive with other leading\n      generative modeling techniques leading to <a href=\"#ref-Song20\" class=\"citation\">[Song20]</a> giving us\n      the DDIM update above. <a href=\"#ref-Permenter23\" class=\"citation\">[Permenter23]</a> gives a deterministic\n      interpretation as learning the distance function from the data manifold,\n      and sampling as performing approximate gradient descent on this\n      function.",
+              "zh": "扩散模型（Diffusion models）的历史有些曲折。术语“扩散”源于一篇论文 <a href=\"#ref-Sohl-Dickstein15\" class=\"citation\">[Sohl-Dickstein15]</a>，该文借鉴热力学中的类比，使用一个预设的扩散过程将数据缓慢地转化为随机噪声，然后通过训练一个逆扩散过程来学习逆转这一程序。在此之前，从 <a href=\"#ref-Hyvarinen05\" class=\"citation\">[Hyvarinen05]</a> 开始的一系列研究工作已着手学习数据分布的分数函数（score function）（即分布对数概率的梯度），而 <a href=\"#ref-Vincent11\" class=\"citation\">[Vincent11]</a> 则将其与去噪自编码器（denoising autoencoders）建立了联系。<a href=\"#ref-Song19\" class=\"citation\">[Song19]</a> 巧妙地将所有这些内容整合起来，并与深度学习相结合，提出了将去噪扩散（denoising diffusion）作为一种生成建模技术。他们学习了一个以噪声水平为条件的单一网络。紧接着，<a href=\"#ref-Ho20\" class=\"citation\">[Ho20]</a> 引入了去噪扩散概率模型（denoise diffusion probabilistic models, DDPM），采用了更为简单的更新方式，并展示了其可与其他领先生成建模技术相媲美的结果，随后 <a href=\"#ref-Song20\" class=\"citation\">[Song20]</a> 给出了上文提到的 DDIM 更新。<a href=\"#ref-Permenter23\" class=\"citation\">[Permenter23]</a> 给出了一种确定性的解释，即学习到数据流形的距离函数，并将采样过程视为在该函数上执行近似的梯度下降。"
+            },
+            {
+              "type": "paragraph",
+              "en": "It is straight-forward to condition the generative model on an\n      exogeneous input, by simply adding an additional signal, $\\by$, to the\n      denoiser: $f_\\theta(\\bu, \\sigma, \\by).$ ",
+              "zh": "通过简单地将一个附加信号 $\\by$ 添加到去噪器（denoiser）$f_\\theta(\\bu, \\sigma, \\by)$ 中，即可轻松地将生成模型（generative model）条件化于外部输入（exogeneous input）。"
+            }
+          ]
+        },
+        {
+          "id": "diffusion_policy",
+          "title": {
+            "en": "Diffusion Policy",
+            "zh": "扩散策略（Diffusion Policy）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Behavior cloning is perhaps the simplest form of imitation learning --\n      it simply attempts learn a policy using supervised learning to match\n      expert demonstrations. While it is tempting to learn deterministic\n      output-feedback policies (maps from history of observations to actions),\n      one quickly finds that human demonstrations are typically not unique.\n      Perhaps this is not surprising, as we know that optimal feedback policies\n      in general are not unique! To address this non-uniqueness /\n      multi-modality in the human demonstrations, it's well understood that\n      behavior cloning benefits from learning a conditional\n      <i>distribution</i> over actions.",
+              "zh": "行为克隆（Behavior Cloning）可能是模仿学习中最简单的形式——它仅仅尝试通过监督学习来学习策略，以匹配专家演示。虽然人们很自然地会学习确定性的输出反馈策略（从观测历史到动作的映射），但很快会发现人类的演示通常不是唯一的。这或许并不令人意外，因为我们知道最优反馈策略通常也不是唯一的！为了应对人类演示中的这种非唯一性/多模态性，人们普遍认识到，行为克隆受益于学习动作的条件<i>分布</i>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Diffusion Policy is the natural application of (conditional) denoising\n      diffusion models to learning these policies. It was inspired, in\n      particular, but the modeling choices in Diffuser<a href=\"#ref-Janner22\" class=\"citation\">[Janner22]</a>. In\n      particular, rather than generating a single action, the denoiser in\n      diffusion policy outputs a sequence of actions with horizon $H_u$; like\n      <a href=\"#ref-Zhao23\" class=\"citation\">[Zhao23]</a> we found experimentally that this leads to more\n      stable roll-outs. <a href=\"#ref-Block23b\" class=\"citation\">[Block23b]</a> provides some possible\n      theoretical justification for this choice. We condition the input on a\n      history of observations of length $H_y.$",
+              "zh": "扩散策略（Diffusion Policy）是（条件）去噪扩散模型（conditional denoising diffusion models）在策略学习中的自然应用。其灵感尤其来源于 Diffuser<a href=\"#ref-Janner22\" class=\"citation\">[Janner22]</a> 中的建模选择。具体而言，与生成单一动作不同，扩散策略中的去噪器（denoiser）会输出一个时间跨度为 $H_u$ 的动作序列；与 <a href=\"#ref-Zhao23\" class=\"citation\">[Zhao23]</a> 类似，我们通过实验发现这种设计能带来更稳定的推演。<a href=\"#ref-Block23b\" class=\"citation\">[Block23b]</a> 为这种选择提供了一些可能的理论依据。我们以长度为 $H_y$ 的历史观测作为输入的条件。"
+            }
+          ]
+        },
+        {
+          "id": "diffusion_policy_for_linear_policies",
+          "title": {
+            "en": "Diffusion Policy for Linear Policies",
+            "zh": "线性策略的扩散策略"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let me be clear, it almost certainly does <i>not</i> make sense to use a\n      diffusion policy to represent a linear (output) feedback control policy. But it\n      can be helpful to understand what the Diffusion Policy looks like in this\n      extremely simplified case.",
+              "zh": "让我明确一点，使用扩散策略（Diffusion Policy）来表示线性（输出）反馈控制策略几乎可以肯定并不合理。但在这种极端简化的案例下，理解扩散策略（Diffusion Policy）的表现形式仍可能有所帮助。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Consider the case where we have the standard linear-Gaussian dynamical\n      system: \\begin{gather*} \\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n], \\\\\n      \\by[n] = \\bC\\bx[n] + \\bD\\bu[n] + \\bv[n], \\\\ \\bw[n] \\sim \\mathcal{N}({\\bf\n      0}, {\\bf \\Sigma}_w), \\quad \\bv[n] \\sim \\mathcal{N}({\\bf 0}, {\\bf\n      \\Sigma}_v). \\end{gather*} Imagine that we create a dataset by rolling out\n      trajectory demonstrations using a linear (output) feedback policy -- it could be, for instance, the optimal policy from LQG design. The question is:\n      what (exactly) does the diffusion policy learn?",
+              "zh": "考虑我们拥有标准的线性高斯（linear-Gaussian）动力系统（dynamical system）的情况： \\begin{gather*} \\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n], \\\\\n\\by[n] = \\bC\\bx[n] + \\bD\\bu[n] + \\bv[n], \\\\ \\bw[n] \\sim \\mathcal{N}({\\bf 0}, {\\bf \\Sigma}_w), \\quad \\bv[n] \\sim \\mathcal{N}({\\bf 0}, {\\bf \\Sigma}_v). \\end{gather*} 想象我们通过使用一个线性（输出）反馈策略（linear (output) feedback policy）来滚动演示轨迹（trajectory demonstrations），从而创建一个数据集——例如，该策略可以是 LQG（线性二次高斯）设计中的最优策略。问题是：扩散策略（Diffusion Policy）究竟学到了什么？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inverse_reinforcement_learning",
+      "title": {
+        "en": "Inverse reinforcement learning",
+        "zh": "逆强化学习"
+      },
+      "content": []
+    },
+    {
+      "id": "vistas",
+      "title": {
+        "en": "Vistas",
+        "zh": "展望"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "multitask_foundation_models_for_control",
+          "title": {
+            "en": "Multitask / foundation models for control",
+            "zh": "多任务 / 基础模型用于控制"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "If control directly from pixels was the first capability unlocked by imitation\n      learning, I would say that large-scale multitask decision making is the second.\n      Multitask learning has a long history in the machine learning community\n      <a href=\"#ref-Zhang21\" class=\"citation\">[Zhang21]</a>, and multitask learning for control was popular first in\n      \"multitask RL\" <todo>citation?</todo>. But the rise of foundation models\n      <a href=\"#ref-Bommasani21\" class=\"citation\">[Bommasani21]</a> in language and now in multimodal models, has completely\n      changed our capabilities and our expectations. Suddenly, one can imagine a single\n      policy, represented in a high-capacity neural network model, whose inputs are the\n      robot sensors (including RGB cameras) plus a natural language command (\"Robot,\n      please make me a pizza\"), and for the first time ever it seems like something like\n      this could plausibly work.",
+              "zh": "如果基于像素的直接控制是模仿学习（Imitation Learning）解锁的第一项能力，那么我会说，大规模多任务决策制定就是第二项。多任务学习（Multitask Learning）在机器学习领域有着悠久的历史 <a href=\"#ref-Zhang21\" class=\"citation\">[Zhang21]</a>，而面向控制的多任务学习最早在“多任务强化学习”中流行 <todo>citation?</todo>。但基础模型（Foundation Models）的兴起，首先在语言领域，如今在多模态模型中，已经彻底改变了我们的能力和期望。突然之间，人们可以想象这样一种策略（Policy）：它由一个高容量的神经网络模型表示，输入是机器人的传感器数据（包括 RGB 摄像头）加上一条自然语言指令（“机器人，请给我做一份披萨”），并且这似乎是第一次，类似这样的东西似乎真的可能行得通。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In my view, this has potentially profound implications for how we think about\n      control. Our basic control definitions start with, e.g. we have a state $\\bx$,\n      inputs $\\bu$, outputs $\\by.$ The discussion on output feedback got us thinking a\n      little about state representations for control -- for instance a belief state is a\n      sufficient (but not necessary) state because it is a sufficient statistic of the\n      history of actions and observations. But multitask in the imitation learning\n      setting changes things. In the simple case, we'll say that our inputs $\\bu$, and\n      outputs $\\by$ are the same across all of the tasks. But it may well be that the\n      underlying state space is not. (I admit that philosophically there is a state of\n      the entire universe which is the same across tasks, but I mean the more tractable\n      representations of state that we've been using through the notes.) What does it\n      mean to learn a state representation for control across tasks where even the\n      dimension/cardinality of the state space can be different? Even our catch-all\n      definition of belief state breaks down in this case.",
+              "zh": "在我看来，这对我们理解控制（control）的方式可能具有深远影响。我们基本的控制定义始于：例如，我们有状态 $\\bx$、输入 $\\bu$、输出 $\\by$。关于输出反馈（output feedback）的讨论让我们稍微思考了控制中的状态表示——例如，信念状态（belief state）是一个充分（但不必要）的状态，因为它是动作和观测历史的充分统计量（sufficient statistic）。但模仿学习（Imitation Learning）中的多任务（multitask）设置改变了这一点。在简单情况下，我们会说我们的输入 $\\bu$ 和输出 $\\by$ 在所有任务中都是相同的。但底层的状态空间很可能并非如此。（我承认，从哲学角度看，整个宇宙的状态在所有任务中都是相同的，但我指的是贯穿这些笔记的、更易处理的状态表示。）为那些状态空间维度/基数（dimension/cardinality）都可能不同的任务学习一个用于控制的状态表示，这意味着什么？即使是我们对信念状态的万能定义，在这种情况下也失效了。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Are there tractable ways to describe distributions over tasks that are amenable\n      to our strongest theoretical tools, but still relevant for the complexity and\n      diversity of the real world? When we talked about stochastic optimal control, we\n      gave examples where taking an average over many possible rollouts can actually\n      simplify the loss landscape, avoiding some local minima and making optimization\n      easier. Can multitask control formulations have a similar effect?",
+              "zh": "是否存在可行的方法来描述任务分布（distributions over tasks），这些方法既能适应我们最强大的理论工具，又能与现实世界的复杂性和多样性相关联？当我们讨论随机最优控制（stochastic optimal control）时，我们给出的例子表明，对多种可能轨迹（rollouts）取平均实际上可以简化损失曲面（loss landscape），避免一些局部最小值（local minima），并使优化更容易。多任务控制公式化（multitask control formulations）是否也能产生类似的效果？"
+            },
+            {
+              "type": "paragraph",
+              "en": "Going further, how exactly is it that solving/learning one task can potentially\n      help us in solving/learning another? This brings up basic questions about\n      designing a curriculum for our control systems. Is is possible for us to soar to\n      higher and higher heights if we sequence our control problem instances\n      correctly?",
+              "zh": "更进一步地说，解决/学习一项任务究竟如何能帮助我们解决/学习另一项任务？这引出了关于为控制系统设计课程（curriculum）的基本问题。如果我们正确地编排控制问题实例的顺序，是否有可能让我们不断攀升至更高的层次？"
+            }
+          ]
+        },
+        {
+          "id": "distributed_decentralized_learning_aka_fleet_learning",
+          "title": {
+            "en": "Distributed decentralized learning (aka \"fleet learning\")",
+            "zh": "分布式去中心化学习（又称“集群学习”）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "When I start using phrases like \"learning\" and \"curriculum\", then it becomes\n      very natural to think in terms of our natural intelligence. How did we learn to\n      walk? To play tennis? But let's remember that these analogies only go so far. For\n      me, the GPT series of models are clearly unlike any single natural intelligence,\n      they are more like a collective intelligence of the entire species (though still\n      certainly deficient in some metrics). In the age of foundation models, it may not\n      be the case that every robot needs to learn to use a toaster; the dream of \"fleet\n      learning\" is that one robot will learn how to use a toaster and then they will all\n      have learned.",
+              "zh": "当我开始使用诸如\"学习\"和\"课程设计\"这类术语时，人们很自然地会联想到我们的自然智能（Natural Intelligence）。我们如何学会走路？如何学会打网球？但请记住，这些类比（Analogies）具有局限性。在我看来，GPT系列模型显然不同于任何单一的自然智能，它们更像是整个物种的集体智能（Collective Intelligence）（尽管在某些指标上肯定仍存在不足）。在基础模型（Foundation Models）时代，可能并非每个机器人都需要学习如何使用烤面包机；\"群体学习（Fleet Learning）\"的梦想是：当一个机器人学会使用烤面包机后，所有机器人就都学会了。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This brings up fundamental questions about the learning algorithms, about data\n      efficiency (and privacy). But it also challenges our theories of dynamics and\n      control. For instance, there are open questions about how to balance being a\n      generalist and using only shared data vs being a specialist. Certainly if a\n      particular robot is solving problems in a particular warehouse, then while the\n      statistics of tasks across the world may help form robust representations, this\n      robot can almost certainly perform better if it narrows and specializes the\n      policies (and world models) to exploit the distribution of tasks in the\n      warehouse.",
+              "zh": "这引发了关于学习算法、数据效率（以及隐私）的根本问题，但同时也对动力学与控制理论提出了挑战。例如，存在一些未解决的问题：如何平衡通用型与专用型策略——前者仅依赖共享数据，后者则通过缩小策略（和世界模型）范围来专注于特定场景。当然，如果某个机器人正在特定仓库执行任务，虽然全球范围的任务统计可能有助于构建鲁棒的表征表示，但该机器人几乎必然能通过聚焦并利用仓库内任务分布的特性来优化策略，从而获得更好的性能。"
+            },
+            {
+              "type": "paragraph",
+              "en": "A particular version of this question appears in the context of\n      \"cross-embodiment\" data and models. Right now, robot data with action labels is\n      scarce (compared with online data for text and images). This, in part, has\n      motivated the use of datasets which combine data from many robots/platforms\n      <a href=\"#ref-Shah23+Padalkar23\" class=\"citation\">[Shah23+Padalkar23]</a>, and architectures that can share representations\n      and transfer learning even when the number/types of sensors and actuators changes\n      across the fleet.",
+              "zh": "这个问题的一个特定版本出现在\"跨本体（cross-embodiment）\"数据与模型的背景下。目前，带有动作标签的机器人数据非常稀缺（相较于文本和图像的在线数据）。这在一定程度上推动了数据集的使用，这些数据集融合了来自众多机器人/平台的数据 <a href=\"#ref-Shah23+Padalkar23\" class=\"citation\">[Shah23+Padalkar23]</a>，以及能够共享表征（representation）并进行迁移学习的架构——即使整个舰队中的传感器和执行器数量/类型发生变化。"
+            }
+          ]
+        },
+        {
+          "id": "be_rigorous",
+          "title": {
+            "en": "Be rigorous",
+            "zh": "严谨性"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The fact that many of these fundamental questions are now being asked makes\n      this a simply amazing time to be a roboticist. However, the pace of new\n      innovations is so fast that often researchers feel pressure to race to publication\n      before having done proper rigorous theoretical or empirical work. We are building\n      tall towers but with somewhat shakey foundations. I firmly believe that the\n      tenants of dynamics and control (amongst other rigorous technical tools) have a\n      lot to contribute to understanding and continuing to push the field forward, and\n      that some of the maturity with which we can understand these simpler (but not very\n      simple!) problems can serve as a model for what we should expect about our\n      understanding of the even more complex ones.",
+              "zh": "当前，许多基础问题正在被提出，这使得现在成为一个机器人学家简直是令人惊叹的时代。然而，新创新的速度如此之快，以至于研究人员常常感到压力，需要在完成适当的严谨理论或实证工作之前就匆忙发表论文。我们正在建造高耸的塔楼，但地基有些不稳固。我坚信，动力学与控制的基本原则（以及其他严谨的技术工具）对于理解并持续推动该领域向前发展有很多贡献，而且，我们理解这些相对简单（但并非非常简单！）问题时所具备的一些成熟度，可以作为我们对更复杂问题理解程度的预期模型。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Argall09",
+      "author": "Brenna D Argall and Sonia Chernova and Manuela Veloso and Brett Browning",
+      "title": "\"A survey of robot learning from demonstration\"",
+      "publisher": "Robotics and autonomous systems",
+      "year": "2009"
+    },
+    {
+      "id": "Bagnell15",
+      "author": "J.A. Bagnell",
+      "title": "\"An Invitation to Imitation\"",
+      "year": "2015"
+    },
+    {
+      "id": "Osa18",
+      "author": "Takayuki Osa and Joni Pajarinen and Gerhard Neumann and J Andrew Bagnell and Pieter Abbeel and Jan Peters and others",
+      "title": "\"An algorithmic perspective on imitation learning\"",
+      "publisher": "Foundations and Trends in Robotics",
+      "year": "2018"
+    },
+    {
+      "id": "Pomerleau88",
+      "author": "Dean A Pomerleau",
+      "title": "\"Alvinn: An autonomous land vehicle in a neural network\"",
+      "publisher": "Advances in neural information processing systems",
+      "year": "1988"
+    },
+    {
+      "id": "Bain95",
+      "author": "Michael Bain and Claude Sammut",
+      "title": "\"A Framework for Behavioural Cloning.\"",
+      "publisher": "Machine Intelligence 15",
+      "year": "1995"
+    },
+    {
+      "id": "Ziegler19",
+      "author": "Daniel M Ziegler and Nisan Stiennon and Jeffrey Wu and Tom B Brown and Alec Radford and Dario Amodei and Paul Christiano and Geoffrey Irving",
+      "title": "\"Fine-tuning language models from human preferences\"",
+      "publisher": "arXiv preprint arXiv:1909.08593",
+      "year": "2019"
+    },
+    {
+      "id": "Zhang24",
+      "author": "Shengyu Zhang and Linfeng Dong and Xiaoya Li and Sen Zhang and Xiaofei Sun and Shuhe Wang and Jiwei Li and Runyi Hu and Tianwei Zhang and Fei Wu and Guoyin Wang",
+      "title": "\"Instruction Tuning for Large Language Models: A Survey\"",
+      "year": "2024"
+    },
+    {
+      "id": "Radford18",
+      "author": "Alec Radford and Karthik Narasimhan and Tim Salimans and Ilya Sutskever and others",
+      "title": "\"Improving language understanding by generative pre-training\"",
+      "year": "2018"
+    },
+    {
+      "id": "Radford19",
+      "author": "Alec Radford and Jeffrey Wu and Rewon Child and David Luan and Dario Amodei and Ilya Sutskever and others",
+      "title": "\"Language models are unsupervised multitask learners\"",
+      "publisher": "OpenAI blog",
+      "year": "2019"
+    },
+    {
+      "id": "Brown20",
+      "author": "Tom Brown and Benjamin Mann and Nick Ryder and Melanie Subbiah and Jared D Kaplan and Prafulla Dhariwal and Arvind Neelakantan and Pranav Shyam and Girish Sastry and Amanda Askell and others",
+      "title": "\"Language models are few-shot learners\"",
+      "publisher": "Advances in neural information processing systems",
+      "year": "2020"
+    },
+    {
+      "id": "Bubeck23",
+      "author": "Sébastien Bubeck and Varun Chandrasekaran and Ronen Eldan and Johannes Gehrke and Eric Horvitz and Ece Kamar and Peter Lee and Yin Tat Lee and Yuanzhi Li and Scott Lundberg and others",
+      "title": "\"Sparks of artificial general intelligence: Early experiments with gpt-4\"",
+      "publisher": "arXiv preprint arXiv:2303.12712",
+      "year": "2023"
+    },
+    {
+      "id": "Liu23",
+      "author": "Haotian Liu and Chunyuan Li and Qingyang Wu and Yong Jae Lee",
+      "title": "\"Visual Instruction Tuning\"",
+      "year": "2023"
+    },
+    {
+      "id": "Karamcheti24",
+      "author": "Siddharth Karamcheti and Suraj Nair and Ashwin Balakrishna and Percy Liang and Thomas Kollar and Dorsa Sadigh",
+      "title": "\"Prismatic vlms: Investigating the design space of visually-conditioned language models\"",
+      "publisher": "arXiv preprint arXiv:2402.07865",
+      "year": "2024"
+    },
+    {
+      "id": "Laurençon24",
+      "author": "Hugo Laurençon and Léo Tronchon and Matthieu Cord and Victor Sanh",
+      "title": "\"What matters when building vision-language models?\"",
+      "year": "2024"
+    },
+    {
+      "id": "Brohan22",
+      "author": "Anthony\tBrohan and Noah Brown and Justice Carbajal and Yevgen Chebotar and Joseph Dabis and Chelsea Finn and Keerthana Gopalakrishnan and Karol Hausman and Alex Herzog and Jasmine Hsu and Julian Ibarz and Brian Ichter and Alex Irpan and Tomas Jackson and Sally Jesmonth and Nikhil Joshi and Ryan Julian and Dmitry Kalashnikov and Yuheng Kuang and Isabel Leal and Kuang-Huei Lee and Sergey Levine and Yao Lu and Utsav Malla and Deeksha Manjunath and Igor Mordatch and Ofir Nachum and Carolina Parada and Jodilyn Peralta and Emily Perez and Karl Pertsch and Jornell Quiambao and Kanishka Rao and Michael Ryoo and Grecia Salazar and Pannag Sanketi and Kevin Sayed and Jaspiar Singh and Sumedh Sontakke and Austin Stone and Clayton Tan and Huong Tran and Vincent Vanhoucke and Steve Vega and Quan Vuong and Fei Xia and Ted Xiao and Peng Xu and Sichun Xu and Tianhe Yu and Brianna Zitkovich",
+      "title": "\"RT-1: Robotics Transformer for Real-World Control at Scale\"",
+      "publisher": "arXiv preprint arXiv:2212.06817",
+      "year": "2022"
+    },
+    {
+      "id": "Brohan23",
+      "author": "Anthony Brohan and Noah Brown and Justice Carbajal and Yevgen Chebotar and Xi Chen and Krzysztof Choromanski and Tianli Ding and Danny Driess and Avinava Dubey and Chelsea Finn and Pete Florence and Chuyuan Fu and Montse Gonzalez Arenas and Keerthana Gopalakrishnan and Kehang Han and Karol Hausman and Alex Herzog and Jasmine Hsu and Brian Ichter and Alex Irpan and Nikhil Joshi and Ryan Julian and Dmitry Kalashnikov and Yuheng Kuang and Isabel Leal and Lisa Lee and Tsang-Wei Edward Lee and Sergey Levine and Yao Lu and Henryk Michalewski and Igor Mordatch and Karl Pertsch and Kanishka Rao and Krista Reymann and Michael Ryoo and Grecia Salazar and Pannag Sanketi and Pierre Sermanet and Jaspiar Singh and Anikait Singh and Radu Soricut and Huong Tran and Vincent Vanhoucke and Quan Vuong and Ayzaan Wahid and Stefan Welker and Paul Wohlhart and Jialin Wu and Fei Xia and Ted Xiao and Peng Xu and Sichun Xu and Tianhe Yu and Brianna Zitkovich",
+      "title": "\"RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control\"",
+      "publisher": "arXiv preprint arXiv:2307.15818",
+      "year": "2023"
+    },
+    {
+      "id": "O’Neill24",
+      "author": "Abby O’Neill and Abdul Rehman and Abhiram Maddukuri and Abhishek Gupta and Abhishek Padalkar and Abraham Lee and Acorn Pooley and Agrim Gupta and Ajay Mandlekar and Ajinkya Jain and others",
+      "title": "\"Open x-embodiment: Robotic learning datasets and rt-x models: Open x-embodiment collaboration 0\"",
+      "publisher": "2024 IEEE International Conference on Robotics and Automation (ICRA)",
+      "year": "2024"
+    },
+    {
+      "id": "Chi24",
+      "author": "Cheng Chi and Zhenjia Xu and Siyuan Feng and Eric Cousineau and Yilun Du and Benjamin Burchfiel and Russ Tedrake and Shuran Song",
+      "title": "\"Diffusion Policy: Visuomotor Policy Learning via Action Diffusion\"",
+      "year": "2024"
+    },
+    {
+      "id": "Zhao23",
+      "author": "Tony Z Zhao and Vikash Kumar and Sergey Levine and Chelsea Finn",
+      "title": "\"Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware\"",
+      "publisher": "arXiv preprint arXiv:2304.13705",
+      "year": "2023"
+    },
+    {
+      "id": "Silver16",
+      "author": "David Silver and Aja Huang and Chris J Maddison and Arthur Guez and Laurent Sifre and George Van Den Driessche and Julian Schrittwieser and Ioannis Antonoglou and Veda Panneershelvam and Marc Lanctot and others",
+      "title": "\"Mastering the game of Go with deep neural networks and tree search\"",
+      "publisher": "nature",
+      "year": "2016"
+    },
+    {
+      "id": "Levine16",
+      "author": "Sergey Levine and Chelsea Finn and Trevor Darrell and Pieter Abbeel",
+      "title": "\"End-to-end training of deep visuomotor policies\"",
+      "publisher": "The Journal of Machine Learning Research",
+      "year": "2016"
+    },
+    {
+      "id": "Florence20",
+      "author": "Peter Florence and Lucas Manuelli and Russ Tedrake",
+      "title": "\"Self-Supervised Correspondence in Visuomotor Policy Learning\"",
+      "publisher": "IEEE Robotics and Automation Letters",
+      "year": "2020"
+    },
+    {
+      "id": "Chen20",
+      "author": "Dian Chen and Brady Zhou and Vladlen Koltun and Philipp Krahenbuhl",
+      "title": "\"Learning by cheating\"",
+      "publisher": "Conference on Robot Learning",
+      "year": "2020"
+    },
+    {
+      "id": "Hwangbo19",
+      "author": "Jemin Hwangbo and Joonho Lee and Alexey Dosovitskiy and Dario Bellicoso and Vassilios Tsounis and Vladlen Koltun and Marco Hutter",
+      "title": "\"Learning agile and dynamic motor skills for legged robots\"",
+      "publisher": "Science Robotics",
+      "year": "2019"
+    },
+    {
+      "id": "Chou23",
+      "author": "Glen Chou and Russ Tedrake",
+      "title": "\"Synthesizing Stable Reduced-Order Visuomotor Policies for Nonlinear Systems via Sums-of-Squares Optimization\"",
+      "publisher": "Proceedings of the IEEE 62nd Annual Conference on Decision and Control (CDC)",
+      "year": "2023"
+    },
+    {
+      "id": "Ross11",
+      "author": "Stéphane Ross and Geoffrey Gordon and Drew Bagnell",
+      "title": "\"A reduction of imitation learning and structured prediction to no-regret online learning\"",
+      "publisher": "Proceedings of the fourteenth international conference on artificial intelligence and statistics",
+      "year": "2011"
+    },
+    {
+      "id": "Chen21",
+      "author": "Lili Chen and Kevin Lu and Aravind Rajeswaran and Kimin Lee and Aditya Grover and Misha Laskin and Pieter Abbeel and Aravind Srinivas and Igor Mordatch",
+      "title": "\"Decision transformer: Reinforcement learning via sequence modeling\"",
+      "publisher": "Advances in neural information processing systems",
+      "year": "2021"
+    },
+    {
+      "id": "Reed22",
+      "author": "Scott Reed and Konrad Zolna and Emilio Parisotto and Sergio Gomez Colmenarejo and Alexander Novikov and Gabriel Barth-Maron and Mai Gimenez and Yury Sulsky and Jackie Kay and Jost Tobias Springenberg and others",
+      "title": "\"A generalist agent\"",
+      "publisher": "arXiv preprint arXiv:2205.06175",
+      "year": "2022"
+    },
+    {
+      "id": "Kim24",
+      "author": "Moo Jin Kim and Karl Pertsch and Siddharth Karamcheti and Ted Xiao and Ashwin Balakrishna and Suraj Nair and Rafael Rafailov and Ethan Foster and Grace Lam and Pannag Sanketi and Quan Vuong and Thomas Kollar and Benjamin Burchfiel and Russ Tedrake and Dorsa Sadigh and Sergey Levine and Percy Liang and Chelsea Finn",
+      "title": "\"OpenVLA: An Open-Source Vision-Language-Action Model\"",
+      "publisher": "arXiv preprint arXiv:2406.09246",
+      "year": "2024"
+    },
+    {
+      "id": "Shafiullah22",
+      "author": "Nur Muhammad Shafiullah and Zichen Cui and Ariuntuya (Arty) Altanzaya and Lerrel Pinto",
+      "title": "\"Behavior Transformers: Cloning k modes with one stone\"",
+      "publisher": "Advances in Neural Information Processing Systems",
+      "year": "2022"
+    },
+    {
+      "id": "Lee24",
+      "author": "Seungjae Lee and Yibin Wang and Haritheja Etukuru and H Jin Kim and Nur Muhammad Mahi Shafiullah and Lerrel Pinto",
+      "title": "\"Behavior generation with latent actions\"",
+      "publisher": "arXiv preprint arXiv:2403.03181",
+      "year": "2024"
+    },
+    {
+      "id": "Florence22",
+      "author": "Pete Florence and Corey Lynch and Andy Zeng and Oscar A Ramirez and Ayzaan Wahid and Laura Downs and Adrian Wong and Johnny Lee and Igor Mordatch and Jonathan Tompson",
+      "title": "\"Implicit behavioral cloning\"",
+      "publisher": "Conference on Robot Learning",
+      "year": "2022"
+    },
+    {
+      "id": "Bishop94",
+      "author": "Christopher M Bishop",
+      "title": "\"Mixture density networks\"",
+      "year": "1994"
+    },
+    {
+      "id": "Chi24a",
+      "author": "Cheng Chi and Zhenjia Xu and Chuer Pan and Eric Cousineau and Benjamin Burchfiel and Siyuan Feng and Russ Tedrake and Shuran Song",
+      "title": "\"Universal Manipulation Interface: In-The-Wild Robot Teaching Without In-The-Wild Robots\"",
+      "year": "2024"
+    },
+    {
+      "id": "Nakkiran24",
+      "author": "Preetum Nakkiran and Arwen Bradley and Hattie Zhou and Madhu Advani",
+      "title": "\"Step-by-Step Diffusion: An Elementary Tutorial\"",
+      "year": "2024"
+    },
+    {
+      "id": "Song20",
+      "author": "Jiaming Song and Chenlin Meng and Stefano Ermon",
+      "title": "\"Denoising Diffusion Implicit Models\"",
+      "publisher": "International Conference on Learning Representations",
+      "year": "2020"
+    },
+    {
+      "id": "Permenter23",
+      "author": "Frank Permenter and Chenyang Yuan",
+      "title": "\"Interpreting and Improving Diffusion Models Using the Euclidean Distance Function\"",
+      "publisher": "arXiv preprint arXiv:2306.04848",
+      "year": "2023"
+    },
+    {
+      "id": "Xu23",
+      "author": "Yilun Xu and Mingyang Deng and Xiang Cheng and Yonglong Tian and Ziming Liu and Tommi Jaakkola",
+      "title": "\"Restart Sampling for Improving Generative Processes\"",
+      "publisher": "Advances in Neural Information Processing Systems",
+      "year": "2023"
+    },
+    {
+      "id": "Sohl-Dickstein15",
+      "author": "Jascha Sohl-Dickstein and Eric Weiss and Niru Maheswaranathan and Surya Ganguli",
+      "title": "\"Deep unsupervised learning using nonequilibrium thermodynamics\"",
+      "publisher": "International conference on machine learning",
+      "year": "2015"
+    },
+    {
+      "id": "Hyvarinen05",
+      "author": "Aapo Hyvarinen",
+      "title": "\"Estimation of Non-Normalized Statistical Models by Score Matching\"",
+      "publisher": "Journal of Machine Learning Research",
+      "year": "2005"
+    },
+    {
+      "id": "Vincent11",
+      "author": "Pascal Vincent",
+      "title": "\"A connection between score matching and denoising autoencoders\"",
+      "publisher": "Neural computation",
+      "year": "2011"
+    },
+    {
+      "id": "Song19",
+      "author": "Yang Song and Stefano Ermon",
+      "title": "\"Generative Modeling by Estimating Gradients of the Data Distribution\"",
+      "publisher": "Advances in Neural Information Processing Systems",
+      "year": "2019"
+    },
+    {
+      "id": "Ho20",
+      "author": "Jonathan Ho and Ajay Jain and Pieter Abbeel",
+      "title": "\"Denoising diffusion probabilistic models\"",
+      "publisher": "Advances in neural information processing systems",
+      "year": "2020"
+    },
+    {
+      "id": "Janner22",
+      "author": "Michael Janner and Yilun Du and Joshua Tenenbaum and Sergey Levine",
+      "title": "\"Planning with Diffusion for Flexible Behavior Synthesis\"",
+      "publisher": "International Conference on Machine Learning",
+      "year": "2022"
+    },
+    {
+      "id": "Block23b",
+      "author": "Adam Block and Ali Jadbabaie and Daniel Pfrommer and Max Simchowitz and Russ Tedrake",
+      "title": "\"Provable Guarantees for Generative Behavior Cloning: Bridging Low-Level Stability and High-Level Behavior\"",
+      "publisher": "Thirty-seventh Conference on Neural Information Processing Systems",
+      "year": "2023"
+    },
+    {
+      "id": "Zhang21",
+      "author": "Yu Zhang and Qiang Yang",
+      "title": "\"A survey on multi-task learning\"",
+      "publisher": "IEEE Transactions on Knowledge and Data Engineering",
+      "year": "2021"
+    },
+    {
+      "id": "Bommasani21",
+      "author": "Rishi Bommasani and Drew A Hudson and Ehsan Adeli and Russ Altman and Simran Arora and Sydney von Arx and Michael S Bernstein and Jeannette Bohg and Antoine Bosselut and Emma Brunskill and others",
+      "title": "\"On the opportunities and risks of foundation models\"",
+      "publisher": "arXiv preprint arXiv:2108.07258",
+      "year": "2021"
+    },
+    {
+      "id": "Shah23",
+      "author": "Dhruv Shah and Ajay Sridhar and Nitish Dashora and Kyle Stachowicz and Kevin Black and Noriaki Hirose and Sergey Levine",
+      "title": "\"ViNT: A Foundation Model for Visual Navigation\"",
+      "publisher": "Conference on Robot Learning",
+      "year": "2023"
+    },
+    {
+      "id": "Padalkar23",
+      "author": "Abhishek Padalkar and Acorn Pooley and Ajinkya Jain and Alex Bewley and Alex Herzog and Alex Irpan and Alexander Khazatsky and Anant Rai and Anikait Singh and Anthony Brohan and others",
+      "title": "\"Open x-embodiment: Robotic learning datasets and rt-x models\"",
+      "publisher": "arXiv preprint arXiv:2310.08864",
+      "year": "2023"
+    }
+  ]
+}

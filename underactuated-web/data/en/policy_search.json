@@ -1,0 +1,379 @@
+{
+  "id": "policy_search",
+  "title": {
+    "en": "Policy\n  Search",
+    "zh": "策略搜索"
+  },
+  "sections": [
+    {
+      "id": "problem_formulation",
+      "title": {
+        "en": "Problem formulation",
+        "zh": "问题描述"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Consider a static full-state feedback policy, $$\\bu =\n    \\bpi_\\balpha(\\bx),$$ where $\\bpi$ is potentially a nonlinear function, and\n    $\\balpha$ is the vector of parameters that describe the controller.  The\n    control might take time as an input, or might even have it's own internal\n    state, but let's start with this simple form.  ",
+          "zh": "考虑一个静态全状态反馈策略（policy），$$\\bu = \\bpi_\\balpha(\\bx),$$ 其中 $\\bpi$ 可能是一个非线性函数，而 $\\balpha$ 是描述控制器的参数向量。控制可能以时间作为输入，甚至可能有其自身的内部状态，但让我们从这个简单的形式开始。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Using our prescription for optimal control using additive costs, we can\n    evaluate the performance of this controller from any initial condition\n    using, e.g.: \\begin{align*} J_\\balpha(\\bx) =&amp; \\int_0^\\infty \\ell(\\bx(t),\n    \\bu(t)) dt, \\\\ \\subjto \\quad &amp; \\dot\\bx = f(\\bx, \\bu), \\quad \\bu =\n    \\bpi_\\balpha(\\bx), \\quad  \\bx(0) = \\bx.\\end{align*}  In order to provide a\n    scalar cost for each set of policy parameters, $\\balpha$, we need one more\n    piece: a relative importance for the different initial conditions.",
+          "zh": "根据加法成本最优控制的处理框架，我们可以使用如下公式从任意初始条件评估该控制器的性能：\n\\begin{align*}\nJ_\\balpha(\\bx) =& \\int_0^\\infty \\ell(\\bx(t), \\bu(t)) dt, \\\\\n\\subjto \\quad & \\dot\\bx = f(\\bx, \\bu), \\quad \\bu = \\bpi_\\balpha(\\bx), \\quad  \\bx(0) = \\bx.\n\\end{align*}\n为了为每组策略参数（policy parameters）$\\balpha$ 提供标量成本，我们还需要补充一个要素：不同初始条件（initial condition）的相对重要性。"
+        },
+        {
+          "type": "paragraph",
+          "en": "As we will further elaborate when we discuss <a href=\"robust.html\">stochastic optimal control</a>, a very natural choice --\n    one that preserves the recursive structure of the HJB -- is to optimize the\n    expected value of the cost, given some distribution over initial\n    conditions: $$\\min_\\balpha E_{\\bx \\sim {\\mathcal X}_0} \\left[J_\\balpha(\\bx)\n    \\right],$$ where ${\\mathcal X}_0$ is a probability distribution over\n    initial conditions, $\\bx(0).$",
+          "zh": "正如我们在讨论<a href=\"robust.html\">随机最优控制（Stochastic Optimal Control）</a>时将进一步阐述的，一个非常自然的选择——它保留了Hamilton-Jacobi-Bellman方程的递归结构——是优化成本期望值，给定初始条件的某种分布：$$\\min_\\balpha E_{\\bx \\sim {\\mathcal X}_0} \\left[J_\\balpha(\\bx) \\right],$$ 其中 ${\\mathcal X}_0$ 是初始条件 $\\bx(0)$ 的一个概率分布。"
+        }
+      ]
+    },
+    {
+      "id": "linear_quadratic_regulator",
+      "title": {
+        "en": "Linear Quadratic Regulator",
+        "zh": "线性二次调节器"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "To start thinking about the problem of searching directly in the policy\n    parameters, it's very helpful to start with a problem we know and can\n    understand well.  In LQR problems for linear, time-invariant systems, we\n    know that the optimal policy is a linear function: $\\bu = -{\\bf K}\\bx.$\n    So far, we have always obtained ${\\bf K}$ indirectly -- by solving a\n    Riccati equation to find the cost-to-go and then backing out the optimizing\n    policy.  Here, let us study the case where we parameterize the elements of\n    ${\\bf K}$ as decision variables, and attempt to optimize the expected\n    cost-to-go directly.",
+          "zh": "开始思考直接在策略（policy）参数中进行搜索的问题时，从一个我们熟知并能够很好理解的问题开始是很有帮助的。在线性时不变系统的LQR（线性二次调节器）问题中，我们知道最优策略是一个线性函数：$\\bu = -{\\bf K}\\bx.$ 到目前为止，我们总是间接获得${\\bf K}$——通过求解Riccati 方程（Riccati equation）来找到成本函数，然后反推出优化策略。在这里，让我们研究将${\\bf K}$的元素参数化为决策变量的情况，并尝试直接优化期望成本函数。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "policy_evaluation",
+          "title": {
+            "en": "Policy Evaluation",
+            "zh": "策略评估"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "First, let's evaluate our objective for a given ${\\bf K}$.  This step\n      is known as \"<i>policy evaluation</i>\".  If we use a Gaussian with mean\n      zero and covariance ${\\bf \\Omega}$ as our distribution over initial\n      conditions, then for LQR we have \\begin{align*} &amp; E\\left[ \\int_0^\\infty\n      [\\bx^T{\\bf Q}\\bx + \\bu^T\\bR\\bu] dt \\right], \\\\ \\subjto \\quad &amp; \\dot\\bx =\n      {\\bf A}\\bx + {\\bf B}\\bu, \\quad \\bu = - {\\bf K}\\bx, \\quad \\bx(0) \\sim\n      \\mathcal{N}(0, {\\bf \\Omega}).\\end{align*}   This problem is also known as\n      the $\\mathcal{H}_2$ optimal control problem<a href=\"#ref-Chen15a\" class=\"citation\">[Chen15a]</a>, since the\n      expected-cost-to-go here is the $\\mathcal{H}_2$-norm of the linear system\n      from disturbance input (here only an impulse that generates our initial\n      conditions) to performance output (which here would be e.g. $\\bz =\n      \\begin{bmatrix} \\bQ^{\\frac{1}{2}}\\bx \\\\ \\bR^{\\frac{1}{2}}\\bu\n      \\end{bmatrix}).$",
+              "zh": "首先，让我们评估给定 ${\\bf K}$ 的目标。这一步被称为“<i>策略评估（Policy Evaluation）</i>”。如果我们使用均值为零、协方差为 ${\\bf \\Omega}$ 的高斯分布（Gaussian）作为初始条件的分布，那么对于 LQR（线性二次调节器），我们有 \\begin{align*} &amp; E\\left[ \\int_0^\\infty [\\bx^T{\\bf Q}\\bx + \\bu^T\\bR\\bu] dt \\right], \\\\ \\subjto \\quad &amp; \\dot\\bx = {\\bf A}\\bx + {\\bf B}\\bu, \\quad \\bu = - {\\bf K}\\bx, \\quad \\bx(0) \\sim \\mathcal{N}(0, {\\bf \\Omega}).\\end{align*} 这个问题也被称为 $\\mathcal{H}_2$ 最优控制问题（$\\mathcal{H}_2$ Optimal Control Problem）<a href=\"#ref-Chen15a\" class=\"citation\">[Chen15a]</a>，因为这里的期望累积成本（Expected-Cost-to-Go）是线性系统从扰动输入（Disturbance Input）（这里只是生成初始条件的脉冲）到性能输出（Performance Output）（例如 $\\bz = \\begin{bmatrix} \\bQ^{\\frac{1}{2}}\\bx \\\\ \\bR^{\\frac{1}{2}}\\bu \\end{bmatrix}$）的 $\\mathcal{H}_2$ 范数（$\\mathcal{H}_2$-Norm）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "To evaluate a policy $\\bK$, let us first re-arrange the cost function\n      slightly, using the properties of the matrix trace: \\begin{gather*}\n      \\bx^T\\bQ\\bx + \\bx^T\\bK^T\\bR\\bK\\bx = \\bx^T(\\bQ + \\bK^T\\bR\\bK)\\bx^T =\n      \\trace\\left((\\bQ + \\bK^T\\bR\\bK)\\bx\\bx^T\\right), \\end{gather*} and the\n      linearity of the integral and expected value: $$E\\left[ \\int_0^\\infty\n      \\trace((\\bQ + \\bK^T\\bR\\bK)\\bx\\bx^T) dt \\right] = \\trace\\left((\\bQ +\n      \\bK^T\\bR\\bK) E \\left[\\int_0^\\infty \\bx\\bx^T dt \\right]\\right),$$ For any\n      given initial condition, the solution of the closed-loop dynamics is\n      given by the matrix exponential: $$\\bx(t) = e^{(\\bA - \\bB\\bK)t}\\bx(0).$$\n      For the distribution of initial conditions, we have \\begin{gather*}  \\\\\n      E\\left[\\bx(t)\\bx(t)^T\\right] = e^{(\\bA - \\bB\\bK)t}\n      E\\left[\\bx(0)\\bx(0)^T\\right] e^{(\\bA - \\bB\\bK)^Tt} = e^{(\\bA - \\bB\\bK)t}\n      {\\bf \\Omega} e^{(\\bA - \\bB\\bK)^Tt}, \\end{gather*} which is just a\n      (symmetric) matrix function of $t$.  The integral of this function, call\n      it ${\\bf X}$, represents the expected 'energy' of the closed-loop\n      response: $${\\bf X} = E\\left[ \\int_0^\\infty \\bx \\bx^T dt \\right].$$\n      Assuming $\\bK$ is stabilizing, ${\\bf X}$ can be computed as the (unique)\n      solution to the Lyapunov equation: $$(\\bA - \\bB\\bK){\\bf X} + {\\bf X}(\\bA\n      - \\bB\\bK)^T + {\\bf \\Omega} = 0.$$  (You can see a closely related derivation <a href=\"https://en.wikipedia.org/wiki/Controllability_Gramian\">here</a>).  Finally, the total policy evaluation\n      is given by \\begin{equation}E_{\\bx \\sim \\mathcal{N}(0,{\\bf \\Omega})}\n      [J_\\bK(\\bx)] = \\trace\\left((\\bQ + \\bK^T\\bR\\bK){\\bf\n      X}\\right)\\label{eq:lqr_evaluation}.\\end{equation}",
+              "zh": "为了评估一个策略 $\\bK$，我们首先利用矩阵迹的性质稍微重新排列代价函数：\\begin{gather*}\n\\bx^T\\bQ\\bx + \\bx^T\\bK^T\\bR\\bK\\bx = \\bx^T(\\bQ + \\bK^T\\bR\\bK)\\bx^T =\n\\trace\\left((\\bQ + \\bK^T\\bR\\bK)\\bx\\bx^T\\right), \\end{gather*} 以及积分和期望值的线性性质：$$E\\left[ \\int_0^\\infty\n\\trace((\\bQ + \\bK^T\\bR\\bK)\\bx\\bx^T) dt \\right] = \\trace\\left((\\bQ +\n\\bK^T\\bR\\bK) E \\left[\\int_0^\\infty \\bx\\bx^T dt \\right]\\right),$$ 对于任何给定的初始条件，闭环动力学（closed-loop dynamics）的解由矩阵指数（matrix exponential）给出：$$\\bx(t) = e^{(\\bA - \\bB\\bK)t}\\bx(0).$$ 对于初始条件的分布，我们有 \\begin{gather*}  \\\\\nE\\left[\\bx(t)\\bx(t)^T\\right] = e^{(\\bA - \\bB\\bK)t}\nE\\left[\\bx(0)\\bx(0)^T\\right] e^{(\\bA - \\bB\\bK)^Tt} = e^{(\\bA - \\bB\\bK)t}\n{\\bf \\Omega} e^{(\\bA - \\bB\\bK)^Tt}, \\end{gather*} 这只是 $t$ 的一个（对称）矩阵函数。该函数的积分，记作 ${\\bf X}$，代表了闭环响应的期望“能量”：$${\\bf X} = E\\left[ \\int_0^\\infty \\bx \\bx^T dt \\right].$$ 假设 $\\bK$ 是镇定的，${\\bf X}$ 可以计算为李雅普诺夫方程（Lyapunov equation）的（唯一）解：$$(\\bA - \\bB\\bK){\\bf X} + {\\bf X}(\\bA\n- \\bB\\bK)^T + {\\bf \\Omega} = 0.$$ (你可以<a href=\"https://en.wikipedia.org/wiki/Controllability_Gramian\">在这里</a>看到一个密切相关的推导)。 最后，总策略评估（total policy evaluation）由下式给出：\\begin{equation}E_{\\bx \\sim \\mathcal{N}(0,{\\bf \\Omega})}\n[J_\\bK(\\bx)] = \\trace\\left((\\bQ + \\bK^T\\bR\\bK){\\bf\nX}\\right)\\label{eq:lqr_evaluation}.\\end{equation}"
+            }
+          ]
+        },
+        {
+          "id": "a_nonconvex_objective_in_bf_k",
+          "title": {
+            "en": "A nonconvex objective in ${\\bf K}$",
+            "zh": "${\\bf K}$ 中的非凸目标"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Unfortunately, the Lyapunov equation represents a nonlinear constraint\n      (on the pair $\\bK$, ${\\bf X}$).  Indeed, it is well known that even the\n      set of controllers that stabilizing a linear systems can be nonconvex in\n      the parameters $\\bK$ when there are 3 or more state\n      variables<a href=\"#ref-Fazel18\" class=\"citation\">[Fazel18]</a>.",
+              "zh": "不幸的是，李雅普诺夫方程（Lyapunov equation）代表了一种非线性约束（针对 $\\bK$ 与 ${\\bf X}$ 这一对）。事实上，众所周知，即使对于稳定线性系统的控制器集合，当存在 3 个或更多状态变量时，其在参数 $\\bK$ 上也可能是非凸的<a href=\"#ref-Fazel18\" class=\"citation\">[Fazel18]</a>。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "The set of stabilizing $\\bK$ can be non-convex",
+                "zh": "稳定控制器参数集合 $\\mathbf{K}$ 可以是非凸的（non-convex）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "The following example was given in <a href=\"#ref-Fazel18\" class=\"citation\">[Fazel18]</a>.  Consider a\n        discrete-time linear system with $\\bA = {\\bf I}_{3 \\times 3}, \\bB =\n        {\\bf I}_{3 \\times 3}$. The controllers given by $${\\bf K}_1 =\n        \\begin{bmatrix} 1 &amp; 0 &amp; -10 \\\\ -1 &amp; 1 &amp; 0 \\\\ 0 &amp; 0 &amp; 1 \\end{bmatrix}\n        \\quad \\text{and} \\quad \\bK_2 = \\begin{bmatrix} 1 &amp; -10 &amp; 0 \\\\ 0 &amp; 1 &amp; 0\n        \\\\ -1 &amp; 0 &amp; 1 \\end{bmatrix},$$ are both stabilizing controllers for\n        this system (all eigenvalues of $\\bA - \\bB\\bK$ are inside the unit\n        circle of the complex plane).  However the controller $\\hat{\\bK} =\n        (\\bK_1 + \\bK_2)/2$ has two eigenvalues outside the unit circle.\n           ",
+                  "zh": "以下例子来自 <a href=\"#ref-Fazel18\" class=\"citation\">[Fazel18]</a>。考虑一个离散时间线性系统（discrete-time linear system），其参数为 $\\bA = {\\bf I}_{3 \\times 3}, \\bB = {\\bf I}_{3 \\times 3}$。由下式给出的两个控制器\n$${\\bf K}_1 = \\begin{bmatrix} 1 &amp; 0 &amp; -10 \\\\ -1 &amp; 1 &amp; 0 \\\\ 0 &amp; 0 &amp; 1 \\end{bmatrix} \\quad \\text{and} \\quad \\bK_2 = \\begin{bmatrix} 1 &amp; -10 &amp; 0 \\\\ 0 &amp; 1 &amp; 0 \\\\ -1 &amp; 0 &amp; 1 \\end{bmatrix}$$\n都是该系统的镇定控制器（stabilizing controllers）（$\\bA - \\bB\\bK$ 的所有特征值都位于复平面的单位圆内）。然而，控制器 $\\hat{\\bK} = (\\bK_1 + \\bK_2)/2$ 有两个特征值位于单位圆外。"
+                }
+              ],
+              "id": "the_set_of_stabilizing_bk_can_be_non_convex"
+            },
+            {
+              "type": "paragraph",
+              "en": "Since the set of controllers that achieve finite total cost is\n      non-convex, clearly the cost function we consider here is also\n      non-convex.",
+              "zh": "由于使系统达到有限总成本的控制器（controller）集合是非凸（non-convex）的，显然我们在此讨论的成本函数也是非凸的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "As an aside, for this problem we do actually know a change of\n      variables that make the problem convex.  Let's introduce a new variable\n      ${\\bf Y} = {\\bf KX}.$  Since ${\\bf X}$ is PSD, we can back out $\\bK =\n      {\\bf YX}^{-1}.$  Now we can rewrite the optimization: \\begin{align*}\n      \\min_{{\\bf X}, {\\bf Y}} &amp; \\quad \\trace{\\bQ^\\frac{1}{2} {\\bf X}\n      \\bQ^\\frac{1}{2}} + \\trace{\\bR^\\frac{1}{2} {\\bf Y} {\\bf X}^{-1} {\\bf Y}^T\n      \\bR^\\frac{1}{2}} \\\\ \\subjto &amp; \\quad \\bA{\\bf X} - \\bB{\\bf Y} + {\\bf\n      X}\\bA^T - {\\bf Y}^T\\bB^T + {\\bf \\Omega} = 0, \\\\ &amp; \\quad {\\bf X} \\succ\n      0.\\end{align*}  The second term in the objective appears to be nonconvex,\n      but is actually convex.  In order to write it as a SDP, we can replace it\n      exactly with one more slack variable, ${\\bf Z}$, and a Schur\n      complement<a href=\"#ref-Johnson07\" class=\"citation\">[Johnson07]</a>: \\begin{align*} \\min_{{\\bf X}, {\\bf Y},\n      {\\bf Z}} &amp; \\quad \\trace{\\bQ^\\frac{1}{2} {\\bf X} \\bQ^\\frac{1}{2}} +\n      \\trace{\\bf Z} \\\\ \\subjto &amp; \\quad \\bA{\\bf X} - \\bB{\\bf Y} + {\\bf X}\\bA^T -\n      {\\bf Y}^T\\bB^T + {\\bf \\Omega} = 0, \\\\ &amp; \\quad \\begin{bmatrix} {\\bf Z} &amp;\n      \\bR^\\frac{1}{2} {\\bf Y} \\\\ {\\bf Y}^T \\bR^\\frac{1}{2} &amp; {\\bf X}\n      \\end{bmatrix} \\succeq 0.\\end{align*}",
+              "zh": "顺便提一下，对于这个问题，我们实际上知道一个能将其转化为凸问题的变量替换方法。引入新变量 ${\\bf Y} = {\\bf KX}$。由于 ${\\bf X}$ 是半正定（PSD）矩阵，我们可以反解出 $\\bK = {\\bf YX}^{-1}$。现在我们可以重写优化问题：\\begin{align*}\n\\min_{{\\bf X}, {\\bf Y}} & \\quad \\trace{\\bQ^\\frac{1}{2} {\\bf X} \\bQ^\\frac{1}{2}} + \\trace{\\bR^\\frac{1}{2} {\\bf Y} {\\bf X}^{-1} {\\bf Y}^T \\bR^\\frac{1}{2}} \\\\ \\subjto & \\quad \\bA{\\bf X} - \\bB{\\bf Y} + {\\bf X}\\bA^T - {\\bf Y}^T\\bB^T + {\\bf \\Omega} = 0, \\\\ & \\quad {\\bf X} \\succ 0.\\end{align*} 目标函数中的第二项看似非凸，但实际上是凸的。为了将其写成半定规划（SDP）形式，我们可以引入一个额外的松弛变量 ${\\bf Z}$ 和一个舒尔补（Schur complement）<a href=\"#ref-Johnson07\" class=\"citation\">[Johnson07]</a> 来精确替换它：\\begin{align*} \\min_{{\\bf X}, {\\bf Y}, {\\bf Z}} & \\quad \\trace{\\bQ^\\frac{1}{2} {\\bf X} \\bQ^\\frac{1}{2}} + \\trace{\\bf Z} \\\\ \\subjto & \\quad \\bA{\\bf X} - \\bB{\\bf Y} + {\\bf X}\\bA^T - {\\bf Y}^T\\bB^T + {\\bf \\Omega} = 0, \\\\ & \\quad \\begin{bmatrix} {\\bf Z} & \\bR^\\frac{1}{2} {\\bf Y} \\\\ {\\bf Y}^T \\bR^\\frac{1}{2} & {\\bf X} \\end{bmatrix} \\succeq 0.\\end{align*}"
+            },
+            {
+              "type": "paragraph",
+              "en": "Nevertheless, our original question is asking about searching directly\n      in the original parameterization, $\\bK$.  If the objective in nonconvex in those parameters, then how should we perform the search?",
+              "zh": "然而，我们最初的问题是关于直接在原始参数化 ${\\bf K}$ 中进行搜索。如果目标函数在这些参数上是非凸的，那么我们应该如何执行搜索？"
+            }
+          ]
+        },
+        {
+          "id": "no_local_minima",
+          "title": {
+            "en": "No local minima",
+            "zh": "无局部极小值"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Although convexity is sufficient to guarantee that an optimization\n      landscape does not have any local minima, it is not actually necessary.\n      <a href=\"#ref-Fazel18\" class=\"citation\">[Fazel18]</a> showed that for this LQR objective, all local optima\n      are in fact global optima.  This analysis was extended in\n      <a href=\"#ref-Mohammadi19\" class=\"citation\">[Mohammadi19]</a> to give a simpler analysis and include\n      convergence rates.",
+              "zh": "尽管凸性（convexity）足以保证优化景观（optimization landscape）不存在任何局部最小值（local minima），但这实际上并非必要条件。  \n<a href=\"#ref-Fazel18\" class=\"citation\">[Fazel18]</a> 的研究表明，对于该 LQR（线性二次调节器）目标，所有局部最优解实际上都是全局最优解。  \n<a href=\"#ref-Mohammadi19\" class=\"citation\">[Mohammadi19]</a> 的研究对此分析进行了扩展，提出了更简洁的分析方法并包含收敛率（convergence rates）的讨论。"
+            },
+            {
+              "type": "paragraph",
+              "en": "How does one show that an optimization landscape has no local minima\n      (even though it may be non-convex)?  One of the most popular tools is to\n      demonstrate <i>gradient dominance</i> with the famous\n      <i>Polyak-Lojasiewicz (PL) inequality</i> <a href=\"#ref-Karimi16\" class=\"citation\">[Karimi16]</a>.  For an\n      optimization problem $$\\min_{\\bx \\in \\Re^d} f(\\bx)$$ we first assume the\n      function $f$ is $L$-smooth (<a href=\"https://en.wikipedia.org/wiki/Lipschitz_continuity\">Lipschitz</a>\n      gradients): $$\\forall \\bx,\\bx', \\quad \\| \\nabla f(\\bx') - \\nabla f(\\bx)\n      \\|_2 \\le L \\| \\bx' - \\bx \\|_2.$$ Then we say that the function satisfies\n      the PL-inequality if the following holds for some $\\mu &gt; 0$: $$\\forall\n      \\bx, \\quad \\frac{1}{2} \\| \\nabla f(\\bx) \\|_F^2 \\ge \\mu (f(\\bx) - f^*),$$\n      where $f^*$ is a value obtained at the optima.  In words, the gradient of\n      the objective must grow faster than the gradient of a quadratic function.\n      Note, however, that the distance here is measured in $f(\\bx)$, not $\\bx$;\n      we do not require (nor imply) that the optimal solution is unique.  It\n      clearly implies that for any minima, $\\bx'$ with $\\nabla f(x') = 0$,\n      since the left-hand side is zero, we must have the right-hand side also\n      be zero, so $x'$ is also a global optima: $f(x') = f^*$. ",
+              "zh": "如何证明一个优化景观没有局部最小值（即使它可能是非凸的）？最常用的工具之一是通过著名的<i>Polyak-Lojasiewicz (PL) 不等式</i> <a href=\"#ref-Karimi16\" class=\"citation\">[Karimi16]</a> 来证明<i>梯度主导性</i>。对于优化问题 $$\\min_{\\bx \\in \\Re^d} f(\\bx)$$，我们首先假设函数 $f$ 是 $L$-光滑的（<a href=\"https://en.wikipedia.org/wiki/Lipschitz_continuity\">Lipschitz</a> 连续梯度）： $$\\forall \\bx,\\bx', \\quad \\| \\nabla f(\\bx') - \\nabla f(\\bx) \\|_2 \\le L \\| \\bx' - \\bx \\|_2.$$ 然后我们说函数满足 PL 不等式，如果对于某个 $\\mu > 0$ 下式成立： $$\\forall \\bx, \\quad \\frac{1}{2} \\| \\nabla f(\\bx) \\|_F^2 \\ge \\mu (f(\\bx) - f^*),$$ 其中 $f^*$ 是在最优解处获得的值。换句话说，目标函数的梯度必须比二次函数的梯度增长得更快。然而要注意，这里的距离是以 $f(\\bx)$ 而非 $\\bx$ 来衡量的；我们并不要求（也不意味着）最优解是唯一的。这显然表明，对于任何满足 $\\nabla f(x') = 0$ 的最小值点 $\\bx'$，由于左边为零，右边也必须为零，因此 $x'$ 也是全局最优解： $f(x') = f^*$。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "A nonconvex function with no local minima",
+                "zh": "一个没有局部极小值的非凸函数"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider the function $$f(x) = x^2 + 3 \\sin^2(x).$$",
+                  "zh": "考虑函数 $$f(x) = x^2 + 3 \\sin^2(x).$$"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "We can establish that this function is not convex by observing that\n        for $a=\\frac{\\pi}{4}$, $b=\\frac{3\\pi}{4}$, we have\n        $$f\\left(\\frac{a+b}{2}\\right) = \\frac{\\pi^2}{4} + 3 \\approx 5.47 &gt;\n        \\frac{f(a)+f(b)}{2} = \\frac{5\\pi^2}{16} + \\frac{3}{2} \\approx 4.58.$$\n        ",
+                  "zh": "我们可以通过观察如下事实来证明该函数不是凸函数：当 $a=\\frac{\\pi}{4}$，$b=\\frac{3\\pi}{4}$ 时，我们有  \n$$f\\left(\\frac{a+b}{2}\\right) = \\frac{\\pi^2}{4} + 3 \\approx 5.47 >  \n\\frac{f(a)+f(b)}{2} = \\frac{5\\pi^2}{16} + \\frac{3}{2} \\approx 4.58.$$"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "We can establish the PL conditions using the gradient $$\\nabla f(x)\n        = 2x + 6 \\sin(x) \\cos(x).$$  We can establish that this function is\n        $L$-smooth with $L=8$ by $$\\| \\nabla f(b) - \\nabla f(a) \\|_2 = |2b - 2a\n        + 6\\sin(b-a)| \\le 8|b - a|,$$ because $\\sin(x) \\le x.$  Finally, we\n        have gradient-dominance from the PL-inequality:\n        $$\\frac{1}{2}(2x+6\\sin(x)\\cos(x))^2 \\ge \\mu(x^2 + 3\\sin^2(x)),$$ with\n        $\\mu=0.175$. (I confirmed this with a small\n        <a href=\"https://dreal.github.io/\">dReal</a> <a href=\"policy_search/pl_inequality.py\">program</a>).\n          \n        ",
+                  "zh": "我们可以使用梯度建立 PL 条件（Polyak-Łojasiewicz conditions） $$\\nabla f(x) = 2x + 6 \\sin(x) \\cos(x).$$ 我们可以证明这个函数是 $L$-光滑（L-smooth）的，$L=8$，通过 $$\\| \\nabla f(b) - \\nabla f(a) \\|_2 = |2b - 2a + 6\\sin(b-a)| \\le 8|b - a|,$$ 因为 $\\sin(x) \\le x.$ 最后，从 PL 不等式（Polyak-Łojasiewicz inequality）中我们得到梯度优势（gradient-dominance）： $$\\frac{1}{2}(2x+6\\sin(x)\\cos(x))^2 \\ge \\mu(x^2 + 3\\sin^2(x)),$$ 其中 $\\mu=0.175$. （我通过一个小的 <a href=\"https://dreal.github.io/\">dReal</a> <a href=\"policy_search/pl_inequality.py\">程序</a> 确认了这一点）。"
+                }
+              ],
+              "id": "a_nonconvex_function_with_no_local_minima"
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"#ref-Karimi16\" class=\"citation\">[Karimi16]</a> gives a convergence rate for convergence to an\n      optima for <a href=\"https://en.wikipedia.org/wiki/Gradient_descent\">gradient descent</a> given the PL conditions.\n      <a href=\"#ref-Mohammadi19\" class=\"citation\">[Mohammadi19]</a> showed that the gradients of the LQR cost we\n      examine here with respect to $\\bK$ satisfy the PL conditions on any\n      sublevel set of the cost-to-go function.",
+              "zh": "<a href=\"#ref-Karimi16\" class=\"citation\">[Karimi16]</a> 给出了在满足 <i>P-L 条件</i>（Polyak-Lojasiewicz condition）下，<a href=\"https://en.wikipedia.org/wiki/Gradient_descent\">梯度下降法</a>（gradient descent）收敛到最优解的收敛速率。<a href=\"#ref-Mohammadi19\" class=\"citation\">[Mohammadi19]</a> 证明了我们这里考察的 <i>LQR（线性二次调节器）</i>（linear quadratic regulator）代价函数关于 $\\bK$ 的梯度，在代价函数的任何子水平集上都满足 <i>P-L 条件</i>。"
+            }
+          ]
+        },
+        {
+          "id": "true_gradient_descent",
+          "title": {
+            "en": "True gradient descent",
+            "zh": "真实梯度下降"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The results described above suggest that one can use gradient descent\n      to obtain the optimal controller, $\\bK^*$ for LQR.  For the variations\n      we've seen so far (where we know the model), I would absolutely recommend\n      that solving the Riccati equations is a much better algorithm; it is\n      faster and more robust, with no parameters like step-size to tune.  But\n      gradient descent becomes more interesting / viable when we think of it as\n      a model for a less perfect algorithm, e.g. where the plant model is not\n      given and the gradients are estimated from noisy samples.",
+              "zh": "上述结果表明，可以使用梯度下降（gradient descent）来获得LQR的最优控制器 $\\bK^*$。就我们目前所见的变体（已知模型）而言，我绝对推荐求解Riccati方程（Riccati equation）作为一种更好的算法；它更快、更稳健，且没有步长这类需要调整的参数。但当我们将梯度下降视为一个不完美算法的模型时——例如当被控对象模型未知且梯度是从有噪声的样本中估计出来时——它就变得更加有趣/可行。"
+            },
+            {
+              "type": "paragraph",
+              "en": "It is a rare luxury, due here to our ability to integrate the linear\n      plants/controllers, quadratic costs, and Gaussian initial conditions,\n      that we could compute the value function exactly in\n      (\\ref{eq:lqr_evaluation}).  We can also compute the true gradient -- this\n      is a pinnacle of exactness we should strive for in our methods but will\n      rarely achieve again.  The gradient is given by $$\\pd{E[J_\\bK(\\bx)]}{\\bK}\n      = 2(\\bR\\bK - \\bB^T{\\bf P}){\\bf X},$$ where ${\\bf P}$ satisfies another\n      Lyapunov equation: $$(\\bA - \\bB\\bK)^T{\\bf P} + {\\bf P}(\\bA - \\bB\\bK) +\n      \\bQ + \\bK^T\\bR\\bK = 0.$$\n      ",
+              "zh": "这是我们难得遇到的奢侈情况——归功于我们对线性系统/控制器、二次成本以及高斯初始条件的整合能力——使得我们能够精确计算 (\\ref{eq:lqr_evaluation}) 中的值函数（value function）。我们也能计算真实梯度——这代表了我们在方法中应追求但此后很少能再次达到的精确性巅峰。梯度由下式给出：\n\n$$\\pd{E[J_\\bK(\\bx)]}{\\bK} = 2(\\bR\\bK - \\bB^T{\\bf P}){\\bf X},$$\n\n其中 ${\\bf P}$ 满足另一个李雅普诺夫（Lyapunov）方程：\n\n$$(\\bA - \\bB\\bK)^T{\\bf P} + {\\bf P}(\\bA - \\bB\\bK) + \\bQ + \\bK^T\\bR\\bK = 0.$$"
+            },
+            {
+              "type": "paragraph",
+              "en": "Note that the term <i>policy gradient</i> used in reinforcement\n      learning typically refers to the slightly different class of algorithms I\n      hinted at above. In those algorithms, we use the true gradients of the\n      policy (only), but estimate the remainder of the terms in the gradient\n      through sampling.  These methods typically require many samples to\n      estimate the gradients we compute here, and should only be weaker (less\n      efficient) than the algorithms in this chapter.  The papers investigating\n      the convergence of gradient descent for LQR have also started exploring\n      these cases.  We will study these so-called <a href=\"rl_policy_search.html\">model-free\" policy search</a>\n      algorithms soon.",
+              "zh": "请注意，强化学习（reinforcement learning）中使用的<i>策略梯度（policy gradient）</i>一词通常指的是我前文略述的那类略有不同的算法。在这些算法中，我们仅使用策略的真实梯度（true gradient），但梯度中的其余项则通过采样进行估计。这些方法通常需要大量样本来估计我们在此计算的梯度，因此其性能应弱于（效率低于）本章介绍的算法。研究LQR梯度下降收敛性的论文也开始探索这些情况。我们将很快学习这些所谓的<a href=\"rl_policy_search.html\">无模型策略搜索（model-free policy search）</a>算法。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "more_convergence_results_and_counter_examples",
+      "title": {
+        "en": "More convergence results and counter-examples",
+        "zh": "更多收敛结果与反例"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "LQR / $\\mathcal{H}_2$ control is one of the good cases, where we know\n    that for the objective parameterized directly in $\\bK$, all local optima\n    are global optima.  <a href=\"#ref-Zhang20\" class=\"citation\">[Zhang20]</a> extended this result for mixed\n    $\\mathcal{H}_2/\\mathcal{H}_\\infty$ control.  <a href=\"#ref-Agarwal20a\" class=\"citation\">[Agarwal20a]</a> gives a\n    recent treatment of the tabular (finite) MDP case. ",
+          "zh": "LQR（线性二次调节器）/$\\mathcal{H}_2$ 控制是一个很好的例子，我们知道对于直接以 $\\bK$ 参数化的目标函数，所有局部最优解都是全局最优解。<a href=\"#ref-Zhang20\" class=\"citation\">[Zhang20]</a> 将此结论扩展至混合 $\\mathcal{H}_2/\\mathcal{H}_\\infty$ 控制。<a href=\"#ref-Agarwal20a\" class=\"citation\">[Agarwal20a]</a> 最近给出了针对表格型（有限状态）马尔可夫决策过程（MDP）案例的分析。"
+        },
+        {
+          "type": "paragraph",
+          "en": "For LQR, we also know alternative parameterizations of the controller\n    which make the objective actually convex, including the <a href=\"lqr.html#lmi\">LMI formulation</a> and the <a href=\"lqr.html#sls\">Youla parameterization</a>.  Their utility in a policy\n    search setting was studied initially in <a href=\"#ref-Roberts11\" class=\"citation\">[Roberts11]</a>.",
+          "zh": "对于LQR（线性二次调节器），我们还知道控制器的其他参数化方式，这些方式使目标函数实际上是凸的，包括<a href=\"lqr.html#lmi\">线性矩阵不等式（LMI）公式</a>和<a href=\"lqr.html#sls\">Youla参数化（Youla parameterization）</a>。它们在策略搜索（policy search）环境下的效用最初在<a href=\"#ref-Roberts11\" class=\"citation\">[Roberts11]</a>中被研究。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Unfortunately, we do not expect these nice properties to hold in general.  There\n    are a number of nearby problems which are known to be nonconvex in the original\n    parameters, and which will not have a smooth change of variables which makes them\n    convex.  The case of <a href=\"output_feedback.html#static\">static output\n    feedback is an important one. There are many other known counter-examples.\n    <a href=\"#ref-Bhandari20\" class=\"citation\">[Bhandari20]</a> gives a particularly simple one with a two state MDP.  One of the big open questions is whether deep network parameterizations are an example of a good case.</a>",
+          "zh": "不幸的是，我们并不期望这些良好性质在一般情况下成立。已知有许多相近的问题在原参数下是非凸的，并且无法通过平滑的变量变换使其变为凸问题。<a href=\"output_feedback.html#static\">静态输出反馈的情况就是一个重要例子。</a> 还有许多其他已知的反例。<a href=\"#ref-Bhandari20\" class=\"citation\">[Bhandari20]</a> 给出了一个特别简单的例子，涉及一个两状态的马尔可夫决策过程（MDP）。一个重要的开放性问题是，深度网络参数化是否属于这类良好情况的一个例子。</a>"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "title": {
+        "en": "",
+        "zh": "策略搜索"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "<a href=\"output_feedback.html#static\">Although we cannot expect gradient descent to converge to a global\n    minima in general, it is still very reasonable to try using gradient\n    descent to find policies for more complicated nonlinear control problems.\n    In the general form, this means that the first step of optimizing\n    $$\\min_\\balpha E_{\\bx \\sim {\\mathcal X}_0} \\left[J_\\balpha(\\bx) \\right],$$\n    is estimating $$\\pd{}{\\balpha} E_{\\bx \\sim {\\mathcal X}_0}\n    \\left[J_\\balpha(\\bx) \\right].$$  In the LQR problem, we were able to\n    compute these terms exactly; with the biggest simplification coming from\n    the fact that </a><a href=\"stochastic.html#linear_gaussian\">the response of a\n    linear system to Gaussian initial conditions stays Gaussian</a>. This is\n    not true for more general nonlinear systems.  So what are we to do?",
+          "zh": "虽然我们通常不能期望梯度下降（gradient descent）收敛到全局最小值（global minima），但尝试使用梯度下降（gradient descent）为更复杂的非线性控制问题寻找策略（policy）仍然是非常合理的。一般形式下，这意味着优化 $$\\min_\\balpha E_{\\bx \\sim {\\mathcal X}_0} \\left[J_\\balpha(\\bx) \\right],$$ 的第一步是估计 $$\\pd{}{\\balpha} E_{\\bx \\sim {\\mathcal X}_0} \\left[J_\\balpha(\\bx) \\right].$$ 在 LQR（线性二次调节器）问题中，我们能够精确计算这些项；其中最大的简化来自于 <a href=\"stochastic.html#linear_gaussian\">线性系统对高斯初始条件的响应仍保持高斯分布</a> 这一事实。对于更一般的非线性系统，这并不成立。那么，我们该怎么做呢？"
+        },
+        {
+          "type": "paragraph",
+          "en": "The most common/general technique (despite it not being very efficient),\n    is to approximate the expected cost-to-go using a sampling (Monte-Carlo)\n    approximation using a large number, $N$, of samples: $$E_{\\bx \\sim\n    {\\mathcal X}_0}[J_\\balpha(\\bx)] \\approx \\frac{1}{N} \\sum_{i=0}^{N-1}\n    J_\\balpha(\\bx_i), \\quad \\bx_i \\sim \\mathcal{X}_0.$$  The gradients follow\n    easily: $$\\pd{}{\\balpha} E_{\\bx \\sim {\\mathcal X}_0}[J_\\balpha(\\bx)]\n    \\approx \\frac{1}{N} \\sum_{i=0}^{N-1} \\pd{J_\\balpha(\\bx_i)}{\\balpha}, \\quad\n    \\bx_i \\sim \\mathcal{X}_0.$$  Our confidence in the accuracy of this\n    estimate will improve as we increase $N$; see e.g. Section 4.2 of\n    <a href=\"#ref-Rubinstein16\" class=\"citation\">[Rubinstein16]</a> for details on the confidence intervals.  The\n    most optimistic among us will say that it's quite fine to have only a noisy\n    estimate of the gradient -- this leads to stochastic gradient descent which\n    can have some very desirable properties.  But it does make the algorithm\n    harder to analyze and debug.",
+          "zh": "最常用/通用的技术（尽管效率不是很高）是采用大量样本，数量为 $N$，对期望成本进行蒙特卡洛采样近似：$$E_{\\bx \\sim\n    {\\mathcal X}_0}[J_\\balpha(\\bx)] \\approx \\frac{1}{N} \\sum_{i=0}^{N-1}\n    J_\\balpha(\\bx_i), \\quad \\bx_i \\sim \\mathcal{X}_0.$$  梯度可轻松推导如下：$$\\pd{}{\\balpha} E_{\\bx \\sim {\\mathcal X}_0}[J_\\balpha(\\bx)]\n    \\approx \\frac{1}{N} \\sum_{i=0}^{N-1} \\pd{J_\\balpha(\\bx_i)}{\\balpha}, \\quad\n    \\bx_i \\sim \\mathcal{X}_0.$$  增加 $N$ 可提升我们对估计精度的信心；置信区间（confidence intervals）的具体细节可参见文献 <a href=\"#ref-Rubinstein16\" class=\"citation\">[Rubinstein16]</a> 第 4.2 节。最乐观的看法会认为，仅依赖带噪声的梯度估计（noisy estimate of the gradient）完全可行——这引出了随机梯度下降（stochastic gradient descent），它可能具有一些非常理想的性质。但这确实使算法更难分析和调试。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Using the Monte-Carlo estimator, the total gradient update is just a sum\n    over gradients with respect to particular initial conditions,\n    $\\pd{J_\\balpha(\\bx_i)}{\\balpha}.$  But for finite-horizon objectives, these\n    are precisely the gradients that we have already studied in the context of\n    trajectory optimization.  They can be computed efficiently using an adjoint\n    method.  The difference is that here we think of $\\balpha$ as the\n    parameters of a feedback controller, whereas before we thought of them as\n    the parameters of a trajectory, but this makes no difference to the chain\n    rule.",
+          "zh": "使用蒙特卡洛估计器（Monte-Carlo estimator）时，总梯度更新仅是关于特定初始条件 $\\pd{J_\\balpha(\\bx_i)}{\\balpha}$ 的梯度之和。但对于有限时域目标，这些梯度恰恰是我们在轨迹优化（trajectory optimization）背景下已经研究过的。它们可以通过伴随法（adjoint method）高效计算。区别在于此处我们将 $\\balpha$ 视为反馈控制器（feedback controller）的参数，而之前则视其为轨迹参数，但这对链式法则（chain rule）并无影响。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "LQR with true gradients vs approximate gradients",
+            "zh": "LQR（线性二次调节器）的真实梯度与近似梯度"
+          },
+          "content": [],
+          "id": "lqr_with_true_gradients_vs_approximate_gradients"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Pendulum Swing-Up And Balance",
+            "zh": "摆（pendulum）的起摆与平衡"
+          },
+          "content": [
+            {
+              "type": "image",
+              "src": "data/trajectory_gradient_descent_diagram.svg",
+              "width": "80%"
+            },
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/policy_search/policy_search.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">policy_search notebook</a>",
+              "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/policy_search/policy_search.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">policy_search 笔记本</a>"
+            }
+          ],
+          "id": "pendulum_swing_up_and_balance"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "infinite_horizon_objectives",
+          "title": {
+            "en": "Infinite-horizon objectives",
+            "zh": "无限时域（infinite-horizon）目标"
+          },
+          "content": []
+        },
+        {
+          "id": "search_strategies_for_global_optimization",
+          "title": {
+            "en": "Search strategies for global optimization",
+            "zh": "全局优化（global optimization）的搜索策略"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "To combat local minima... Evolutionary strategies, ...",
+              "zh": "为了对抗局部极小值（local minima）... 进化策略（evolutionary strategies），..."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy_iteration",
+      "title": {
+        "en": "Policy Iteration",
+        "zh": "策略（policy）迭代"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "In the chapter on Lyapunov analysis we also explored a handful\n    techniques <a href=\"lyapunov.html#control\">for control design</a>.  <a href=\"lyapunov.html#control_alternations\">One of these</a> even directly\n    parameterized the controller (as a polynomial feedback), and used\n    alternations to switch between policy evaluation and policy optimization.\n    <a href=\"lyapunov.html#adp\">Another</a> generated lower-bounds to the\n    optimal cost-to-go.",
+          "zh": "在关于李雅普诺夫（Lyapunov）分析的章节中，我们还探讨了一些<a href=\"lyapunov.html#control\">控制设计</a>的技术。<a href=\"lyapunov.html#control_alternations\">其中之一</a>甚至直接将控制器参数化（作为多项式反馈），并利用交替法在策略（policy）评估和策略优化之间进行切换。<a href=\"lyapunov.html#adp\">另一个</a>则生成了最优余留代价（cost-to-go）的下界。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Coming soon...",
+          "zh": "即将推出..."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Chen15a",
+      "author": "Ben M. Chen",
+      "title": "\"H2 Optimal Control\"",
+      "publisher": "Encyclopedia of Systems and Control",
+      "year": "2015"
+    },
+    {
+      "id": "Fazel18",
+      "author": "Maryam Fazel and Rong Ge and Sham M. Kakade and Mehran Mesbahi",
+      "title": "\"Global Convergence of Policy Gradient Methods for the Linear Quadratic Regulator\"",
+      "publisher": "International Conference on Machine Learning",
+      "year": "2018"
+    },
+    {
+      "id": "Johnson07",
+      "author": "Erik A Johnson and Baris Erkus",
+      "title": "\"Dissipativity and performance analysis of smart dampers via LMI synthesis\"",
+      "publisher": "Structural Control and Health Monitoring: The Official Journal of the International Association for Structural Control and Monitoring and of the European Association for the Control of Structures",
+      "year": "2007"
+    },
+    {
+      "id": "Mohammadi19",
+      "author": "Hesameddin Mohammadi and Armin Zare and Mahdi Soltanolkotabi and Mihailo R Jovanovi\\'c",
+      "title": "\"Global exponential convergence of gradient methods over the nonconvex landscape of the linear quadratic regulator\"",
+      "publisher": "2019 IEEE 58th Conference on Decision and Control (CDC)",
+      "year": "2019"
+    },
+    {
+      "id": "Karimi16",
+      "author": "Hamed Karimi and Julie Nutini and Mark Schmidt",
+      "title": "\"Linear convergence of gradient and proximal-gradient methods under the polyak-\\lojasiewicz condition\"",
+      "publisher": "Joint European Conference on Machine Learning and Knowledge Discovery in Databases",
+      "year": "2016"
+    },
+    {
+      "id": "Zhang20",
+      "author": "Kaiqing Zhang and Bin Hu and Tamer Basar",
+      "title": "\"Policy Optimization for ℋ₂ Linear Control with ℋ∞ Robustness Guarantee: Implicit Regularization and Global Convergence\"",
+      "publisher": "Proceedings of the 2nd Conference on Learning for Dynamics and Control",
+      "year": "2020"
+    },
+    {
+      "id": "Agarwal20a",
+      "author": "Alekh Agarwal and Sham M. Kakade and Jason D. Lee and Gaurav Mahajan",
+      "title": "\"On the Theory of Policy Gradient Methods: Optimality, Approximation, and Distribution Shift\"",
+      "year": "2020"
+    },
+    {
+      "id": "Roberts11",
+      "author": "John Roberts and Ian Manchester and Russ Tedrake",
+      "title": "\"Feedback Controller Parameterizations for Reinforcement Learning\"",
+      "publisher": "Proceedings of the 2011 IEEE Symposium on Adaptive Dynamic Programming and Reinforcement Learning (ADPRL)",
+      "year": "2011"
+    },
+    {
+      "id": "Bhandari20",
+      "author": "Jalaj Bhandari and Daniel Russo",
+      "title": "\"Global Optimality Guarantees For Policy Gradient Methods\"",
+      "publisher": "arXiv:1906.01786 [cs, stat]",
+      "year": "2020"
+    },
+    {
+      "id": "Rubinstein16",
+      "author": "Reuven Y Rubinstein and Dirk P Kroese",
+      "title": "\"Simulation and the Monte Carlo method\"",
+      "year": "2016"
+    }
+  ]
+}

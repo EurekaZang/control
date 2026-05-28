@@ -1,0 +1,94 @@
+{
+  "id": "playbook",
+  "title": {
+    "en": "An Optimization\n  Playbook",
+    "zh": "优化指南（An Optimization Playbook）"
+  },
+  "sections": [
+    {
+      "id": "matrices",
+      "title": {
+        "en": "Matrices",
+        "zh": "矩阵"
+      },
+      "content": []
+    },
+    {
+      "id": "ellipsoids",
+      "title": {
+        "en": "Ellipsoids",
+        "zh": "椭球"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Imagine an ellipsoid centered at the origin: $E = \\{x | x^T S x \\leq\n    1\\}$ with $S=S^T\\succ0$. The volume of this ellipse is proportional to\n    $\\left(\\det S^{-1} \\right)^\\frac{1}{2}$.  We know that $\\log\\det(S)$ is a\n    concave function in the elements of $S$ <a href=\"#ref-Boyd04a\" class=\"citation\">[Boyd04a]</a>.",
+          "zh": "设想一个以原点为中心的椭球（ellipsoid）：$E = \\{x | x^T S x \\leq\n    1\\}$，其中 $S=S^T\\succ0$。该椭圆（ellipse）的体积与 $\\left(\\det S^{-1} \\right)^\\frac{1}{2}$ 成正比。我们知道，对于 $S$ 的元素而言，$\\log\\det(S)$ 是一个凹函数（concave function） <a href=\"#ref-Boyd04a\" class=\"citation\">[Boyd04a]</a>。"
+        },
+        {
+          "type": "paragraph",
+          "en": "maximizing volume.",
+          "zh": "最大化体积。"
+        },
+        {
+          "type": "paragraph",
+          "en": "minimizing volume.",
+          "zh": "最小化体积。"
+        },
+        {
+          "type": "paragraph",
+          "en": "volume of a semi-algebraic set.  (via a contained ellipsoid)",
+          "zh": "半代数集（semi-algebraic set）的体积。（通过包含的椭球（contained ellipsoid））"
+        }
+      ]
+    },
+    {
+      "id": "polytopes",
+      "title": {
+        "en": "Polytopes",
+        "zh": "多胞形"
+      },
+      "content": []
+    },
+    {
+      "id": "perspective_functions",
+      "title": {
+        "en": "Perspective functions",
+        "zh": "透视函数"
+      },
+      "content": []
+    },
+    {
+      "id": "mixed_integer_programming",
+      "title": {
+        "en": "(Mixed-)Integer Programming",
+        "zh": "（混合）整数规划"
+      },
+      "content": []
+    },
+    {
+      "id": "bilinear_matrix_inequalities_bmis",
+      "title": {
+        "en": "Bilinear Matrix Inequalities (BMIs)",
+        "zh": "双线性矩阵不等式（Bilinear Matrix Inequalities，BMIs）"
+      },
+      "content": []
+    },
+    {
+      "id": "geometry_se_3_penetration_and_contact",
+      "title": {
+        "en": "Geometry (SE(3), Penetration, and\n    Contact)",
+        "zh": "几何（Geometry）（SE(3)、穿透（Penetration）与接触（Contact））"
+      },
+      "content": []
+    }
+  ],
+  "references": [
+    {
+      "id": "Boyd04a",
+      "author": "Stephen Boyd and Lieven Vandenberghe",
+      "title": "\"Convex Optimization\"",
+      "year": "2004"
+    }
+  ]
+}

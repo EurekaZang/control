@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "dcccd641d5d6bf7d",
+    "en": "Using our prescription for optimal control using additive costs, we can\n    evaluate the performance of this controller from any initial condition\n    using, e.g.: \\begin{align*} J_\\balpha(\\bx) =&amp; \\int_0^\\infty \\ell(\\bx(t),\n    \\bu(t)) dt, \\\\ \\subjto \\quad &amp; \\dot\\bx = f(\\bx, \\bu), \\quad \\bu =\n    \\bpi_\\balpha(\\bx), \\quad  \\bx(0) = \\bx.\\end{align*}  In order to provide a\n    scalar cost for each set of policy parameters, $\\balpha$, we need one more\n    piece: a relative importance for the different initial conditions.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Problem formulation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "17f251eb28ae28b8",
+    "en": "As we will further elaborate when we discuss <a href=\"robust.html\">stochastic optimal control</a>, a very natural choice --\n    one that preserves the recursive structure of the HJB -- is to optimize the\n    expected value of the cost, given some distribution over initial\n    conditions: $$\\min_\\balpha E_{\\bx \\sim {\\mathcal X}_0} \\left[J_\\balpha(\\bx)\n    \\right],$$ where ${\\mathcal X}_0$ is a probability distribution over\n    initial conditions, $\\bx(0).$",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Problem formulation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f95a272f3bc2ac9c",
+    "en": "Linear Quadratic Regulator",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Linear Quadratic Regulator",
+    "type": "section-title"
+  },
+  {
+    "hash": "9b1745f9b8762997",
+    "en": "To start thinking about the problem of searching directly in the policy\n    parameters, it's very helpful to start with a problem we know and can\n    understand well.  In LQR problems for linear, time-invariant systems, we\n    know that the optimal policy is a linear function: $\\bu = -{\\bf K}\\bx.$\n    So far, we have always obtained ${\\bf K}$ indirectly -- by solving a\n    Riccati equation to find the cost-to-go and then backing out the optimizing\n    policy.  Here, let us study the case where we parameterize the elements of\n    ${\\bf K}$ as decision variables, and attempt to optimize the expected\n    cost-to-go directly.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Linear Quadratic Regulator",
+    "type": "paragraph"
+  },
+  {
+    "hash": "86b23ade09b2e96b",
+    "en": "Policy Evaluation",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Policy Evaluation",
+    "type": "section-title"
+  },
+  {
+    "hash": "d3d4fb82df412345",
+    "en": "First, let's evaluate our objective for a given ${\\bf K}$.  This step\n      is known as \"<i>policy evaluation</i>\".  If we use a Gaussian with mean\n      zero and covariance ${\\bf \\Omega}$ as our distribution over initial\n      conditions, then for LQR we have \\begin{align*} &amp; E\\left[ \\int_0^\\infty\n      [\\bx^T{\\bf Q}\\bx + \\bu^T\\bR\\bu] dt \\right], \\\\ \\subjto \\quad &amp; \\dot\\bx =\n      {\\bf A}\\bx + {\\bf B}\\bu, \\quad \\bu = - {\\bf K}\\bx, \\quad \\bx(0) \\sim\n      \\mathcal{N}(0, {\\bf \\Omega}).\\end{align*}   This problem is also known as\n      the $\\mathcal{H}_2$ optimal control problem<a href=\"#ref-Chen15a\" class=\"citation\">[Chen15a]</a>, since the\n      expected-cost-to-go here is the $\\mathcal{H}_2$-norm of the linear system\n      from disturbance input (here only an impulse that generates our initial\n      conditions) to performance output (which here would be e.g. $\\bz =\n      \\begin{bmatrix} \\bQ^{\\frac{1}{2}}\\bx \\\\ \\bR^{\\frac{1}{2}}\\bu\n      \\end{bmatrix}).$",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Policy Evaluation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "57e3b281ea26e1d3",
+    "en": "To evaluate a policy $\\bK$, let us first re-arrange the cost function\n      slightly, using the properties of the matrix trace: \\begin{gather*}\n      \\bx^T\\bQ\\bx + \\bx^T\\bK^T\\bR\\bK\\bx = \\bx^T(\\bQ + \\bK^T\\bR\\bK)\\bx^T =\n      \\trace\\left((\\bQ + \\bK^T\\bR\\bK)\\bx\\bx^T\\right), \\end{gather*} and the\n      linearity of the integral and expected value: $$E\\left[ \\int_0^\\infty\n      \\trace((\\bQ + \\bK^T\\bR\\bK)\\bx\\bx^T) dt \\right] = \\trace\\left((\\bQ +\n      \\bK^T\\bR\\bK) E \\left[\\int_0^\\infty \\bx\\bx^T dt \\right]\\right),$$ For any\n      given initial condition, the solution of the closed-loop dynamics is\n      given by the matrix exponential: $$\\bx(t) = e^{(\\bA - \\bB\\bK)t}\\bx(0).$$\n      For the distribution of initial conditions, we have \\begin{gather*}  \\\\\n      E\\left[\\bx(t)\\bx(t)^T\\right] = e^{(\\bA - \\bB\\bK)t}\n      E\\left[\\bx(0)\\bx(0)^T\\right] e^{(\\bA - \\bB\\bK)^Tt} = e^{(\\bA - \\bB\\bK)t}\n      {\\bf \\Omega} e^{(\\bA - \\bB\\bK)^Tt}, \\end{gather*} which is just a\n      (symmetric) matrix function of $t$.  The integral of this function, call\n      it ${\\bf X}$, represents the expected 'energy' of the closed-loop\n      response: $${\\bf X} = E\\left[ \\int_0^\\infty \\bx \\bx^T dt \\right].$$\n      Assuming $\\bK$ is stabilizing, ${\\bf X}$ can be computed as the (unique)\n      solution to the Lyapunov equation: $$(\\bA - \\bB\\bK){\\bf X} + {\\bf X}(\\bA\n      - \\bB\\bK)^T + {\\bf \\Omega} = 0.$$  (You can see a closely related derivation <a href=\"https://en.wikipedia.org/wiki/Controllability_Gramian\">here</a>).  Finally, the total policy evaluation\n      is given by \\begin{equation}E_{\\bx \\sim \\mathcal{N}(0,{\\bf \\Omega})}\n      [J_\\bK(\\bx)] = \\trace\\left((\\bQ + \\bK^T\\bR\\bK){\\bf\n      X}\\right)\\label{eq:lqr_evaluation}.\\end{equation}",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "Policy Evaluation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "486bf7acf0eab5fe",
+    "en": "A nonconvex objective in ${\\bf K}$",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "A nonconvex objective in ${\\bf K}$",
+    "type": "section-title"
+  },
+  {
+    "hash": "a09cb1902c6fb124",
+    "en": "Unfortunately, the Lyapunov equation represents a nonlinear constraint\n      (on the pair $\\bK$, ${\\bf X}$).  Indeed, it is well known that even the\n      set of controllers that stabilizing a linear systems can be nonconvex in\n      the parameters $\\bK$ when there are 3 or more state\n      variables<a href=\"#ref-Fazel18\" class=\"citation\">[Fazel18]</a>.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "A nonconvex objective in ${\\bf K}$",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a16e6aa0a0997599",
+    "en": "The set of stabilizing $\\bK$ can be non-convex",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "A nonconvex objective in ${\\bf K}$",
+    "type": "custom-title"
+  },
+  {
+    "hash": "1dd7f43d4162414f",
+    "en": "The following example was given in <a href=\"#ref-Fazel18\" class=\"citation\">[Fazel18]</a>.  Consider a\n        discrete-time linear system with $\\bA = {\\bf I}_{3 \\times 3}, \\bB =\n        {\\bf I}_{3 \\times 3}$. The controllers given by $${\\bf K}_1 =\n        \\begin{bmatrix} 1 &amp; 0 &amp; -10 \\\\ -1 &amp; 1 &amp; 0 \\\\ 0 &amp; 0 &amp; 1 \\end{bmatrix}\n        \\quad \\text{and} \\quad \\bK_2 = \\begin{bmatrix} 1 &amp; -10 &amp; 0 \\\\ 0 &amp; 1 &amp; 0\n        \\\\ -1 &amp; 0 &amp; 1 \\end{bmatrix},$$ are both stabilizing controllers for\n        this system (all eigenvalues of $\\bA - \\bB\\bK$ are inside the unit\n        circle of the complex plane).  However the controller $\\hat{\\bK} =\n        (\\bK_1 + \\bK_2)/2$ has two eigenvalues outside the unit circle.\n           ",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "A nonconvex objective in ${\\bf K}$",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fc6d0e6b16cc1198",
+    "en": "Since the set of controllers that achieve finite total cost is\n      non-convex, clearly the cost function we consider here is also\n      non-convex.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "A nonconvex objective in ${\\bf K}$",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7cd3e0d9f75a0dfb",
+    "en": "As an aside, for this problem we do actually know a change of\n      variables that make the problem convex.  Let's introduce a new variable\n      ${\\bf Y} = {\\bf KX}.$  Since ${\\bf X}$ is PSD, we can back out $\\bK =\n      {\\bf YX}^{-1}.$  Now we can rewrite the optimization: \\begin{align*}\n      \\min_{{\\bf X}, {\\bf Y}} &amp; \\quad \\trace{\\bQ^\\frac{1}{2} {\\bf X}\n      \\bQ^\\frac{1}{2}} + \\trace{\\bR^\\frac{1}{2} {\\bf Y} {\\bf X}^{-1} {\\bf Y}^T\n      \\bR^\\frac{1}{2}} \\\\ \\subjto &amp; \\quad \\bA{\\bf X} - \\bB{\\bf Y} + {\\bf\n      X}\\bA^T - {\\bf Y}^T\\bB^T + {\\bf \\Omega} = 0, \\\\ &amp; \\quad {\\bf X} \\succ\n      0.\\end{align*}  The second term in the objective appears to be nonconvex,\n      but is actually convex.  In order to write it as a SDP, we can replace it\n      exactly with one more slack variable, ${\\bf Z}$, and a Schur\n      complement<a href=\"#ref-Johnson07\" class=\"citation\">[Johnson07]</a>: \\begin{align*} \\min_{{\\bf X}, {\\bf Y},\n      {\\bf Z}} &amp; \\quad \\trace{\\bQ^\\frac{1}{2} {\\bf X} \\bQ^\\frac{1}{2}} +\n      \\trace{\\bf Z} \\\\ \\subjto &amp; \\quad \\bA{\\bf X} - \\bB{\\bf Y} + {\\bf X}\\bA^T -\n      {\\bf Y}^T\\bB^T + {\\bf \\Omega} = 0, \\\\ &amp; \\quad \\begin{bmatrix} {\\bf Z} &amp;\n      \\bR^\\frac{1}{2} {\\bf Y} \\\\ {\\bf Y}^T \\bR^\\frac{1}{2} &amp; {\\bf X}\n      \\end{bmatrix} \\succeq 0.\\end{align*}",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "A nonconvex objective in ${\\bf K}$",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3eec7141e22f5c56",
+    "en": "Nevertheless, our original question is asking about searching directly\n      in the original parameterization, $\\bK$.  If the objective in nonconvex in those parameters, then how should we perform the search?",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "A nonconvex objective in ${\\bf K}$",
+    "type": "paragraph"
+  },
+  {
+    "hash": "97e30ec6cdabf226",
+    "en": "No local minima",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "No local minima",
+    "type": "section-title"
+  },
+  {
+    "hash": "9c790e3e2cf0786f",
+    "en": "Although convexity is sufficient to guarantee that an optimization\n      landscape does not have any local minima, it is not actually necessary.\n      <a href=\"#ref-Fazel18\" class=\"citation\">[Fazel18]</a> showed that for this LQR objective, all local optima\n      are in fact global optima.  This analysis was extended in\n      <a href=\"#ref-Mohammadi19\" class=\"citation\">[Mohammadi19]</a> to give a simpler analysis and include\n      convergence rates.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "No local minima",
+    "type": "paragraph"
+  },
+  {
+    "hash": "38bc5bb690fc345e",
+    "en": "How does one show that an optimization landscape has no local minima\n      (even though it may be non-convex)?  One of the most popular tools is to\n      demonstrate <i>gradient dominance</i> with the famous\n      <i>Polyak-Lojasiewicz (PL) inequality</i> <a href=\"#ref-Karimi16\" class=\"citation\">[Karimi16]</a>.  For an\n      optimization problem $$\\min_{\\bx \\in \\Re^d} f(\\bx)$$ we first assume the\n      function $f$ is $L$-smooth (<a href=\"https://en.wikipedia.org/wiki/Lipschitz_continuity\">Lipschitz</a>\n      gradients): $$\\forall \\bx,\\bx', \\quad \\| \\nabla f(\\bx') - \\nabla f(\\bx)\n      \\|_2 \\le L \\| \\bx' - \\bx \\|_2.$$ Then we say that the function satisfies\n      the PL-inequality if the following holds for some $\\mu &gt; 0$: $$\\forall\n      \\bx, \\quad \\frac{1}{2} \\| \\nabla f(\\bx) \\|_F^2 \\ge \\mu (f(\\bx) - f^*),$$\n      where $f^*$ is a value obtained at the optima.  In words, the gradient of\n      the objective must grow faster than the gradient of a quadratic function.\n      Note, however, that the distance here is measured in $f(\\bx)$, not $\\bx$;\n      we do not require (nor imply) that the optimal solution is unique.  It\n      clearly implies that for any minima, $\\bx'$ with $\\nabla f(x') = 0$,\n      since the left-hand side is zero, we must have the right-hand side also\n      be zero, so $x'$ is also a global optima: $f(x') = f^*$. ",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "No local minima",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cfc2b56f7ad3d525",
+    "en": "A nonconvex function with no local minima",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "No local minima",
+    "type": "custom-title"
+  },
+  {
+    "hash": "edc6ee5ba7ab8f51",
+    "en": "Consider the function $$f(x) = x^2 + 3 \\sin^2(x).$$",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "No local minima",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ed738ee81816970f",
+    "en": "We can establish that this function is not convex by observing that\n        for $a=\\frac{\\pi}{4}$, $b=\\frac{3\\pi}{4}$, we have\n        $$f\\left(\\frac{a+b}{2}\\right) = \\frac{\\pi^2}{4} + 3 \\approx 5.47 &gt;\n        \\frac{f(a)+f(b)}{2} = \\frac{5\\pi^2}{16} + \\frac{3}{2} \\approx 4.58.$$\n        ",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "No local minima",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bcdbc4970d78dfc0",
+    "en": "We can establish the PL conditions using the gradient $$\\nabla f(x)\n        = 2x + 6 \\sin(x) \\cos(x).$$  We can establish that this function is\n        $L$-smooth with $L=8$ by $$\\| \\nabla f(b) - \\nabla f(a) \\|_2 = |2b - 2a\n        + 6\\sin(b-a)| \\le 8|b - a|,$$ because $\\sin(x) \\le x.$  Finally, we\n        have gradient-dominance from the PL-inequality:\n        $$\\frac{1}{2}(2x+6\\sin(x)\\cos(x))^2 \\ge \\mu(x^2 + 3\\sin^2(x)),$$ with\n        $\\mu=0.175$. (I confirmed this with a small\n        <a href=\"https://dreal.github.io/\">dReal</a> <a href=\"policy_search/pl_inequality.py\">program</a>).\n          \n        ",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "No local minima",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c9f13793559739ae",
+    "en": "<a href=\"#ref-Karimi16\" class=\"citation\">[Karimi16]</a> gives a convergence rate for convergence to an\n      optima for <a href=\"https://en.wikipedia.org/wiki/Gradient_descent\">gradient descent</a> given the PL conditions.\n      <a href=\"#ref-Mohammadi19\" class=\"citation\">[Mohammadi19]</a> showed that the gradients of the LQR cost we\n      examine here with respect to $\\bK$ satisfy the PL conditions on any\n      sublevel set of the cost-to-go function.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "No local minima",
+    "type": "paragraph"
+  },
+  {
+    "hash": "228484f127be8c3d",
+    "en": "True gradient descent",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "True gradient descent",
+    "type": "section-title"
+  },
+  {
+    "hash": "96c722a35a80b38a",
+    "en": "The results described above suggest that one can use gradient descent\n      to obtain the optimal controller, $\\bK^*$ for LQR.  For the variations\n      we've seen so far (where we know the model), I would absolutely recommend\n      that solving the Riccati equations is a much better algorithm; it is\n      faster and more robust, with no parameters like step-size to tune.  But\n      gradient descent becomes more interesting / viable when we think of it as\n      a model for a less perfect algorithm, e.g. where the plant model is not\n      given and the gradients are estimated from noisy samples.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "True gradient descent",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0f41cf6ca04327f8",
+    "en": "It is a rare luxury, due here to our ability to integrate the linear\n      plants/controllers, quadratic costs, and Gaussian initial conditions,\n      that we could compute the value function exactly in\n      (\\ref{eq:lqr_evaluation}).  We can also compute the true gradient -- this\n      is a pinnacle of exactness we should strive for in our methods but will\n      rarely achieve again.  The gradient is given by $$\\pd{E[J_\\bK(\\bx)]}{\\bK}\n      = 2(\\bR\\bK - \\bB^T{\\bf P}){\\bf X},$$ where ${\\bf P}$ satisfies another\n      Lyapunov equation: $$(\\bA - \\bB\\bK)^T{\\bf P} + {\\bf P}(\\bA - \\bB\\bK) +\n      \\bQ + \\bK^T\\bR\\bK = 0.$$\n      ",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "True gradient descent",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1a9397457fa9ecff",
+    "en": "Note that the term <i>policy gradient</i> used in reinforcement\n      learning typically refers to the slightly different class of algorithms I\n      hinted at above. In those algorithms, we use the true gradients of the\n      policy (only), but estimate the remainder of the terms in the gradient\n      through sampling.  These methods typically require many samples to\n      estimate the gradients we compute here, and should only be weaker (less\n      efficient) than the algorithms in this chapter.  The papers investigating\n      the convergence of gradient descent for LQR have also started exploring\n      these cases.  We will study these so-called <a href=\"rl_policy_search.html\">model-free\" policy search</a>\n      algorithms soon.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "True gradient descent",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c42b16b9b7bbc77a",
+    "en": "More convergence results and counter-examples",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "More convergence results and counter-examples",
+    "type": "section-title"
+  },
+  {
+    "hash": "5947b9132050e6c0",
+    "en": "LQR / $\\mathcal{H}_2$ control is one of the good cases, where we know\n    that for the objective parameterized directly in $\\bK$, all local optima\n    are global optima.  <a href=\"#ref-Zhang20\" class=\"citation\">[Zhang20]</a> extended this result for mixed\n    $\\mathcal{H}_2/\\mathcal{H}_\\infty$ control.  <a href=\"#ref-Agarwal20a\" class=\"citation\">[Agarwal20a]</a> gives a\n    recent treatment of the tabular (finite) MDP case. ",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "More convergence results and counter-examples",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fff3e8ca5c61b2f6",
+    "en": "For LQR, we also know alternative parameterizations of the controller\n    which make the objective actually convex, including the <a href=\"lqr.html#lmi\">LMI formulation</a> and the <a href=\"lqr.html#sls\">Youla parameterization</a>.  Their utility in a policy\n    search setting was studied initially in <a href=\"#ref-Roberts11\" class=\"citation\">[Roberts11]</a>.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "More convergence results and counter-examples",
+    "type": "paragraph"
+  },
+  {
+    "hash": "517187f229b41b94",
+    "en": "Unfortunately, we do not expect these nice properties to hold in general.  There\n    are a number of nearby problems which are known to be nonconvex in the original\n    parameters, and which will not have a smooth change of variables which makes them\n    convex.  The case of <a href=\"output_feedback.html#static\">static output\n    feedback is an important one. There are many other known counter-examples.\n    <a href=\"#ref-Bhandari20\" class=\"citation\">[Bhandari20]</a> gives a particularly simple one with a two state MDP.  One of the big open questions is whether deep network parameterizations are an example of a good case.</a>",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "More convergence results and counter-examples",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e3b0c44298fc1c14",
+    "en": "",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "",
+    "type": "section-title"
+  },
+  {
+    "hash": "005bc1b812a748b2",
+    "en": "<a href=\"output_feedback.html#static\">Although we cannot expect gradient descent to converge to a global\n    minima in general, it is still very reasonable to try using gradient\n    descent to find policies for more complicated nonlinear control problems.\n    In the general form, this means that the first step of optimizing\n    $$\\min_\\balpha E_{\\bx \\sim {\\mathcal X}_0} \\left[J_\\balpha(\\bx) \\right],$$\n    is estimating $$\\pd{}{\\balpha} E_{\\bx \\sim {\\mathcal X}_0}\n    \\left[J_\\balpha(\\bx) \\right].$$  In the LQR problem, we were able to\n    compute these terms exactly; with the biggest simplification coming from\n    the fact that </a><a href=\"stochastic.html#linear_gaussian\">the response of a\n    linear system to Gaussian initial conditions stays Gaussian</a>. This is\n    not true for more general nonlinear systems.  So what are we to do?",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "",
+    "type": "paragraph"
+  },
+  {
+    "hash": "10a66345d60a9801",
+    "en": "The most common/general technique (despite it not being very efficient),\n    is to approximate the expected cost-to-go using a sampling (Monte-Carlo)\n    approximation using a large number, $N$, of samples: $$E_{\\bx \\sim\n    {\\mathcal X}_0}[J_\\balpha(\\bx)] \\approx \\frac{1}{N} \\sum_{i=0}^{N-1}\n    J_\\balpha(\\bx_i), \\quad \\bx_i \\sim \\mathcal{X}_0.$$  The gradients follow\n    easily: $$\\pd{}{\\balpha} E_{\\bx \\sim {\\mathcal X}_0}[J_\\balpha(\\bx)]\n    \\approx \\frac{1}{N} \\sum_{i=0}^{N-1} \\pd{J_\\balpha(\\bx_i)}{\\balpha}, \\quad\n    \\bx_i \\sim \\mathcal{X}_0.$$  Our confidence in the accuracy of this\n    estimate will improve as we increase $N$; see e.g. Section 4.2 of\n    <a href=\"#ref-Rubinstein16\" class=\"citation\">[Rubinstein16]</a> for details on the confidence intervals.  The\n    most optimistic among us will say that it's quite fine to have only a noisy\n    estimate of the gradient -- this leads to stochastic gradient descent which\n    can have some very desirable properties.  But it does make the algorithm\n    harder to analyze and debug.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "",
+    "type": "paragraph"
+  },
+  {
+    "hash": "552a6d5b49a326c0",
+    "en": "Using the Monte-Carlo estimator, the total gradient update is just a sum\n    over gradients with respect to particular initial conditions,\n    $\\pd{J_\\balpha(\\bx_i)}{\\balpha}.$  But for finite-horizon objectives, these\n    are precisely the gradients that we have already studied in the context of\n    trajectory optimization.  They can be computed efficiently using an adjoint\n    method.  The difference is that here we think of $\\balpha$ as the\n    parameters of a feedback controller, whereas before we thought of them as\n    the parameters of a trajectory, but this makes no difference to the chain\n    rule.",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f399672d55968177",
+    "en": "LQR with true gradients vs approximate gradients",
+    "chapterId": "policy_search",
+    "chapterTitle": "Policy\n  Search",
+    "sectionTitle": "",
+    "type": "custom-title"
+  }
+]

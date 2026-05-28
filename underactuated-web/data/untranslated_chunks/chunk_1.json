@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "09732b82a230af98",
+    "en": "Drake Systems",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "cfa0ca7430741433",
+    "en": "The course software, Drake, provides a powerful modeling language for dynamical systems. The exercise in <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/intro/intro.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a> will help you write your first Drake System.",
+    "chapterId": "intro",
+    "chapterTitle": "Fully-actuated vs Underactuated Systems",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7d65c665368d52ed",
+    "en": "Simple Pendulum in Python",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Nonlinear dynamics with a\n    constant\n    torque",
+    "type": "custom-title"
+  },
+  {
+    "hash": "3a8ac41f39c65c35",
+    "en": "You can experiment with this system in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> using",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Nonlinear dynamics with a\n    constant\n    torque",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b3c22cee1cd6365e",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">pend notebook</a>",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Nonlinear dynamics with a\n    constant\n    torque",
+    "type": "paragraph"
+  },
+  {
+    "hash": "33c9acf33e1bddf4",
+    "en": " All is not lost.  If what we care about is the long-term behavior of the\n    system, then there are a number of techniques we can apply.  In this\n    chapter, we will start by investigating graphical solution methods. These\n    methods are described beautifully in a book by Steve\n    Strogatz<a href=\"#ref-Strogatz94\" class=\"citation\">[Strogatz94]</a>.",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Nonlinear dynamics with a\n    constant\n    torque",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8fcb1df8942a71b8",
+    "en": "Nonlinear autapse",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "The overdamped pendulum",
+    "type": "custom-title"
+  },
+  {
+    "hash": "802ab32755c1a862",
+    "en": "Consider the following system: \\begin{equation} \\dot{x} + x =\n        \\tanh(w x), \\end{equation} which is plotted below for two values of $w$.\n        It's convenient to note that $\\tanh(z) \\approx z$ for small $z$.  For $w\n        \\le 1$ the system has only a single fixed point.  For $w &gt; 1$ the system\n        has three fixed points : two stable and one unstable.",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "The overdamped pendulum",
+    "type": "paragraph"
+  },
+  {
+    "hash": "84ae60bc5eff9a03",
+    "en": "These equations are not arbitrary - they are actually a model for one\n        of the simplest neural networks, and one of the simplest models of\n        persistent memory<a href=\"#ref-Seung00\" class=\"citation\">[Seung00]</a>.  In the equation $x$ models the\n        firing rate of a single neuron, which has a feedback connection to\n        itself.  $\\tanh$ is the activation (sigmoidal) function of the neuron,\n        and $w$ is the weight of the synaptic feedback.",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "The overdamped pendulum",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e500d3e3bb989b78",
+    "en": "Experiment with it for yourself:",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "The overdamped pendulum",
+    "type": "paragraph"
+  },
+  {
+    "hash": "73dff6d7d1fca1d5",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/autapse.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">autapse notebook</a>",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "The overdamped pendulum",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cd852fa64b2fc29c",
+    "en": "As I've also provided the equations of an <a href=\"https://en.wikipedia.org/wiki/Long_short-term_memory\">LSTM</a>\n        unit that you can also experiment with.  See if you can figure it\n        out!",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "The overdamped pendulum",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2be7ea75681c128d",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/lstm.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">lstm notebook</a>",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "The overdamped pendulum",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6fe1b1f93d017111",
+    "en": "Architectures like the <a href=\"https://en.wikipedia.org/wiki/Transformer_(machine_learning_model)\">Transformer</a>\n        for sequence modeling can also be understood through the lens of\n        dynamical systems theory (as autoregressive models), but we will defer\n        that discussion until later in the notes.\n        ",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "The overdamped pendulum",
+    "type": "paragraph"
+  },
+  {
+    "hash": "fc6fb82db78a13fd",
+    "en": "Energy Shaping for the Pendulum",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Energy-shaping control",
+    "type": "custom-title"
+  },
+  {
+    "hash": "17535b5ea6d7e8e4",
+    "en": "Take a minute to play around with the energy-shaping controller for\n      swinging up the pendulum",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Energy-shaping control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a2357b332b1bbd05",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/energy_shaping.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">energy_shaping notebook</a>",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Energy-shaping control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9d7aa1ee9d15a8cd",
+    "en": "Make sure that you take a minute to look at the code which runs during\n      these examples.  Note the somewhat arbitrary threshold for switching to\n      the balancing controller.  We'll give a much more satisfying answer for\n      that in the <a href=\"lyapunov.html\">chapter on Lyapunov methods</a>.",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Energy-shaping control",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d8f7f1416b27ba42",
+    "en": "Graphical Analysis",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "24328039cc3b7cb9",
+    "en": "First-order systems with multiple equilibria.",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "caption"
+  },
+  {
+    "hash": "b92418a7b4f264eb",
+    "en": "Consider the first-order system $$\\dot x = \\begin{cases} - x^5 + 2 x^3 - x &amp; \\text{if} \\quad x \\leq 1, \\\\ 0 &amp; \\text{if} \\quad 1 &lt; x \\leq 2, \\\\ - x + 2 &amp; \\text{if} \\quad x &gt; 2, \\end{cases}$$ whose dynamics is represented in the figure above.  Notice that, together with $x^*=-1$ and $x^*=0$, all the points in the closed interval $[1,2]$ are equilibria for this system.  For each equilibrium point, determine whether it is unstable, stable i.s.L., asymptotically stable, or exponentially stable.",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7ffa642cce4f9c40",
+    "en": "Basin of Attraction and Bifurcation Diagram",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "0d8da808a3827332",
+    "en": "Consider the first-order system with polynomial dynamics $$\\dot x = f(x) = - x^3 + 4x^2 +11x - 30.$$\n\n      <ol type=\"a\">\n\n        <li> Sketch the graph of the function $f(x)$, and identify all the equilibrium points.  (Feel free to plot this with a tool of your choice to check your work.)</li>\n\n        <li> For each equilibrium point, determine whether it is stable (i.s.L.) or unstable.  For each one of the stable equilibria, identify the basin of attraction.</li>\n\n        <li> Consider an additive term $w$ in the system dynamics: $\\dot x = f(x) + w$.  As $w$ ranges from $0$ to $\\infty$, determine how many stable and unstable equilibrium points the system has. Support your answer with a sketch of the bifurcation diagram for nonnegative values of $w$.</li>\n\n      </ol>",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7e045c767a27a324",
+    "en": "Enumerate Unstable Equilibria",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "048d92919ddcbcee",
+    "en": "We are given a dynamical system $\\dot x = f(x)$ with a scalar state $x$.  The dynamics $f(x)$ is unknown, but we are given two pieces of information:\n\n      <ul>\n\n        <li>the function $f(x)$ is continuous;</li>\n\n        <li>the system has exactly three stable (i.s.L.) equilibrium points.</li>\n\n      </ul>\n\n      Identify the minimum $n_{\\text{min}}$ and the maximum $n_{\\text{max}}$ number of unstable equilibria that the system can have.  Support your answer with the sketch of two functions $f_{\\text{min}}(x)$ and $f_{\\text{max}}(x)$ that verify the requirements above and have, respectively, $n_{\\text{min}}$ and $n_{\\text{max}}$ unstable equilibria.",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "73f3f3a0c42c41d8",
+    "en": "Attractivity vs Stability",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "cba29cb85c636c62",
+    "en": "Consider the dynamical system given by \n      \\begin{align*} \n      \\dot x_1 &amp;= \\begin{cases} \n      x_1 (1-|\\bx|) + x_2 \\frac{x_1-|\\bx|}{2|\\bx|}, &amp; \\text{if }\\ |\\bx| \\neq 0, \\\\   \n      0, &amp; \\text{if }\\ |\\bx| = 0,  \n      \\end{cases}\\\\\n      \\dot x_2 &amp;= \\begin{cases} \n      x_2 (1-|\\bx|) - x_1 \\frac{x_1-|\\bx|}{2|\\bx|}, &amp; \\text{if }\\ |\\bx| \\neq 0, \\\\   \n      0, &amp; \\text{if }\\ |\\bx| = 0,  \n      \\end{cases}\\\\, \n      \\end{align*}\n      where $|\\bx| = \\sqrt{x_1^2+x_2^2}$. To help you with the analysis of this system, we\n      set up <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>.  Take your time to understand\n      the code in it, and then answer the following questions.\n\n      <ol type=\"a\">\n\n        <li>Find all the equilibrium points of this system (no need to look outside the portion of state space depicted above).  Use the notebook to double check your answer: simulate the evolution of the system setting the equilibrium points you identified as initial conditions.</li>\n\n        <li>Determine whether the equilibria you identified at the previous point are attractive and/or stable i.s.L.  Explain briefly your reasoning, and feel free to include some plots generated with the notebook in your written answer.</li>\n\n        <li>This dynamical system is a (very) close relative of one of the systems we analyzed in this chapter.  Can you guess which one is it?  What is the connection between the two?  Extra points: support your claim with a mathematical derivation.</li>\n\n      </ol>",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "706491b7d75ab157",
+    "en": "Pendulum with Vibrating Base",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "e84638030d62fa88",
+    "en": "<ol type=\"a\">\n\n        <li>Identify some dynamics function $\\dot q = f(q)$ whose unique equilibrium point is stable and is located in $q = 1$.</li>\n\n        <li>Consider an actuated pendulum whose base (pivot of the rod) is forced to oscillate horizontally according to the harmonic law $h \\sin(\\omega t)$, where $h$ denotes the amplitude of the oscillation and $\\omega$ the frequency.  The equation of motion for this system is $$m l^2 \\ddot \\theta + m g l \\sin \\theta = m l \\omega^2 h \\sin (\\omega t) \\cos \\theta + u.$$  (If this equation seems obscure to you, try to derive it using the <a href=\"multibody.html\">Lagrangian approach</a>; but be careful, the kinetic energy $T(\\theta, \\dot \\theta, t)$ of this system depends explicitly on time.)  Our goal is to design a time-dependent control law $u = \\pi (\\theta, \\dot \\theta, t)$ that makes the pendulum spin at constant velocity $\\dot \\theta = 1$.\n          <br>\n          Use feedback cancellation to design a control law $u=\\pi(\\theta,\\dot\\theta, t)$ that results in the closed-loop dynamics $\\ddot \\theta = f(\\dot\\theta)$, where $f(\\cdot)$ is the function you found in part (a).\n        </li>\n\n        <li><a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this python notebook</a>, we set up a simulation environment to test your control law.  Try to understand the structure of the code: this workflow is quite general, and it could be a good starting point for your future Drake projects.  Implement your control law in the dedicated cell, and check your work using the animation and the plots at the end of the notebook.</li>\n\n      </ol>",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ea3eb277ff1e075f",
+    "en": "Hopfield Networks",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "1ed4db3b2f2045d6",
+    "en": "Consider the following dynamical system\n\n      \\begin{equation}\n      \\dot{x} = A^T\\,\\text{softmax}(\\beta\\, A\\, x) - x\n      \\end{equation}\n      where $A\\in\\mathbb{R}^{m\\times n}$ and $\\beta\\in\\mathbb{R}$ are a constant matrix and a scalar, respectively, and the softmax function is given by $\\text{softmax}(z)_i = \\frac{e^{z_i}}{\\sum_k e^{z_k}}$. \n      \n      <ol type=\"a\">\n        <li> Draw the phase portrait of the system with constants $\\beta=5$ and $A=\\begin{bmatrix}1&amp;0 \\\\ 0&amp;1 \\\\ -1&amp;-1\\end{bmatrix}$. </li>\n        <li> Identify (approximately by looking at the phase portrait) equilibriums of the above system. What are the stable and unstable equilibriums? </li>\n        <li> How are the stable equilibriums related to the matrix $A$? </li>\n        <li> Using <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/pend/pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>, implement an image recovery algorithm using Hopfield network. Modify the dynamical system above to memorize a subset of MNIST data set. Using a corrupted image as the initial condition, simulate the dynamical system to restore images. </li>\n      </ol>",
+    "chapterId": "pend",
+    "chapterTitle": "The Simple Pendulum",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1ae7e57116cd5685",
+    "en": " The Acrobot is a planar two-link robotic arm in the vertical plane\n    (working against gravity), with an actuator at the elbow, but no actuator at\n    the shoulder.  It was first described in detail in <a href=\"#ref-Murray91\" class=\"citation\">[Murray91]</a>.\n    The companion system, with an actuator at the shoulder but not at the elbow,\n    is known as the Pendubot<a href=\"#ref-Spong97\" class=\"citation\">[Spong97]</a>.  The Acrobot is so named\n    because of its resemblance to a gymnast (or acrobat) on a parallel bar, who\n    controls his/her motion predominantly by effort at the waist (and not effort\n    at the wrist).  The most common control task studied for the Acrobot is the\n    swing-up task, in which the system must use the elbow (or waist) torque to\n    move the system into a vertical configuration then balance. ",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "The Acrobot",
+    "type": "paragraph"
+  },
+  {
+    "hash": "19b6549d4140dbfb",
+    "en": "Dynamics of the Acrobot",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Equations of motion",
+    "type": "custom-title"
+  },
+  {
+    "hash": "5c14d5a6c01a3e39",
+    "en": "You can experiment with the Acrobot dynamics in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>\n        using, e.g.",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Equations of motion",
+    "type": "paragraph"
+  },
+  {
+    "hash": "165819a99a5cd7e0",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">acrobot notebook</a>",
+    "chapterId": "acrobot",
+    "chapterTitle": "Acrobots, Cart-Poles, and Quadrotors",
+    "sectionTitle": "Equations of motion",
+    "type": "paragraph"
+  }
+]

@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "4fd709cb6d1cebba",
+    "en": "Ill-Posed Optimal Control Problem",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "eb8cee7b0d6e502e",
+    "en": "In this exercise we will see how seemingly simple cost functions can\n      give surprising results.  Consider the single-integrator system $\\dot x =\n      u$ with initial state $x(0)=0$.  We would like to find the control signal\n      $u(t)$ that minimizes the seemingly innocuous cost function $$J =\n      \\int_0^T x^2(t) + (u^2(t) - 1)^2 dt,$$ with $T$ finite.  To this end, we\n      consider a <a href=\"https://en.wikipedia.org/wiki/Square_wave\">square-wave</a> control\n      parameterized by $\\tau&gt;0$: $$u_\\tau(t) = \\begin{cases} 1 &amp;\\text{if} &amp; t\n      \\in [0, \\tau) \\cup [3 \\tau, 5 \\tau) \\cup [7 \\tau, 9 \\tau) \\cup \\cdots \\\\\n      -1 &amp;\\text{if} &amp; t \\in [\\tau, 3 \\tau) \\cup [5 \\tau, 7 \\tau) \\cup [9 \\tau,\n      11 \\tau) \\cup \\cdots \\end{cases}.$$",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "67d2472e8199d525",
+    "en": "<ol type=\"a\">\n\n        <li>What are the states $x$ and the inputs $u$ for which the running\n        cost $$\\ell(x, u) = x^2 + (u^2 - 1)^2$$ is equal to zero?</li>\n\n        <li>Consider now two control signals $u_{\\tau_1}(t)$ and\n        $u_{\\tau_2}(t)$, with $\\tau_1 = \\tau_2 / 2$.  Which one of the two\n        incurs the lower cost $J$? (Hint: start by sketching how the system\n        state $x(t)$ evolves under these two control signals.)</li>\n\n        <li>What happens to the cost $J$ when $\\tau$ gets smaller and smaller?\n        What does the optimal control signal look like?  Could you implement it\n        with a finite-bandwidth controller?</li>\n\n      </ol>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5d27edc5a9ce64ea",
+    "en": "A Linear System with Quadratic Cost",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "354199095b306ec4",
+    "en": "Consider the scalar control differential equation $$\\dot{x} = x + u,$$\n      and the infinite horizon cost function $$J = \\int_0^{\\infty} [3x^2(t) +\n      u^2(t)] dt.$$  As we will see in the <a href=\"lqr.html\">chapter on\n      linear-quadratic regulation</a>, the optimal cost-to-go for a problem of\n      this kind assumes the form $J^* = S x^2$.  It is not hard to see that\n      this, in turn, implies that the optimal controller has the form $u^* = -\n      K x$.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cb7f6e1f17177264",
+    "en": "<ol type=\"a\">\n\n        <li>Imagine that you plugged the expression $J^* = S x^2$ in the HJB\n        equations for this problem, you solved them for $S$, and you got $S\n        \\leq 0$.  Would this result ring any alarm bells?  Explain your\n        answer.</li>\n\n        <li>Use the HJB sufficiency theorem to derive the optimal values of $S$\n        and $K$.</li>\n\n        <li>\n\n          Working with digital controllers, we typically have to sample the\n          dynamics of our systems, and approximate them with discrete-time\n          models.  Let us introduce a time step $h &gt; 0$ and discretize the\n          dynamics as $$\\frac{x[n+1] - x[n]}{h} = x[n] + u[n],$$ and the\n          objective as $$h \\sum_{n=0}^{\\infty} (3 x^2[n] + u^2[n]).$$  One of\n          the following expressions is the correct cost-to-go $J_h^*(x)$ for\n          this discretized problem.  Can you identify it without solving the\n          discrete-time HJB equation? Explain your answer.\n\n          <ol ol=\"\" type=\"i\">\n\n            <li>$J_h^* (x)= S_h x^4$ with $S_h = 3 + h + \\sqrt{6}h^2$.</li>\n\n            <li>$J_h^* (x)= S_h x^2$ with $S_h = 1 + 2h + 2 \\sqrt{h^2 + h\n            +1}$.</li>\n\n            <li>$J_h^* (x)= S_h x^2$ with $S_h = 3 + 2h^2 + \\sqrt{h^2 + h +\n            2}$.</li>\n\n          </ol>\n\n        </li>\n\n      </ol>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c8b59819f447b57a",
+    "en": "Value Iteration for Minimum-Time Problems",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "945490ef75ad6a00",
+    "en": "In this exercise we analyze the performance of the value-iteration\n      algorithm, considering its application to the <a href=\"#minimum_time_double_integrator\">minimum time problem for the\n      double integrator</a>.  <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/dp.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this python notebook</a>, you will find everything you\n      need for this analysis.  Take the time to go through the notebook and\n      understand the code in it, then answer the following questions.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "cca28e35534c9822",
+    "en": "<ol type=\"a\">\n\n        <li>\n\n          At the end of the notebook section \"Performance of the\n          Value-Iteration Policy\", we plot the state trajectory of the double\n          integrator in closed loop with the value-iteration policy, as well as\n          the resulting control signal.\n\n          <ol ol=\"\" type=\"i\">\n\n            <li>Does the state-space trajectory follow the\n            theoretically-optimal quadratic arcs we have seen in <a href=\"#minimum_time_double_integrator\">the example</a>?</li>\n\n            <li>Is the control policy we get from value iteration a bang-bang\n            policy? In other words, does the control signal take values in the\n            set $\\{-1, 0, 1\\}$ exclusively?</li>\n\n            <li>Explain in a couple of sentences, what is the reason for this\n            behavior.</li>\n\n          </ol>\n\n        </li>\n\n        <li>In the \"Value Iteration Algorithm\" section of the notebook,\n        increase the number of knot points on the $q$ and the $\\dot q$ axes to\n        refine the state-space mesh used in the value iteration.  Does this fix\n        the issues you have seen in point (a)?</li>\n\n        <li>In the final section of the notebook, implement the\n        theoretically-optimal control policy from <a href=\"#minimum_time_double_integrator\">the example</a>, and use the\n        plots to verify that the closed-loop system behaves as expected.</li>\n\n      </ol>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "766ca5cc38f80faf",
+    "en": "Linear Program for Dynamic Programming",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "31dad7c8e9cd7085",
+    "en": "In this exercise we solve the dynamic programming using a linear\n      program, considering its application to the <a href=\"#grid_world\">grid\n      world</a>.  <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/dp.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">In this python notebook</a>, you will write a linear\n      program for solving the optimal cost-to-go in the grid world. ",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e12124e34d72fe8a",
+    "en": "Continuous Fitted Value Iteration for Pendulum Swingup",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "6fbedc1293148b5d",
+    "en": "In this excercise we will implement value iteration for a continuous\n      time system with continuous actions and states. We will achieve by\n      training a neural network to approximate our value function. You will\n      work exclusively in\n      <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/dp/dp.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a> \n         to implement the algorithms described in <a href=\"#continuous\">the\n         Continuous Dynamic Programming</a> section.",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f4012c074a770bde",
+    "en": "Ordering of the Value Iteration Updates",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "83d413ed97e21cbc",
+    "en": "The batched Bellman update used in batched value iteration is as follows:\n      $$\\forall i \\in |S| \\quad \\hat{J}^{\\ast}(s_i) \\leftarrow \\min_{a \\in A} [l (s_i, a) + \\hat{J}^{\\ast} (f(s_i, a))]$$\n      \n      The batched Bellman update consists of $|S|$ individual Bellman updates on each iteration of the algorithm.\n      \n      Throughout this problem, we use the following goal reaching cost: \n      \n      \\begin{align*}\n      l(s_i, a) = \\left\\{\n          \\begin{array}{lr}\n             0 &amp; \\text{if } s_i = s_5\\\\\n              1 &amp; \\text{else}\n          \\end{array}\n      \\right\\}\n      \\end{align*}\n      \n      <ol type=\"a\">\n        <li>Suppose we represent our dynamics with a graph $G = (V, E)$ where the vertices represent the states and edges represent the available actions/state transitions. \n      \n      Calculate the batched value iteration tables until convergence for the following directed acyclic graph (DAG), and calculate the total number of individual Bellman updates. Note: You do not need to include the updates required to check convergence.\n\n      <figure>\n        <img src=\"figures/exercises/order_of_value_iteration_updates.svg\">\n      </figure>\n      </li>\n\n      <li>Suppose we are performing asynchronous value iteration with a hand-specified update order. Produce the update order for the above graph that minimizes the number of individual Bellman updates till convergence, and calculate the total number of individual updates. Note: You do not need to include the updates required to check convergence. </li>\n\n      <li>Generalize the update order in part (b) to arbitrary DAGs with a single start node and single goal node by defining the set of states to be updated at iteration $n+1$ in terms of the set of states that were updated at iteration $n$. Note: Describe the update sequence iteratively in terms of sets of states instead of individual states (as defined by asynchronous VI) because this simplifies the description of the update sequence.</li>\n      \n      <li>Suppose we extend the class of dynamics graphs in part c) to allow cycles. Take an instance of this class of graphs and apply value iteration to get an optimal value function. Can an optimal policy associated with this value function contain a cycle? Explain your answer.</li>\n      \n      <li>(Optional, ungraded) Suppose we are uniformly sampling states under asynchronous value iteration (updating each $i$ one at a time in a random order). What is the probability that asynchronous value iteration converges with less total Bellman updates than batched value iteration?</li>\n      \n      </ol>",
+    "chapterId": "dp",
+    "chapterTitle": "Dynamic Programming",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5e0ebc318e5483ca",
+    "en": "Inserting this back into the HJB and simplifying yields $$0 = \\bx^T\n    \\left[ {\\bf Q} - {\\bf S B R}^{-1}\\bB^T{\\bf S} + 2{\\bf SA} \\right]\\bx.$$ All\n    of the terms here are symmetric except for the $2{\\bf SA}$, but since\n    $\\bx^T{\\bf SA}\\bx = \\bx^T{\\bf A}^T{\\bf S}\\bx$, we can write $$0 = \\bx^T\n    \\left[ {\\bf Q} - {\\bf S B R}^{-1}\\bB^T{\\bf S} + {\\bf SA} + {\\bf A}^T{\\bf S}\n    \\right]\\bx.$$ and since this condition must hold for all $\\bx$, it is\n    sufficient to consider the matrix equation $$0 = {\\bf S} {\\bf A} + {\\bf\n    A}^T {\\bf S} - {\\bf S} \\bB {\\bf R}^{-1} \\bB^T {\\bf S} + {\\bf Q}.$$ This\n    extremely important equation is a version of the <em>algebraic Riccati\n    equation</em>. Note that it is quadratic in ${\\bf S}$, making its solution\n    non-trivial, but it is well known that the equation has a single\n    positive-definite solution if and only if the system is <a href=\"acrobot.html#stabilizable\">stabilizable</a>. Moreover, there are good\n    numerical methods for finding that solution, even in high-dimensional\n    problems.  Both the optimal policy and optimal cost-to-go function are\n    available from <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> by calling <code> (K,S) =\n    LinearQuadraticRegulator(A,B,Q,R)</code>.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Basic Derivation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "eaebbe6f79d64b28",
+    "en": "LQR for the Double Integrator",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Basic Derivation",
+    "type": "custom-title"
+  },
+  {
+    "hash": "4feeb3d0fa02bbac",
+    "en": "Now we can use LQR to reproduce our <a href=\"dp.html#hjb_double_integrator\">HJB example</a> from the previous\n      chapter:",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Basic Derivation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c42b1605f4acb54e",
+    "en": "<div><pre><code class=\"python\">import numpy as np\nfrom pydrake.all import LinearQuadraticRegulator\n\n# Define the double integrator's state space matrices.\nA = np.array([[0, 1], [0, 0]])\nB = np.array([[0], [1]])\nQ = np.eye(2)\nR = np.eye(1)\n\n(K, S) = LinearQuadraticRegulator(A, B, Q, R)\nprint(\"K = \" + str(K))\nprint(\"S = \" + str(S))</code></pre></div>",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Basic Derivation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9bfbbe9f0d9b9dc1",
+    "en": "As in the hand-derived example, our numerical solution returns $${\\bf\n      K} = [ 1, \\sqrt{3} ], \\qquad{\\bf S} = \\begin{bmatrix} \\sqrt{3} &amp; 1 \\\\ 1 &amp;\n      \\sqrt{3} \\end{bmatrix}.$$",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Basic Derivation",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4585f2d89e08a585",
+    "en": "The resulting controller takes the form $\\bar\\bu^* = -{\\bf K}\\bar\\bx$\n      or $$\\bu^* = \\bu_0 - {\\bf K} (\\bx - \\bx_0).$$  For convenience,\n      <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> allows you to call <code>controller =\n      LinearQuadraticRegulator(system, context, Q, R)</code> on most dynamical\n      systems (including block diagrams built up of many subsystems); it will\n      perform the linearization for you.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Local stabilization of nonlinear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6b5ba754f1104301",
+    "en": "LQR for Acrobots, Cart-Poles,\n      and Quadrotors",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Local stabilization of nonlinear systems",
+    "type": "custom-title"
+  },
+  {
+    "hash": "149eb8e3025f3f73",
+    "en": "LQR provides a very satisfying solution to the canonical \"balancing\"\n        problem that we've <a href=\"acrobot.html\">already\n        described for a number of model systems</a>.  Here is the notebook with those examples, again:",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Local stabilization of nonlinear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "831fbe58972b2ab6",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/acrobot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">acrobot notebook</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/cartpole.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">cartpole notebook</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/planar_quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">planar_quadrotor notebook</a>\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/acrobot/quadrotor.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">quadrotor notebook</a>",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Local stabilization of nonlinear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e67abb133dbb2815",
+    "en": "I find it very compelling that the same derivation (and effectively\n        identical code) can stabilize such a diversity of systems!",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Local stabilization of nonlinear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a864c439af8a40ac",
+    "en": "The resulting controller takes the form $\\bar\\bu^* = -{\\bf\n      K}(t)\\bar\\bx$ or $$\\bu^* = \\bu_0(t) - {\\bf K}(t) (\\bx - \\bx_0(t)).$$\n      <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> provides a <a href=\"https://drake.mit.edu/doxygen_cxx/group__control.html#ga58307d2135757a498c434e96d7b99853\"><code>\n        FiniteHorizonLinearQuadraticRegulator</code></a>\n      method; if you pass it a nonlinear systems it will perform the\n      linearization in the proper coordinates for you using automatic\n      differentiation.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Local trajectory stabilization for nonlinear systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "88b442a8617d9813",
+    "en": "Consider the discrete time dynamics: $$\\bx[n+1] = {\\bf A}\\bx[n] + {\\bf\n      B}\\bu[n],$$ and we wish to minimize $$\\min \\sum_{n=0}^{N-1} \\bx^T[n] {\\bf\n      Q} \\bx[n] + \\bu^T[n] {\\bf R} \\bu[n], \\qquad {\\bf Q} = {\\bf Q}^T \\succeq 0,\n      {\\bf R} = {\\bf R}^T \\succ 0.$$  The cost-to-go is given by $$J(\\bx,n-1) =\n      \\min_\\bu \\bx^T {\\bf Q} \\bx + \\bu^T {\\bf R} \\bu + J({\\bf A}\\bx + {\\bf\n      B}\\bu, n).$$ If we once again take $$J(\\bx,n) = \\bx^T {\\bf S[n]} \\bx,\n      \\quad {\\bf S}[n] = {\\bf S}^T[n] \\succ 0,$$ then we have $$\\bu^*[n] = -{\\bf\n      K[n]}\\bx[n] = -({\\bf R} + {\\bf B}^T {\\bf S}[n] {\\bf B})^{-1} {\\bf B}^T\n      {\\bf S}[n] {\\bf A} \\bx[n],$$ yielding $${\\bf S}[n-1] = {\\bf Q} + {\\bf\n      A}^T{\\bf S}[n]{\\bf A} - ({\\bf A}^T{\\bf S}[n]{\\bf B})({\\bf R} + {\\bf B}^T\n      {\\bf S}[n] {\\bf B})^{-1} ({\\bf B}^T {\\bf S}[n]{\\bf A}), \\quad {\\bf S}[N]\n      = 0,$$ which is the famous <i>Riccati difference equation</i>. The\n      infinite-horizon LQR solution is given by the (positive-definite)\n      fixed-point of this equation: $${\\bf S} = {\\bf Q} + {\\bf A}^T{\\bf S}{\\bf\n      A} - ({\\bf A}^T{\\bf S}{\\bf B})({\\bf R} + {\\bf B}^T {\\bf S} {\\bf B})^{-1}\n      ({\\bf B}^T {\\bf S}{\\bf A}).$$  Like in the continuous time case, this\n      equation is so important that we have special numerical recipes for\n      solving this discrete-time algebraic Riccati equation (DARE).  <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> delegates to these numerical methods automatically when you\n      evaluate the <code>LinearQuadraticRegulator</code> method on a system that\n      has only discrete state and a single periodic time step.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c2084d6348266371",
+    "en": "Discrete-time vs Continuous-time LQR",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "custom-title"
+  },
+  {
+    "hash": "dbd64d31c94c183f",
+    "en": "You can explore the relationship between the discrete-time and continuous-time formulations in this notebook:",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d34723097f1a6477",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/continuous_vs_discrete_time.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">continuous_vs_discrete_time notebook</a>",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "35a1c1b0a3f41bbf",
+    "en": "LQR via Fitted Value Iteration",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "custom-title"
+  },
+  {
+    "hash": "503b024246aedc2c",
+    "en": "In the dynamic programming chapter, we developed general purpose\n        tools for <a href=\"dp.html#function_approximation\">approximating value\n        functions with function approximators</a>.  I think it is particularly\n        illustrative to see how these work out for LQR.  Let's consider the\n        discrete-time, infinite-horizon, discounted case.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0cb38839b7af329d",
+    "en": "For LQR, we know that the optimal value function will take a\n        quadratic form, $\\bx^T {\\bf S}\\bx.$ Although it is quadratic in $\\bx$,\n        this form is linear in the parameters, ${\\bf S}$. We can\n        leverage some of the special tools for fitted value iteration with a\n        <i>linear function approximator</i>.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0979336802a4ca94",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/value_iteration.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">value_iteration notebook</a>",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8e66d29de9784ce2",
+    "en": "I've included two versions of the value iteration update in the\n        notebook -- one that samples over both $\\bx$ and $\\bu$, and one that\n        samples only over $\\bx$ and uses the LQR policy (given the current\n        estimated cost-to-go) to determine $\\bu$.  The difference is not\n        subtle when $\\gamma \\rightarrow 1$. Take a look!",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  }
+]

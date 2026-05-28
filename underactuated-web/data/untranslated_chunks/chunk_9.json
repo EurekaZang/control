@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "bf343607ca8b08a9",
+    "en": "We must remember that there are multiple solutions to the Riccati\n        equation -- the solution to the LQR problem is the (unique) positive\n        definite solution.  But there are non-positive definite solutions, too,\n        which lead to unstable controllers -- these solutions do achieve zero\n        Bellman residual. Every solution to the Riccati equation is a fixed\n        point of the (fitted) value iteration update, but only the\n        positive-definite solution is a stable fixed point of the\n        algorithm.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "35dd9a143e09d44e",
+    "en": "To see this, write $\\hat{J}(\\bx) = \\bx^{T} ({\\bf S}^* + {\\bf\n        \\Delta})\\bx$, where ${\\bf S}^*$ is any solution to the Riccati\n        equation, and ${\\bf \\Delta}$ is a small deviation matrix. If we write\n        the error dynamics through the fitted value iteration update, we can\n        see that $${\\bf \\Delta}_{i+1} = (\\bA - \\bB\\bK_i)^T {\\bf \\Delta}_i (\\bA\n        - \\bB \\bK_i),$$ where ${\\bf K}_i$ is the optimal controller given ${\\bf\n        S}_i = {\\bf S}^* + {\\bf \\Delta}_i \\approx \\bK^*.$  This error converges\n        to zero if and only if $(\\bA - \\bB\\bK^*)$ is stable, which is only if\n        ${\\bf S}^* \\succ 0$.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9ccb7ad9907765df",
+    "en": "<!-- Error dynamics derivation \n          S_{i+1} = Q + K'RK + (A-BK)'S_i(A-BK)\n          S_i = S* + E_i => S_{i+1} = S* + (A-BK)'E_i(A-BK) =>\n          E_i = (A-BK)'E_i(A-BK)\n        -->",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8bedd4ba7120f4da",
+    "en": "Go ahead and try many different initial ${\\bf S}$ in the code to\n        verify it for yourself.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Discrete-time Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "325eb47ac64cda43",
+    "en": "More generally, for a nonlinear system with nonlinear equality\n      constraints, we would linearize both the system dynamics and the\n      constraint, and then apply the derivation above. <a href=\"#ref-Posa15\" class=\"citation\">[Posa15, IIIb]</a>\n      provides the time-varying LQR version, which follows naturally.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "LQR on a manifold",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6e7894e9758ca8dd",
+    "en": "Balancing a Segway",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "LQR on a manifold",
+    "type": "custom-title"
+  },
+  {
+    "hash": "be16460e3a9df4e1",
+    "en": "A nice example of this is the task of balancing a <a href=\"https://en.wikipedia.org/wiki/Segway\">Segway</a> in the $x-z$\n        plane. In 3D, one could either consider the nonholonomic wheels of the\n        Segway, or turn it into a <a href=\"https://en.wikipedia.org/wiki/Ballbot\">Ballbot</a>.  For the\n        purposes of simulation, one can simply construct the ground, the ball,\n        and the bot with appropriate collision geometry, and drop it into\n        <code>MultibodyPlant</code>. The frictional contact between the ball\n        and the ground generates the expected dynamics.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "LQR on a manifold",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6ae6a383d4c902aa",
+    "en": "Designing the LQR controller is another story. We will use a\n        <code>PlanarJoint</code> for the floating base, giving us 4 degrees of\n        freedom: $[x, z, \\theta_{ball}, \\theta_{bot-ball}].$  If we linearize\n        this model and call LQR, the LQR call will fail because <i>the system\n        is not stabilizable in the full coordinates</i>.  The first reason is\n        easy to see: there is nothing that the actuators can do to change $z$,\n        the vertical position of the ball. Perhaps the more subtle reason is\n        that there is a (holonomic) constraint from the ball rolling without\n        slip on the ground: $x = -r \\theta_{ball},$ where $r$ is\n        the radius of the ball.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "LQR on a manifold",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a1a46bbb396bbbbc",
+    "en": "I will use one small implementation \"trick\". In my code, rather than\n        deal with finding the resting penetration of the ball, I decided to\n        remove the vertical degree of freedom completely, and used a prismatic\n        joint for $x$ and a revolute joint for $\\theta_{ball}$ instead of the\n        <code>PlanarJoint</code> for the floating base. I configured it so that\n        the ball was sufficiently in penetration that the normal forces from\n        the ground were substantial enough that the friction cone could support\n        the horizontal frictional forces I needed to roll. This effectively\n        implements the $z$ constraint by construction (completely removing that\n        degree of freedom).",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "LQR on a manifold",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8eb31726b731c06a",
+    "en": "To use LQR, we will write the constraints $x = -r\\theta_{ball}$ and\n        the implied $\\dot{x} = -r\\dot\\theta_{ball}$ as $${\\bf Fx} =\n        \\begin{bmatrix}1 &amp; r &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\\\ 0 &amp; 0 &amp; 0 &amp; 1 &amp; r &amp; 0\n        \\end{bmatrix} \\bx = 0$$  The nullspace matrix ${\\bf P}$ can be obtained\n        numerically, but here it was simple enough to get from inspection,\n        $${\\bf P} = \\begin{bmatrix} \\frac{r}{\\sqrt{1+r^2}} &amp;\n        -\\frac{1}{\\sqrt{1+r^2}} &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 \\\\ 0 &amp;\n        0 &amp; 0 &amp; \\frac{r}{\\sqrt{1+r^2}} &amp; -\\frac{1}{\\sqrt{1+r^2}} &amp; 0 \\\\ 0 &amp; 0 &amp;\n        0 &amp; 0 &amp; 0 &amp; 1 \\end{bmatrix}.$$ We can obtain the matrices $\\bA_x \\in\n        \\Re^{6 \\times 6}, \\bB_x \\in \\Re^{6  \\times 1}$ by linearizing the\n        <code>MultibodyPlant</code> dynamics. Then we will call LQR with the\n        projected matrices.  Note that the we will use the discrete-time\n        dynamics mode of the <code>MultibodyPlant</code> (by passing in a\n        non-zero <code>time_step</code> to the constructor), because\n        discrete-time dynamics engine contains our most advanced and robust\n        algorithms for simulating contact.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "LQR on a manifold",
+    "type": "paragraph"
+  },
+  {
+    "hash": "37de3d8b67be2bd7",
+    "en": "Importantly, although we design the LQR controller using the reduced\n        model, we can run this controller directly on the original model.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "LQR on a manifold",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8b3894f75ec32da6",
+    "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/ballbot.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">ballbot notebook</a>\n\n        <todo>Insert segway balancing animation</todo>",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "LQR on a manifold",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8987ac969c59bf35",
+    "en": "Consider a linear system given by the state-space equations, $${\\bf\n      E}\\dot\\bx = \\bA\\bx + \\bB\\bu,$$ where ${\\bf E}$ may or may not be\n      invertible.  We consider this model to be in \"implicit form\", and will\n      discuss much more about the use of implicit forms, and their strong\n      connections to mechanical systems, <a href=\"lyapunov.html#implicit\">in\n      the next chapter</a>.  Under stabilizability and detectability\n      conditions<a href=\"#ref-Mehrmann91\" class=\"citation\">[Mehrmann91]</a>, the solution for the standard\n      infinite-horizon LQR cost function is given by $$J^*(\\bx) = \\bx^T {\\bf\n      E}^T {\\bf S} {\\bf E} \\bx, \\qquad \\bu^* = -\\bR^{-1} \\bB^T {\\bf S} {\\bf E}\n      \\bx,$$ where ${\\bf S}$ is the positive-definite solution to a generalized\n      Riccati equation: $${\\bf E}^T {\\bf S} \\bA + \\bA {\\bf S} {\\bf E}^T - {\\bf\n      E}^T {\\bf S} \\bB \\bR^{-1} \\bB^T {\\bf S} {\\bf E} + \\bQ = 0.$$ The\n      discrete-time form follows similarly.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "LQR for linear systems in implicit form",
+    "type": "paragraph"
+  },
+  {
+    "hash": "999bd5653bb2d9dd",
+    "en": "We can also obtain the solution to the discrete-time finite-horizon\n      (including the time-varying or tracking variants) LQR problem using\n      optimization -- in this case it actually reduces to a simple\n      least-squares problem.  The presentation in this section can be viewed as\n      a simple implementation of the <a href=\"https://en.wikipedia.org/wiki/Youla%E2%80%93Kucera_parametrization\">Youla\n      parameterization</a> (sometimes called \"Q-parameterization\") from\n      controls.  Small variations on the formulation here play an important\n      role in the minimax variants of LQR (which optimize a worst-case\n      performance), which we will discuss in the robust control chapter (e.g.\n      <a href=\"#ref-Lofberg03+Sadraddini20\" class=\"citation\">[Lofberg03+Sadraddini20]</a>).",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Finite-horizon LQR via least\n    squares",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1682b0ec4f6f8702",
+    "en": "\"System-Level Synthesis\" (SLS) is the name for an important and\n      slightly different approach, where one optimizes the <i>closed-loop\n      response</i> directly<a href=\"#ref-Anderson19\" class=\"citation\">[Anderson19]</a>. Although SLS is a very\n      general tool, for the particular formulation we are considering here it\n      reduces to creating additional decision variables ${\\bf \\Phi}_i$, such at\n      that $$\\bx[n] = {\\bf \\Phi}_n \\bx[0],$$  and writing the optimization above\n      as \\begin{gather*} \\min_{\\tilde{\\bf K}_*, {\\bf \\Phi}_*} \\sum_{n=0}^{N-1}\n      \\bx^T[0] \\left( {\\bf \\Phi}_n^T {\\bf Q \\Phi}_n + \\tilde{\\bf K}_n^T{\\bf R}\n      \\tilde{\\bf K}_n \\right) \\bx[0], \\\\ \\subjto \\qquad \\forall n, \\quad {\\bf\n      \\Phi}_{n+1} = {\\bf A \\Phi}_n + {\\bf B}\\tilde{\\bf K}_n. \\end{gather*} ",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Finite-horizon LQR via least\n    squares",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ff158bfe4f040ed1",
+    "en": "Once again, the algorithms presented here are not as efficient as\n      solving the Riccati equation if we only want the solution to the simple\n      case, but they become very powerful if we want to combine the LQR\n      synthesis with other objectives/constraints.  For instance, if we want to\n      add some sparsity constraints (e.g. enforcing that some elements of\n      $\\tilde{\\bf K}_i$ are zero), then we could solve the quadratic\n      optimization subject to linear equality constraints\n      <a href=\"#ref-Wang14\" class=\"citation\">[Wang14]</a>.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Finite-horizon LQR via least\n    squares",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b20ca3e0dc8e3b8a",
+    "en": "The answer is yes -- the Riccati solution does change smoothly, and\n      its local variation can be obtained with a little bit of work by taking\n      Taylor approximation of the $\\bA$ and $\\bB$ matrices\n      <a href=\"#ref-Majumdar12\" class=\"citation\">[Majumdar12]</a>.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Parameterized Riccati Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a83444a48b6f4a0b",
+    "en": "LQR on a Drake Diagram",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "de2c932a55fc308e",
+    "en": "To help you get a little more familiar with Drake, the exercise in\n      <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lqr/drake_diagrams.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this notebook</a>\n      will step you through the process of building a Drake Diagram, and\n      designing an LQR controller for it. Systems and Diagrams are the way we\n      write modular code describing dynamical systems, and implementing an\n      algorithm like LQR against the System abstraction becomes very powerful.\n      ",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4777e0ca7aa3b6e9",
+    "en": "Phew!  Numerical solutions to these equations can be obtained by\n      calling the <a href=\"https://drake.mit.edu/doxygen_cxx/group__control.html#ga58307d2135757a498c434e96d7b99853\"><code>FiniteHorizonLinearQuadraticRegulator</code></a>\n      methods in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.  May you never have to type them in and unit\n      test them yourself.",
+    "chapterId": "lqr",
+    "chapterTitle": "Linear Quadratic Regulators",
+    "sectionTitle": "Finite-horizon LQR derivation (general form)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3852f52eb1794fb1",
+    "en": "Stability of the Damped Pendulum",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "9675d24561d90214",
+    "en": "<center><img width=\"25%\" src=\"figures/simple_pend.svg\"></center>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "abb683bfec2cdbdc",
+    "en": "Recall that the equations of motion of the damped simple pendulum are\n      given by \\[ ml^2 \\ddot{\\theta} + mgl\\sin\\theta = -b\\dot{\\theta}, \\] which\n      I've written with the damping on the right-hand side to remind us that it\n      is an external torque that we've modeled.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "6553427f39407be9",
+    "en": "These equations represent a simple second-order differential equation;\n      in chapter 2 we discussed at some length what was known about the\n      solutions to this differential equation--in practice we do not have a\n      closed-form solution for $\\theta(t)$ as a function of the initial\n      conditions.  Since we couldn't provide a solution analytically, in chapter\n      2 we resorted to a graphical analysis, and confirmed the intuition that\n      there are fixed points in the system (at $\\theta = k\\pi$ for every integer\n      $k$) and that the fixed points at $\\theta = 2\\pi k$ are asymptotically\n      stable with a large basin of attraction.  The graphical analysis gave us\n      this intuition, but can we actually prove this stability property?  In a\n      way that might also work for much more complicated systems?",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "64beeb75637e507a",
+    "en": "One route forward was from looking at the total system energy (kinetic\n      + potential), which we can write down: \\[ E(\\theta,\\dot{\\theta}) =\n      \\frac{1}{2} ml^2\\dot{\\theta}^2 - mgl \\cos\\theta. \\] Recall that the\n      contours of this energy function are the orbits of the undamped\n      pendulum.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "c9764bd2c0e8e728",
+    "en": "<center><img width=\"50%\" src=\"figures/pend_undamped_phase.svg\"></center>",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "04a825e855a847cc",
+    "en": "A natural route to proving the stability of the downward fixed points\n      is by arguing that energy (almost always) decreases for the damped\n      pendulum ($b&gt;0$) and so the system will eventually come to rest at\n      the minimum energy, $E = -mgl$, which happens at $\\theta=2\\pi k$.  Let's\n      make that argument slightly more precise. ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f3c535508f7c7bbd",
+    "en": "Evaluating the time derivative of the energy reveals \\[ \\frac{d}{dt} E\n      = \\pd{E}{\\theta}\\dot\\theta + \\pd{E}{\\dot\\theta}\\ddot\\theta = \\dot\\theta(ml^2\\ddot\\theta + mgl\\sin\\theta) = - b\\dot\\theta^2 \\le 0. \\] \n      So we know that energy will never increase, that energy is bounded, and that it obtains it's minima at the downward (stable) fixed points.  Moreover, we now know that energy is strictly decreasing whenever $\\dot\\theta \\neq 0$. We're getting close.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "39ebcc178dfca4e7",
+    "en": "In order to show that the system converges asymptotically to some\n      fixed point, we need one more observation. For non-fixed-point states\n      with $\\dot\\theta = 0$, we have $\\dot{E} = 0$, but only for an instant. A\n      moment later, we'll have some non-zero velocity once again, and again\n      start dissipating energy. All together, these arguments are sufficient to demonstrate that $\\bx \\rightarrow$ a fixed point as $t \\rightarrow \\infty$. We'll make this argument more general and more\n      precise below.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8531346812a9aad3",
+    "en": "Lyapunov's Direct Method (for local stability)",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "custom-title"
+  },
+  {
+    "hash": "cba889533ee40b5e",
+    "en": "Given a system $\\dot{\\bx} = f(\\bx)$, with $f$ continuous, and for some\n      region ${\\cal D}$ around the origin (specifically an open subset of\n      $\\mathbf{R}^n$ containing the origin), if I can produce a scalar,\n      continuously-differentiable function $V(\\bx)$, such that \\begin{gather*}\n      V(\\bx) &gt; 0, \\forall \\bx \\in {\\cal D} \\setminus \\{0\\} \\quad V(0) = 0,\n      \\text{ and} \\\\ \\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) \\le 0, \\forall \\bx \\in\n      {\\cal D} \\setminus \\{0\\} \\quad \\dot{V}(0) = 0, \\end{gather*} then the\n      origin $(\\bx = 0)$ is stable in the sense of Lyapunov (i.s.L.).   [Note: the notation $A \\setminus B$ represents the set $A$ with the elements of $B$ removed.]",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d4eb39e68db5f3b3",
+    "en": "If, additionally, we have $$\\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) &lt; 0,\n      \\forall \\bx \\in {\\cal D} \\setminus \\{0\\},$$ then the origin is (locally)\n      asymptotically stable.  And if we have $$\\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx)\n      \\le -\\alpha V(x), \\forall \\bx \\in {\\cal D} \\setminus \\{0\\},$$ for some $\\alpha&gt;0,$\n      then the origin is (locally) exponentially stable. ",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Lyapunov Functions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ea1b72706839b4e4",
+    "en": "Lyapunov analysis for global stability",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global Stability",
+    "type": "custom-title"
+  },
+  {
+    "hash": "2df4cd312447d80f",
+    "en": "Given a system $\\dot{\\bx} = f(\\bx)$, with $f$ continuous, if I can\n        produce a scalar, continuously-differentiable function $V(\\bx)$, such\n        that \\begin{gather*} V(\\bx) \\succ 0, \\\\ \\dot{V}(\\bx) = \\pd{V}{\\bx}\n        f(\\bx) \\prec 0, \\text{ and} \\\\ V(\\bx) \\rightarrow \\infty \\text{ whenever\n        } ||\\bx||\\rightarrow \\infty,\\end{gather*} then the origin $(\\bx = 0)$ is\n        globally asymptotically stable (G.A.S.).",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global Stability",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7b3e11178d25c09d",
+    "en": "If additionally we have that $$\\dot{V}(\\bx) \\preceq -\\alpha V(\\bx),$$\n        for some $\\alpha&gt;0$, then the origin is globally exponentially\n        stable.",
+    "chapterId": "lyapunov",
+    "chapterTitle": "Lyapunov\n  Analysis",
+    "sectionTitle": "Global Stability",
+    "type": "paragraph"
+  }
+]

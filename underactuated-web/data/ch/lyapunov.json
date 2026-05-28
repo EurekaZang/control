@@ -1,0 +1,1591 @@
+{
+  "id": "lyapunov",
+  "title": {
+    "en": "Lyapunov\n  Analysis",
+    "zh": "李雅普诺夫\n  分析"
+  },
+  "sections": [
+    {
+      "id": "lyapunov_functions",
+      "title": {
+        "en": "Lyapunov Functions",
+        "zh": "李雅普诺夫函数（Lyapunov Functions）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Let's start with our favorite simple example. ",
+          "zh": "让我们从我们最爱的简单例子开始。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "Stability of the Damped Pendulum",
+            "zh": "有阻尼摆（pendulum）的稳定性"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "<center><img width=\"25%\" src=\"figures/simple_pend.svg\"></center>",
+              "zh": "<center><img width=\"25%\" src=\"figures/simple_pend.svg\"></center>"
+            },
+            {
+              "type": "paragraph",
+              "en": "Recall that the equations of motion of the damped simple pendulum are\n      given by \\[ ml^2 \\ddot{\\theta} + mgl\\sin\\theta = -b\\dot{\\theta}, \\] which\n      I've written with the damping on the right-hand side to remind us that it\n      is an external torque that we've modeled.",
+              "zh": "回想一下，有阻尼单摆（pendulum）的运动方程由下式给出 \\[ ml^2 \\ddot{\\theta} + mgl\\sin\\theta = -b\\dot{\\theta}, \\] 我把阻尼项写在等式右侧，是为了提醒我们这是我们建模的外力矩。"
+            },
+            {
+              "type": "paragraph",
+              "en": "These equations represent a simple second-order differential equation;\n      in chapter 2 we discussed at some length what was known about the\n      solutions to this differential equation--in practice we do not have a\n      closed-form solution for $\\theta(t)$ as a function of the initial\n      conditions.  Since we couldn't provide a solution analytically, in chapter\n      2 we resorted to a graphical analysis, and confirmed the intuition that\n      there are fixed points in the system (at $\\theta = k\\pi$ for every integer\n      $k$) and that the fixed points at $\\theta = 2\\pi k$ are asymptotically\n      stable with a large basin of attraction.  The graphical analysis gave us\n      this intuition, but can we actually prove this stability property?  In a\n      way that might also work for much more complicated systems?",
+              "zh": "这些方程代表一个简单的二阶微分方程；在第 2 章中，我们详细讨论了该微分方程解的已知性质——在实际中，我们没有作为初始条件函数的 $\\theta(t)$ 的解析解（closed-form solution）。由于我们无法解析地提供解，在第 2 章中，我们求助于图形分析，并证实了直觉，即系统中存在不动点（对于每个整数 $k$，处于 $\\theta = k\\pi$），并且位于 $\\theta = 2\\pi k$ 的不动点是渐近稳定的，具有很大的吸引域（basin of attraction）。图形分析给了我们这种直觉，但我们能真正证明这种稳定性特征吗？以一种也适用于更复杂系统的方式？"
+            },
+            {
+              "type": "paragraph",
+              "en": "One route forward was from looking at the total system energy (kinetic\n      + potential), which we can write down: \\[ E(\\theta,\\dot{\\theta}) =\n      \\frac{1}{2} ml^2\\dot{\\theta}^2 - mgl \\cos\\theta. \\] Recall that the\n      contours of this energy function are the orbits of the undamped\n      pendulum.",
+              "zh": "前进的一种途径是观察系统的总能量（动能 + 势能），我们可以写出它：\\[ E(\\theta,\\dot{\\theta}) = \\frac{1}{2} ml^2\\dot{\\theta}^2 - mgl \\cos\\theta. \\] 回想一下，这个能量函数的等高线是无阻尼摆（pendulum）的轨道。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<center><img width=\"50%\" src=\"figures/pend_undamped_phase.svg\"></center>",
+              "zh": "<center><img width=\"50%\" src=\"figures/pend_undamped_phase.svg\"></center>"
+            },
+            {
+              "type": "paragraph",
+              "en": "A natural route to proving the stability of the downward fixed points\n      is by arguing that energy (almost always) decreases for the damped\n      pendulum ($b&gt;0$) and so the system will eventually come to rest at\n      the minimum energy, $E = -mgl$, which happens at $\\theta=2\\pi k$.  Let's\n      make that argument slightly more precise. ",
+              "zh": "证明向下不动点稳定性的一种自然途径是论证有阻尼摆（pendulum）的能量（几乎总是）在减少（$b&gt;0$），因此系统最终将停止在最小能量 $E = -mgl$ 处，这发生在 $\\theta=2\\pi k$。让我们使这一论证稍微更加精确一些。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Evaluating the time derivative of the energy reveals \\[ \\frac{d}{dt} E\n      = \\pd{E}{\\theta}\\dot\\theta + \\pd{E}{\\dot\\theta}\\ddot\\theta = \\dot\\theta(ml^2\\ddot\\theta + mgl\\sin\\theta) = - b\\dot\\theta^2 \\le 0. \\] \n      So we know that energy will never increase, that energy is bounded, and that it obtains it's minima at the downward (stable) fixed points.  Moreover, we now know that energy is strictly decreasing whenever $\\dot\\theta \\neq 0$. We're getting close.",
+              "zh": "对能量求关于时间的导数得到 \\[ \\frac{d}{dt} E = \\pd{E}{\\theta}\\dot\\theta + \\pd{E}{\\dot\\theta}\\ddot\\theta = \\dot\\theta(ml^2\\ddot\\theta + mgl\\sin\\theta) = - b\\dot\\theta^2 \\le 0. \\] 因此我们知道能量永远不会增加，能量是有界的，并且在向下（稳定）的不动点处取得其极小值。此外，我们现在知道只要 $\\dot\\theta \\neq 0$，能量就是严格递减的。我们正在接近目标。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In order to show that the system converges asymptotically to some\n      fixed point, we need one more observation. For non-fixed-point states\n      with $\\dot\\theta = 0$, we have $\\dot{E} = 0$, but only for an instant. A\n      moment later, we'll have some non-zero velocity once again, and again\n      start dissipating energy. All together, these arguments are sufficient to demonstrate that $\\bx \\rightarrow$ a fixed point as $t \\rightarrow \\infty$. We'll make this argument more general and more\n      precise below.",
+              "zh": "为了显示系统渐近收敛到某个不动点，我们还需要另外一个观察。对于 $\\dot\\theta = 0$ 的非不动点状态，我们有 $\\dot{E} = 0$，但仅仅是瞬时的。片刻之后，我们将再次具有非零的速度，并再次开始耗散能量。综合起来，这些论点足以证明当 $t \\rightarrow \\infty$ 时，$\\bx \\rightarrow$ 一个不动点。我们将在下面使这个论点更加通用和精确。"
+            }
+          ],
+          "id": "stability_of_the_damped_pendulum"
+        },
+        {
+          "type": "paragraph",
+          "en": "This is an important example.  It demonstrated that we could use a\n    relatively simple function -- the total system energy -- to describe\n    something about the long-term dynamics of the pendulum even though the\n    actual trajectories of the system are (analytically) very complex.  It also\n    demonstrated one of the subtleties of using an energy-like function that is\n    non-increasing (instead of strictly decreasing) to prove asymptotic\n    stability.",
+          "zh": "这是一个重要的例子。它展示了我们可以使用一个相对简单的函数——系统总能量——来描述摆（pendulum）的长期动力学，即使系统的实际轨迹（在解析上）非常复杂。它还展示了使用一个非增（而非严格递减）的类能量函数来证明渐近稳定性（asymptotic stability）的微妙之处。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Lyapunov functions generalize this notion of an energy function to more\n    general systems, which might not be stable in the sense of some mechanical\n    energy.  If I can find any positive function, call it $V(\\bx)$, that gets\n    smaller over time as the system evolves, then I can potentially use $V$ to\n    make a statement about the long-term behavior of the system.  $V$ is called\n    a <em>Lyapunov function</em>. ",
+          "zh": "Lyapunov 函数（Lyapunov functions）将这种能量函数的概念推广到更一般的系统，这些系统可能在某些机械能量意义上并不稳定。如果我能找到任何一个正定函数，记为 $V(\\bx)$，它在系统演化过程中随时间递减，那么我就可以利用 $V$ 对系统的长期行为做出判断。$V$ 被称为<em>李雅普诺夫函数（Lyapunov function）</em>。"
+        },
+        {
+          "type": "paragraph",
+          "en": "Recall that we defined three separate notions for stability of a\n    fixed-point of a nonlinear system: stability i.s.L., asymptotic stability,\n    and exponential stability.  We can use Lyapunov functions to demonstrate\n    each of these, in turn.",
+          "zh": "回顾一下，我们为非线性系统的固定点定义了三种不同的稳定性概念：李雅普诺夫意义下的稳定性（stability i.s.L.）、渐近稳定性和指数稳定性。我们可以依次使用李雅普诺夫函数（Lyapunov functions）来证明每一种稳定性。"
+        },
+        {
+          "type": "custom",
+          "label": "theorem",
+          "title": {
+            "en": "Lyapunov's Direct Method (for local stability)",
+            "zh": "李雅普诺夫直接法（局部稳定性）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Given a system $\\dot{\\bx} = f(\\bx)$, with $f$ continuous, and for some\n      region ${\\cal D}$ around the origin (specifically an open subset of\n      $\\mathbf{R}^n$ containing the origin), if I can produce a scalar,\n      continuously-differentiable function $V(\\bx)$, such that \\begin{gather*}\n      V(\\bx) &gt; 0, \\forall \\bx \\in {\\cal D} \\setminus \\{0\\} \\quad V(0) = 0,\n      \\text{ and} \\\\ \\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) \\le 0, \\forall \\bx \\in\n      {\\cal D} \\setminus \\{0\\} \\quad \\dot{V}(0) = 0, \\end{gather*} then the\n      origin $(\\bx = 0)$ is stable in the sense of Lyapunov (i.s.L.).   [Note: the notation $A \\setminus B$ represents the set $A$ with the elements of $B$ removed.]",
+              "zh": "给定一个系统 $\\dot{\\bx} = f(\\bx)$，其中 $f$ 连续，并且对于原点周围的某个区域 ${\\cal D}$（具体而言是包含原点的 $\\mathbf{R}^n$ 的开子集），如果我能构造一个标量且连续可微的函数 $V(\\bx)$，使得 \\begin{gather*} V(\\bx) &gt; 0, \\forall \\bx \\in {\\cal D} \\setminus \\{0\\} \\quad V(0) = 0, \\text{ 且} \\\\ \\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) \\le 0, \\forall \\bx \\in {\\cal D} \\setminus \\{0\\} \\quad \\dot{V}(0) = 0, \\end{gather*} 那么原点 $(\\bx = 0)$ 在李雅普诺夫意义下稳定（stable in the sense of Lyapunov，简称 i.s.L.）。[注：符号 $A \\setminus B$ 表示去掉了集合 $B$ 中元素的集合 $A$。]"
+            },
+            {
+              "type": "paragraph",
+              "en": "If, additionally, we have $$\\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) &lt; 0,\n      \\forall \\bx \\in {\\cal D} \\setminus \\{0\\},$$ then the origin is (locally)\n      asymptotically stable.  And if we have $$\\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx)\n      \\le -\\alpha V(x), \\forall \\bx \\in {\\cal D} \\setminus \\{0\\},$$ for some $\\alpha&gt;0,$\n      then the origin is (locally) exponentially stable. ",
+              "zh": "如果此外我们有 $$\\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) &lt; 0, \\forall \\bx \\in {\\cal D} \\setminus \\{0\\},$$ 那么原点是（局部）渐近稳定的。如果我们有 $$\\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) \\le -\\alpha V(x), \\forall \\bx \\in {\\cal D} \\setminus \\{0\\},$$ 其中 $\\alpha&gt;0,$ 那么原点是（局部）指数稳定的。"
+            }
+          ],
+          "id": "lyapunov_s_direct_method_for_local_stability"
+        },
+        {
+          "type": "paragraph",
+          "en": "Note that for the sequel we will use the notation $V \\succ 0$ to denote a\n    <em>positive-definite function</em>, meaning that $V(0)=0$ and $V(\\bx)&gt;0,$\n    for all $\\bx \\ne 0$.  We can use \"positive definite in ${\\cal D}$\" if this\n    applies $\\forall x \\in {\\cal D}$.  Similarly, we'll use $V \\succeq 0$ for\n    positive semi-definite, $V \\prec 0$ for negative-definite functions,\n    etc.",
+          "zh": "注意，后续我们将使用符号 $V \\succ 0$ 来表示一个<em>正定函数（positive-definite function）</em>，即对于所有 $\\bx \\ne 0$，$V(0)=0$ 且 $V(\\bx)&gt;0$。如果这在 $\\forall x \\in {\\cal D}$ 上成立，我们可以说“在 ${\\cal D}$ 内正定”。类似地，我们将使用 $V \\succeq 0$ 表示半正定函数（positive semi-definite），$V \\prec 0$ 表示负定函数（negative-definite functions），等等。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The intuition here is exactly the same as for the energy argument we made\n    in the pendulum example:  since $\\dot{V}(x)$ is always zero or negative, the\n    value of $V(x)$ will only get smaller (or stay the same) as time progresses.\n    Inside the subset ${\\cal D}$, for every $\\epsilon$-ball, I can choose a\n    $\\delta$ such that $|x(0)|^2 &lt; \\delta \\Rightarrow |x(t)|^2 &lt; \\epsilon,\n    \\forall t$ by choosing $\\delta$ sufficiently small so that the sublevel set\n    of $V(x)$ for the largest value that $V(x)$ takes in the $\\delta$ ball is\n    completely contained in the $\\epsilon$ ball. Since the value of $V$ can only\n    get smaller (or stay constant) in time, this gives stability i.s.L.. If\n    $\\dot{V}$ is strictly negative away from the origin, then it must eventually\n    get to the origin (asymptotic stability). The exponential condition is\n    implied by the fact that $\\forall t&gt;0, V(\\bx(t)) \\le V(\\bx(0)) e^{-\\alpha\n    t}.$",
+          "zh": "这种直觉与我们在摆例子中所做的能量论证完全相同：由于 $\\dot{V}(x)$ 总是为零或负值，$V(x)$ 的值只会随着时间推移而减小（或保持不变）。在子集 ${\\cal D}$ 内部，对于每一个 $\\epsilon$-球，我都可以选择一个 $\\delta$，使得 $|x(0)|^2 &lt; \\delta \\Rightarrow |x(t)|^2 &lt; \\epsilon, \\forall t$，方法是令 $\\delta$ 足够小，从而 $V(x)$ 在 $\\delta$ 球内所取最大值的下水平集完全包含在 $\\epsilon$ 球中。由于 $V$ 的值在时间上只能减小（或保持不变），这就得到了李雅普诺夫稳定性（Lyapunov stability）。如果 $\\dot{V}$ 在远离原点处严格为负，那么它最终一定会到达原点（渐近稳定性（asymptotic stability））。指数衰减条件由以下事实导出：$\\forall t>0, V(\\bx(t)) \\le V(\\bx(0)) e^{-\\alpha t}.$"
+        },
+        {
+          "type": "paragraph",
+          "en": " Notice that the system analyzed above, $\\dot{\\bx}=f(\\bx)$, did not have\n    any control inputs. Lyapunov analysis is used to study either the passive\n    dynamics of a system or the dynamics of a closed-loop system (e.g. the\n    plant and controller connected in a feedback loop).  We will see\n    generalizations of the Lyapunov function ideas to input-output systems\n    later in the text. ",
+          "zh": "请注意，上面分析的系统 $\\dot{\\bx}=f(\\bx)$ 没有任何控制输入。李雅普诺夫分析（Lyapunov analysis）用于研究系统的被动动力学或闭环系统的动力学（例如，被控对象（plant）和控制器在反馈回路中连接）。我们将在后文中看到李雅普诺夫函数（Lyapunov function）思想向输入输出系统（input-output systems）的推广。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "global_stability",
+          "title": {
+            "en": "Global Stability",
+            "zh": "全局稳定性"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The notion of a fixed point being stable i.s.L. is inherently a local\n      notion of stability (defined with $\\epsilon$ and $\\delta$ balls around\n      the origin), but the notions of asymptotic and exponential stability can\n      be applied globally.  The Lyapunov theorems work for this case, too, with\n      only minor modification.",
+              "zh": "不动点（fixed point）在李雅普诺夫意义下（i.s.L.）稳定这一概念本质上是一种局部稳定性概念（通过围绕原点的 $\\epsilon$ 和 $\\delta$ 球形邻域来定义），但渐近稳定性和指数稳定性的概念则可以全局性应用。李雅普诺夫定理同样适用于这种情况，仅需稍作修改。"
+            },
+            {
+              "type": "custom",
+              "label": "theorem",
+              "title": {
+                "en": "Lyapunov analysis for global stability",
+                "zh": "全局稳定性的李雅普诺夫分析"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Given a system $\\dot{\\bx} = f(\\bx)$, with $f$ continuous, if I can\n        produce a scalar, continuously-differentiable function $V(\\bx)$, such\n        that \\begin{gather*} V(\\bx) \\succ 0, \\\\ \\dot{V}(\\bx) = \\pd{V}{\\bx}\n        f(\\bx) \\prec 0, \\text{ and} \\\\ V(\\bx) \\rightarrow \\infty \\text{ whenever\n        } ||\\bx||\\rightarrow \\infty,\\end{gather*} then the origin $(\\bx = 0)$ is\n        globally asymptotically stable (G.A.S.).",
+                  "zh": "给定一个系统 $\\dot{\\bx} = f(\\bx)$，其中 $f$ 连续，如果我能构造一个标量且连续可微的函数 $V(\\bx)$，使得 \\begin{gather*} V(\\bx) \\succ 0, \\\\ \\dot{V}(\\bx) = \\pd{V}{\\bx} f(\\bx) \\prec 0, \\text{ 且} \\\\ V(\\bx) \\rightarrow \\infty \\text{ 当 } ||\\bx||\\rightarrow \\infty,\\end{gather*} 那么原点 $(\\bx = 0)$ 是全局渐近稳定（G.A.S.）的。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "If additionally we have that $$\\dot{V}(\\bx) \\preceq -\\alpha V(\\bx),$$\n        for some $\\alpha&gt;0$, then the origin is globally exponentially\n        stable.",
+                  "zh": "如果此外我们有对某些 $\\alpha&gt;0$，满足 $$\\dot{V}(\\bx) \\preceq -\\alpha V(\\bx),$$ 那么原点是全局指数稳定的。"
+                }
+              ],
+              "id": "lyapunov_analysis_for_global_stability"
+            },
+            {
+              "type": "paragraph",
+              "en": "The new condition, on the behavior as $||\\bx|| \\rightarrow \\infty$ is\n      known as \"<a href=\"https://en.wikipedia.org/wiki/Radially_unbounded_function\">radially\n      unbounded</a>\", and is required to make sure that trajectories cannot\n      diverge to infinity even as $V$ decreases; it is only required for global\n      stability analysis. <!-- note: the first exercise below has an example -->\n      This radially unbounded condition is sufficient but is not necessary; other\n      conditions can potentially be invoked to guarantee that the system avoids this\n      pathology. More essential is that the resulting trajectory $\\bx(t)$ is bounded for\n      all $t$.",
+              "zh": "关于当 $||\\bx|| \\rightarrow \\infty$ 时行为的新条件被称为“<a href=\"https://en.wikipedia.org/wiki/Radially_unbounded_function\">径向无界（radially unbounded）</a>”，并且是确保即使 $V$ 减小，轨迹也不会发散到无穷大所必需的；它仅对于全局稳定性分析是必需的。<!-- note: the first exercise below has an example --> 这个径向无界条件是充分的但不是必要的；其他条件有可能会被用来保证系统避免这种病态情况。更本质的是对于所有 $t$，所得到的轨迹 $\\bx(t)$ 是有界的。"
+            }
+          ]
+        },
+        {
+          "id": "lasalle_s_invariance_principle",
+          "title": {
+            "en": "LaSalle's Invariance Principle",
+            "zh": "拉萨尔不变性原理"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Perhaps you noticed the disconnect between the statement above and the\n      argument that we made for the stability of the pendulum.  In the pendulum\n      example, using the mechanical energy resulted in a Lyapunov function time\n      derivative that was only negative semi-definite, but we eventually argued\n      that the fixed points were asymptotically stable.  That took a little\n      extra work, involving an argument about the fact that the fixed points\n      were the only place that the system could stay with $\\dot{E}=0$; every\n      other state with $\\dot{E}=0$ was only transient. We can formalize this\n      idea for the more general Lyapunov function statements--it is known as\n      LaSalle's Theorem.",
+              "zh": "或许您已注意到上面的陈述与我们对摆的稳定性论证之间的脱节。在摆的例子中，使用机械能所得到的李雅普诺夫函数（Lyapunov function）时间导数仅为负半定，但我们最终论证了那些不动点是渐近稳定的。这需要一点额外的工作，涉及到一个论证：系统只能在那些不动点处保持 $\\dot{E}=0$；其他所有 $\\dot{E}=0$ 的状态都只是瞬态的。我们可以将这一思想形式化，用于更一般的李雅普诺夫函数表述——这被称为拉萨尔定理（LaSalle's Theorem）。"
+            },
+            {
+              "type": "custom",
+              "label": "theorem",
+              "title": {
+                "en": "LaSalle's Theorem",
+                "zh": "LaSalle 定理（LaSalle's Theorem）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Given a system $\\dot{\\bx} = f(\\bx)$ with $f$ continuous. If we can\n        produce a scalar function $V(\\bx)$ with continuous derivatives for\n        which we have $$V(\\bx) \\succ 0,\\quad \\dot{V}(\\bx) \\preceq 0,$$ and\n        $V(\\bx)\\rightarrow \\infty$ as $||\\bx||\\rightarrow \\infty$, then $\\bx$\n        will converge to the largest <i>invariant set</i> where $\\dot{V}(\\bx) =\n        0$.",
+                  "zh": "给定一个系统 $\\dot{\\bx} = f(\\bx)$，其中 $f$ 连续。如果我们能够构造一个具有连续导数的标量函数 $V(\\bx)$，使得 $$V(\\bx) \\succ 0,\\quad \\dot{V}(\\bx) \\preceq 0,$$ 且当 $||\\bx||\\rightarrow \\infty$ 时 $V(\\bx)\\rightarrow \\infty$，那么 $\\bx$ 将收敛到满足 $\\dot{V}(\\bx) = 0$ 的最大<i>不变集（invariant set）</i>。"
+                }
+              ],
+              "id": "lasalle_s_theorem"
+            },
+            {
+              "type": "paragraph",
+              "en": "To be clear, an <em>invariant set</em>, ${\\cal G}$, of the dynamical\n      system is a set for which $\\bx(0)\\in{\\cal G} \\Rightarrow \\forall t&gt;0,\n      \\bx(t) \\in {\\cal G}$.  In other words, once you enter the set you never\n      leave.  The \"largest invariant set\" with $\\dot{V}(\\bx) = 0$ need not be\n      connected; in fact for the pendulum example each fixed point is an\n      invariant set with $\\dot{V} = 0$, so the largest invariant set is the\n      <em>union</em> of all the fixed points of the system.  There are also variants of\n      LaSalle's Theorem which work over a region. For example, the total energy of the\n      pendulum does not actually satisfy the radially-unbounded condition (the energy is\n      finite as $\\theta \\rightarrow \\infty$), but observing that $\\bx(t)$ is bounded for\n      all initial conditions is sufficient to invoke a variant of LaSalle's theorem\n      <a href=\"#ref-Khalil01\" class=\"citation\">[Khalil01, §4.2]</a>.",
+              "zh": "具体来说，动力系统的<em>不变集（invariant set）</em> ${\\cal G}$ 是这样一个集合，满足 $\\bx(0)\\in{\\cal G} \\Rightarrow \\forall t&gt;0, \\bx(t) \\in {\\cal G}$。换句话说，一旦你进入该集合，就永远不会离开。满足 $\\dot{V}(\\bx) = 0$ 的“最大不变集”不需要是连通的；事实上，对于摆（pendulum）的例子，每个平衡点（fixed point）都是一个满足 $\\dot{V} = 0$ 的不变集，因此最大不变集是该系统所有平衡点的<em>并集</em>。LaSalle 定理（LaSalle's Theorem）也有一些在局部区域适用的变体。例如，摆的总能量实际上并不满足径向无界条件（radially-unbounded condition）（当 $\\theta \\rightarrow \\infty$ 时能量是有限的），但是观察到对于所有初始条件 $\\bx(t)$ 都是有界的，这就足以调用 LaSalle 定理的一个变体 <a href=\"#ref-Khalil01\" class=\"citation\">[Khalil01, §4.2]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Finding a Lyapunov function which $\\dot{V} \\prec 0$ is more difficult\n      than finding one that has $\\dot{V} \\preceq 0$.  LaSalle's theorem gives us\n      the ability to make a statement about <i>asymptotic</i> stability even in\n      this case.  In the pendulum example, every state with $\\dot\\theta=0$ had\n      $\\dot{E}=0$, but only the fixed points are in the largest invariant\n      set.",
+              "zh": "寻找一个使得 $\\dot{V} \\prec 0$ 的李雅普诺夫函数（Lyapunov function）比寻找一个满足 $\\dot{V} \\preceq 0$ 的函数更难。LaSalle 定理使我们即使在这种情况下也能对<i>渐近</i>稳定性做出判断。在摆的例子中，所有 $\\dot\\theta=0$ 的状态都有 $\\dot{E}=0$，但只有不动点包含在最大不变集中。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Swing-up for the Cart-Pole System",
+                "zh": "Cart-Pole（车摆系统）的起摆"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Recall the <a href=\"acrobot.html#cartpole_swingup\">example of using partial-feedback linearization to generate a swing-up controller for the cart-pole system</a>.  We first examined the dynamics of the pole (pendulum) only, by writing it's energy: $$E(\\bx) = \\frac{1}{2}\\dot\\theta^2 - \\cos\\theta,$$ desired energy, $E^d = 1$, and the difference $\\tilde{E}(\\bx) = E(\\bx) - E^d.$  We were able to show that our proposed controller produced $$\\dot{\\tilde{E}} = -k \\dot\\theta^2 \\cos^2\\theta \\tilde{E},$$ where $k$ is a positive gain that we get to choose.  And we said that was good!",
+                  "zh": "回想一下<a href=\"acrobot.html#cartpole_swingup\">使用部分反馈线性化（partial-feedback linearization）为 Cart-Pole（车摆系统）生成起摆控制器的示例</a>。我们首先通过写出其能量来研究仅直杆（摆，pendulum）的动力学：$$E(\\bx) = \\frac{1}{2}\\dot\\theta^2 - \\cos\\theta,$$ 期望能量 $E^d = 1$，以及差值 $\\tilde{E}(\\bx) = E(\\bx) - E^d.$ 我们能够证明我们提出的控制器产生了 $$\\dot{\\tilde{E}} = -k \\dot\\theta^2 \\cos^2\\theta \\tilde{E},$$ 其中 $k$ 是我们可以选择的正增益。我们说过这是件好事！"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Now we have the tools to understand that really we have a Lyapunov function $$V(\\bx) = \\frac{1}{2}\\tilde{E}^2(\\bx),$$ and what we have shown is that $\\dot{V} \\le 0$.  By LaSalle, we can only argue that the closed-loop system will converge to the largest invariant set, which here is the entire homoclinic orbit: $\\tilde{E}(\\bx) = 0$.  We have to switch to the LQR controller in order to stabilize the upright.",
+                  "zh": "现在我们有了工具来理解，实际上我们有一个李雅普诺夫函数（Lyapunov function）$$V(\\bx) = \\frac{1}{2}\\tilde{E}^2(\\bx),$$ 并且我们已经证明了 $\\dot{V} \\le 0$。根据 LaSalle 定理，我们只能论证闭环系统（closed-loop system）将收敛到最大不变集（invariant set），这里是整个同宿轨道（homoclinic orbit）：$\\tilde{E}(\\bx) = 0$。为了使直立状态稳定，我们必须切换到 LQR（线性二次调节器）控制器。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "As you can see from the plots, $\\dot{V}(\\bx)$ ends up being a quite non-trivial function!  We'll develop the computational tools for verifying the Lyapunov/LaSalle conditions for systems of this complexity in the upcoming sections.",
+                  "zh": "正如你从图表中看到的，$\\dot{V}(\\bx)$ 最终是一个相当复杂的函数！在接下来的章节中，我们将开发计算工具，用于验证具有如此复杂度的系统的李雅普诺夫/LaSalle 条件。"
+                }
+              ],
+              "id": "cartpole_swingup"
+            }
+          ]
+        },
+        {
+          "id": "relationship_to_the_hamilton_jacobi_bellman_equations",
+          "title": {
+            "en": "Relationship to the Hamilton-Jacobi-Bellman\n    equations",
+            "zh": "与 Hamilton-Jacobi-Bellman 方程的关系"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": " At this point, you might be wondering if there is any relationship\n      between Lyapunov functions and the cost-to-go functions that we discussed\n      in the context of dynamic programming.  After all, the cost-to-go\n      functions also captured a great deal about the long-term dynamics of the\n      system in a scalar function.  We can see the connection if we re-examine\n      the HJB equation \\[ 0 = \\min_\\bu \\left[ \\ell(\\bx,\\bu) +\n      \\pd{J^*}{\\bx}f(\\bx,\\bu). \\right] \\]Let's imagine that we can solve for the\n      optimizing $\\bu^*(\\bx)$, then  we are left with $ 0 = \\ell(\\bx,\\bu^*) +\n      \\pd{J^*}{\\bx}f(\\bx,\\bu^*) $ or simply \\[ \\dot{J}^*(\\bx)  = -\\ell(\\bx,\\bu^*)\n      \\qquad \\text{vs} \\qquad \\dot{V}(\\bx) \\preceq 0. \\]  In other words, in\n      optimal control we must find a cost-to-go function which matches this\n      gradient for every $\\bx$; that's very difficult and involves solving a\n      potentially high-dimensional partial differential equation.  By contrast,\n      Lyapunov analysis is asking for much less - any function which is going\n      downhill (at any rate) for all states.  This can be much easier, for\n      theoretical work, but also for our numerical algorithms.  Also note that\n      if we do manage to find the optimal cost-to-go, $J^*(\\bx)$, then it can\n      also serve as a Lyapunov function so long as $\\ell(\\bx,\\bu^*(\\bx)) \\succeq\n      0$.",
+              "zh": "此时，您可能会想知道李雅普诺夫函数（Lyapunov function）与我们之前在动态规划（dynamic programming）背景下讨论的代价-未来函数（cost-to-go function）之间是否存在任何联系。毕竟，代价-未来函数也以标量函数的形式捕捉了系统长期动力学的大量信息。如果我们重新审视 HJB 方程\\[ 0 = \\min_\\bu \\left[ \\ell(\\bx,\\bu) + \\pd{J^*}{\\bx}f(\\bx,\\bu). \\right] \\]就能看到联系。让我们假设可以解出最优的 $\\bu^*(\\bx)$，那么我们就得到 $ 0 = \\ell(\\bx,\\bu^*) + \\pd{J^*}{\\bx}f(\\bx,\\bu^*) $ 或者简单地写成\\[ \\dot{J}^*(\\bx)  = -\\ell(\\bx,\\bu^*) \\qquad \\text{vs} \\qquad \\dot{V}(\\bx) \\preceq 0. \\] 换言之，在最优控制中，我们必须找到一个代价-未来函数，使其对于每一个 $\\bx$ 都匹配这个梯度；这非常困难，并且涉及求解一个可能高维的偏微分方程。相比之下，李雅普诺夫分析（Lyapunov analysis）要求要低得多——只需任何对所有状态都呈下降趋势（无论速率如何）的函数。这对于理论工作，以及我们的数值算法而言，都可能容易得多。另外请注意，如果我们确实找到了最优代价-未来函数 $J^*(\\bx)$，那么只要 $\\ell(\\bx,\\bu^*(\\bx)) \\succeq 0$，它也可以用作李雅普诺夫函数。"
+            }
+          ]
+        },
+        {
+          "id": "lyapunov_functions_for_estimating_regions_of_attraction",
+          "title": {
+            "en": "Lyapunov functions for estimating regions of\n      attraction",
+            "zh": "用于估计吸引域的李雅普诺夫函数"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "There is another very important connection between Lyapunov\n        functions and the concept of an invariant set: <em>any sublevel set of\n        a Lyapunov function is also an invariant set</em>.  This gives us the\n        ability to use sublevel sets of a Lyapunov function as approximations\n        of the region of attraction for nonlinear systems. For a locally\n        attractive fixed point, $\\bx^*$, the <i>region of attraction</i> to\n        $\\bx^*$ is the largest set ${\\cal D} \\subseteq {\\cal X}$ for which\n        $\\bx(0) \\in {\\cal D} \\Rightarrow \\lim_{t\\rightarrow \\infty} \\bx(t) =\n        \\bx^*.$ Regions of attraction are always open, connected, and invariant\n        sets (with boundaries ).",
+              "zh": "李雅普诺夫函数（Lyapunov function）与不变集（invariant set）概念之间还有另一个非常重要的联系：<em>李雅普诺夫函数的任何下水平集（sublevel set）也是一个不变集</em>。这使我们能够用李雅普诺夫函数的下水平集作为非线性系统吸引域（region of attraction）的近似。对于一个局部吸引的不动点（fixed point）$\\bx^*$，关于$\\bx^*$的<i>吸引域</i>是最大的集合${\\cal D} \\subseteq {\\cal X}$，满足$\\bx(0) \\in {\\cal D} \\Rightarrow \\lim_{t\\rightarrow \\infty} \\bx(t) = \\bx^*$。吸引域总是开集、连通且为不变集（具有边界）。"
+            },
+            {
+              "type": "custom",
+              "label": "theorem",
+              "title": {
+                "en": "Lyapunov invariant set and region of attraction\n        theorem",
+                "zh": "李雅普诺夫不变集（Lyapunov invariant set）与吸引域（region of attraction）定理"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Given a system $\\dot{\\bx} = f(\\bx)$ with $f$ continuous, if we can\n          find a scalar function $V(\\bx) \\succ 0$ and a bounded sublevel set\n          $${\\cal G}: \\{ \\bx | V(\\bx) \\le \\rho \\}$$ on which $$\\forall \\bx \\in\n          {\\cal G}, \\dot{V}(\\bx) \\preceq 0,$$ then ${\\cal G}$ is an invariant set.\n          By LaSalle, $\\bx$ will converge to the largest invariant subset of ${\\cal\n          G}$ on which $\\dot{V}=0$.",
+                  "zh": "给定一个系统 $\\dot{\\bx} = f(\\bx)$，其中 $f$ 连续，如果我们能找到一个标量函数 $V(\\bx) \\succ 0$ 以及一个有界的下水平集（sublevel set）$${\\cal G}: \\{ \\bx | V(\\bx) \\le \\rho \\}$$，在此集合上满足 $$\\forall \\bx \\in {\\cal G}, \\dot{V}(\\bx) \\preceq 0,$$ 那么 ${\\cal G}$ 是一个不变集（invariant set）。根据 LaSalle 定理，$\\bx$ 将收敛到 ${\\cal G}$ 中满足 $\\dot{V}=0$ 的最大不变子集（invariant subset）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "If $\\dot{V}(\\bx) \\prec 0$ in ${\\cal G}$, then the origin is\n          locally asymptotically stable and furthermore the set ${\\cal G}$ is\n          inside the region of attraction of this fixed point.  Alternatively,\n          if $\\dot{V}(\\bx) \\preceq 0$ in ${\\cal G}$ and $\\bx = 0$ is the only\n          invariant subset of ${\\cal G}$ where $\\dot{V}=0$, then the origin is\n          asymptotically stable and the set ${\\cal G}$ is inside the region of\n          attraction of this fixed point.\n          ",
+                  "zh": "如果在 ${\\cal G}$ 中 $\\dot{V}(\\bx) \\prec 0$，那么原点是局部渐近稳定（locally asymptotically stable）的，此外集合 ${\\cal G}$ 位于该平衡点（fixed point）的吸引域（region of attraction）内。或者，如果在 ${\\cal G}$ 中 $\\dot{V}(\\bx) \\preceq 0$，且 $\\bx = 0$ 是 ${\\cal G}$ 中唯一满足 $\\dot{V}=0$ 的不变子集（invariant subset），那么原点是渐近稳定（asymptotically stable）的，且集合 ${\\cal G}$ 位于该平衡点的吸引域内。"
+                }
+              ],
+              "id": "lyapunov_invariant_set_and_region_of_attraction_theorem"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Region of attraction for a one-dimensional system",
+                "zh": "一维系统（one-dimensional system）的吸引域（region of attraction）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": " Consider the first-order, one-dimensional system $\\dot{x} = -x +\n          x^3.$ We can quickly understand this system using our tools for\n          graphical analysis.",
+                  "zh": "考虑一阶（first-order）一维系统（one-dimensional system）$\\dot{x} = -x + x^3.$ 我们可以使用我们的图解分析（graphical analysis）工具快速理解这个系统。"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/cubicPolynomialExample.svg",
+                  "width": "80%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "In the\n          vicinity of the origin, $\\dot{x}$ looks like $-x$, and as we move\n          away it looks increasingly like $x^3$.  There is a stable fixed point\n          at the origin and unstable fixed points at $\\pm 1$.  In fact, we can\n          deduce visually that the region of attraction to the stable fixed\n          point at the origin is $\\bx \\in (-1,1)$.  Let's see if we can\n          demonstrate this with a Lyapunov argument.",
+                  "zh": "在原点附近，$\\dot{x}$ 看起来像 $-x$，而当我们远离原点时，它越来越像 $x^3$。在原点处有一个稳定平衡点（stable fixed point），在 $\\pm 1$ 处有不稳定平衡点（unstable fixed points）。事实上，我们可以直观地推断出，原点处稳定平衡点的吸引域（region of attraction）为 $\\bx \\in (-1,1)$。让我们看看是否可以用李雅普诺夫论证（Lyapunov argument）来证明这一点。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "First, let us linearize the dynamics about the origin and use the\n          Lyapunov equation for linear systems to find a candidate $V(\\bx)$.\n          Since the linearization is $\\dot{x} = -x$, if we take ${\\bf Q}=1$,\n          then we find ${\\bf P}=\\frac{1}{2}$ is the positive definite solution\n          to the algebraic Lyapunov equation (\\ref{eq:algebraic_lyapunov}).\n          Proceeding with $$V(\\bx) = \\frac{1}{2} x^2,$$ we have $$\\dot{V} = x\n          (-x + x^3) = -x^2 + x^4.$$ This function is zero at the origin,\n          negative for $|x| &lt; 1$, and positive for $|x| &gt; 1$.  Therefore we can\n          conclude that the sublevel set $V &lt; \\frac{1}{2}$ is invariant and the\n          set $x \\in (-1,1)$ is inside the region of attraction of the\n          nonlinear system.  In fact, this estimate is tight.",
+                  "zh": "首先，让我们在原点附近对动力学进行线性化，并使用线性系统（linear systems）的李雅普诺夫方程（Lyapunov equation）来寻找一个候选的 $V(\\bx)$。由于线性化结果为 $\\dot{x} = -x$，如果我们取 ${\\bf Q}=1$，那么我们发现 ${\\bf P}=\\frac{1}{2}$ 是代数李雅普诺夫方程（algebraic Lyapunov equation）(\\ref{eq:algebraic_lyapunov})的正定解（positive definite solution）。继续使用 $$V(\\bx) = \\frac{1}{2} x^2,$$ 我们得到 $$\\dot{V} = x (-x + x^3) = -x^2 + x^4.$$ 这个函数在原点处为零，在 $|x| &lt; 1$ 时为负，在 $|x| &gt; 1$ 时为正。因此，我们可以得出结论：下水平集（sublevel set） $V &lt; \\frac{1}{2}$ 是不变的（invariant），且集合 $x \\in (-1,1)$ 位于该非线性系统（nonlinear system）的吸引域（region of attraction）内。事实上，这个估计是紧的（tight）。"
+                }
+              ],
+              "id": "region_of_attraction_for_a_one_dimensional_system"
+            }
+          ]
+        },
+        {
+          "id": "robustness_analysis_using_common_lyapunov_functions",
+          "title": {
+            "en": "Robustness analysis using \"common Lyapunov functions\"",
+            "zh": "使用“公共李雅普诺夫函数（common Lyapunov functions）”的鲁棒性分析"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "While we will defer most discussions on robustness analysis until <a href=\"robust.html\">later in the notes</a>, the idea of a <em>common\n        Lyapunov function</em>, which we introduced briefly for linear systems in\n        the <a href=\"#common-lyapunov-linear\">example above</a>, can be readily\n        extended to nonlinear systems and region of attraction analysis.  Imagine\n        that you have a model of a dynamical system but that you are uncertain\n        about some of the parameters.  For example, you have a model of a\n        quadrotor, and are fairly confident about the mass and lengths (both of\n        which are easy to measure), but are not confident about the moment of\n        inertia.  One approach to robustness analysis is to define a bounded\n        uncertainty, which could take the form of $$\\dot{\\bx} = f_\\alpha(\\bx),\n        \\quad \\alpha_{min} \\le \\alpha \\le \\alpha_{max},$$ with $\\alpha$ a vector\n        of uncertain parameters in your model.  Richer specifications of the\n        uncertainty bounds are also possible, but this will serve for our\n        examples.",
+              "zh": "虽然我们将把大部分关于鲁棒性分析的讨论推迟到<a href=\"robust.html\">笔记的后面部分</a>，但我们在<a href=\"#common-lyapunov-linear\">上面的例子</a>中针对线性系统简要介绍的<em>公共李雅普诺夫函数（common Lyapunov function）</em>的概念，可以很容易地扩展到非线性系统和吸引域（region of attraction）分析。设想你有一个动力系统模型，但对其中的一些参数不确定。比如，你有一个四旋翼飞行器模型，对质量和长度（两者都容易测量）相当有信心，但对转动惯量没有把握。鲁棒性分析的一种方法是定义一个参数有界的不确定性，其形式可以是$$\\dot{\\bx} = f_\\alpha(\\bx), \\quad \\alpha_{min} \\le \\alpha \\le \\alpha_{max},$$其中 $\\alpha$ 是模型中不确定参数的向量。更丰富的不确定性界描述也是可能的，但这足以作为我们的示例。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In standard Lyapunov analysis, we are searching for a function that\n        goes downhill for all $\\bx$ to make statements about the long-term\n        dynamics of the system.  In common Lyapunov analysis, we can make many\n        similar statements about the long-term dynamics of an uncertain system if\n        we can find a single Lyapunov function that goes downhill <em>for all\n        possible values of $\\alpha$</em>.  If we can find such a function, then we\n        can use it to make statements with all of the variations we've discussed\n        (local, regional, or global; in the sense of Lyapunov, asymptotic, or\n        exponential).",
+              "zh": "在标准李雅普诺夫分析（standard Lyapunov analysis）中，我们寻找一个对于所有$\\bx$都下降的函数，以此对系统的长期动力学行为做出论断。在公共李雅普诺夫分析（common Lyapunov analysis）中，如果我们能找到一个单一的李雅普诺夫函数（Lyapunov function），使其对于<em>$\\alpha$的所有可能取值</em>都下降，那么我们就能对不确定系统的长期动力学行为做出许多类似的论断。如果能找到这样的函数，那么我们就可以用它来做出我们已讨论过的所有变体下的论断（局部的、区域的或全局的；在李雅普诺夫意义、渐近意义或指数意义下）。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "A one-dimensional system with gain uncertainty",
+                "zh": "具有增益不确定性（gain uncertainty）的一维系统（one-dimensional system）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Let's consider the same one-dimensional example used above, but add\n          an uncertain parameter into the dynamics.  In particular, consider the\n          system: $$\\dot{x} = -x + \\alpha x^3, \\quad \\frac{3}{4} &lt; \\alpha &lt;\n          \\frac{3}{2}.$$ Plotting the graph of the one-dimensional dynamics for a\n          few values of $\\alpha$, we can see that the fixed point at the origin is\n          still stable, but the <em>robust region of attraction</em> to this fixed\n          point (shaded in blue below) is smaller than the region of attraction\n          for the system with $\\alpha=1$.",
+                  "zh": "让我们考虑上面使用的相同一维示例，但在动力学中加入一个不确定参数（uncertain parameter）。具体来说，考虑系统：$$\\dot{x} = -x + \\alpha x^3, \\quad \\frac{3}{4} &lt; \\alpha &lt; \\frac{3}{2}.$$ 为几个不同的 $\\alpha$ 值绘制一维动力学图像，我们可以看到原点处的平衡点（fixed point）仍然是稳定的，但该平衡点的<em>鲁棒吸引域（robust region of attraction）</em>（下方蓝色阴影区域）比 $\\alpha=1$ 时系统的吸引域（region of attraction）要小。"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/cubicPolynomialExample_gain_uncertainty.svg",
+                  "width": "80%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Taking the same Lyapunov candidate as above, $V = \\frac{1}{2} x^2$,\n          we have $$\\dot{V} = -x^2 + \\alpha x^4.$$  This function is zero at the\n          origin, and negative for all $\\alpha$ whenever $x^2 &gt; \\alpha x^4$, or\n          $$|x| &lt; \\frac{1}{\\sqrt{\\alpha_{max}}} = \\sqrt{\\frac{2}{3}}.$$ Therefore,\n          we can conclude that $|x| &lt; \\sqrt{\\frac{2}{3}}$ is inside the robust\n          region of attraction of the uncertain system.",
+                  "zh": "采用与上述相同的李雅普诺夫候选函数（Lyapunov candidate） $V = \\frac{1}{2} x^2$，我们有 $$\\dot{V} = -x^2 + \\alpha x^4.$$ 该函数在原点处为零，且当 $x^2 &gt; \\alpha x^4$ 时对所有 $\\alpha$ 均为负，即 $$|x| &lt; \\frac{1}{\\sqrt{\\alpha_{max}}} = \\sqrt{\\frac{2}{3}}.$$ 因此，我们可以得出结论，$|x| &lt; \\sqrt{\\frac{2}{3}}$ 位于该不确定系统（uncertain system）的鲁棒吸引域（robust region of attraction）内。"
+                }
+              ],
+              "id": "a_one_dimensional_system_with_gain_uncertainty"
+            },
+            {
+              "type": "paragraph",
+              "en": "Not all forms of uncertainty are as simple to deal with as the gain\n        uncertainty in that example.  For many forms of uncertainty, we might not\n        even know the location of the fixed points of the uncertain system.  In\n        this case, we can often still use common Lyapunov functions to give some\n        guarantees about the system, such as guarantees of <em>robust set\n        invariance</em>.  For instance, if you have uncertain parameters on a\n        quadrotor model, you might be ok with the quadrotor stabilizing to a pitch\n        of $0.01$ radians, but you would like to guarantee that it definitely does\n        not flip over and crash into the ground.",
+              "zh": "并非所有形式的不确定性都像该示例中的增益不确定性那样容易处理。对于许多形式的不确定性，我们甚至可能不知道不确定系统的不动点位置。在这种情况下，我们通常仍可以使用共同李雅普诺夫函数（common Lyapunov functions）来对系统提供某种保证，例如<em>鲁棒集合不变性</em>的保证。举例来说，如果四旋翼模型上存在不确定参数，你可能可以接受四旋翼稳定在 $0.01$ 弧度的俯仰角，但你会希望确保它绝对不会翻转并坠毁在地面上。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "A one-dimensional system with additive uncertainty",
+                "zh": "具有加性不确定性（additive uncertainty）的一维系统（one-dimensional system）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Now consider the system: $$\\dot{x} = -x + x^3 + \\alpha, \\quad\n          -\\frac{1}{4} &lt; \\alpha &lt; \\frac{1}{4}.$$  Plotting the graph of the\n          one-dimensional dynamics for a few values of $\\alpha$, this time we can\n          see that the fixed point is not necessarily at the origin;  the location\n          of the fixed point moves depending on the value of $\\alpha$.  But we\n          should be able to guarantee that the uncertain system will stay near the\n          origin if it starts near the origin, using an invariant set\n          argument.",
+                  "zh": "现在考虑系统：$$\\dot{x} = -x + x^3 + \\alpha, \\quad -\\frac{1}{4} &lt; \\alpha &lt; \\frac{1}{4}.$$ 为几个不同的 $\\alpha$ 值绘制一维动力学图像，这一次我们可以看到平衡点（fixed point）不一定在原点；平衡点的位置随 $\\alpha$ 的值移动。但我们应该能够通过使用不变集（invariant set）论证，来保证如果不确定系统（uncertain system）在原点附近启动，它将保持在原点附近。"
+                },
+                {
+                  "type": "image",
+                  "src": "figures/cubicPolynomialExample_additive_uncertainty.svg",
+                  "width": "80%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Taking the same Lyapunov candidate as above, $V = \\frac{1}{2} x^2$,\n          we have $$\\dot{V} = -x^2 + x^4 + \\alpha x.$$ This Lyapunov function\n          allows us to easily verify, for instance, that $V \\le \\frac{1}{3}$ is a\n          <em>robust invariant set</em>, because whenever $V = \\frac{1}{3}$, we\n          have $$\\forall \\alpha \\in [\\alpha_{min},\\alpha_{max}],\\quad\n          \\dot{V}(x,\\alpha) &lt; 0.$$  Therefore $V$ can never start at less than\n          one-third and cross over to greater than one-third.  To see this, see\n          that $$ V=\\frac{1}{3} \\quad \\Rightarrow \\quad x = \\pm \\sqrt{\\frac{2}{3}}\n          \\quad \\Rightarrow \\quad \\dot{V} = -\\frac{2}{9} \\pm \\alpha\n          \\sqrt{\\frac{2}{3}} &lt; 0, \\forall \\alpha \\in\n          \\left[-\\frac{1}{4},\\frac{1}{4} \\right]. $$  Note that not all sublevel\n          sets of this invariant set are invariant.  For instance $V &lt;\n          \\frac{1}{32}$ does not satisfy this condition, and by visual inspection\n          we can see that it is in fact not robustly invariant.",
+                  "zh": "采用与上述相同的李雅普诺夫候选函数（Lyapunov candidate） $V = \\frac{1}{2} x^2$，我们有 $$\\dot{V} = -x^2 + x^4 + \\alpha x.$$ 这个李雅普诺夫函数（Lyapunov function）使我们很容易验证，例如，$V \\le \\frac{1}{3}$ 是一个*鲁棒不变集（robust invariant set）*，因为只要 $V = \\frac{1}{3}$，我们就有 $$\\forall \\alpha \\in [\\alpha_{min},\\alpha_{max}],\\quad \\dot{V}(x,\\alpha) &lt; 0.$$ 因此，$V$ 永远不可能从小于三分之一的值开始并越过到大于三分之一的值。为了看清这一点，我们注意到 $$ V=\\frac{1}{3} \\quad \\Rightarrow \\quad x = \\pm \\sqrt{\\frac{2}{3}} \\quad \\Rightarrow \\quad \\dot{V} = -\\frac{2}{9} \\pm \\alpha \\sqrt{\\frac{2}{3}} &lt; 0, \\forall \\alpha \\in \\left[-\\frac{1}{4},\\frac{1}{4} \\right]. $$ 请注意，并非该不变集（invariant set）的所有下水平集（sublevel sets）都是不变的（invariant）。例如，$V &lt; \\frac{1}{32}$ 并不满足这个条件，通过直观观察，我们可以看到它实际上不是鲁棒不变的（robustly invariant）。"
+                }
+              ],
+              "id": "a_one_dimensional_system_with_additive_uncertainty"
+            }
+          ]
+        },
+        {
+          "id": "barrier_functions",
+          "title": {
+            "en": "Barrier functions",
+            "zh": "障碍函数（Barrier functions）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Lyapunov functions are used to certify stability or to establish\n      invariance of a region. But the same conditions can be used to certify\n      that the state of a dynamical system <i>will not visit</i> some region of\n      state space. This can be useful for e.g. verifying that your autonomous\n      car will not crash or, perhaps, that your walking robot will not fall\n      down. When used this way, we call the associated functions,\n      $\\mathcal{B}(\\bx)$, \"barrier functions\".",
+              "zh": "李雅普诺夫函数用于证明稳定性或确定区域的不变性。但同样的条件可用于证明动力系统的状态<i>不会访问</i>状态空间的某些区域。例如，这可用于验证你的自动驾驶汽车不会碰撞，或者你的步行机器人不会跌倒。如此使用时，我们将相关的函数 $\\mathcal{B}(\\bx)$ 称为“屏障函数（barrier functions）”。"
+            },
+            {
+              "type": "custom",
+              "label": "theorem",
+              "title": {
+                "en": "Barrier functions",
+                "zh": "障碍函数（Barrier functions）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Given a continuously-differentiable dynamical system described by\n        $\\dot{\\bx} = {\\bf f}(\\bx)$, if I can find a function $\\mathcal{B}(\\bx)$\n        such that $\\forall \\bx, \\dot{\\mathcal{B}}(\\bx) \\le 0$, then the system\n        will never visit states with $\\mathcal{B}(\\bx(t)) &gt;\n        \\mathcal{B}(\\bx(0)).$",
+                  "zh": "给定一个由 $\\dot{\\bx} = {\\bf f}(\\bx)$ 描述的连续可微（continuously-differentiable）动力系统（dynamical system），如果我能找到一个函数 $\\mathcal{B}(\\bx)$，满足 $\\forall \\bx, \\dot{\\mathcal{B}}(\\bx) \\le 0$，那么该系统将永远不会访问满足 $\\mathcal{B}(\\bx(t)) &gt; \\mathcal{B}(\\bx(0))$ 的状态。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "In particular, if we ensure that $\\forall \\bx$ in \"failure\" regions\n        of state space, we have $\\mathcal{B}(\\bx) &gt; 0$, then the level-set\n        $\\mathcal{B}(\\bx) = 0$ can serve as a <i>barrier</i> certifying that\n        trajectories starting with initial conditions with $\\mathcal{B}(\\bx) &lt;\n        0$ will never enter the failure set.",
+                  "zh": "特别是，如果我们能确保在状态空间（state space）的“失效”区域中，对于所有的 $\\bx$ 都有 $\\mathcal{B}(\\bx) &gt; 0$，那么水平集（level-set） $\\mathcal{B}(\\bx) = 0$ 就可以作为一个<i>屏障（barrier）</i>，证明以 $\\mathcal{B}(\\bx) &lt; 0$ 为初始条件（initial conditions）起始的轨迹（trajectories）永远不会进入失效集合（failure set）。"
+                }
+              ],
+              "id": "barrier_functions"
+            },
+            {
+              "type": "paragraph",
+              "en": "Natural extensions exist for certifying these conditions over a region,\n      considering piecewise-polynomial dynamics, worse-case robustness, etc.",
+              "zh": "存在自然的扩展，用于在区域上验证这些条件，并考虑分段多项式动力学、最坏情况鲁棒性等。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lyapunov_analysis_with_convex_optimization",
+      "title": {
+        "en": "Lyapunov analysis with convex optimization",
+        "zh": "李雅普诺夫（Lyapunov）分析与凸优化"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "One of the primary limitations in Lyapunov analysis as I have presented\n    it so far is that it is potentially very difficult to come up with suitable\n    Lyapunov function candidates for interesting systems, especially for\n    underactuated systems. (\"Underactuated\" is almost synonymous with\n    \"interesting\" in my vocabulary.)  Even if somebody were to give me a\n    Lyapunov candidate for a general nonlinear system, the Lyapunov conditions\n    can be difficult to check -- for instance, how would I check that $\\dot{V}$\n    is strictly negative for all $\\bx$ except the origin if $\\dot{V}$ is some\n    arbitrarily complicated nonlinear function over a vector $\\bx$?",
+          "zh": "我目前所介绍的李雅普诺夫分析（Lyapunov analysis）的主要局限之一是，对于有趣的系统，尤其是欠驱动系统（underactuated systems），可能极难找到合适的李雅普诺夫函数候选（Lyapunov function candidates）。（在我的词汇表中，“欠驱动”几乎等同于“有趣”。）即使有人为某个一般非线性系统提供了一个李雅普诺夫候选函数，李雅普诺夫条件也可能难以验证——例如，如果 $\\dot{V}$ 是向量 $\\bx$ 的某个任意复杂的非线性函数，我该如何验证对于除原点以外的所有 $\\bx$，$\\dot{V}$ 都严格为负？"
+        },
+        {
+          "type": "paragraph",
+          "en": "In this section, we'll look at some computational approaches to verifying\n    the Lyapunov conditions, and even to searching for (the coefficients of) the\n    Lyapunov functions themselves.",
+          "zh": "在本节中，我们将探讨一些验证李雅普诺夫（Lyapunov）条件的计算方法，甚至搜索李雅普诺夫函数本身的（系数）。"
+        },
+        {
+          "type": "paragraph",
+          "en": "If you're imagining numerical algorithms to check the Lyapunov conditions\n    for complicated Lyapunov functions and complicated dynamics, the first\n    thought is probably that we can evaluate $V$ and $\\dot{V}$ at a large number\n    of sample points and check whether $V$ is positive and $\\dot{V}$ is\n    negative.  <a href=\"https://github.com/RobotLocomotion/drake/blob/master/systems/analysis/test/lyapunov_test.cc\">This\n    does work</a>, and could potentially be combined with some smoothness or\n    regularity assumptions to generalize beyond the sample points. <todo>Add\n    python bindings for the pendulum energy lp lyapunov example.</todo> But in\n    many cases we will be able to do better -- providing optimization algorithms\n    that will rigorously check these conditions <em>for all $\\bx$</em> without\n    dense sampling; these will also give us additional leverage in formulating\n    the search for Lyapunov functions.  ",
+          "zh": "如果你想象用数值算法来检验复杂李雅普诺夫函数（Lyapunov function）和复杂动力学下的李雅普诺夫条件（Lyapunov conditions），首先想到的或许是在大量采样点上评估 $V$ 和 $\\dot{V}$，检查 $V$ 是否为正、$\\dot{V}$ 是否为负。<a href=\"https://github.com/RobotLocomotion/drake/blob/master/systems/analysis/test/lyapunov_test.cc\">这种方法确实可行</a>，并且可以结合某些平滑性或正则性假设，将结论推广到采样点之外。<todo>为摆能量 LP 李雅普诺夫示例添加 Python 绑定。</todo>但在许多情况下，我们能做得更好——提供优化算法，这些算法能<em>对所有 $\\bx$</em> 严格检验这些条件，而不需要密集采样；这也将为我们构造李雅普诺夫函数的搜索提供额外的优势。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "linear_systems",
+          "title": {
+            "en": "Linear systems",
+            "zh": "线性系统"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "The Lyapunov conditions we've explored above take a particularly nice form for linear systems.",
+              "zh": "我们上面探讨的李雅普诺夫条件对于线性系统呈现出一种特别优美的形式。"
+            },
+            {
+              "type": "custom",
+              "label": "theorem",
+              "title": {
+                "en": "Lyapunov analysis for stable linear systems",
+                "zh": "稳定线性系统（stable linear systems）的李雅普诺夫分析（Lyapunov analysis）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Imagine you have a linear system, $\\dot\\bx = {\\bf A}\\bx$, and can\n        find a Lyapunov function $$V(\\bx) = \\bx^T {\\bf P} \\bx, \\quad {\\bf P} =\n        {\\bf P^T} \\succ 0,$$ which also satisfies $$\\dot{V}(\\bx) = \\bx^T {\\bf\n        PA} \\bx + \\bx^T {\\bf A}^T {\\bf P}\\bx \\prec 0.$$ Then the origin is\n        globally exponentially stable.",
+                  "zh": "假设你有一个线性系统（linear system） $\\dot\\bx = {\\bf A}\\bx$，并且能找到一个李雅普诺夫函数（Lyapunov function） $$V(\\bx) = \\bx^T {\\bf P} \\bx, \\quad {\\bf P} = {\\bf P^T} \\succ 0,$$ 它还满足 $$\\dot{V}(\\bx) = \\bx^T {\\bf PA} \\bx + \\bx^T {\\bf A}^T {\\bf P}\\bx \\prec 0.$$ 那么原点是全局指数稳定（globally exponentially stable）的。"
+                }
+              ],
+              "id": "linear_lyapunov_eq"
+            },
+            {
+              "type": "paragraph",
+              "en": "Note that the radially-unbounded condition is satisfied by ${\\bf P}\n      \\succ 0$, and that the derivative condition is equivalent to the matrix\n      condition $${\\bf PA} +  {\\bf A}^T {\\bf P} \\prec 0.$$",
+              "zh": "请注意，径向无界（radially-unbounded）条件由 ${\\bf P} \\succ 0$ 满足，而导数条件（derivative condition）等价于矩阵条件 $${\\bf PA} +  {\\bf A}^T {\\bf P} \\prec 0.$$"
+            },
+            {
+              "type": "paragraph",
+              "en": "For stable linear systems the existence of a quadratic Lyapunov\n      function is actually a necessary (as well as sufficient) condition.\n      Furthermore, if $\\bA$ is stable, then a Lyapunov function can always be\n      found by finding the positive-definite solution to the matrix Lyapunov\n      equation \\begin{equation}{\\bf PA} + {\\bf A}^T{\\bf P} = - {\\bf\n      Q},\\label{eq:algebraic_lyapunov} \\end{equation} for any ${\\bf Q}={\\bf\n      Q}^T\\succ 0$.",
+              "zh": "对于稳定的线性系统，二次李雅普诺夫函数（Lyapunov function）的存在实际上是一个必要条件（也是充分条件）。此外，如果 $\\bA$ 是稳定的，那么总可以通过对任意 ${\\bf Q}={\\bf Q}^T\\succ 0$ 求矩阵李雅普诺夫方程（matrix Lyapunov equation）\n\\begin{equation}{\\bf PA} + {\\bf A}^T{\\bf P} = - {\\bf Q},\\label{eq:algebraic_lyapunov} \\end{equation}\n的正定解来找到一个李雅普诺夫函数。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This is a very powerful result - for nonlinear systems it will be\n      potentially difficult to find a Lyapunov function, but for linear systems\n      it is straightforward. In fact, this result is often used to propose\n      candidate Lyapunov functions for nonlinear systems, e.g., by linearizing\n      the equations and solving a local linear Lyapunov function which should\n      be valid in the vicinity of a fixed point.",
+              "zh": "这是一个非常强大的结果——对于非线性系统（nonlinear system），寻找李雅普诺夫函数（Lyapunov function）可能非常困难，但对于线性系统（linear system）则十分直接。事实上，这一结果常被用来为非线性系统提出候选李雅普诺夫函数，例如，通过对系统方程进行线性化并求解一个在不动点（fixed point）附近有效的局部线性李雅普诺夫函数。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Lyapunov analysis for linear systems has an extremely important\n      connection to convex optimization. In particular, we could have also\n      formulated the Lyapunov conditions for linear systems above using\n      <em>semi-definite programming</em> (SDP). Semidefinite programming is a\n      subset of convex optimization -- an extremely important class of problems\n      for which we can produce efficient algorithms that are guaranteed find the\n      global optima solution (up to a numerical tolerance and barring any\n      numerical difficulties).",
+              "zh": "线性系统的李雅普诺夫分析（Lyapunov analysis）与凸优化（convex optimization）有着极其重要的联系。特别地，我们本也可以使用<em>半定规划（semi-definite programming, SDP）</em>来表述上述线性系统的李雅普诺夫条件。半定规划是凸优化的一个子集——这是一类极其重要的问题，对于这类问题，我们可以设计出高效算法，并且保证能够找到全局最优解（在数值容差范围内，且排除任何数值困难的情况下）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "If you don't know much about convex optimization or want a quick\n      refresher, please take a few minutes to read the optimization\n      preliminaries in the appendix.  The main requirement for this section is\n      to appreciate that it is possible to formulate efficient optimization\n      problems where the constraints include specifying that one or more\n      matrices are positive semi-definite (PSD).  These matrices must be formed\n      from a linear combination of the decision variables.  For a trivial\n      example, the optimization $$\\min_a a,\\quad \\subjto \\begin{bmatrix} a &amp; 0\n      \\\\ 0 &amp; 1 \\end{bmatrix} \\succeq 0,$$ returns $a = 0$ (up to numerical\n      tolerances).",
+              "zh": "如果您对凸优化（convex optimization）了解不多，或者想快速回顾一下，请花几分钟阅读附录中的优化预备知识。本节的主要要求是理解可以建立高效的优化问题，其约束条件包括指定一个或多个矩阵为半正定（positive semi-definite, PSD）。这些矩阵必须由决策变量（decision variables）的线性组合构成。举个简单的例子，优化问题 $$\\min_a a,\\quad \\subjto \\begin{bmatrix} a &amp; 0 \\\\ 0 &amp; 1 \\end{bmatrix} \\succeq 0,$$ 返回 $a = 0$（在数值容差范围内）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The value in this is immediate for linear systems.  For example, we\n      can formulate the search for a Lyapunov function for the linear system\n      $\\dot\\bx = {\\bf A} \\bx$ by using the parameters ${\\bf p}$ to populate a\n      symmetric matrix ${\\bf P}$ and then write the SDP: \\begin{equation}\n      \\find_{\\bf p} \\quad \\subjto \\quad {\\bf P} \\succeq 0, \\quad {\\bf PA} +\n      {\\bf A}^T {\\bf P} \\preceq 0.\\label{eq:lyap} \\end{equation}  Note that you\n      would probably never use that particular formulation, since there\n      specialized algorithms for solving the simple Lyapunov equation which are\n      more efficient and more numerically stable. But the SDP formulation does\n      provide something new -- it will give us our first example of robustness\n      analysis. In particular, we can now easily formulate the search for a\n      <i>\"common Lyapunov function\"</i> for uncertain linear systems.",
+              "zh": "这对于线性系统（linear system）的价值是立竿见影的。例如，我们可以将寻找线性系统 $\\dot\\bx = {\\bf A} \\bx$ 的李雅普诺夫函数（Lyapunov function）的问题表述为：用参数 ${\\bf p}$ 填充一个对称矩阵 ${\\bf P}$，然后写出如下 SDP（半定规划，Semidefinite Programming）：\\begin{equation} \\find_{\\bf p} \\quad \\subjto \\quad {\\bf P} \\succeq 0, \\quad {\\bf PA} + {\\bf A}^T {\\bf P} \\preceq 0.\\label{eq:lyap} \\end{equation} 请注意，您可能永远不会实际使用这种特定形式，因为存在用于求解简单李雅普诺夫方程（Lyapunov equation）的专门算法，它们更高效且数值上更稳定。但 SDP 的表述形式确实提供了一些新东西——它将给出我们的第一个鲁棒性分析（robustness analysis）示例。特别是，我们现在可以轻松地为不确定线性系统表述寻找一个<i>\"共同李雅普诺夫函数（common Lyapunov function）\"</i>的问题。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Common Lyapunov analysis for\n      linear systems",
+                "zh": "线性系统（linear systems）的公共李雅普诺夫分析（Common Lyapunov analysis）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Suppose you have a system governed by the equations $\\dot\\bx = {\\bf\n        A}\\bx$, where the matrix ${\\bf A}$ is unknown, but its uncertain\n        elements can be bounded.  There are a number of ways to write down this\n        uncertainty set; let us choose to write this by describing ${\\bf A}$ as\n        the convex combination of a number of known matrices, $${\\bf A} =\n        \\sum_{i} \\beta_i {\\bf A}_i, \\quad \\sum_i \\beta_i = 1, \\quad \\forall i,\n        \\beta_i &gt; 0.$$  This is just one way to specify the uncertainty;\n        geometrically it is describing a polygon of uncertain parameters (in the\n        space of elements of ${\\bf A}$ with each ${\\bf A}_i$ as one of the\n        vertices in the polygon.",
+                  "zh": "假设你有一个由方程 $\\dot\\bx = {\\bf A}\\bx$ 支配的系统，其中矩阵 ${\\bf A}$ 是未知的，但其不确定元素是可以被界定的。有许多方法可以写出这种不确定性集合（uncertainty set）；我们选择通过将 ${\\bf A}$ 描述为许多已知矩阵的凸组合（convex combination）来表示它：$${\\bf A} = \\sum_{i} \\beta_i {\\bf A}_i, \\quad \\sum_i \\beta_i = 1, \\quad \\forall i, \\beta_i &gt; 0.$$ 这只是指定不确定性的一种方法；从几何上讲，它描述了一个不确定参数的多边形（polygon）（在 ${\\bf A}$ 的元素空间中，每个 ${\\bf A}_i$ 作为多边形的顶点（vertices）之一）。"
+                },
+                {
+                  "type": "image",
+                  "src": "data/affine_combination_of_matrices.svg",
+                  "width": "50%"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Now we can formulate the search for a common Lyapunov function using\n        \\[ \\find_{\\bf p} \\quad  \\subjto \\quad {\\bf P} \\succeq 0,  \\quad\n        \\forall_i, {\\bf PA}_i + {\\bf A}_i^T {\\bf P} \\preceq 0.\\]  The solver\n        will then return a matrix ${\\bf P}$ which satisfies all of the\n        constraints, or return saying \"problem is infeasible\".  It can easily be\n        verified that if ${\\bf P}$ satisfies the Lyapunov condition at all of\n        the vertices, then it satisfies the condition for every ${\\bf A}$ in the\n        set:  \\[ {\\bf P}(\\sum_i \\beta_i {\\bf A}_i) + (\\sum_i \\beta_i {\\bf\n        A}_i)^T {\\bf P} = \\sum_i \\beta_i ({\\bf P A}_i + {\\bf A}_i^T {\\bf P})\n        \\preceq 0, \\] since $\\forall i$, $\\beta_i &gt; 0$.  Note that, unlike the\n        simple Lyapunov equation for a known linear system, this condition being\n        satisfied is a sufficient but not a necessary condition -- it is\n        possible that the set of uncertain matrices ${\\bf A}$ is robustly\n        stable, but that this stability cannot be demonstrated with a common\n        quadratic Lyapunov function.",
+                  "zh": "现在我们可以将寻找公共李雅普诺夫函数（common Lyapunov function）的过程表述为：\\[ \\find_{\\bf p} \\quad  \\subjto \\quad {\\bf P} \\succeq 0,  \\quad \\forall_i, {\\bf PA}_i + {\\bf A}_i^T {\\bf P} \\preceq 0.\\] 求解器随后将返回一个满足所有约束的矩阵 ${\\bf P}$，或者返回“问题不可行”（problem is infeasible）。很容易验证，如果 ${\\bf P}$ 在所有顶点（vertices）处都满足李雅普诺夫条件（Lyapunov condition），那么它对于该集合中的每一个 ${\\bf A}$ 都满足条件：\\[ {\\bf P}(\\sum_i \\beta_i {\\bf A}_i) + (\\sum_i \\beta_i {\\bf A}_i)^T {\\bf P} = \\sum_i \\beta_i ({\\bf P A}_i + {\\bf A}_i^T {\\bf P}) \\preceq 0, \\] 因为对于所有 $i$ 都有 $\\beta_i &gt; 0$。需要注意的是，与已知线性系统（linear system）的简单李雅普诺夫方程（Lyapunov equation）不同，该条件得到满足是一个充分但不必要条件（sufficient but not a necessary condition）——不确定矩阵 ${\\bf A}$ 的集合有可能是鲁棒稳定（robustly stable）的，但这种稳定性无法用公共二次李雅普诺夫函数（common quadratic Lyapunov function）来证明。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": " You can try this example for yourself in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.",
+                  "zh": " 你可以在 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 中自己尝试这个例子。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/common_lyap_linear.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">common_lyap_linear notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/common_lyap_linear.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">common_lyap_linear 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "As always, make sure that you open up the code and take a look.",
+                  "zh": "和往常一样，确保你打开代码并看一看。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Note that the argument above does not actually make use of the\n        $\\sum_i \\beta_i = 1;$ that assumption can be safely removed. So really,\n        our common Lyapunov function, when found, has certified the convex cone\n        with the $A_i$ matrices as the extreme rays. This is not surprising,\n        since if we have any linear system/Lyapunov quadratic form pair $A, P$,\n        then $P$ also confirms that $\\beta A$ is stable for any $\\beta &gt;\n        0.$ Multiplying a system matrix by a scalar will not change the sign of\n        its eigenvalues.",
+                  "zh": "请注意，上述论证实际上并未使用 $\\sum_i \\beta_i = 1;$ 这个假设，该假设可以安全地移除。因此，实际上我们找到的公共李雅普诺夫函数（common Lyapunov function）已经证明了以 $A_i$ 矩阵为极射线（extreme rays）的凸锥（convex cone）是稳定的。这并不奇怪，因为如果我们有任何线性系统/李雅普诺夫二次型对（linear system/Lyapunov quadratic form pair） $A, P$，那么 $P$ 也证实了对于任何 $\\beta &gt; 0$，$\\beta A$ 都是稳定的。将系统矩阵乘以一个标量不会改变其特征值（eigenvalues）的符号。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "There are many small variants of this result that are potentially of\n        interest.  For instance, a very similar set of conditions can certify\n        \"mean-square stability\" for linear systems with multiplicative noise\n        (see e.g. <a href=\"#ref-Boyd94\" class=\"citation\">[Boyd94]</a>, § 9.1.1).",
+                  "zh": "这一结果有许多可能令人感兴趣的小变体。例如，一组非常相似的条件可以证明具有乘性噪声（multiplicative noise）的线性系统（linear systems）的“均方稳定（mean-square stability）”（参见例如 <a href=\"#ref-Boyd94\" class=\"citation\">[Boyd94]</a>, § 9.1.1）。"
+                }
+              ],
+              "id": "common-lyapunov-linear"
+            },
+            {
+              "type": "paragraph",
+              "en": "This example is very important because it establishes a connection\n      between Lyapunov functions and (convex) optimization.  But so far we've\n      only demonstrated this connection for linear systems where the PSD\n      matrices provide a magical recipe for establishing the positivity of the\n      (quadratic) functions for all $\\bx$.  Is there any hope of extending this\n      type of analysis to more general nonlinear systems?  Surprisingly, it\n      turns out that there is.",
+              "zh": "这个例子非常重要，因为它建立了李雅普诺夫函数（Lyapunov function）与（凸）优化（convex optimization）之间的联系。但到目前为止，我们仅在线性系统中展示了这一联系，其中半正定（PSD，Positive Semi-Definite）矩阵提供了一种神奇的配方，以确保（二次）函数（quadratic function）对所有 $\\bx$ 的正性。那么，是否有希望将这种分析方法扩展到更一般的非线性系统呢？令人惊讶的是，答案是肯定的。"
+            }
+          ]
+        },
+        {
+          "id": "global_analysis_for_polynomial_systems",
+          "title": {
+            "en": "Global analysis for polynomial systems",
+            "zh": "多项式系统的全局分析"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "<a href=\"optimization.html#sums_of_squares\">Sums of squares (SOS)\n      optimization</a> provides a natural generalization of the SDP formulation\n      to nonlinear systems. In SDP, we were allowed to write constraints of the\n      form, ${\\bf P} \\succeq 0$. In sums of squares optimization, we generalize\n      this to writing constraints of the form \"$p_\\balpha(\\bx)$ is SOS\", where\n      $p(\\bx)$ is a polynomial with coefficients $\\balpha$. Let's examine this\n      in the specific context of Lyapunov functions.",
+              "zh": "<a href=\"optimization.html#sums_of_squares\">平方和（Sums of squares，SOS）优化</a>为非线性系统提供了 SDP（半定规划）公式的自然推广。在 SDP 中，我们可以写出形如 ${\\bf P} \\succeq 0$ 的约束。在平方和优化中，我们将此推广为写出形如 “$p_\\balpha(\\bx)$ 是 SOS” 的约束，其中 $p(\\bx)$ 是以 $\\balpha$ 为系数的多项式。让我们在李雅普诺夫函数（Lyapunov function）的特定背景下研究这一点。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In linear systems, we searched over $V(\\bx) = \\bx^T {\\bf P} \\bx, {\\bf\n      P} \\succeq 0.$ In the nonlinear generalization, we search over $$V(\\bx) =\n      {\\bf m}^T(\\bx) {\\bf P} {\\bf m}(\\bx),\\quad {\\bf P} \\succeq 0,$$ with ${\\bf\n      m}(\\bx)$ a set of nonlinear basis functions. This is a linear (in the\n      parameters ${\\bf P}$) function approximator which is guaranteed to be\n      strictly positive by virtue of being a sum of squares. While the\n      positivity of this sums of squares is valid for any choice of ${\\bf\n      m}(\\bx)$, the recipe is particularly powerful for polynomials, because\n      for any polynomial, $p(\\bx)$, we can confirm its positivity by creating a\n      surrogate sums-of-squares representation, where we have strong recipes\n      for automatically choosing good bases ${\\bf m}(\\bx)$ given a polynomial\n      $p(\\bx)$, and we can constrain that $p(\\bx) = {\\bf m}^T(\\bx) {\\bf P} {\\bf\n      m}(\\bx)$ with <i>linear</i> constraints relating the coefficients of\n      $p(\\bx)$ with the coefficient in ${\\bf P}$.",
+              "zh": "在线性系统中，我们在 $V(\\bx) = \\bx^T {\\bf P} \\bx, {\\bf P} \\succeq 0$ 中进行搜索。在非线性的推广中，我们搜索 $$V(\\bx) = {\\bf m}^T(\\bx) {\\bf P} {\\bf m}(\\bx),\\quad {\\bf P} \\succeq 0,$$ 其中 ${\\bf m}(\\bx)$ 是一组非线性基函数。这是一个关于参数 ${\\bf P}$ 线性的函数逼近器，由于是平方和的形式，它能保证严格正定。虽然这种平方和的正定性对任意 ${\\bf m}(\\bx)$ 的选择都成立，但该方法对多项式尤其有效，因为对于任意多项式 $p(\\bx)$，我们可以通过创建一个替代的平方和表示来确认其正定性，其中我们有很强的方法可以根据给定的多项式 $p(\\bx)$ 自动选择好的基 ${\\bf m}(\\bx)$，并且我们可以用<i>线性</i>约束将 $p(\\bx)$ 的系数与 ${\\bf P}$ 中的系数关联起来，从而约束 $p(\\bx) = {\\bf m}^T(\\bx) {\\bf P} {\\bf m}(\\bx)$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "This suggests that it may be possible to generalize the optimization\n      approach using SDP to search for Lyapunov functions for linear systems to\n      searching for Lyapunov functions for nonlinear systems: $\\dot\\bx =\n      \\bf{f}(\\bx),$ where $\\bf{f}$ is a vector-valued <i>polynomial</i> function.\n      Importantly, if $V(\\bx)$ is polynomial, and $\\bf{f}(\\bx)$ is polynomial, then\n      $\\dot{V}(\\bx) = \\pd{V}{\\bx}{\\bf f}(\\bx)$ is also polynomial.",
+              "zh": "这表明，或许可以将使用半定规划（SDP）搜索线性系统的李雅普诺夫函数（Lyapunov function）的优化方法推广到搜索非线性系统的李雅普诺夫函数：$\\dot\\bx = \\bf{f}(\\bx)$，其中 $\\bf{f}$ 是一个向量值<i>多项式</i>函数。重要的是，如果 $V(\\bx)$ 是多项式，且 $\\bf{f}(\\bx)$ 是多项式，那么 $\\dot{V}(\\bx) = \\pd{V}{\\bx}{\\bf f}(\\bx)$ 也是多项式。"
+            },
+            {
+              "type": "paragraph",
+              "en": "If we parameterize a <em>fixed-degree</em> Lyapunov candidate as a\n      polynomial with unknown coefficients, e.g., \\[ V_\\alpha(\\bx) = \\alpha_0 +\n      \\alpha_1 x_1 + \\alpha_2 x_2 + \\alpha_3 x_1x_2 + \\alpha_4 x_1^2 + ..., \\]\n      then we can formulate the optimization: \\begin{align*} \\find_\\alpha,\n      \\quad \\subjto \\quad&amp; V_\\alpha(\\bx) \\sos, \\quad V_\\alpha(0) = 0 \\\\ &amp;\n      -\\dot{V}_\\alpha(\\bx) = -\\pd{V_\\alpha}{\\bx} f(\\bx) \\sos. \\end{align*}\n      Because this is a convex optimization, the solver will return a solution\n      if one exists, and this solution would certify stability i.s.L. of the\n      origin. Note that I don't actually need to include the constraint\n      $\\dot{V}_\\alpha({\\bf 0}) = 0$; if $V_\\alpha$ is a smooth function, is\n      zero at zero, and is positive for all $\\bx$, then this already implies\n      that $\\pd{V_\\alpha}{\\bx} = 0.$",
+              "zh": "如果我们将一个<em>固定次数</em>的李雅普诺夫候选函数（Lyapunov candidate）参数化为具有未知系数的多项式，例如 \\[ V_\\alpha(\\bx) = \\alpha_0 + \\alpha_1 x_1 + \\alpha_2 x_2 + \\alpha_3 x_1x_2 + \\alpha_4 x_1^2 + ..., \\] 那么我们可以构造以下优化问题： \\begin{align*} \\find_\\alpha, \\quad \\subjto \\quad& V_\\alpha(\\bx) \\sos, \\quad V_\\alpha(0) = 0 \\\\ & -\\dot{V}_\\alpha(\\bx) = -\\pd{V_\\alpha}{\\bx} f(\\bx) \\sos. \\end{align*} 由于这是一个凸优化（convex optimization）问题，如果存在解，求解器将返回该解，并且该解将证明原点的李雅普诺夫稳定性（Lyapunov stability）。注意，实际上并不需要包含约束条件 $\\dot{V}_\\alpha({\\bf 0}) = 0$；如果 $V_\\alpha$ 是一个光滑函数，在原点处取值为零，且对所有 $\\bx$ 均为正，那么这已经蕴含了 $\\pd{V_\\alpha}{\\bx} = 0$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "If we wish to demonstrate (global) asymptotic stability, then we can\n      write the constraint $\\dot{V}_\\alpha(\\bx) \\prec 0$ as\n      $$-\\dot{V}_\\alpha(\\bx) - \\epsilon \\bx^T\\bx \\text{ is SOS,}$$ where\n      $\\epsilon$ is a small positive constant that need only be larger than the\n      numerical tolerances of the solver. The conditions for exponential\n      stability fit easily, too.",
+              "zh": "如果我们希望证明（全局）渐近稳定性（asymptotic stability），那么我们可以将约束 $\\dot{V}_\\alpha(\\bx) \\prec 0$ 写成\n$$-\\dot{V}_\\alpha(\\bx) - \\epsilon \\bx^T\\bx \\text{ 是平方和（Sum of Squares, SOS）},$$\n其中 $\\epsilon$ 是一个小的正常数，仅需大于求解器的数值容差。指数稳定性（exponential stability）的条件同样容易适配。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Verifying a Lyapunov candidate via SOS",
+                "zh": "通过 SOS（平方和）验证李雅普诺夫候选函数（Lyapunov candidate）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "This example is example 7.2 from <a href=\"#ref-Parrilo00\" class=\"citation\">[Parrilo00]</a>. Consider\n        the nonlinear system: \\begin{align*} \\dot{x}_0 =&amp; -x_0 - 2x_1^2 \\\\\n        \\dot{x}_1 =&amp; -x_1 - x_0 x_1 - 2x_1^3,\\end{align*} and the <i>fixed\n        </i> Lyapunov function $V(x) = x_0^2 + 2x_1^2$, test if $\\dot{V}(x)$ is\n        negative definite.",
+                  "zh": "这个例子是来自 <a href=\"#ref-Parrilo00\" class=\"citation\">[Parrilo00]</a> 的示例 7.2。考虑非线性系统（nonlinear system）：\\begin{align*} \\dot{x}_0 =&amp; -x_0 - 2x_1^2 \\\\ \\dot{x}_1 =&amp; -x_1 - x_0 x_1 - 2x_1^3,\\end{align*} 以及<i>固定的（fixed）</i>李雅普诺夫函数（Lyapunov function） $V(x) = x_0^2 + 2x_1^2$，测试 $\\dot{V}(x)$ 是否为负定（negative definite）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "The numerical solution can be written in a few lines of code, and\n        is a convex optimization.",
+                  "zh": "数值解（numerical solution）可以用几行代码写出来，并且是一个凸优化（convex optimization）问题。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_polynomial.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_polynomial notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_polynomial.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_polynomial 笔记本</a>"
+                }
+              ],
+              "id": "verifying_a_lyapunov_candidate_via_sos"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Searching for a Lyapunov function via SOS",
+                "zh": "通过平方和（Sum-of-Squares, SOS）寻找李雅普诺夫函数（Lyapunov function）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Verifying a candidate Lyapunov function is all well and good, but\n        the real excitement starts when we use optimization to <i>find</i> the\n        Lyapunov function.  In the following code, we parameterize $V(x)$ as\n        the polynomial containing all monomials up to degree 2, with the\n        coefficients as decision variables: $$V(x) = c_0 + c_1x_0 + c_2x_1 +\n        c_3x_0^2 + c_4 x_0x_1 + c_5 x_1^2.$$  We will set the scaling\n        (arbitrarily) to avoid numerical issues by setting $V(0)=0$, $V([1,0])\n        = 1$.  Then we write: \\begin{align*} \\find_{\\bc} \\ \\ \\subjto \\ \\ &amp;\n        V\\text{ is sos, } \\\\ &amp; -\\dot{V} \\text{ is sos.}\\end{align*}",
+                  "zh": "验证候选的李雅普诺夫函数（Lyapunov function）固然很好，但当我们使用优化来<i>寻找</i>李雅普诺夫函数时，真正令人兴奋的部分才刚刚开始。在以下代码中，我们将 $V(x)$ 参数化为包含所有次数最高为 2 的单项式（monomials）的多项式，并将系数作为决策变量（decision variables）：$$V(x) = c_0 + c_1x_0 + c_2x_1 + c_3x_0^2 + c_4 x_0x_1 + c_5 x_1^2.$$ 我们将（任意）设置缩放以避免数值问题，即通过设置 $V(0)=0$，$V([1,0]) = 1$。然后我们写道：\\begin{align*} \\find_{\\bc} \\ \\ \\subjto \\ \\ &amp; V\\text{ is sos, } \\\\ &amp; -\\dot{V} \\text{ is sos.}\\end{align*}"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_polynomial.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_polynomial notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_polynomial.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_polynomial 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Up to numerical convergence tolerance, it discovers the same\n        coefficients that we chose above (zeroing out the unnecessary\n        terms).",
+                  "zh": "在数值收敛容差（numerical convergence tolerance）范围内，它发现了与我们上面选择的相同的系数（将不必要的项归零）。"
+                }
+              ],
+              "id": "searching_for_a_lyapunov_function_via_sos"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Cart-pole swingup (again)",
+                "zh": "Cart-Pole（车摆系统）起摆（再次）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "In the <a href=\"#cartpole_swingup\">cart-pole swingup example</a>, we\n        took $$V(\\bx) = \\frac{1}{2} \\tilde{E}^2(\\bx) = \\frac{1}{2}\n        (\\frac{1}{2}\\dot\\theta^2 - \\cos\\theta - 1)^2.$$ This is clearly a sum\n        of squares.  Furthermore, we showed that $$\\dot{V}(\\bx) = -\n        \\dot\\theta^2 \\cos^2\\theta \\tilde{E}^2(\\bx),$$ which is also a sum of\n        squares.  So the proposal of using sums-of-squares optimization is not\n        so different, actually, than the recipes that nonlinear control\n        theorists have been using (on pen and paper) for years.",
+                  "zh": "在 <a href=\"#cartpole_swingup\">Cart-Pole（车摆系统）起摆示例</a>中，我们取 $$V(\\bx) = \\frac{1}{2} \\tilde{E}^2(\\bx) = \\frac{1}{2} (\\frac{1}{2}\\dot\\theta^2 - \\cos\\theta - 1)^2.$$ 这显然是一个平方和（sum of squares）。此外，我们证明了 $$\\dot{V}(\\bx) = -\\dot\\theta^2 \\cos^2\\theta \\tilde{E}^2(\\bx),$$ 这也是一个平方和。因此，实际上，提出使用平方和（sums-of-squares, SOS）优化的方法与非线性控制（nonlinear control）理论学家多年来一直使用的（纸笔推导）方案并没有太大不同。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "The SOS approach, as presented so far, could take only the nonlinear\n        basis, ${\\bf m}(\\bx)$ for the candidate Lyapunov function, the degree\n        of that Lyapunov function, and the closed-loop nonlinear dynamics; it\n        would recover the parameters of a Lyapunov function and a certificate\n        demonstrating the $V(\\bx)$ and $-\\dot{V}(\\bx)$ are SOS. In this case, I\n        would need a basis vector that includes many more monomials: $[1,\n        \\dot\\theta, \\cos\\theta, ..., \\dot\\theta^3, ... ]^T.$",
+                  "zh": "到目前为止介绍的 SOS（平方和）方法，只需要候选李雅普诺夫函数（Lyapunov function）的非线性基（nonlinear basis） ${\\bf m}(\\bx)$、该李雅普诺夫函数的次数以及闭环非线性动力学（closed-loop nonlinear dynamics）；它就能恢复出李雅普诺夫函数的参数，以及证明 $V(\\bx)$ 和 $-\\dot{V}(\\bx)$ 是 SOS 的证书（certificate）。在这种情况下，我需要一个包含更多单项式（monomials）的基向量：$[1, \\dot\\theta, \\cos\\theta, ..., \\dot\\theta^3, ... ]^T.$"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "You might have noticed that I did something sneaky in here. The\n        dynamics of the cart-pole are <i>not</i> simply polynomial in $\\bx$;\n        there are trigonometric terms in there. Setting up the equality\n        constraints in an optimization requires more complicated term matching\n        when trigonometric functions are involved, but the recipe still works.\n        We will discuss this in more detail below.\n        ",
+                  "zh": "你可能已经注意到，我在这里做了一些小动作。Cart-Pole（车摆系统）的动力学在 $\\bx$ 中<i>并非</i>简单的多项式（polynomial）；其中包含三角项（trigonometric terms）。当涉及三角函数时，在优化中设置等式约束（equality constraints）需要更复杂的项匹配，但该方案仍然有效。我们将在下面对此进行更详细的讨论。"
+                }
+              ],
+              "id": "cart_pole_swingup_again"
+            },
+            {
+              "type": "paragraph",
+              "en": "It is important to remember that there are a handful of gaps which\n      make the existence of this solution a sufficient condition (to guarantee\n      that $V(\\bx)$ is a Lyapunov function for $\\bf{f}(\\bx)$) instead of a necessary\n      one.  First, there is no guarantee that a stable polynomial system can be\n      verified using a polynomial Lyapunov function (of any degree), and in fact\n      there are known counter-examples\n      <a href=\"#ref-Ahmadi11a\" class=\"citation\">[Ahmadi11a]</a>; here we are only searching over a fixed-degree\n      polynomial.  Second, even if a polynomial Lyapunov function does exist,\n      there is a gap between the SOS polynomials and the positive\n      polynomials<a href=\"#ref-Blekherman13\" class=\"citation\">[Blekherman13, §3.1]</a>.",
+              "zh": "请务必记住，存在一些差距，使得该解的存在性是充分条件（以保证 $V(\\bx)$ 是 $\\bf{f}(\\bx)$ 的李雅普诺夫函数（Lyapunov function）），而不是必要条件（necessary condition）。首先，无法保证一个稳定多项式系统（stable polynomial system）可以使用（任何次数的）多项式李雅普诺夫函数进行验证，事实上存在已知的反例 <a href=\"#ref-Ahmadi11a\" class=\"citation\">[Ahmadi11a]</a>；在这里我们只是在一个固定次数的多项式上进行搜索。其次，即使确实存在多项式李雅普诺夫函数，在 SOS 多项式（SOS polynomials）与正多项式（positive polynomials）之间也存在差距<a href=\"#ref-Blekherman13\" class=\"citation\">[Blekherman13, §3.1]</a>。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Despite these caveats, I have found this formulation to be surprisingly\n      effective in practice.  Intuitively, I think that this is because there is\n      relatively a lot of flexibility in the Lyapunov conditions -- if you can\n      find one function which is a Lyapunov function for the system, then there\n      are also many \"nearby\" functions which will satisfy the same\n      constraints. This is the fundamental benefit of <a href=\"#HJB\">changing the equality in the HJB into an inequality in Lyapunov analysis</a>.",
+              "zh": "尽管存在这些注意事项，我发现这种表述在实践中出奇地有效。直观上，我认为这是因为李雅普诺夫条件（Lyapunov conditions）具有相对较大的灵活性——如果你能找到一个函数作为该系统的李雅普诺夫函数（Lyapunov function），那么也存在许多“邻近”函数将满足相同的约束。这就是<a href=\"#HJB\">将HJB（Hamilton-Jacobi-Bellman）方程中的等式变为李雅普诺夫分析（Lyapunov analysis）中的不等式</a>的根本好处。"
+            }
+          ]
+        },
+        {
+          "id": "region_of_attraction_estimation_for_polynomial_systems",
+          "title": {
+            "en": "Region of attraction estimation for polynomial systems",
+            "zh": "多项式系统的吸引域估计"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Now we have arrived at the tool that I believe can be a work-horse for\n      many serious robotics applications.  Most of our robots are not actually\n      globally stable. That's not because they are robots -- if you push me\n      hard enough, I will fall down, too! Asking for global stability is too\n      much, but we can instead certify that our closed-loop systems behave well\n      over a sufficiently large region of state space (and potentially for a\n      range of possible parameters or disturbances). One of the simplest\n      versions of this is estimating the region of attraction to a fixed\n      point.",
+              "zh": "现在，我们终于得到了这个工具，我相信它可以成为许多严肃机器人应用的主力。我们的大多数机器人实际上并非全局稳定。这并不是因为它们只是机器人——如果你足够用力地推我，我也会摔倒！要求全局稳定性太过分了，但我们可以转而证明，我们的闭环系统在状态空间的一个足够大的区域内（并且可能对于一系列可能的参数或干扰）表现良好。其中最简单的版本之一就是估计一个不动点的吸引域（region of attraction）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Sums-of-squares optimization effectively gives us an oracle which we\n      can ask: is this polynomial positive for all $\\bx$?  To use this for\n      regional analysis, we have to figure out how to modify our questions to\n      the oracle so that the oracle will say \"yes\" or \"no\" when we ask if a\n      function is positive over a certain region which is a subset of $\\Re^n$.\n      That trick is called the S-procedure.  It is closely related to the\n      Lagrange multipliers from constrained optimization, and has deep\n      connections to \"Positivstellensatz\" from algebraic geometry.",
+              "zh": "平方和优化（Sums-of-squares optimization）有效地为我们提供了一种谕示（oracle），我们可以向它询问：这个多项式是否对所有 $\\bx$ 都为正？要将其用于吸引域（regional）分析，我们必须想办法修改我们对谕示的提问方式，使得当我们询问一个函数在 $\\Re^n$ 的某个特定子集区域上是否为正时，谕示能够回答“是”或“否”。这个技巧被称为 S-procedure。它与约束优化中的拉格朗日乘子密切相关，并且与代数几何中的“Positivstellensatz”有着深刻的联系。"
+            }
+          ]
+        },
+        {
+          "id": "robustness_analysis_using_the_s_procedure",
+          "title": {
+            "en": "Robustness analysis using the S-procedure",
+            "zh": "基于S-procedure的鲁棒性分析"
+          },
+          "content": []
+        },
+        {
+          "id": "piecewise_polynomial_systems",
+          "title": {
+            "en": "Piecewise-polynomial systems",
+            "zh": "分段多项式（Piecewise-polynomial）系统"
+          },
+          "content": [
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Closed-loop dynamics with input saturations",
+                "zh": "具有输入饱和（input saturations）的闭环动力学（closed-loop dynamics）"
+              },
+              "content": [],
+              "id": "closed_loop_dynamics_with_input_saturations"
+            }
+          ]
+        },
+        {
+          "id": "rigid_body_dynamics_are_rational_polynomial",
+          "title": {
+            "en": "Rigid-body dynamics are (rational) polynomial",
+            "zh": "刚体动力学是（有理）多项式"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We've been talking a lot in this chapter about numerical methods for\n      polynomial systems.  But even our simple pendulum has a $\\sin\\theta$ in\n      the dynamics.  Have I been wasting your time?  Must we just resort to\n      polynomial approximations of the non-polynomial equations?  It turns out\n      that our polynomial tools can perform exact analysis of the manipulation\n      equation for almost all<sup>†</sup><sidenote><sup>†</sup>the most notable\n      exception to this is if your robot has helical/screw joints (see\n      <a href=\"#ref-Wampler11\" class=\"citation\">[Wampler11]</a>).</sidenote>of our robots.  We just have to do a\n      little more work to reveal that structure.",
+              "zh": "在本章中，我们花了很多篇幅讨论多项式系统（polynomial systems）的数值方法（numerical methods）。但是，即使 is 我们的单摆（simple pendulum），在动力学中也包含 $\\sin\\theta$。我是在浪费你的时间吗？我们是否只能诉诸非多项式方程的多项式逼近（polynomial approximations）？事实证明，我们的多项式工具可以对我们几乎所有<sup>†</sup><sidenote><sup>†</sup>最显著的例外是如果您的机器人具有螺旋关节（helical/screw joints）（参见 <a href=\"#ref-Wampler11\" class=\"citation\">[Wampler11]</a>）。</sidenote>机器人的操作方程（manipulation equation）进行精确分析。我们只需要做多一点工作来揭示这种结构。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let us first observe that rigid-body kinematics are polynomial (except\n      the helical joint).  This is fundamental -- the very nature of a \"rigid\n      body\" assumption is that Euclidean distance is preserved between points on\n      the body; if $\\bp_1$ and $\\bp_2$ are two points on a body, then the\n      kinematics enforce that $|\\bp_1 - \\bp_2|_2^2$ is constant -- these are\n      polynomial constraints.  Of course, we commonly write the kinematics in a\n      minimal coordinates using $\\sin\\theta$ and $\\cos\\theta$.  But because of\n      rigid body assumption, these terms only appear in the simplest forms, and\n      we can simply make new variables $s_i = \\sin\\theta_i, c_i = \\cos\\theta_i$,\n      and add the constraint that $s_i^2 + c_i^2 = 1.$  For a more thorough\n      discussion see, for instance, <a href=\"#ref-Wampler11\" class=\"citation\">[Wampler11]</a> and\n      <a href=\"#ref-Sommese05\" class=\"citation\">[Sommese05]</a>. Since the potential energy of a multi-body system\n      is simply an accumulation of weight times the vertical position for all of\n      the points on the body, the potential energy is polynomial.",
+              "zh": "首先让我们观察到，刚体运动学（rigid-body kinematics）是多项式的（除了螺旋关节（helical joint））。这是基础——“刚体”假设 of 本质是物体上点与点之间的欧几里得距离（Euclidean distance）是保持不变的；如果 $\\bp_1$ 和 $\\bp_2$ 是物体上的两个点，那么运动学强制要求 $|\\bp_1 - \\bp_2|_2^2$ 是常数——这些是多项式约束（polynomial constraints）。当然，我们通常使用 $\\sin\\theta$ 和 $\\cos\\theta$ 在最小坐标（minimal coordinates）下编写运动学。但由于刚体假设，这些项只以最简单的形式出现，我们只需定义新变量 $s_i = \\sin\\theta_i, c_i = \\cos\\theta_i$，并添加约束条件 $s_i^2 + c_i^2 = 1$ 即可。欲了解更详尽的讨论，请参见例如 <a href=\"#ref-Wampler11\" class=\"citation\">[Wampler11]</a> 和 <a href=\"#ref-Sommese05\" class=\"citation\">[Sommese05]</a>。由于多体系统（multi-body system）的势能（potential energy）仅仅是物体上所有点的重量乘以垂直位置的累加，因此势能是多项式的。"
+            },
+            {
+              "type": "paragraph",
+              "en": "If configurations (positions) of our robots can be described by\n      polynomials, then velocities can as well: forward kinematics $\\bp_i =\n      f(\\bq)$ implies that $\\dot\\bp_i = \\frac{\\partial f}{\\partial \\bq}\\dot\\bq,$\n      which is polynomial in $s, c, \\dot\\theta$.  Since the kinetic energy of\n      our robot is given by the accumulation of the kinetic energy of all the\n      mass, $T = \\sum_i \\frac{1}{2} m_i v_i^Tv_i,$ the kinetic energy is\n      polynomial, too (even when we write it with inertial matrices and angular\n      velocities).",
+              "zh": "如果机器人的构型（位置）可以用多项式描述，那么速度同样可以：正向运动学 $\\bp_i = f(\\bq)$ 意味着 $\\dot\\bp_i = \\frac{\\partial f}{\\partial \\bq}\\dot\\bq,$ 它关于 $s, c, \\dot\\theta$ 是多项式的。由于机器人的动能由所有质量的动能累加给出，$T = \\sum_i \\frac{1}{2} m_i v_i^Tv_i,$ 因此动能也是多项式的（即使我们使用惯性矩阵和角速度来表示也是如此）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Finally, the <a href=\"multibody.html\">equations of motion</a> can be\n      obtained by taking derivatives of the Lagrangian (kinetic minus\n      potential). These derivatives are still polynomial!",
+              "zh": "最终，<a href=\"multibody.html\">运动方程（equations of motion）</a>可以通过对拉格朗日量（Lagrangian）（动能减势能）求导得到。这些导数仍然是多项式的！"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Global stability of the simple pendulum\n        via SOS",
+                "zh": "通过平方和（SOS）实现单摆（simple pendulum）的全局稳定性（global stability）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": " We opened this chapter using our intuition about energy to discuss\n        stability on the simple pendulum. Now we'll replace that intuition with\n        convex optimization (because it will also work for more difficult\n        systems where our intuition fails).",
+                  "zh": "我们开始本章时，利用我们对能量的直觉来讨论单摆（simple pendulum）的稳定性。现在，我们将用凸优化（convex optimization）来代替这种直觉（因为对于我们直觉失效的更复杂的系统，它同样有效）。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Let's change coordinates from $[\\theta,\\dot\\theta]^T$ to $\\bx =\n        [s,c,\\dot\\theta]^t$, where $s \\equiv \\sin\\theta$ and $c \\equiv\n        \\cos\\theta$.  Then we can write the pendulum dynamics as $$\\dot\\bx =\n        \\begin{bmatrix} c \\dot\\theta \\\\ -s \\dot\\theta \\\\ -\\frac{1}{m l^2}\n        \\left( b \\dot\\theta + mgls \\right) \\end{bmatrix}.$$\n        ",
+                  "zh": "让我们将坐标从 $[\\theta,\\dot\\theta]^T$ 变换为 $\\bx = [s,c,\\dot\\theta]^t$，其中 $s \\equiv \\sin\\theta$ 且 $c \\equiv \\cos\\theta$。然后我们可以将摆（pendulum）的动力学写为 $$\\dot\\bx = \\begin{bmatrix} c \\dot\\theta \\\\ -s \\dot\\theta \\\\ -\\frac{1}{m l^2} \\left( b \\dot\\theta + mgls \\right) \\end{bmatrix}.$$\n        "
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Now let's parameterize a Lyapunov candidate $V(s,c,\\dot\\theta)$ as\n        the polynomial with unknown coefficients which contains all monomials\n        up to degree 2:  $$V = \\alpha_0 + \\alpha_1 s + \\alpha_2 c + ...\n        \\alpha_{9} s^2 + \\alpha_{10} sc + \\alpha_{11} s\\dot\\theta.$$ Now we'll\n        formulate the feasibility problem: \\[ \\find_{\\bf \\alpha} \\quad  \\subjto\n        \\quad V \\sos, \\quad -\\dot{V} \\sos.\\] In fact, this is asking too much\n        -- really $\\dot{V}$ only needs to be negative when $s^2+c^2=1$.  We can\n        accomplish this with the S-procedure, and instead write \\[ \\find_{{\\bf\n        \\alpha},\\lambda} \\quad  \\subjto \\quad V \\sos, \\quad -\\dot{V}\n        -\\lambda(\\bx)(s^2+c^2-1) \\sos.\\] (Recall that $\\lambda(\\bx)$ is another\n        polynomial with free coefficients which the optimization can use to\n        make terms arbitrarily more positive when $s^2+c^2 \\neq 1$.) Finally,\n        for style points, in the code example in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> we ask for\n        exponential stability:",
+                  "zh": "Now let's parameterize a Lyapunov candidate $V(s,c,\\dot\\theta)$ as the polynomial with unknown coefficients which contains all monomials up to degree 2: $$V = \\alpha_0 + \\alpha_1 s + \\alpha_2 c + ... \\alpha_{9} s^2 + \\alpha_{10} sc + \\alpha_{11} s\\dot\\theta.$$ 现在，我们将构建可行性问题（feasibility problem）：\\[ \\find_{\\bf \\alpha} \\quad \\subjto \\quad V \\sos, \\quad -\\dot{V} \\sos.\\] 事实上，这要求太高了——实际上，只有当 $s^2+c^2=1$ 时才需要 $\\dot{V}$ 为负。我们可以利用 S-程序（S-procedure）来实现这一点，取而代之写作：\\[ \\find_{{\\bf \\alpha},\\lambda} \\quad \\subjto \\quad V \\sos, \\quad -\\dot{V} -\\lambda(\\bx)(s^2+c^2-1) \\sos.\\] （请记住，$\\lambda(\\bx)$ 是另一个具有自由系数的多项式，当 $s^2+c^2 \\neq 1$ 时，优化可以使用它来使各项任意为正。）最后，为了美观，在 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 的代码示例中，我们要求指数稳定性（exponential stability）："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_pend notebook</a>",
+                  "zh": "<a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/global_pend.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">global_pend 笔记本</a>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "As always, make sure that you open up the code and take a look.  The\n          result is a Lyapunov function that looks familiar (visualized as a\n          contour plot here):",
+                  "zh": "一如既往，请务必打开代码并看一看。其结果是一个看起来很熟悉的李雅普诺夫函数（Lyapunov function）（此处可视化为等高线图（contour plot））："
+                },
+                {
+                  "type": "paragraph",
+                  "en": "<div style=\"text-align:center\"><img src=\"figures/pend_global_sos.svg\" width=\"400px\"></div>",
+                  "zh": "<div style=\"text-align:center\"><img src=\"figures/pend_global_sos.svg\" width=\"400px\"></div>"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Aha!  Not only does the optimization finds us coefficients for the\n        Lyapunov function which satisfy our Lyapunov conditions, but the result\n        looks a lot like mechanical energy.  In fact, the result is a little\n        better than energy... there are some small extra terms added which prove\n        exponential stability without having to invoke LaSalle's Theorem.",
+                  "zh": "啊哈！优化不仅为我们找到了满足李雅普诺夫条件的李雅普诺夫函数（Lyapunov function）系数，而且其结果看起来非常像机械能。事实上，该结果比能量要好一点……其中加入了一些微小的额外项，从而在无需调用 LaSalle 定理（LaSalle's Theorem）的情况下证明了指数稳定性（exponential stability）。"
+                }
+              ],
+              "id": "ex:global_pend"
+            },
+            {
+              "type": "paragraph",
+              "en": "The one-degree-of-freedom pendulum did allow us to gloss over one\n      important detail: while the manipulator equations $\\bM(\\bq) \\ddot{\\bq} +\n      \\bC(\\bq, \\dot\\bq)\\dot{\\bq} = ...$ are polynomial, in order to solve for\n      $\\ddot{\\bq}$ we actually have to multiply both sides by $\\bM^{-1}$.  This,\n      unfortunately, is <i>not</i> a polynomial operation, so in fact the final\n      dynamics of the multibody systems are <i>rational</i> polynomial.  Not\n      only that, but evaluating $\\bM^{-1}$ symbolically is not advised -- the\n      equations get very complicated very fast.  But we can actually write the\n      Lyapunov conditions using the dynamics in implicit form, e.g. by writing\n      $V(\\bq,\\dot\\bq,\\ddot\\bq)$ and asking it to satisfy the Lyapunov conditions\n      everywhere that $\\bM(\\bq)\\ddot\\bq + ... = ... + {\\bf B}\\bu$ is\n      satisfied, using the S-procedure.",
+              "zh": "单自由度摆确实让我们忽略了一个重要细节：尽管操作臂方程 $\\bM(\\bq) \\ddot{\\bq} + \\bC(\\bq, \\dot\\bq)\\dot{\\bq} = ...$ 是多项式的，但为了求解 $\\ddot{\\bq}$，我们实际上必须将两边乘以 $\\bM^{-1}$。遗憾的是，这 <i>并非</i> 多项式运算，因此多体系统的最终动力学实际上是 <i>有理</i> 多项式。不仅如此，通常不建议对 $\\bM^{-1}$ 进行符号求值——方程会迅速变得极其复杂。不过，我们实际上可以用隐式形式的动力学来写出李雅普诺夫条件，例如通过写下 $V(\\bq,\\dot\\bq,\\ddot\\bq)$ 并要求其在满足 $\\bM(\\bq)\\ddot\\bq + ... = ... + {\\bf B}\\bu$ 的所有点上满足李雅普诺夫条件，这可以通过 S-过程（S-procedure）来实现。"
+            }
+          ]
+        },
+        {
+          "id": "verifying_dynamics_in_implicit_form",
+          "title": {
+            "en": "Verifying dynamics in implicit form",
+            "zh": "验证隐式形式（implicit form）的动力学（dynamics）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Typically we write our differential equations in the form $\\dot\\bx =\n      {\\bf f}(\\bx, \\bu).$  But let us consider for a moment the case where the\n      dynamics are given in the form $${\\bf g}(\\bx, \\bu, \\dot\\bx ) = 0.$$ This\n      form is strictly more general because I can always write ${\\bf\n      g}(\\bx, \\bu, \\dot\\bx) = f(\\bx \\bu) - \\dot\\bx$, but importantly here I can\n      also write the bottom rows of ${\\bf g}$ as $\\bM(\\bq)\\ddot\\bq +\n      \\bC(\\bq,\\dot\\bq)\\dot\\bq - \\btau_g - \\bB \\bu$.  This form can also\n      represent <a href=\"https://en.wikipedia.org/wiki/Differential-algebraic_system_of_equations\">differential\n      algebraic equations (DAEs)</a> which are more general than ODEs; $\\bg$\n      could even include algebraic constraints like $s_i^2 + c_i^2 - 1$.  Most\n      importantly, for manipulators, ${\\bf g}$ can be polynomial, even if ${\\bf\n      f}$ would have been rational.  <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> provides access to\n      continuous-time dynamics in implicit form via the <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1systems_1_1_system.html#a2bb4c1e3572a8009863b5a342fcb5c49\"><code>CalcImplicitTimeDerivativesResidual</code></a>\n      method.",
+              "zh": "通常我们以 $\\dot\\bx = {\\bf f}(\\bx, \\bu)$ 的形式编写我们的微分方程（differential equations）。但是让我们暂时考虑一下动力学以 $${\\bf g}(\\bx, \\bu, \\dot\\bx ) = 0$$ 的形式给出的情况。这种形式严格来说更为通用，因为我总是可以写成 ${\\bf g}(\\bx, \\bu, \\dot\\bx) = f(\\bx \\bu) - \\dot\\bx$，但重要的是，在这里我还可以将 ${\\bf g}$ 的底行写为 $\\bM(\\bq)\\ddot\\bq + \\bC(\\bq,\\dot\\bq)\\dot\\bq - \\btau_g - \\bB \\bu$。这种形式还可以表示比常微分方程（ODEs）更为通用的 <a href=\"https://en.wikipedia.org/wiki/Differential-algebraic_system_of_equations\">微分代数方程（differential algebraic equations, DAEs）</a>；$\\bg$ 甚至可以包含诸如 $s_i^2 + c_i^2 - 1$ 之类的代数约束（algebraic constraints）。最重要的是，对于机械臂（manipulators），即使 ${\\bf f}$ 是有理的（rational），${\\bf g}$ 也可以是多项式。<a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 通过 <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1systems_1_1_system.html#a2bb4c1e3572a8009863b5a342fcb5c49\"><code>CalcImplicitTimeDerivativesResidual</code></a> 方法提供了对隐式形式（implicit form）的连续时间动力学（continuous-time dynamics）的访问。"
+            },
+            {
+              "type": "paragraph",
+              "en": "We typically write a linear system in implicit form as $${\\bf\n      E}\\dot\\bx = \\bA\\bx + \\bB\\bu.$$ Systems in this form are particularly\n      interesting when ${\\bf E}$ is singular, and are known as descriptor\n      systems, semistate systems, generalized state-space systems or just\n      singular systems (c.f. <a href=\"#ref-Mehrmann91\" class=\"citation\">[Mehrmann91]</a>).  Just like our standard\n      approach to linearization, we can potentially obtain the matrices ${\\bf\n      E}, \\bA, \\bB$ from a first-order Taylor approximation of the nonlinear\n      equations in ${\\bf g}(\\bx,\\dot\\bx,\\bu).$  When it comes to Lyapunov\n      analysis, linear systems are often analyzed using the so-called\n      \"generalized Lyapunov equation\".",
+              "zh": "我们通常将隐式形式（implicit form）的线性系统（linear system）写为 $${\\bf E}\\dot\\bx = \\bA\\bx + \\bB\\bu.$$ 当 ${\\bf E}$ 是奇异的（singular）时，这种形式系统特别令人感兴趣，并被称为广义系统（descriptor systems）、半状态系统（semistate systems）、广义状态空间系统（generalized state-space systems）或简称奇异系统（singular systems）（参见 <a href=\"#ref-Mehrmann91\" class=\"citation\">[Mehrmann91]</a>）。就像我们标准的线性化方法一样，我们有可能从 ${\\bf g}(\\bx,\\dot\\bx,\\bu)$ 中非线性方程的一阶泰勒逼近（first-order Taylor approximation）中获得矩阵 ${\\bf E}, \\bA, \\bB$。在进行李雅普诺夫分析（Lyapunov analysis）时，线性系统通常使用所谓的“广义李雅普诺夫方程（generalized Lyapunov equation）”进行分析。"
+            },
+            {
+              "type": "custom",
+              "label": "theorem",
+              "title": {
+                "en": "Lyapunov analysis for implicit linear systems",
+                "zh": "隐式线性系统（implicit linear systems）的李雅普诺夫分析（Lyapunov analysis）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Given a linear system in the form ${\\bf E}\\dot\\bx = \\bA\\bx,$ the\n        origin is asymptotically stable if there exists a matrix ${\\bf P}$ such\n        that $${\\bf P} = {\\bf P}^T \\succ 0, \\quad \\bA^T {\\bf P}{\\bf E} + {\\bf\n        E}^T {\\bf P} \\bA \\prec 0.$$ Furthermore, if such a ${\\bf P}$ exists,\n        then we can obtain one by solving the <i>generalized Lyapunov\n        equation</i>: $$\\bA^T {\\bf P}{\\bf E} + {\\bf E}^T {\\bf P} \\bA = -{\\bf\n        Q},$$ for any ${\\bf Q} \\succ 0$ <a href=\"#ref-Stykel02\" class=\"citation\">[Stykel02, Ch 4]</a>.\n        ",
+                  "zh": "对于给定的形式为 ${\\bf E}\\dot\\bx = \\bA\\bx$ 的线性系统（linear system），如果存在一个矩阵 ${\\bf P}$ 使得 $${\\bf P} = {\\bf P}^T \\succ 0, \\quad \\bA^T {\\bf P}{\\bf E} + {\\bf E}^T {\\bf P} \\bA \\prec 0.$$ 则原点是渐近稳定（asymptotically stable）的。此外，如果存在这样的 ${\\bf P}$，那么对于任何 ${\\bf Q} \\succ 0$，我们都可以通过求解<i>广义李雅普诺夫方程（generalized Lyapunov equation）</i>来获得一个 ${\\bf P}$：$$\\bA^T {\\bf P}{\\bf E} + {\\bf E}^T {\\bf P} \\bA = -{\\bf Q},$$ <a href=\"#ref-Stykel02\" class=\"citation\">[Stykel02, Ch 4]</a>。"
+                }
+              ],
+              "id": "lyapunov_analysis_for_implicit_linear_systems"
+            },
+            {
+              "type": "paragraph",
+              "en": "This can be verified by taking $$V(\\bx) = \\bx^T {\\bf E}^T {\\bf P}{\\bf\n      E} \\bx,$$ as the Lyapunov function.  A corresponding approach can be used\n      (e.g. via sums-of-squares) for implicit nonlinear systems like our\n      manipulator equations where ${\\bf g}(\\bx,\\dot\\bx)=0$ can be written in\n      the form ${\\bf E}(\\bx) \\dot\\bx = {\\bf f}(\\bx).$ ",
+              "zh": "这可以通过取 $V(\\bx) = \\bx^T {\\bf E}^T {\\bf P}{\\bf E} \\bx$ 作为李雅普诺夫函数（Lyapunov function）来验证。对于诸如我们的机械臂方程等可写成 ${\\bf E}(\\bx) \\dot\\bx = {\\bf f}(\\bx)$ 形式的 ${\\bf g}(\\bx,\\dot\\bx)=0$ 隐式非线性系统，亦可采用相应的办法（例如借助平方和）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Alternatively, we can check the Lyapunov conditions, $\\dot{V}(\\bx) \\le\n      0$, directly on a system in its implicit form, $\\bg(\\bx,\\dot\\bx)=0$.\n      Simply define a new function $Q(\\bx, \\bz) = \\frac{\\partial\n      V(\\bx)}{\\partial \\bx} \\bz.$ If we can show $Q(\\bx, \\bz) \\le 0, \\forall\n      \\bx,\\bz \\in \\{ \\bx, \\bz | \\bg(\\bx,\\bz) = 0 \\}$ using SOS, then we have\n      verified that $\\dot{V}(\\bx) \\le 0$, albeit at the non-trivial cost of\n      adding indeterminates $\\bz$ and an additional S-procedure.",
+              "zh": "此外，我们可以直接在系统的隐式形式（implicit form）$\\bg(\\bx,\\dot\\bx)=0$ 上检验李雅普诺夫条件（Lyapunov conditions），$\\dot{V}(\\bx) \\le 0$。只需定义一个新函数 $Q(\\bx, \\bz) = \\frac{\\partial V(\\bx)}{\\partial \\bx} \\bz$。如果我们能利用 SOS（平方和）证明 $Q(\\bx, \\bz) \\le 0, \\forall \\bx,\\bz \\in \\{ \\bx, \\bz | \\bg(\\bx,\\bz) = 0 \\}$，那么我们就验证了 $\\dot{V}(\\bx) \\le 0$，尽管这需要付出增加待定变量（indeterminates）$\\bz$ 和一个额外的 S-过程（S-procedure）的非平凡代价。"
+            },
+            {
+              "type": "paragraph",
+              "en": "To combine the trigonometric substitutions with the implicit form for\n      a simple second-order system (where the number of positions is equal to\n      the number of velocities), we use ${\\bf z}$ to represent the implicit\n      $\\ddot{\\bq}$ and convert \\begin{gather*} V(\\bq, \\dot\\bq) \\Rightarrow\n      V({\\bf s}, {\\bf c}, \\dot\\bq) \\\\ {\\bf g}(\\bq, \\dot\\bq, {\\bf z})\n      \\Rightarrow {\\bf g}({\\bf s}, {\\bf c}, \\dot\\bq, {\\bf z}), \\end{gather*}\n      and write the Lyapunov conditions using $\\dot{V} = \\sum_i \\pd{V}{s_i} c_i\n      \\dot{q}_i - \\sum_i \\pd{V}{c_i}s_i \\dot{q}_i + \\pd{V}{\\dot\\bq} \\bz.$  The\n      most common case for the number of positions is not equal to the number\n      of velocities is when we deal with 3D rotations represented by unit\n      quaternions; this case can be handled using the implicit form, too (we\n      use the implicit form to relate $\\dot{q}$ to the velocities and verify\n      the Lyapunov conditions only on the manifold defined by the quaternion\n      unit norm constraint).",
+              "zh": "为了将三角代换与简单二阶系统（其中位置数与速度数相等）的隐式形式相结合，我们使用 ${\\bf z}$ 来表示隐式的 $\\ddot{\\bq}$，并将\n\\begin{gather*} V(\\bq, \\dot\\bq) \\Rightarrow V({\\bf s}, {\\bf c}, \\dot\\bq) \\\\ {\\bf g}(\\bq, \\dot\\bq, {\\bf z}) \\Rightarrow {\\bf g}({\\bf s}, {\\bf c}, \\dot\\bq, {\\bf z}), \\end{gather*}\n并利用 $\\dot{V} = \\sum_i \\pd{V}{s_i} c_i \\dot{q}_i - \\sum_i \\pd{V}{c_i}s_i \\dot{q}_i + \\pd{V}{\\dot\\bq} \\bz.$ 写出李雅普诺夫条件。位置数与速度数不相等的最常见情形是处理由单位四元数表示的三维旋转时；这种情形也可用隐式形式处理（我们使用隐式形式将 $\\dot{q}$ 与速度关联，并仅在由四元数单位范数约束所定义的流形上验证李雅普诺夫条件）。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finite_time_reachability",
+      "title": {
+        "en": "Finite-time Reachability",
+        "zh": "有限时间可达性（Finite-time Reachability）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "So far we have used Lyapunov analysis to analyze <i>stability</i>, which\n    is fundamentally a description of the system's behavior as time goes to\n    infinity.  But Lyapunov analysis can also be used to analyze the\n    finite-time behavior of nonlinear systems.  We will see a number of\n    applications of this finite-time analysis over the next few chapters.  It\n    can be applied even to unstable systems, or systems that are stable to a\n    limit cycle instead of a fixed-point.  It can also be applied to systems\n    that are only defined over a finite interval of time, as might be the case\n    if we are executing a planned trajectory with a bounded duration.",
+          "zh": "到目前为止，我们一直使用李雅普诺夫分析（Lyapunov analysis）来分析<i>稳定性</i>，这从根本上是对系统在时间趋于无穷时行为的描述。但李雅普诺夫分析也可以用于分析非线性系统的有限时间行为。在接下来的几章中，我们将看到这种有限时间分析的许多应用。它甚至可以应用于不稳定系统，或者稳定到极限环（limit cycle）而不是不动点的系统。它还可以应用于仅定义在有限时间区间上的系统，例如当我们执行一个有界持续时间的规划轨迹时。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "time_varying_dynamics_and_lyapunov_functions",
+          "title": {
+            "en": "Time-varying dynamics and Lyapunov functions",
+            "zh": "时变动力学（Time-varying dynamics）与李雅普诺夫函数（Lyapunov functions）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Before focusing on the finite time, let us first realize that the\n      basic (infinite-time) Lyapunov analysis can also be applied to\n      time-varying systems: $\\dot{\\bx} = f(t, \\bx).$  We can analyze the\n      stability (local, regional, or global) of this system with very little\n      change.  If we find \\begin{gather*}V(\\bx) \\succ 0, \\\\\n      \\forall t,\\forall \\bx \\ne 0, \\quad \\dot{V}(t, \\bx) = \\pd{V}{\\bx}f(t,\\bx) &lt; 0, \\quad\n      \\dot{V}(t, 0) = 0, \\end{gather*} then all of our previous\n      statement still hold.  In our SOS formulations, $t$ is simply one more\n      indeterminate.",
+              "zh": "在关注有限时间之前，我们首先应意识到，基本的（无限时间）李雅普诺夫（Lyapunov）分析同样适用于时变系统：$\\dot{\\bx} = f(t, \\bx).$ 我们几乎不需要做什么改动就可以分析该系统（局部、区域或全局）的稳定性。如果我们能找到 \\begin{gather*}V(\\bx) \\succ 0, \\\\ \\forall t,\\forall \\bx \\ne 0, \\quad \\dot{V}(t, \\bx) = \\pd{V}{\\bx}f(t,\\bx) &lt; 0, \\quad \\dot{V}(t, 0) = 0, \\end{gather*} 那么之前的所有结论仍然成立。在我们的 SOS 表达式中，$t$ 仅仅是多了一个不定元。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Similarly, even for a time-invariant system, it is also possible to\n      define a time-varying Lyapunov function, $V(t, \\bx)$ and establish local,\n      regional, or global stability using the almost the same conditions:\n      \\begin{gather*}\\forall t, \\forall \\bx \\ne 0, \\quad V(t, \\bx) &gt; 0, \\quad V(t, 0) = 0, \\\\\n      \\forall t, \\forall \\bx \\ne 0, \\quad \\dot{V}(t, \\bx) = \\pd{V}{\\bx}f(\\bx) + \\pd{V}{t} &lt; 0,\n      \\quad \\dot{V}(t, 0) = 0. \\end{gather*} ",
+              "zh": "同样，即使对于时不变系统，也可以定义一个时变李雅普诺夫函数 $V(t, \\bx)$，并使用几乎相同的条件来建立局部、区域或全局稳定性：\n\\begin{gather*}\\forall t, \\forall \\bx \\ne 0, \\quad V(t, \\bx) > 0, \\quad V(t, 0) = 0, \\\\\n\\forall t, \\forall \\bx \\ne 0, \\quad \\dot{V}(t, \\bx) = \\pd{V}{\\bx}f(\\bx) + \\pd{V}{t} < 0,\n\\quad \\dot{V}(t, 0) = 0. \\end{gather*}"
+            },
+            {
+              "type": "paragraph",
+              "en": "These two ideas each stand on their own, but they very often go\n      together, as time-varying dynamics are perhaps the best motivator for\n      studying a time-varying Lyapunov function.  Afterall, we do know that a\n      stable time-invariant system must have a time-invariant Lyapunov function\n      that demonstrates this stability (from the \"converse Lyapunov function\"\n      theorems).  But we do not know apriori how to represent this function; as\n      an example, remember we know that there are stable polynomial systems\n      that cannot be verified with a polynomial Lyapunov function.  For global\n      stability analysis, the time-varying Lyapunov analysis does not add\n      modeling power: since the conditions must be satisfied for all $t$, we\n      could have just set $t$ to a constant and used the time-invariant\n      function.  But there may be cases where a time-varying analysis could\n      afford a different analysis for the regional or local stability cases. We\n      will see a good example of this when we study limit cycles.",
+              "zh": "这两种思想各自独立，但经常结合在一起，因为时变动力学（time-varying dynamics）或许是研究时变李雅普诺夫函数（time-varying Lyapunov function）的最佳动因。毕竟，我们确实知道一个稳定的时不变系统必定存在一个能证明其稳定性的时不变李雅普诺夫函数（由“逆李雅普诺夫函数”定理可知）。但我们事先并不知道如何表示这个函数；例如，我们知道存在稳定的多项式系统，却无法用多项式李雅普诺夫函数来验证其稳定性。对于全局稳定性分析，时变李雅普诺夫分析并不会增加建模能力：因为条件必须对所有 $t$ 成立，我们完全可以将 $t$ 设为常数并使用那个时不变函数。但在区域或局部稳定性分析中，时变分析可能会带来不同的分析途径。在研究极限环（limit cycle）时，我们将看到一个很好的例子。"
+            }
+          ]
+        },
+        {
+          "id": "finite_time_reachability",
+          "title": {
+            "en": "Finite-time reachability",
+            "zh": "有限时间可达性（Finite-time reachability）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Finite-time reachability analysis is an important concept for control\n      design and verification, where we seek to understand the behavior of a\n      system over only a finite time interval, $[t_1, t_2]$.  It is almost\n      always a region-based analysis, and attempts to make a statement of the\n      form: $$\\bx(t_1) \\in \\mathcal{X}_1 \\Rightarrow \\bx(t_2) \\in\n      \\mathcal{X}_2,$$  where $\\mathcal{X}_1, \\mathcal{X}_2 \\subset \\Re^n$ are\n      regions of state space.  More generally, we might like to understand the\n      time-varying reachable set $\\forall t\\in [t_1, t_2], \\mathcal{X}(t).$\n      ",
+              "zh": "有限时间可达性（finite-time reachability）分析是控制设计和验证中的一个重要概念，我们试图仅在一个有限时间区间 $[t_1, t_2]$ 内理解系统的行为。它几乎总是一种基于区域的分析，并试图形成如下形式的陈述：$$\\bx(t_1) \\in \\mathcal{X}_1 \\Rightarrow \\bx(t_2) \\in \\mathcal{X}_2,$$ 其中 $\\mathcal{X}_1, \\mathcal{X}_2 \\subset \\Re^n$ 是状态空间的区域。更一般地说，我们可能想了解时变可达集（time-varying reachable set） $\\forall t\\in [t_1, t_2], \\mathcal{X}(t).$"
+            },
+            {
+              "type": "paragraph",
+              "en": "<i>Reachability analysis</i> can be done forward in time: we choose\n      $\\mathcal{X}_1$ and try to find the <i>smallest</i> region\n      $\\mathcal{X}_2$ for which we can make the statement hold.\n      $\\mathcal{X}(t)$ would be called the <i>forward-reachable set</i> (FRS),\n      and can be very useful for certifying e.g. a motion plan.  For instance,\n      you might like to prove that your UAV does not crash into a tree in the\n      next 5 seconds.  In this case $\\mathcal{X}_1$ might be take to be a point\n      representing the current state of the vehicle, or a region representing\n      an outer-approximation of the current state if the state in uncertain. In\n      this context, we would call $\\mathcal{X}_2$ a forward-reachable set. In\n      this use case, we would typically choose any approximations in our\n      Lyapunov analysis to certify that an estimate of the reachable region is\n      also an outer-approximation: $\\mathcal{X}_2 \\subseteq\n      \\hat{\\mathcal{X}}_2.$",
+              "zh": "<i>可达性分析（Reachability analysis）</i>可以沿时间正向进行：我们选取 $\\mathcal{X}_1$，并尝试找出能使该陈述成立的<i>最小</i>区域 $\\mathcal{X}_2$。$\\mathcal{X}(t)$ 被称为<i>前向可达集</i>（forward-reachable set，FRS），它在例如验证运动规划时非常有用。例如，你可能希望证明你的无人机在接下来 5 秒内不会撞到树。在这种情况下，$\\mathcal{X}_1$ 可以取为代表运载体当前状态的一个点，或者当状态存在不确定性时，取为代表当前状态外近似的区域。在此语境下，我们将 $\\mathcal{X}_2$ 称为前向可达集。在该用例中，我们通常会在李雅普诺夫分析中选择任何近似方法，以使得可达区域的估计也是一个外近似：$\\mathcal{X}_2 \\subseteq \\hat{\\mathcal{X}}_2.$"
+            },
+            {
+              "type": "paragraph",
+              "en": "Reachability analysis can also be done backward in time: we choose\n      $\\mathcal{X}_2$ and try to <i>maximize</i> the region $\\mathcal{X}_1$ for\n      which the statement can be shown to hold.  Now $\\mathcal{X}(t)$ is called\n      the <i>backward-reachable set</i> (BRS), and for robustness we typically\n      try to certify that our estimates are an inner-approximation,\n      $\\hat{\\mathcal{X}}_1 \\subseteq \\mathcal{X}_1.$  The region-of-attraction\n      analysis we studied above can be viewed as a special case of this, with\n      $\\mathcal{X}_2$ taken to be the fixed-point, $t_2 = 0$ and $t_1 =\n      -\\infty$.  But finite-time BRS also have an important role to play, for\n      instance when we are composing multiple controllers in order to achieve a\n      more complicated task, which <a href=\"feedback_motion_planning.html\"></a>we will study soon.",
+              "zh": "可达性分析也可以反向时间进行：我们选择 $\\mathcal{X}_2$，并尝试<i>最大化</i>能使该命题成立的区域 $\\mathcal{X}_1$。现在 $\\mathcal{X}(t)$ 被称为<i>向后可达集</i>（backward-reachable set，BRS），并且为了鲁棒性，我们通常试图证明我们的估计是一个内近似，即 $\\hat{\\mathcal{X}}_1 \\subseteq \\mathcal{X}_1$。我们上面研究的吸引域（region-of-attraction）分析可以看作是这种情况的一个特例，其中 $\\mathcal{X}_2$ 取为不动点，$t_2 = 0$，$t_1 = -\\infty$。但有限时间 BRS 也扮演着重要角色，例如当我们组合多个控制器以实现更复杂的任务时，<a href=\"feedback_motion_planning.html\"></a>我们将很快进行研究。"
+            }
+          ]
+        },
+        {
+          "id": "reachability_via_lyapunov_functions",
+          "title": {
+            "en": "Reachability via Lyapunov functions",
+            "zh": "通过李雅普诺夫函数的可达性"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Lyapunov functions can be used to certify finite-time reachability,\n      even for continuous-time systems.  The basic recipe is to certify the\n      Lyapunov conditions over a (potentially time-varying) invariant set. Once\n      again, we typically represent this as a (time-varying) level set of the\n      Lyapunov function containing the origin, $V(\\bx) \\le \\rho(t),$ where\n      $\\rho(t)$ is now a positive scalar function of time. Since we already\n      have time as a decision variable, we can easily accommodate time-varying\n      dynamics and Lyapunov functions, as well, so: \\begin{align*} \\forall\n      t\\in[t_1, t_2], \\quad \\forall \\bx, \\qquad&amp; V(t,\\bx) &gt; 0, \\quad&amp; V(t, 0) =\n      0 \\\\ \\forall t \\in [t_1, t_2], \\quad \\forall \\bx \\in \\{\\bx | V(t,\\bx) =\n      \\rho(t)\\}, \\qquad&amp; \\dot{V}(t, x) \\le \\dot\\rho(t).\\end{align*}  Note that\n      finite-time reachability is about proving invariance of the set, not\n      stability, and the $\\dot{V}$ condition need only be certified at the\n      boundary of the level set.  If $V$ is decreasing at the boundary, then\n      trajectories can never leave.  One can certainly ask for more -- we may\n      want to show that the system is converging towards $V(t,\\bx) = 0$,\n      perhaps even at some rate -- but only invariance is required to certify\n      reachability.\n      ",
+              "zh": "李雅普诺夫函数（Lyapunov function）可用于证明有限时间可达性（finite-time reachability），即使对于连续时间系统（continuous-time system）也是如此。其基本方法是：在一个（可能时变的）不变集（invariant set）上验证李雅普诺夫条件。我们通常再次将此不变集表示为包含原点的李雅普诺夫函数的（时变）水平集（level set）$V(\\bx) \\le \\rho(t)$，其中 $\\rho(t)$ 现在是时间的正标量函数。既然时间已经作为一个决策变量，我们也可以轻松容纳时变动力学（time-varying dynamics）和时变李雅普诺夫函数，因此：\n\\begin{align*} \\forall t\\in[t_1, t_2], \\quad \\forall \\bx, \\qquad& V(t,\\bx) > 0, \\quad& V(t, 0) = 0 \\\\ \\forall t \\in [t_1, t_2], \\quad \\forall \\bx \\in \\{\\bx | V(t,\\bx) = \\rho(t)\\}, \\qquad& \\dot{V}(t, x) \\le \\dot\\rho(t).\\end{align*}\n请注意，有限时间可达性关乎的是证明集合的不变性（invariance），而非稳定性（stability），而且 $\\dot{V}$ 条件仅需在水平集的边界（boundary）上验证。如果 $V$ 在边界处递减，那么轨迹就永远不会离开。当然，我们可以要求更多——我们可能希望证明系统正朝着 $V(t,\\bx) = 0$ 收敛（converge），甚至可能以某种速率（rate）收敛——但证明可达性只需不变性即可。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Again, for polynomial systems and dynamics, sums-of-squares\n      optimization is a powerful tool for certifying these properties\n      numerically, and optimizing the volume of the estimated regions.  Having\n      taken $t$ as an indeterminate, we can use the S-procedure again to\n      certify the conditions $\\forall t \\in [t_1, t_2].$",
+              "zh": "同样地，对于多项式系统与动力学，平方和优化（sums-of-squares optimization）是一种强大的工具，可用于数值化地验证这些性质，并优化所估计区域的体积。在将 $t$ 视为不定元后，我们可以再次使用 S-过程（S-procedure）来验证条件 $\\forall t \\in [t_1, t_2].$"
+            },
+            {
+              "type": "paragraph",
+              "en": "Like in the case for region of attraction, we have many formulations.\n      We can certify an existing Lyapunov candidate, $V(t,\\bx)$, and just try\n      to maximize/minimize $\\rho(t)$.  Or we can search for the parameters of\n      $V(t,\\bx)$, too.  Again, we can initialize that search using the\n      time-varying version of the Lyapunov equation, or the solutions to a\n      time-varying LQR Riccati equation.",
+              "zh": "与吸引域的情况类似，我们有许多公式化方法。我们可以验证一个现有的李雅普诺夫候选函数 $V(t,\\bx)$，并仅尝试最大化/最小化 $\\rho(t)$。或者我们也可以同时搜索 $V(t,\\bx)$ 的参数。同样，我们可以使用时变李雅普诺夫方程的解，或时变 LQR（线性二次调节器）Riccati 方程的解来初始化该搜索过程。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In practice, we often certify the Lyapunov conditions over $\\bx$ at\n      only a finite set of samples $t_i \\in [t_1, t_2]$.  I don't actually have\n      anything against sampling in one dimension; there are no issues with\n      scaling to higher dimensions, and one can make practical rigorous\n      statement about bounding the sampling error.  And in these systems,\n      adding $t$ into all of the equation otherwise can dramatically increase\n      the degree of the polynomials required for the SOS certificates.  All of\n      this was written up nicely in <a href=\"#ref-Tobenkin10b\" class=\"citation\">[Tobenkin10b]</a>, and robust\n      variants of it were developed in <a href=\"#ref-Majumdar16a\" class=\"citation\">[Majumdar16a]</a>.",
+              "zh": "在实践中，我们通常仅在有限的样本集 $t_i \\in [t_1, t_2]$ 上验证关于 $\\bx$ 的李雅普诺夫条件。我实际上并不反对在一维上进行采样；向更高维度扩展没有问题，并且人们可以就限制采样误差（sampling error）做出实际而严格的表述。在这些系统中，否则将 $t$ 引入所有方程中可能会极大地增加 SOS 证书（SOS certificates）所需的多项式次数。所有这一切都在 <a href=\"#ref-Tobenkin10b\" class=\"citation\">[Tobenkin10b]</a> 中得到了很好的阐述，并且在 <a href=\"#ref-Majumdar16a\" class=\"citation\">[Majumdar16a]</a> 中开发了其鲁棒变体（robust variants）。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "control_design",
+      "title": {
+        "en": "Control design",
+        "zh": "控制设计"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Throughout this chapter, we've developed some very powerful tools for\n    reasoning about stability of a closed-loop system (with the\n    controller already specified).  I hope you've been asking yourself -- can I\n    use these tools to design better controllers?  Of course the answer is\n    \"yes!\".  In this section, I'll discuss the control approaches that are the\n    most direct consequences of the convex optimization approaches to Lyapunov\n    functions.  Another very natural idea is to use these tools in the content\n    of a feedback motion planning algorithm, which is the subject of an <a href=\"feedback_motion_planning.html\">upcoming chapter</a>.",
+          "zh": "在本章中，我们已经开发了一些非常强大的工具，用于推理闭环系统（控制器已经指定）的稳定性。我希望你一直在问自己——我能用这些工具来设计更好的控制器吗？答案当然是“能！”。在本节中，我将讨论一些控制方法，这些方法是针对李雅普诺夫函数（Lyapunov functions）的凸优化方法的最直接结果。另一个非常自然的想法是在反馈运动规划算法的场景中使用这些工具，这是<a href=\"feedback_motion_planning.html\">后续章节</a>的主题。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "control_design_via_alternations",
+          "title": {
+            "en": "Control design via\n    alternations",
+            "zh": "基于交替法的控制设计"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "For linear optimal control, we found controllers of the form, $\\bu =\n      -\\bK \\bx.$  The natural generalization of this to polynomial analysis\n      will be to look for controllers of the form $\\bu = \\bK(\\bx)$, where\n      $\\bK(\\bx)$ is a polynomial vector.  (For mechanical systems like the\n      pendulum above, we might make $\\bK(x)$ polynomial in $s$ and $c$.)",
+              "zh": "对于线性最优控制，我们找到了形如 $\\bu = -\\bK \\bx.$ 的控制器。将其自然地推广到多项式分析中，我们将寻找形如 $\\bu = \\bK(\\bx)$ 的控制器，其中 $\\bK(\\bx)$ 是一个多项式向量。（对于像上述摆这样的机械系统，我们可能会让 $\\bK(x)$ 成为 $s$ 和 $c$ 的多项式。）"
+            }
+          ]
+        },
+        {
+          "id": "state_feedback_for_linear_systems",
+          "title": {
+            "en": "State feedback for linear systems",
+            "zh": "线性系统的状态反馈"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "There is a clever reparameterization of the original problem that can\n      make the co-design of Lyapunov functions and stabilizing controllers\n      jointly convex in some cases.",
+              "zh": "原始问题存在一种巧妙的重新参数化方法，在某些情况下，该方法可以使李雅普诺夫函数（Lyapunov function）与镇定控制器（stabilizing controller）的协同设计问题变为联合凸问题。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Let's re-examine the Lyapunov conditions for linear systems from Eq.\n      \\ref{eq:lyap}, but now add in a linear state feedback $\\bu = \\bK\\bx$,\n      resulting in the closed-loop dynamics $\\dot{\\bx} = (\\bA + \\bB\\bK)\\bx.$\n      One can show that the set of all stabilizing $\\bK$ can be characterized\n      by the following two matrix inequalities <a href=\"#ref-Boyd94\" class=\"citation\">[Boyd94]</a>: \\[{\\bf P} =\n      {\\bf P}^T \\succ 0, \\qquad {\\bf P}(\\bA + \\bB\\bK) + (\\bA + \\bB\\bK)^T{\\bf P}\n      \\prec 0. \\]  Unfortunately, these inequalities are <i>bilinear</i> in the\n      decision variables, ${\\bf P}$ and $\\bK$, and therefore non-convex.  It\n      turns out that we can turn these into <i>linear</i> matrix inequalities\n      (LMIs) through a simple change of coordinates, $\\bQ = {\\bf P}^{-1}, {\\bf\n      Y} = \\bK{\\bf P}^{-1}$, resulting in \\[ \\bQ = \\bQ^T \\succ 0, \\qquad \\bA\\bQ\n      + \\bQ\\bA^T + \\bB{\\bf Y} + {\\bf Y}^T \\bB^T \\prec 0. \\]  Furthermore, given\n      matrices $\\bA$ and $\\bB$, there exists a matrix $\\bK$ such that $(\\bA +\n      \\bB\\bK)$ is stable if and only if there exist matrices $\\bQ$ and ${\\bf\n      Y}$ which satisfy this (strict) linear matrix inequality.",
+              "zh": "让我们重新审视公式 \\ref{eq:lyap} 中线性系统（linear systems）的李雅普诺夫条件，但现在加入线性状态反馈（linear state feedback） $\\bu = \\bK\\bx$，从而得到闭环动力学（closed-loop dynamics） $\\dot{\\bx} = (\\bA + \\bB\\bK)\\bx.$ 可以证明，所有稳定化 $\\bK$ 的集合可以通过以下两个矩阵不等式（matrix inequalities）来表征 <a href=\"#ref-Boyd94\" class=\"citation\">[Boyd94]</a>：\\[{\\bf P} ={\\bf P}^T \\succ 0, \\qquad {\\bf P}(\\bA + \\bB\\bK) + (\\bA + \\bB\\bK)^T{\\bf P}\\prec 0. \\] 不幸的是，这些不等式关于决策变量（decision variables） ${\\bf P}$ 和 $\\bK$ 是<i>双线性的（bilinear）</i>，因此是非凸的（non-convex）。事实证明，我们可以通过简单的坐标变换 $\\bQ = {\\bf P}^{-1}, {\\bf Y} = \\bK{\\bf P}^{-1}$，将它们转化为<i>线性</i>矩阵不等式（linear matrix inequalities, LMIs），得到 \\[ \\bQ = \\bQ^T \\succ 0, \\qquad \\bA\\bQ+ \\bQ\\bA^T + \\bB{\\bf Y} + {\\bf Y}^T \\bB^T \\prec 0. \\] 此外，给定矩阵 $\\bA$ 和 $\\bB$，存在矩阵 $\\bK$ 使得 $(\\bA + \\bB\\bK)$ 稳定，当且仅当存在满足该（严格）线性矩阵不等式的矩阵 $\\bQ$ 和 ${\\bf Y}$。"
+            },
+            {
+              "type": "paragraph",
+              "en": "For global stability, there is a nice extension of this using sums of\n      squares <a href=\"#ref-Prajna04b\" class=\"citation\">[Prajna04b]</a>\n      to the case of $$\\dot{\\bx} = {\\bf f}_1(\\bx){\\bf m}(\\bx) + {\\bf\n      f}_2(\\bx)\\bu,$$ where ${\\bf m}(\\bx)$ is a vector of monomials with ${\\bf\n      m}(\\bx)=0$ iff $\\bx=0$, and the elements of ${\\bf f}_1(\\bx)$ and ${\\bf\n      f}_2$ are polynomial. The search is over polynomial feedback controllers\n      of the form $\\bu = \\bK(\\bx){\\bf m}(\\bx).$",
+              "zh": "对于全局稳定性（global stability），利用平方和（sums of squares）可以将此方法很好地推广到以下情况 <a href=\"#ref-Prajna04b\" class=\"citation\">[Prajna04b]</a>：$$\\dot{\\bx} = {\\bf f}_1(\\bx){\\bf m}(\\bx) + {\\bf f}_2(\\bx)\\bu,$$ 其中 ${\\bf m}(\\bx)$ 是一个单项式向量（vector of monomials），当且仅当 $\\bx=0$ 时满足 ${\\bf m}(\\bx)=0$，且 ${\\bf f}_1(\\bx)$ 和 ${\\bf f}_2$ 的元素是多项式。搜索是在形如 $\\bu = \\bK(\\bx){\\bf m}(\\bx)$ 的多项式反馈控制器（polynomial feedback controllers）上进行的。"
+            }
+          ]
+        },
+        {
+          "id": "control_lyapunov_functions",
+          "title": {
+            "en": "Control-Lyapunov Functions",
+            "zh": "控制李雅普诺夫函数"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Another core idea connecting Lyapunov analysis with control design is\n      the \"<a href=\"https://en.wikipedia.org/wiki/Control-Lyapunov_function\">control-Lyapunov\n      function</a>\".  Given a system $\\dot{\\bx} = f(\\bx, \\bu)$, a\n      control-Lyapunov function $V$ is a positive-definite function for which\n      $$\\forall \\bx \\neq 0, \\exists \\bu \\quad \\dot{V}(\\bx,\\bu) = \\pd{V}{\\bx}\n      f(\\bx, \\bu) &lt; 0 \\quad \\text{and} \\quad \\exists \\bu \\quad \\dot{V}(0, \\bu)\n      = 0.$$  In words, for all $\\bx$, there exists a control input that would\n      allow the $V$ to decrease.  Once again, we adorn this basic property with\n      extra conditions (e.g. radially unbounded, or satisfied over a control-\n      invariant set) in order to construct global or regional stability\n      statements.  What is important to understand is that we can design\n      control-Lyapunov functions without explicitly parametrizing the\n      controller; often the control action is not even determined until\n      execution time by finding a particular $\\bu$ that goes downhill.",
+              "zh": "另一个将李雅普诺夫分析与控制设计联系起来的核心思想是“<a href=\"https://en.wikipedia.org/wiki/Control-Lyapunov_function\">控制-李雅普诺夫函数（control-Lyapunov function）</a>”。给定一个系统 $\\dot{\\bx} = f(\\bx, \\bu)$，控制-李雅普诺夫函数 $V$ 是一个正定函数，满足\n$$\\forall \\bx \\neq 0, \\exists \\bu \\quad \\dot{V}(\\bx,\\bu) = \\pd{V}{\\bx} f(\\bx, \\bu) &lt; 0 \\quad \\text{and} \\quad \\exists \\bu \\quad \\dot{V}(0, \\bu) = 0.$$\n换言之，对于所有 $\\bx$，都存在一个控制输入使得 $V$ 减小。同样地，我们为这一基本性质附加额外条件（例如径向无界，或在某个控制不变集上满足），以构建全局或区域稳定性结论。重要的是要理解，我们可以设计控制-李雅普诺夫函数，而无需显式参数化控制器；通常控制动作甚至在执行时通过寻找一个使得函数下降的特定 $\\bu$ 来确定。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Our sums-of-squares toolkit is well-suited for addressing questions\n      with the $\\forall$ quantifier over indeterminates.  Working with the\n      $\\exists$ quantifier is much more difficult; we don't have an\n      S-procedure-like solution for it.  Interestingly, there is one approach\n      that we've discussed above that effectively turns the $\\exists$ into a\n      $\\forall$ -- that is the outer approximation approach to region of\n      attraction analysis.",
+              "zh": "我们的平方和（sums-of-squares）工具包非常适合处理关于不定元的 $\\forall$ 量词问题。处理 $\\exists$ 量词则困难得多；我们并没有类似于 S-过程（S-procedure）的方法来解决它。有趣的是，我们之前讨论过一种方法，能够有效地将 $\\exists$ 转化为 $\\forall$ —— 那就是吸引域（region of attraction）分析中的外近似（outer approximation）方法。"
+            },
+            {
+              "type": "paragraph",
+              "en": "In the outer-approximation, we produce a barrier certificate to find\n      the set of states where the controller cannot go (for any $\\bu$).  Our\n      barrier certificate now has the form $$\\forall \\bx, \\forall \\bu, \\quad\n      \\dot{\\mathcal{B}}(\\bx, \\bu) \\le 0.$$  Certainly, $\\mathcal{B}(\\bx) \\ge 0$\n      is now an outer-approximation of the true \"backward-reachable set\" (BRS)\n      of the fixed point <a href=\"#ref-Henrion14+Korda13\" class=\"citation\">[Henrion14+Korda13]</a>.  Again\n      <a href=\"#ref-Posa17\" class=\"citation\">[Posa17]</a>\n      has some nice examples of this written directly in sums-of-squares\n      form.",
+              "zh": "在外逼近（outer-approximation）中，我们生成一个障碍证书（barrier certificate）来寻找控制器（在任何 $\\bu$ 下）都无法到达的状态集。我们的障碍证书现在具有形式：$$\\forall \\bx, \\forall \\bu, \\quad \\dot{\\mathcal{B}}(\\bx, \\bu) \\le 0.$$ 当然，现在的 $\\mathcal{B}(\\bx) \\ge 0$ 是该不动点（fixed point）真实“反向可达集（backward-reachable set, BRS）”的外逼近 <a href=\"#ref-Henrion14+Korda13\" class=\"citation\">[Henrion14+Korda13]</a>。同样，<a href=\"#ref-Posa17\" class=\"citation\">[Posa17]</a> 也有一些直接以平方和形式（sums-of-squares form）编写的优秀示例。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Now here is where it gets a little frustrating.  Certainly, sublevel\n      sets of $\\mathcal{B}(\\bx)$ are control-invariant (via the proper choice\n      of $\\bu$).  But we do not (cannot) expect that the entire estimated\n      region (the 0-superlevel set) can be rendered invariant.  The estimated\n      region is an <i>outer</i> approximation of the backward reachable set.\n      <todo>it's more than that... \\dot{B}=0 happens somewhere in the interior,\n      and it's conservative due to the forall u.</todo>\n      <a href=\"#ref-Majumdar13b\" class=\"citation\">[Majumdar13b]</a> gave a recipe for extracting a polynomial\n      control law from the BRS; an inner approximation of this control law can\n      be obtained via the original SOS region of attraction tools.  This is\n      unfortunatley suboptimal/conservative.  Although we would like to\n      certify the control-Lyapunov conditions directly in an inner\n      approximation, the $\\exists$ quantifier remains as an obstacle.",
+              "zh": "现在，这就是让人有点沮丧的地方了。当然，$\\mathcal{B}(\\bx)$ 的子水平集（sublevel sets）是控制不变的（control-invariant）（通过适当选择 $\\bu$）。但是我们不（也无法）期望整个估计区域（0-超水平集（0-superlevel set））都能保持不变。估计区域是反向可达集（backward reachable set）的<i>外</i>逼近（outer approximation）。<todo>不仅如此…… \\dot{B}=0 发生在内部的某处，并且由于 forall u 它是保守的。</todo> <a href=\"#ref-Majumdar13b\" class=\"citation\">[Majumdar13b]</a> 给出了从 BRS 中提取多项式控制律（polynomial control law）的方案；该控制律的内逼近（inner approximation）可以通过原始的 SOS 吸引域（region of attraction）工具获得。不幸的是，这是次优且保守的。尽管我们希望直接在内逼近中验证控制-李雅普诺夫条件（control-Lyapunov conditions），但 $\\exists$ 量词（$\\exists$ quantifier）仍然是一个障碍。"
+            }
+          ]
+        },
+        {
+          "id": "approximate_dynamic_programming_with_sos",
+          "title": {
+            "en": "Approximate dynamic programming with SOS",
+            "zh": "基于平方和（SOS）的近似动态规划"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We have <a href=\"#HJB\">already established</a> the most important\n      connection between the HJB conditions and the Lyapunov conditions:\n      $$\\dot{J}^*(\\bx)  = -\\ell(\\bx,\\bu^*) \\qquad \\text{vs} \\qquad \\dot{V}(\\bx)\n      \\preceq 0.$$  The HJB involves solving a complex PDE; by changing this to\n      an inequality, we relax the problem and make it amenable to convex\n      optimization.",
+              "zh": "我们已经<a href=\"#HJB\">建立</a>了 Hamilton-Jacobi-Bellman（HJB）条件与李雅普诺夫（Lyapunov）条件之间最重要的联系：\n$$\\dot{J}^*(\\bx)  = -\\ell(\\bx,\\bu^*) \\qquad \\text{对比} \\qquad \\dot{V}(\\bx)\n\\preceq 0.$$  \nHJB 涉及求解复杂的偏微分方程（PDE）；通过将其改为不等式，我们放松了问题，使其易于使用凸优化求解。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alternative_computational_approaches",
+      "title": {
+        "en": "Alternative computational approaches",
+        "zh": "替代计算方法"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "sampling_quotient_ring_sum_of_squares",
+          "title": {
+            "en": "Sampling Quotient-Ring Sum-of-Squares",
+            "zh": "采样商环平方和"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "<a href=\"#ref-Shen20\" class=\"citation\">[Shen20]</a>",
+              "zh": "<a href=\"#ref-Shen20\" class=\"citation\">[Shen20]</a>"
+            }
+          ]
+        },
+        {
+          "id": "satisfiability_modulo_theories_smt",
+          "title": {
+            "en": "\"Satisfiability modulo theories\" (SMT)",
+            "zh": "可满足性模理论（Satisfiability Modulo Theories，SMT）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "<a href=\"https://en.wikipedia.org/wiki/Satisfiability_modulo_theories\">Satisiability\n        modulo theories (SMT)</a>. <a href=\"https://dreal.github.io/\">dReal</a> is available in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>.",
+              "zh": "<a href=\"https://en.wikipedia.org/wiki/Satisfiability_modulo_theories\">可满足性模理论（Satisfiability Modulo Theories, SMT）</a>。<a href=\"https://dreal.github.io/\">dReal</a> 在 <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> 中可用。"
+            }
+          ]
+        },
+        {
+          "id": "mixed_integer_programming_mip_formulations",
+          "title": {
+            "en": "Mixed-integer programming (MIP) formulations",
+            "zh": "混合整数规划（Mixed-integer programming, MIP）表述"
+          },
+          "content": []
+        },
+        {
+          "id": "continuation_methods",
+          "title": {
+            "en": "Continuation methods",
+            "zh": "延拓方法"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "neural_lyapunov_functions",
+      "title": {
+        "en": "Neural Lyapunov functions",
+        "zh": "神经李雅普诺夫函数"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Details coming soon.  For some recent work with a fairly extensive\n    bibliography, see <a href=\"#ref-Dai21\" class=\"citation\">[Dai21]</a>.",
+          "zh": "详情稍后推出。欲了解一些具有相当广泛文献引用的近期工作，请参见 <a href=\"#ref-Dai21\" class=\"citation\">[Dai21]</a>。"
+        }
+      ]
+    },
+    {
+      "id": "contraction_metrics",
+      "title": {
+        "en": "Contraction metrics",
+        "zh": "收缩度量（Contraction metrics）"
+      },
+      "content": []
+    },
+    {
+      "id": "other_variations_and_extensions",
+      "title": {
+        "en": "Other variations and extensions",
+        "zh": "其他变体与扩展"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "The analog of Lyapunov functions for stochastic verification are\n    super-martingales <a href=\"#ref-Steinhardt11a\" class=\"citation\">[Steinhardt11a]</a>.  We will discuss that more in\n    the stochastic and robust control chapter.",
+          "zh": "对于随机验证（stochastic verification），与李雅普诺夫函数（Lyapunov functions）类似的概念是超鞅（super-martingales） <a href=\"#ref-Steinhardt11a\" class=\"citation\">[Steinhardt11a]</a>。我们将在随机与鲁棒控制（stochastic and robust control）章节中对此进行更多讨论。"
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": {
+        "en": "Exercises",
+        "zh": "练习"
+      },
+      "content": [
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Valid Lyapunov Function for Global Stability",
+            "zh": "用于全局稳定性（Global Stability）的有效李雅普诺夫函数（Lyapunov Function）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "For the system \\begin{align*} \\dot x_1\n      &amp;=-\\frac{6x_1}{(1+x_1^2)^2}+2x_2, \\\\ \\dot x_2\n      &amp;=-\\frac{2(x_1+x_2)}{(1+x_1^2)^2}, \\end{align*} you are given the\n      positive definite function $V(\\bx) =\\frac{x_1^2}{1 + x_1^2}+ x_2^2$\n      (plotted <a href=\"https://www.geogebra.org/calculator/ynqgesf9\">here</a>)\n      and told that, for this system, $\\dot V(\\bx)$ is negative definite over\n      the entire space. Is $V(\\bx)$ a valid Lyapunov function to prove global\n      asymptotic stability of the origin for the system described by the\n      equations above? Motivate your answer.",
+              "zh": "对于系统 \\begin{align*} \\dot x_1\n      &amp;=-\\frac{6x_1}{(1+x_1^2)^2}+2x_2, \\\\ \\dot x_2\n      &amp;=-\\frac{2(x_1+x_2)}{(1+x_1^2)^2}, \\end{align*} 给定一个正定函数 $V(\\bx) =\\frac{x_1^2}{1 + x_1^2}+ x_2^2$\n      （在此处 <a href=\"https://www.geogebra.org/calculator/ynqgesf9\">here</a> 绘制）\n      且已知对于该系统， $\\dot V(\\bx)$ 在整个空间上都是负定的。 $V(\\bx)$ 是否是一个有效的李雅普诺夫函数（Lyapunov function）以证明上述方程描述的系统原点的全局渐近稳定性（global asymptotic stability）？阐述你的理由。"
+            }
+          ],
+          "id": "valid_lyapunov_function_for_global_stability"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Invariant Sets and Regions of Attraction",
+            "zh": "不变集（invariant set）与吸引域（region of attraction）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "You are given a dynamical system $\\dot \\bx = f(\\bx)$, with $f$\n      continuous, which has a fixed point at the origin.  Let $B_r$ be a ball\n      of (finite) radius $r &gt; 0$ centered at the origin: $B_r = \\{ \\bx : \\| \\bx\n      \\| \\leq r \\}$. Assume you found a continuously-differentiable scalar\n      function $V(\\bx)$ such that: $V(0) = 0$, $V(\\bx) &gt; 0$ for all $\\bx \\neq\n      0$ in $B_r$, and $\\dot V(\\bx) &lt; 0$ for all $\\bx \\neq 0$ in $B_r$.\n      Determine whether the following statements are true or false. Briefly\n      justify your answer.",
+              "zh": "给定一个具有连续 $f$ 的动力系统（dynamical system） $\\dot \\bx = f(\\bx)$，该系统在原点处有一个不动点（fixed point）。令 $B_r$ 为以原点为中心、（有限）半径为 $r &gt; 0$ 的球：$B_r = \\{ \\bx : \\| \\bx\n      \\| \\leq r \\}$。假设你找到了一个连续可微的标量函数 $V(\\bx)$，满足：对于 $B_r$ 中所有 $\\bx \\neq 0$，$V(0) = 0$，$V(\\bx) &gt; 0$，且对于 $B_r$ 中所有 $\\bx \\neq 0$，$\\dot V(\\bx) &lt; 0$。判断以下陈述是真还是假。简要说明你的理由。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>$B_r$ is an invariant set for the given system, i.e.: if the\n        initial state $\\bx(0)$ lies in $B_r$, then $\\bx(t)$ will belong to\n        $B_r$ for all $t \\geq 0$.</li>\n\n        <li>$B_r$ is a subset of the ROA of the fixed point $\\bx = 0$, i.e.: if\n        $\\bx(0)$ lies in $B_r$, then $\\lim_{t \\rightarrow \\infty} \\bx(t) =\n        0$.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>$B_r$ 是给定系统的不变集（invariant set），即：如果初始状态 $\\bx(0)$ 处于 $B_r$ 中，那么对于所有 $t \\geq 0$，$\\bx(t)$ 都将属于 $B_r$。</li>\n\n        <li>$B_r$ 是不动点（fixed point） $\\bx = 0$ 的吸引域（ROA）的一个子集，即：如果\n        $\\bx(0)$ 处于 $B_r$ 中，那么 $\\lim_{t \\rightarrow \\infty} \\bx(t) =\n        0$。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "invariant_sets_and_regions_of_attraction"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Are Lyapunov Functions Unique?",
+            "zh": "李雅普诺夫函数（Lyapunov function）是唯一的吗？"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "If $V_1(\\bx)$ and $V_2(\\bx)$ are valid Lyapunov functions that prove\n      global asymptotic stability of the origin, does $V_1(\\bx)$ necessarily\n      equal $V_2(\\bx)$?  Justify your response.",
+              "zh": "如果 $V_1(\\bx)$ and $V_2(\\bx)$ 是证明原点全局渐近稳定性（global asymptotic stability）的有效李雅普诺夫函数（Lyapunov function），那么 $V_1(\\bx)$ 是否必然等于 $V_2(\\bx)$？请证明你的回答。"
+            }
+          ],
+          "id": "are_lyapunov_functions_unique"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Proving Global Asymptotic Stability",
+            "zh": "证明全局渐近稳定性（global asymptotic stability）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Consider the system given by \\begin{align*} \\dot x_1 &amp;= x_2 - x_1^3, \\\\\n      \\dot x_2 &amp;= - x_1 - x_2^3. \\end{align*} Show that the Lyapunov function\n      $V(\\bx) = x_1^2 + x_2^2$ proves global asymptotic stability of the origin\n      for this system.",
+              "zh": "考虑由以下方程给出的系统 \\begin{align*} \\dot x_1 &amp;= x_2 - x_1^3, \\\\\n      \\dot x_2 &amp;= - x_1 - x_2^3. \\end{align*} 证明李雅普诺夫函数（Lyapunov function）\n      $V(\\bx) = x_1^2 + x_2^2$ 可以证明该系统原点的全局渐近稳定性（global asymptotic stability）。"
+            }
+          ],
+          "id": "proving_global_asymptotic_stability"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Lyapunov Instability Theorem and Barrier functions",
+            "zh": "李雅普诺夫不稳定定理（Lyapunov instability theorem）与障碍函数（barrier function）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "\n        Suppose that we are given a dynamical system $\\dot \\bx = f(\\bx)$ with \n        continuous $f$, and that there exists a scalar continuously-differentiable \n        function $V(\\bx)$ such that:\n        \\begin{align*} \n        &amp;\\forall \\bx, V(\\bx)\\leq 0: \\; \\dot V (\\bx) \\leq 0,\\\\\n        &amp;\\exists \\bx_0: \\; V(\\bx_0) &lt; V(0) = 0.\n        \\end{align*}\n\n        ",
+              "zh": "\n        假设给定一个具有连续 $f$ 的动力系统（dynamical system） $\\dot \\bx = f(\\bx)$，并且存在一个标量连续可微函数 $V(\\bx)$ 满足：\n        \\begin{align*} \n        &amp;\\forall \\bx, V(\\bx)\\leq 0: \\; \\dot V (\\bx) \\leq 0,\\\\\n        &amp;\\exists \\bx_0: \\; V(\\bx_0) &lt; V(0) = 0.\n        \\end{align*}\n\n        "
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n          <li>\n            Show that the trajectory $\\bx(t)$ with $\\dot \\bx = f(\\bx)$ and \n            $\\bx(0) = \\bx_0$ does not converge to $0$.\n          </li>\n  \n          <li>\n            With that in mind, can $\\dot \\bx = f(\\bx)$ be globally \n            asymptotically stable to $0$?\n          </li>\n\n          <li>\n            Can $\\dot \\bx = f(\\bx)$ be stable ISL to $0$?\n          </li>\n\n          <li>\n            Consider the set $B = \\{\\bx | V(\\bx) \\geq 0 \\}$.\n            Suppose that our system starts at $\\bx(0)$ where \n            $V\\big(\\bx(0)\\big) &lt; 0$.\n            Can there be a time $t$, such that $\\bx(t) \\in B$?\n            Explain why $V(\\bx)$ serves as a Barrier function to set $B$.\n          </li>\n  \n        </ol>",
+              "zh": "<ol type=\"a\">\n\n          <li>\n            证明满足 $\\dot \\bx = f(\\bx)$ 且 $\\bx(0) = \\bx_0$ 的轨迹 $\\bx(t)$ 不会收敛到 $0$。\n          </li>\n  \n          <li>\n            考虑到这一点， $\\dot \\bx = f(\\bx)$ 是否能全局渐近稳定（globally asymptotically stable）到 $0$？\n          </li>\n\n          <li>\n            $\\dot \\bx = f(\\bx)$ 是否能李雅普诺夫意义下稳定（stable ISL）到 $0$？\n          </li>\n\n          <li>\n            考虑集合 $B = \\{\\bx | V(\\bx) \\geq 0 \\}$。\n            假设我们的系统从满足 $V\\big(\\bx(0)\\big) &lt; 0$ 的 $\\bx(0)$ 开始。\n            是否存在某个时间 $t$，使得 $\\bx(t) \\in B$？\n            解释为什么 $V(\\bx)$ 可以作为集合 $B$ 的障碍函数（barrier function）。\n          </li>\n  \n        </ol>"
+            }
+          ],
+          "id": "lyapunov_instability_theorem_and_barrier_functions"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Converse Lyapunov Theorem for global exponential stability",
+            "zh": "全局指数稳定性（global exponential stability）的逆李雅普诺夫定理（converse Lyapunov theorem）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "\n        Suppose that we are given a dynamical system $\\dot \\bx = f(\\bx)$ with \n        continuous $f$ that is globally exponentially stable to $\\bx^*$ -- i.e., \n        there exist positive constants $C$ and $\\alpha$, such that for any initial \n        condition $\\bx(0)$ and time $t$:  \n        $||\\bx(t)-\\bx^*|| &lt; Ce^{-\\alpha t} ||\\bx(0)-\\bx^*||$. \n        Define $V(\\mathbf z)$ according to:\n        $$V(\\mathbf z) = \\int_0^\\infty ||\\bx(t)-\\bx^*||^2 dt, \n        \\;\\text{ where } \\bx(0)=\\mathbf z, \\;\\;\\dot\\bx =f(\\bx).$$\n\n        In this exercise, we will show that $V(\\mathbf z)$ is a Lyapunov function \n        that proves global exponential stability of $\\dot \\bx = f(\\bx)$ as in \n        Theorem 9.2,  i.e., that $V(\\mathbf z)$ is positive definite, radially \n        unbounded, and that $\\exists \\beta&gt; 0$,  such that  \n        $\\forall \\mathbf z:\\;\\; \\dot V(\\mathbf z) \\leq -\\beta V(\\mathbf z)$.\n\n        ",
+              "zh": "\n        假设给定一个具有连续 $f$ 的动力系统（dynamical system） $\\dot \\bx = f(\\bx)$，该系统在 $\\bx^*$ 处全局指数稳定（globally exponentially stable）——即存在正数常数 $C$ and $\\alpha$，使得对于任何初始条件 $\\bx(0)$ 和时间 $t$：\n        $||\\bx(t)-\\bx^*|| &lt; Ce^{-\\alpha t} ||\\bx(0)-\\bx^*||$。\n        根据下式定义 $V(\\mathbf z)$：\n        $$V(\\mathbf z) = \\int_0^\\infty ||\\bx(t)-\\bx^*||^2 dt, \n        \\;\\text{ where } \\bx(0)=\\mathbf z, \\;\\;\\dot\\bx =f(\\bx).$$\n\n        在本练习中，我们将证明 $V(\\mathbf z)$ 是一个李雅普诺夫函数（Lyapunov function），用以证明如定理 9.2 中所述 $\\dot \\bx = f(\\bx)$ 的全局指数稳定性（global exponential stability），即证明 $V(\\mathbf z)$ 是正定的、径向无界的，且存在 $\\exists \\beta&gt; 0$，使得\n        $\\forall \\mathbf z:\\;\\; \\dot V(\\mathbf z) \\leq -\\beta V(\\mathbf z)$。\n\n        "
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n          <li>\n            Show that $\\big(V(\\mathbf z) - V(\\bx^*)\\big)$ is positive definite.\n          </li>\n  \n          <li>\n            Explain why $\\big(V(\\mathbf z) - V(\\bx^*)\\big)$ is radially unbounded. \n            An intuitive explanation is sufficient here.\n          </li>\n\n          <li>\n            Compute $\\dot V(\\mathbf z)$. Hint: notice that by definition, we have: \n            $$\\dot V(\\mathbf  z) \\;=\\; \n            \\frac{d}{dt}V\\big(\\bx(t)\\big)\\Big|_{t=0} \\;=\\; \n            \\lim_{t\\rightarrow 0}\\frac{V\\big(\\bx(t)\\big)-V\\big(\\bx(0)\\big)}{t},$$\n            where $\\bx(t)$ is trajectory with $\\bx(0)=\\mathbf z$. \n          </li>\n\n          <li>\n            Find $\\beta&gt; 0$, such that \n            $\\forall \\mathbf z:\\;\\; \\dot V(\\mathbf z) \\leq -\\beta V(\\mathbf z)$.\n            Hint: use the definition of global asymptotic stability.\n          </li>\n\n          <li>\n            What is the intuition for the $V(\\mathbf z)$ defined above? \n            Where have we already seen it before? \n          </li>\n\n          <li>\n            Suppose you have a dynamical system $\\dot \\bx = f(\\bx)$. \n            Why can't you \"simply\" compute (analytically or numerically) \n            $V(\\mathbf z)$ as above to check for global asymptotic stability?\n          </li>\n  \n        </ol>",
+              "zh": "<ol type=\"a\">\n\n          <li>\n            证明 $\\big(V(\\mathbf z) - V(\\bx^*)\\big)$ 是正定的。\n          </li>\n  \n          <li>\n            解释为什么 $\\big(V(\\mathbf z) - V(\\bx^*)\\big)$ 是径向无界的。这里只需要给出直观的解释。\n          </li>\n\n          <li>\n            计算 $\\dot V(\\mathbf z)$。提示：注意根据定义，我们有：\n            $$\\dot V(\\mathbf  z) \\;=\\; \n            \\frac{d}{dt}V\\big(\\bx(t)\\big)\\Big|_{t=0} \\;=\\; \n            \\lim_{t\\rightarrow 0}\\frac{V\\big(\\bx(t)\\big)-V\\big(\\bx(0)\\big)}{t},$$\n            其中 $\\bx(t)$ 是以 $\\bx(0)=\\mathbf z$ 为初始条件的轨迹。\n          </li>\n\n          <li>\n            找到 \\beta&gt; 0，使得 \n            \\forall \\mathbf z:\\;\\; \\dot V(\\mathbf z) \\leq -\\beta V(\\mathbf z)。提示：使用全局渐近稳定性（global asymptotic stability）的定义。\n          </li>\n\n          <li>\n            上述定义的 $V(\\mathbf z)$ 的直观意义是什么？我们之前在哪里见过它？\n          </li>\n\n          <li>\n            假设你有一个动力系统（dynamical system） \\dot \\bx = f(\\bx)。为什么你不能“简单地”通过（解析或数值地）计算如上的 V(\\mathbf z) 来检验全局渐近稳定性？\n          </li>\n  \n        </ol>"
+            }
+          ],
+          "id": "converse_lyapunov_theorem_for_global_exponential_stability"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Gradient Flow in Euclidean Space",
+            "zh": "欧氏空间（Euclidean space）中的梯度流（gradient flow）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "We can use Lyapunov analysis to analyze the behavior of optimization\n      algorithms like gradient descent. Consider an objective function\n      $\\ell:\\mathbf{R}^n\\rightarrow \\mathbf{R}$, and we want to minimize\n      $\\ell(x)$. The gradient flow is a continuous-time analog of gradient\n      descent and is defined as $\\dot{x} = -\\frac{\\partial \\ell}{\\partial x}$.\n\n      ",
+              "zh": "我们可以利用李雅普诺夫分析（Lyapunov analysis）来分析诸如梯度下降（gradient descent）等优化算法的行为。考虑一个目标函数 $\\ell:\\mathbf{R}^n\\rightarrow \\mathbf{R}$，并且我们想要最小化 $\\ell(x)$。梯度流（gradient flow）是梯度下降的连续时间模拟，定义为 $\\dot{x} = -\\frac{\\partial \\ell}{\\partial x}$。\n\n      "
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n        <li>Show that the objective function $\\ell(x)-\\ell(x^*)$ is a Lyapunov\n        function of the gradient flow where $x^*$ is a unique minimizer.</li>\n\n        <li>We can use Lyapunov to argue that an optimization problem will\n        converge to a global optimum, even if it is non-convex. Suppose that\n        the Lyapunov function $\\ell$, has negative definite $\\dot{\\ell}$. Show\n        that the objective function $\\ell$ has a unique minimizer at the\n        origin.</li>\n\n        <li>Consider the objective function in the figure below. Could this be\n        a valid Lyapunov function for showing global asymptotic stability?</li>\n\n        <figure>\n          <img width=\"60%\" src=\"figures/exercises/gradient_flow.png\">\n          <figcaption>Lyapunov function candidate for asymptotic\n          stability.</figcaption>\n        </figure>\n\n        <li>Consider the objective function $\\ell(x) =\n        x_1^4-8x_1^3+18x_1^2+x_2^2$ with $x\\in\\mathbf{R}^2$. Find the largest\n        $\\rho$ such that $\\{x\\mid \\ell(x)&lt;\\rho \\}$ is a valid region of\n        attraction for the origin.</li>\n      </ol>",
+              "zh": "<ol type=\"a\">\n        <li>证明目标函数 $\\ell(x)-\\ell(x^*)$ 是梯度流（gradient flow）的李雅普诺夫函数（Lyapunov function），其中 $x^*$ 是唯一的极小值点。</li>\n\n        <li>我们可以利用李雅普诺夫方法来论证优化问题将收敛到全局最优点，即使它是非凸的。假设李雅普诺夫函数 $\\ell$ 具有负定的 $\\dot{\\ell}$。证明目标函数 $\\ell$ 在原点处具有唯一的极小值点。</li>\n\n        <li>考虑下图中的目标函数。这是否可以作为证明全局渐近稳定性（global asymptotic stability）的有效李雅普诺夫函数？</li>\n\n        <figure>\n          <img width=\"60%\" src=\"figures/exercises/gradient_flow.png\">\n          <figcaption>用于证明渐近稳定性（asymptotic stability）的候选李雅普诺夫函数。</figcaption>\n        </figure>\n\n        <li>考虑在 $x\\in\\mathbf{R}^2$ 上的目标函数 $\\ell(x) = x_1^4-8x_1^3+18x_1^2+x_2^2$。找到最大的 $\\rho$，使得 $\\{x\\mid \\ell(x)&lt;\\rho \\}$ 是原点的一个有效吸引域（region of attraction）。</li>\n      </ol>"
+            }
+          ],
+          "id": "gradient_flow_in_euclidean_space"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Control-Lyapunov Function for a Wheeled Robot",
+            "zh": "轮式机器人（wheeled robot）的控制李雅普诺夫函数（control-Lyapunov function）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise, we examine the idea of a <a href=\"#control-lyapunov\">control-Lyapunov function</a>\n      to drive a wheeled robot, implementing the controller proposed in\n      <a href=\"#ref-Aicardi95\" class=\"citation\">[Aicardi95]</a>.",
+              "zh": "在本练习中，我们考察利用 <a href=\"#control-lyapunov\">控制李雅普诺夫函数（control-Lyapunov function）</a> 来驱动轮式机器人（wheeled robot）的想法，实现 <a href=\"#ref-Aicardi95\" class=\"citation\">[Aicardi95]</a> 中提出的控制器。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Similar to <a href=\"intro.html#wheeled_robot\">this previous\n      example</a>, we use a kinematic model of the robot.  We represent with\n      $z_1$ and $z_2$ its Cartesian position and with $z_3$ its orientation.\n      The controls are the linear $u_1$ and angular $u_2$ velocities.  The\n      equations of motion read \\begin{align*} \\dot z_1 &amp;= u_1 \\cos z_3, \\\\ \\dot\n      z_2 &amp;= u_1 \\sin z_3, \\\\ \\dot z_3 &amp;= u_2.\\end{align*}  The goal is to\n      design a feedback law $\\pi(\\bz)$ that drives the robot to the origin\n      $\\bz=0$ from any initial condition.  As pointed out in\n      <a href=\"#ref-Aicardi95\" class=\"citation\">[Aicardi95]</a>, this problem becomes dramatically easier if we\n      analyze it in polar coordinates.  As depicted below, we let $x_1$ be the\n      radial and $x_2$ the angular coordinate of the robot, and we define $x_3 =\n      x_2 - z_3$.  Analyzing the figure, basic kinematic considerations lead to\n      \\begin{align*} \\dot x_1 &amp;= u_1 \\cos x_3, \\\\ \\dot x_2 &amp;= - \\frac{u_1 \\sin\n      x_3}{x_1}, \\\\ \\dot x_3 &amp;= - \\frac{u_1 \\sin x_3}{x_1} -\n      u_2.\\end{align*}",
+              "zh": "类似于 <a href=\"intro.html#wheeled_robot\">之前的这个例子</a>，我们使用机器人的运动学模型（kinematic model）。我们用 $z_1$ 和 $z_2$ 表示其笛卡尔位置（Cartesian position），用 $z_3$ 表示其朝向。控制量是线速度 $u_1$ 和角速度 $u_2$。运动方程为 \\begin{align*} \\dot z_1 &amp;= u_1 \\cos z_3, \\\\ \\dot\n      z_2 &amp;= u_1 \\sin z_3, \\\\ \\dot z_3 &amp;= u_2.\\end{align*} 目标是设计一个反馈律（feedback law） $\\pi(\\bz)$，将机器人从任何初始条件驱动到原点 $\\bz=0$。正如 <a href=\"#ref-Aicardi95\" class=\"citation\">[Aicardi95]</a> 中所指出的，如果我们用极坐标（polar coordinates）进行分析，这个问题会变得极其简单。如下图所示，我们令 $x_1$ 为机器人的径向坐标， $x_2$ 为角坐标，并定义 $x_3 =\n      x_2 - z_3$。分析该图，基本的运动学考虑可以得出 \\begin{align*} \\dot x_1 &amp;= u_1 \\cos x_3, \\\\ \\dot x_2 &amp;= - \\frac{u_1 \\sin\n      x_3}{x_1}, \\\\ \\dot x_3 &amp;= - \\frac{u_1 \\sin x_3}{x_1} -\n      u_2.\\end{align*}"
+            },
+            {
+              "type": "image",
+              "src": "figures/exercises/wheeled_robot.svg",
+              "width": "40%",
+              "caption": {
+                "en": "Wheeled robot with Cartesian $\\bz$ and polar $\\bx$\n        coordinate system.",
+                "zh": "具有笛卡尔（Cartesian）坐标系 $\\bz$ 和极坐标（polar）坐标系 $\\bx$ 的轮式机器人。"
+              }
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>For the candidate Lyapunov function $V(\\bx) = V_1(x_1) + V_2(x_2,\n        x_3)$, with $V_1(x_1) = \\frac{1}{2} x_1^2$ and $V_2(x_2, x_3) =\n        \\frac{1}{2}(x_2^2 + x_3^2)$, compute the time derivatives $\\dot V_1\n        (\\bx, u_1)$ and $\\dot V_2(\\bx, \\bu)$.</li>\n\n        <li>Show that the choice \\begin{align*} u_1 &amp;= \\pi_1(\\bx) = - x_1 \\cos\n        x_3, \\\\ u_2 &amp;= \\pi_2(\\bx) = x_3 + \\frac{(x_2 + x_3) \\cos x_3 \\sin\n        x_3}{x_3}, \\end{align*} makes $\\dot V_1 (\\bx, \\pi_1(\\bx)) \\leq 0$ and\n        $\\dot V_2 (\\bx, \\pi(\\bx)) \\leq 0$ for all $\\bx$.  (Technically speaking,\n        $\\pi_2(\\bx)$ is not defined for $x_3=0$.  In this case, we let\n        $\\pi_2(\\bx)$ assume its limiting value $x_2 + 2 x_3$, ensuring\n        continuity of the feedback law.)</li>\n\n        <li>Explain why Lyapunov's direct method does not allow us to establish\n        asymptotic stability of the closed-loop system.</li>\n\n        <li>Substitute the control law $\\bu = \\pi (\\bx)$ in the equations of\n        motion, and derive the closed-loop dynamics $\\dot \\bx = f(\\bx,\n        \\pi(\\bx))$.  Use LaSalle's theorem to show (global) asymptotic stability\n        of the closed-loop system.</li>\n\n        <li>In <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/control.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>\n        we set up a simulation environment for you to try the controller we\n        just derived.  Type the control law from point (b) in the dedicated\n        cell, and use the notebook plot to check your work.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>对于候选的李雅普诺夫函数（Lyapunov function） $V(\\bx) = V_1(x_1) + V_2(x_2, x_3)$，其中 $V_1(x_1) = \\frac{1}{2} x_1^2$ 且 $V_2(x_2, x_3) = \\frac{1}{2}(x_2^2 + x_3^2)$，计算时间导数 $\\dot V_1 (\\bx, u_1)$ 和 $\\dot V_2(\\bx, \\bu)$。</li>\n\n        <li>证明选择 \\begin{align*} u_1 &amp;= \\pi_1(\\bx) = - x_1 \\cos x_3, \\\\ u_2 &amp;= \\pi_2(\\bx) = x_3 + \\frac{(x_2 + x_3) \\cos x_3 \\sin x_3}{x_3}, \\end{align*} 使得对于所有 $\\bx$，满足 $\\dot V_1 (\\bx, \\pi_1(\\bx)) \\leq 0$ 且 $\\dot V_2 (\\bx, \\pi(\\bx)) \\leq 0$。（严格来说， $\\pi_2(\\bx)$ 在 $x_3=0$ 处没有定义。在这种情况下，我们令 $\\pi_2(\\bx)$ 取其极限值 $x_2 + 2 x_3$，从而保证反馈律（feedback law）的连续性。）</li>\n\n        <li>解释为什么李雅普诺夫直接法（Lyapunov's direct method）无法让我们确立闭环系统（closed-loop system）的渐近稳定性（asymptotic stability）。</li>\n\n        <li>将控制律（control law） $\\bu = \\pi (\\bx)$ 代入运动方程，并推导闭环动力学（closed-loop dynamics） $\\dot \\bx = f(\\bx, \\pi(\\bx))$。使用 LaSalle 定理（LaSalle's theorem）来证明闭环系统的（全局）渐近稳定性。</li>\n\n        <li>在 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/control.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个 Python 笔记本</a> 中，我们为你搭建了一个仿真环境以尝试我们刚刚推导的控制器。在专用单元格中输入来自点 (b) 的控制律，并使用笔记本中的图表来检查你的工作。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "control_lyapunov_function_for_a_wheeled_robot"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "SOS Polynomials in Lyapunov Analysis",
+            "zh": "李雅普诺夫分析（Lyapunov analysis）中的 SOS 多项式（SOS polynomials）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>For each of the following polynomials, using\n        <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/sos_and_psd.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>,\n        find whether they (1) admit a sum of squares formulation, and (2) are \n        positive semi-definite functions:\n          \n          <ol type=\"i\">\n          \n            <li>$f_1(x) = x^2y^4 + x^4y^2 + 1 - 3x^2y^2$</li>\n          \n            <li>$f_2(x) = x^4 + 3y^4 - 2xy^3$</li> \n          \n            <li>$f_3(x, y, z; \\lambda) = z^6 + x^2y^2(x^2 + y^2 - 3\\lambda\n            z^2)$, where $0 &lt; \\lambda \\le 1$.</li>\n          \n          </ol>\n\n        </li>\n        \n        <li>If a fixed point of our dynamical system does not admit a SOS\n        Lyapunov function, what can we conclude about its stability?</li>\n\n        <li>If the optimal cost-to-go for a given dynamical system is not\n        representable as sum of squares, can there still exist a SOS Lyapunov\n        function? If no, explain why; otherwise, give an example of such a\n        system.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>使用 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/sos_and_psd.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个 Python 笔记本</a>，对于以下每个多项式，确定它们是否 (1) 允许平方和（sum of squares）表示形式，以及 (2) 是半正定函数：\n          \n          <ol type=\"i\">\n          \n            <li>$f_1(x) = x^2y^4 + x^4y^2 + 1 - 3x^2y^2$</li>\n          \n            <li>$f_2(x) = x^4 + 3y^4 - 2xy^3$</li> \n          \n            <li>$f_3(x, y, z; \\lambda) = z^6 + x^2y^2(x^2 + y^2 - 3\\lambda\n            z^2)$, where $0 &lt; \\lambda \\le 1$.</li>\n          \n          </ol>\n\n        </li>\n        \n        <li>如果我们的动力系统（dynamical system）的不动点（fixed point）不允许存在 SOS 李雅普诺夫函数（SOS Lyapunov function），我们能对其稳定性得出什么结论？</li>\n\n        <li>如果给定动力系统的最优剩余成本（optimal cost-to-go）不能表示为平方和，是否仍然可以存在 SOS 李雅普诺夫函数？如果不能，请解释原因；否则，给出此类系统的一个示例。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "sos_polynomials_in_lyapunov_analysis"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "ROA Estimation for the Time-Reversed Van\n    der Pol Oscillator",
+            "zh": "时间反向 Van der Pol 振荡器（time-reversed Van der Pol oscillator）的吸引域（ROA）估计"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this exercise you will use SOS optimization to approximate the ROA\n      of the time-reversed Van der Pol oscillator (a variation of the <a href=\"https://en.wikipedia.org/wiki/Van_der_Pol_oscillator\">classical Van\n      der Pol oscillator</a> which evolves backwards in time). In\n      <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/van_der_pol.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">this python notebook</a>, you are asked to test the following SOS formulations.\n      ",
+              "zh": "在本练习中，你将使用 SOS 优化（SOS optimization）来近似时间反向 Van der Pol 振荡器（time-reversed Van der Pol oscillator）的吸引域（ROA）（这是在时间上反向演化的 <a href=\"https://en.wikipedia.org/wiki/Van_der_Pol_oscillator\">经典 Van der Pol 振荡器</a> 的一种变体）。在 <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/lyapunov/van_der_pol.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">这个 Python 笔记本</a> 中，你将被要求测试以下 SOS 公式化表述。\n      "
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>The one from <a href=\"#roa_cubic_system\">the example above</a>,\n        augmented with a line search that maximizes the area of the ROA.</li>\n\n        <li>A single-shot SOS program that can directly maximize the area of\n        the ROA, without any line search.</li>\n\n        <li>An improved version of the previous, where less SOS constraints are\n        imposed in the optimization problem.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>来自 <a href=\"#roa_cubic_system\">上述例子</a> 的方法，并增加了最大化吸引域（ROA）面积的线搜索（line search）。</li>\n\n        <li>一个可以直接最大化吸引域面积的一次性 SOS 程序（single-shot SOS program），无需任何线搜索。</li>\n\n        <li>前一个方法的改进版本，其中在优化问题中施加了较少的 SOS 约束（SOS constraints）。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "van_der_pol_roa"
+        },
+        {
+          "type": "custom",
+          "label": "exercise",
+          "title": {
+            "en": "Lyapunov Analysis for Robustness of Pendulum Swing-up\n    Controllers",
+            "zh": "用于摆（pendulum）起摆控制器（swing-up controller）鲁棒性（robustness）的李雅普诺夫分析（Lyapunov analysis）"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In this problem, we examine the robustness of the swing-up controller\n      designed for the pendulum in <a href=\"pend.html#pendulum_energy_shaping\">this example</a> using Lyapunov\n      analysis. We consider an undamped pendulum in part (a)-(d), and one with\n      damping ratio $b \\neq 0$ in (e). Assume (1) we can measure $\\theta$ and\n      $\\widetilde{\\theta}$ perfectly (2) the pendulum does not start and will\n      not stay at the downright position at any time.",
+              "zh": "在此问题中，我们使用李雅普诺夫分析（Lyapunov analysis）来检验 <a href=\"pend.html#pendulum_energy_shaping\">该示例</a> 中为摆（pendulum）设计的起摆控制器（swing-up controller）的鲁棒性（robustness）。我们在 (a)-(d) 部分中考虑无阻尼的摆，在 (e) 中考虑阻尼比为 $b \\neq 0$ 的摆。假设 (1) 我们可以完美测量 $\\theta$ 和\n      $\\widetilde{\\theta}$；(2) 摆在任何时候都不会在正下方位置启动，也不会在正下方位置停留。"
+            },
+            {
+              "type": "paragraph",
+              "en": "<ol type=\"a\">\n\n        <li>Suppose we have perfect measurements of mass $m$, length $l$, and\n        the gravitational constant $g$. Show\n        that the fixed point is attractive using LaSalle's Theorem and the\n        scalar function $V(x)$. </li>\n\n        <li>The swing-up controller is robust with respect to mass measurement.\n        Suppose the mass measurement is incorrect $m_i \\neq m$. Show that the\n        controller can still complete the swing-up task, i.e., the fixed point\n        is still attractive.</li>\n\n        <li>Consider the case where both mass and length measurements are\n        incorrect, $l_i \\neq l$ and $m_i \\neq m$. Is the fixed point still\n        attractive? If not, identify conditions $m_i, l_i, \\dot{\\theta},\n        \\theta, \\widetilde{E}$ could satisfy such that $\\dot{V} &gt; 0$.</li>\n\n        <li>Suppose in addition to uncertaint mass and length, the\n        gravitational constant is also uncertain, $g_i \\neq g$. Suppose the\n        pendulum's small-oscillation period $T = 2\\pi\\sqrt{\\frac{l}{g}}$ can be\n        measured precisely, and the estimated values of length and\n        gravitational constant satisfy $T = 2\\pi\\sqrt{\\frac{l_i}{g_i}}$. Show\n        that the controller can still complete the swing-up task, i.e., the\n        fixed point is still attractive.</li>\n\n        <li>Suppose we have accurate measurements of mass and length, but now\n        the pendulum is damped, i.e., $b \\neq 0$, and we have incorrect\n        estimates of the damping ratio $b_i \\neq b$. Using a swing-up\n        controller $u = -k\\dot{\\theta}\\widetilde{E} + b_i \\dot{\\theta}$, show\n        that $V(x) = \\frac{1}{2}\\widetilde{E}^2$ cannot be used as a Lyapunov\n        function to certify attractivity.</li>\n\n      </ol>",
+              "zh": "<ol type=\"a\">\n\n        <li>假设我们对质量 $m$、长度 $l$ 和重力加速度常数 $g$ 有完美的测量。使用 LaSalle 定理（LaSalle's Theorem）和标量函数 $V(x)$ 证明该不动点（fixed point）是吸引的。</li>\n\n        <li>该起摆控制器（swing-up controller）对质量测量具有鲁棒性。假设质量测量不准确 $m_i \\neq m$。证明控制器仍能完成起摆任务，即不动点仍然是吸引的。</li>\n\n        <li>考虑质量和长度的测量都不准确的情况，即 $l_i \\neq l$ 且 $m_i \\neq m$。该不动点是否仍然是吸引的？如果不是，请确定 $m_i, l_i, \\dot{\\theta}, \\theta, \\widetilde{E}$ 满足什么条件时，会有 $\\dot{V} &gt; 0$。</li>\n\n        <li>假设除了质量和长度不确定之外，重力加速度常数也是不确定的 $g_i \\neq g$。假设摆（pendulum）的微小振动周期 $T = 2\\pi\\sqrt{\\frac{l}{g}}$ 可以被精确测量，并且长度和重力加速度常数的估计值满足 $T = 2\\pi\\sqrt{\\frac{l_i}{g_i}}$。证明控制器仍能完成起摆任务，即不动点仍然是吸引的。</li>\n\n        <li>假设我们对质量和长度有精确的测量，但现在摆是有阻尼的，即 $b \\neq 0$，并且我们对阻尼比的估计不准确 $b_i \\neq b$。使用起摆控制器 $u = -k\\dot{\\theta}\\widetilde{E} + b_i \\dot{\\theta}$，证明 $V(x) = \\frac{1}{2}\\widetilde{E}^2$ 不能用作李雅普诺夫函数（Lyapunov function）来保证吸引性。</li>\n\n      </ol>"
+            }
+          ],
+          "id": "lyapunov_analysis_for_robustness_of_pendulum_swing_up_controllers"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Slotine90",
+      "author": "Jean-Jacques E. Slotine and Weiping Li",
+      "title": "\"Applied Nonlinear Control\"",
+      "year": "1990"
+    },
+    {
+      "id": "Khalil01",
+      "author": "Hassan K. Khalil",
+      "title": "\"Nonlinear Systems\"",
+      "year": "2001"
+    },
+    {
+      "id": "Boyd94",
+      "author": "S. Boyd and L. El Ghaoui and E. Feron and V. Balakrishnan",
+      "title": "\"Linear Matrix Inequalities in System and Control Theory\"",
+      "year": "1994"
+    },
+    {
+      "id": "Parrilo00",
+      "author": "Pablo A. Parrilo",
+      "title": "\"Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization\"",
+      "year": "2000"
+    },
+    {
+      "id": "Ahmadi11a",
+      "author": "Amir Ali Ahmadi and Miroslav Krstic and Pablo A. Parrilo",
+      "title": "\"A Globally Asymptotically Stable Polynomial Vector Field with no Polynomial Lyapunov Function\"",
+      "publisher": "Proceedings of the Conference on Decision and Control",
+      "year": "2011"
+    },
+    {
+      "id": "Blekherman13",
+      "author": "Grigoriy Blekherman and Pablo A Parrilo and Rekha R Thomas",
+      "title": "\"Semidefinite optimization and convex algebraic geometry\"",
+      "year": "2013"
+    },
+    {
+      "id": "Shen20",
+      "author": "Shen Shen and Russ Tedrake",
+      "title": "\"Sampling Quotient-Ring Sum-of-Squares Programs for Scalable Verification of Nonlinear Systems\"",
+      "publisher": "Proceedings of the 2020 59th IEEE Conference on Decision and Control (CDC)",
+      "year": "2020"
+    },
+    {
+      "id": "Tedrake10",
+      "author": "Russ Tedrake and Ian R. Manchester and Mark M. Tobenkin and John W. Roberts",
+      "title": "\"LQR-Trees: Feedback Motion Planning via Sums of Squares Verification\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "2010"
+    },
+    {
+      "id": "Majumdar16a",
+      "author": "Anirudha Majumdar",
+      "title": "\"Funnel Libraries for Real-Time Robust Feedback Motion Planning\"",
+      "year": "2016"
+    },
+    {
+      "id": "Boyd04a",
+      "author": "Stephen Boyd and Lieven Vandenberghe",
+      "title": "\"Convex Optimization\"",
+      "year": "2004"
+    },
+    {
+      "id": "Posa17a",
+      "author": "Michael Posa",
+      "title": "\"Optimization for Control and Planning of Multi-contact Dynamic Motion\"",
+      "year": "2017"
+    },
+    {
+      "id": "Fazel03",
+      "author": "Maryam Fazel and Haitham Hindi and Stephen P Boyd",
+      "title": "\"Log-det heuristic for matrix rank minimization with applications to Hankel and Euclidean distance matrices\"",
+      "publisher": "American Control Conference, 2003. Proceedings of the 2003",
+      "year": "2003"
+    },
+    {
+      "id": "Henrion14",
+      "author": "Didier Henrion and Milan Korda",
+      "title": "\"Convex computation of the region of attraction of polynomial control systems\"",
+      "publisher": "IEEE Transactions on Automatic Control",
+      "year": "2014"
+    },
+    {
+      "id": "Lasserre10",
+      "author": "Jean Bernard Lasserre",
+      "title": "\"Moments, Positive Polynomials and Their Applications\"",
+      "year": "2010"
+    },
+    {
+      "id": "Posa17",
+      "author": "Michael Posa and Twan Koolen and Russ Tedrake",
+      "title": "\"Balancing and Step Recovery Capturability via Sums-of-Squares Optimization\"",
+      "publisher": "Robotics: Science and Systems",
+      "year": "2017"
+    },
+    {
+      "id": "Folland01",
+      "author": "Gerald B Folland",
+      "title": "\"How to integrate a polynomial over a sphere\"",
+      "publisher": "The American Mathematical Monthly",
+      "year": "2001"
+    },
+    {
+      "id": "Henrion09",
+      "author": "D. Henrion and J.B. Lasserre and C. Savorgnan",
+      "title": "\"Approximate volume and integration for basic semialgebraic sets\"",
+      "publisher": "SIAM Review",
+      "year": "2009"
+    },
+    {
+      "id": "Wampler11",
+      "author": "Charles W. Wampler and Andrew J. Sommese",
+      "title": "\"Numerical algebraic geometry and algebraic kinematics\"",
+      "publisher": "Acta Numerica",
+      "year": "2011"
+    },
+    {
+      "id": "Sommese05",
+      "author": "A.J. Sommese and C.W. Wampler",
+      "title": "\"The Numerical solution of systems of polynomials arising in engineering and science\"",
+      "year": "2005"
+    },
+    {
+      "id": "Mehrmann91",
+      "author": "Volker Mehrmann",
+      "title": "\"The autonomous linear quadratic control problem: theory and numerical solution\"",
+      "year": "1991"
+    },
+    {
+      "id": "Stykel02",
+      "author": "Tatjana Stykel",
+      "title": "\"Analysis and numerical solution of generalized Lyapunov equations\"",
+      "publisher": "Institut für Mathematik, Technische Universität, Berlin",
+      "year": "2002"
+    },
+    {
+      "id": "Tobenkin10b",
+      "author": "Mark M. Tobenkin and Ian R. Manchester and Russ Tedrake",
+      "title": "\"Invariant Funnels around Trajectories using Sum-of-Squares Programming\"",
+      "publisher": "Proceedings of the 18th IFAC World Congress, extended version available online: arXiv:1010.3013 [math.DS]",
+      "year": "2011"
+    },
+    {
+      "id": "Lind94",
+      "author": "R. Lind and G.J. Balas and A. Packard",
+      "title": "\"Evaluating D-K iteration for control design\"",
+      "publisher": "American Control Conference, 1994",
+      "year": "1994"
+    },
+    {
+      "id": "Majumdar13",
+      "author": "Anirudha Majumdar and Amir Ali Ahmadi and Russ Tedrake",
+      "title": "\"Control Design along Trajectories with Sums of Squares Programming\"",
+      "publisher": "Proceedings of the 2013 IEEE International Conference on Robotics and Automation (ICRA)",
+      "year": "2013"
+    },
+    {
+      "id": "Prajna04b",
+      "author": "Stephen Prajna and Antonis Papachristodoulou and Fen Wu",
+      "title": "\"Nonlinear Control Synthesis by Sum of Squares Optimization: A Lyapunov-based Approach\"",
+      "publisher": "Proceedings of the ASCC 2004",
+      "year": "2004"
+    },
+    {
+      "id": "Korda13",
+      "author": "Milan Korda and Didier Henrion and Colin N Jones",
+      "title": "\"Controller design and region of attraction estimation for nonlinear dynamical systems\"",
+      "publisher": "The 19th World Congress of the International Federation of Automatic Control (IFAC)",
+      "year": "2014"
+    },
+    {
+      "id": "Majumdar13b",
+      "author": "Anirudha Majumdar and Ram Vasudevan and Mark M. Tobenkin and Russ Tedrake",
+      "title": "\"Convex Optimization of Nonlinear Feedback Controllers via Occupation Measures\"",
+      "publisher": "Proceedings of Robotics: Science and Systems (RSS)",
+      "year": "2013"
+    },
+    {
+      "id": "Yang23",
+      "author": "Lujie Yang and Hongkai Dai and Alexandre Amice and Russ Tedrake",
+      "title": "\"Suboptimal Controller Synthesis for Cart-Poles and Quadrotors via Sums-of-Squares\"",
+      "publisher": "In preparation",
+      "year": "2023"
+    },
+    {
+      "id": "Dai21",
+      "author": "Hongkai Dai and Benoit Landry and Lujie Yang and Marco Pavone and Russ Tedrake",
+      "title": "\"Lyapunov-stable neural-network control\"",
+      "publisher": "Robotics: Science and Systems",
+      "year": "2021"
+    },
+    {
+      "id": "Steinhardt11a",
+      "author": "Jacob Steinhardt and Russ Tedrake",
+      "title": "\"Finite-time Regional Verification of Stochastic Nonlinear Systems\"",
+      "publisher": "International Journal of Robotics Research",
+      "year": "2012"
+    },
+    {
+      "id": "Aicardi95",
+      "author": "Michele Aicardi and Giuseppe Casalino and Antonio Bicchi and Aldo Balestrino",
+      "title": "\"Closed loop steering of unicycle like vehicles via Lyapunov techniques\"",
+      "publisher": "IEEE Robotics & Automation Magazine",
+      "year": "1995"
+    }
+  ]
+}

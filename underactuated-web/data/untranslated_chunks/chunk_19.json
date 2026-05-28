@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "935fc2887eaa82b5",
+    "en": "We're nowhere close to the goal yet, and this is a particularly easy\n      problem instance.\n      ",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b56b8cc9c8fc222c",
+    "en": "The idea of generating a tree of feasible points has clear advantages,\n    but it seems that we have lost the ability to mark a region of space as\n    having been sufficiently explored. It seems that, to make randomized\n    algorithms effective, we are going to at the very least need some form of\n    heuristic for encouraging the nodes to spread out and explore the space.\n    ",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0ca8f3e6dc6afa53",
+    "en": "(Click here to watch the animation)",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "caption"
+  },
+  {
+    "hash": "0ca8f3e6dc6afa53",
+    "en": "(Click here to watch the animation)",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Rapidly-exploring Random Trees (RRTs)",
+    "type": "caption"
+  },
+  {
+    "hash": "c181b7073fdc162f",
+    "en": "RRTs for robots with dynamics",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "RRTs for robots with dynamics",
+    "type": "section-title"
+  },
+  {
+    "hash": "4a4ef2ff02dbab8d",
+    "en": "RRT*, RRT-sharp, RRTx, ...  ",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Variations and extensions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "d5a8deada9653042",
+    "en": "Kinodynamic-RRT*, LQR-RRT(*)",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Variations and extensions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "bd8d5ea8ce8ed628",
+    "en": "Complexity bounds and dispersion limits",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Variations and extensions",
+    "type": "paragraph"
+  },
+  {
+    "hash": "4b4cef9d5a17a607",
+    "en": "Decomposition methods",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Decomposition methods",
+    "type": "section-title"
+  },
+  {
+    "hash": "1715719fa2847f53",
+    "en": "Cell decomposition...",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Decomposition methods",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3949396abde85671",
+    "en": "Approximate decompositions for complex environments (e.g. IRIS)",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Decomposition methods",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e87b0bc92159e47a",
+    "en": "RRT Planning",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Exercises",
+    "type": "custom-title"
+  },
+  {
+    "hash": "41d8b8f978695833",
+    "en": "In this  <a href=\"https://colab.research.google.com/github/RussTedrake/underactuated/blob/master/book/planning/rrt_planning.ipynb\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"notebook-link\">notebook</a> \n         we will write code for the Rapidly-Exploring Random \n         Tree (RRT). Building on this implementation we will also implement RRT*, \n         a variant of RRT that converges towards an optimal solution.",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a621b246c0eee468",
+    "en": "<ol type=\"a\">\n\n        <li>Implement RRT</li>\n\n        <li>Implement RRT*</li>\n\n      </ol>",
+    "chapterId": "planning",
+    "chapterTitle": "Sampling-based motion planning",
+    "sectionTitle": "Exercises",
+    "type": "paragraph"
+  },
+  {
+    "hash": "40c2b5c164dddae8",
+    "en": "Robust and\n  Stochastic Control",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "981ddd4717ef9fb4",
+    "en": "Stochastic models",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic models",
+    "type": "section-title"
+  },
+  {
+    "hash": "91ac447f12778483",
+    "en": "So far in the notes, we have concerned ourselves primarily with known,\n    deterministic systems.  In the <a href=\"stochastic.html\">stochastic\n    systems</a> chapter, we started our study of nonlinear dynamics of\n    stochastic systems, which can be beautiful!  In this chapter we will begin\n    to consider computational tools for analysis and control of those systems.\n    Stochasticity can come in many forms... we may not know the governing\n    equations (e.g. the coefficient of friction in the joints), our robot may\n    be <a href=\"https://youtu.be/cNZPRsrwumQ?t=32\">walking on unknown terrain,\n    subject to unknown disturbances</a>, or even be picking up unknown objects.\n    There are a number of mathematical frameworks for considering this\n    uncertainty; for our purposes this chapter will generalizing our thinking\n    to equations of the form: $$\\dot\\bx = {\\bf f}(\\bx, \\bu, \\bw, t) \\qquad\n    \\text{or} \\qquad \\bx[n+1] = {\\bf f}(\\bx[n], \\bu[n], \\bw[n], n),$$ where\n    $\\bw$ is a new <i>random</i> input signal to the equations capturing all of\n    this potential variability. Although it is certainly possible to work in\n    continuous time, and treat $\\bw(t)$ as a continuous-time random signal\n    (c.f. <a href=\"https://en.wikipedia.org/wiki/Wiener_process\">Wiener\n    process</a>), the notation and intuition is a bit simpler when we work with\n    $\\bw[n]$ as a discrete-time random signal. For this reason, we'll devote\n    our attention in this chapter to the discrete-time systems.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8a9738aa34968563",
+    "en": "In order to simulate equations of this form, or to design controllers\n    against them, we need to define the random process that generates $\\bw[n]$.\n    It is typical to assume the values $\\bw[n]$ are independent and identically\n    distributed (i.i.d.), meaning that $\\bw[i]$ and $\\bw[j]$ are uncorrelated\n    when $i \\neq j$.  As a result, we typically define our distribution via a\n    probability density $\\bw[n] \\sim p_\\bw(\\bw)$<sidenote>The notation $\\bw[n]\n    \\sim p_\\bw(\\bw)$ denotes that $\\bw[n]$ is \"drawn from\" the distribution\n    $p_\\bw(\\bw).$</sidenote>.  This is not as limiting as it may sound... if we\n    wish to treat temporally-correlated noise (e.g. \"colored noise\") the format\n    of our equations is rich enough to support this by adding additional state\n    variables; we'll give an example below of a \"whitening filter\" for modeling\n    wind gusts.  The other source of randomness that we will now consider in\n    the equations is randomness in the initial conditions; we will similarly\n    define a probability density $\\bx[0] \\sim p_0(\\bx).$",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "826f892965561c70",
+    "en": "This modeling framework is rich enough for us to convey the key ideas;\n    but it is not quite sufficient for all of the systems I am interested in.\n    In <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> we go to additional lengths to support more general\n    cases of <a href=\"https://drake.mit.edu/doxygen_cxx/group__stochastic__systems.html\">stochastic\n    systems</a>.  This includes modeling system parameters that are drawn from\n    random each time the model is initialized, but are fixed over the duration\n    of a simulation; it is possible but inefficient to model these as\n    additional state variables that have no dynamics.  In other problems, even\n    the <i>dimension of the state vector</i> may change in different\n    realizations of the problem!  Consider, for instance, the case of a robot\n    manipulating random numbers of dishes in a sink. I do not know many control\n    formulations that handle this type of randomness well, and I consider this\n    a top priority to think more about!  (We'll begin to address it in the <a href=\"output_feedback.html\">output feedback chapter</a>.)",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic models",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ea4d1b291bba329c",
+    "en": "Costs and constraints for stochastic systems",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Costs and constraints for stochastic systems",
+    "type": "section-title"
+  },
+  {
+    "hash": "b2a0357069a96909",
+    "en": "Given a stochastic model, what sort of cost function should we write in\n    order to capture the desired aspect of performance?  There are a number of\n    natural choices, which provide nice trade-offs between capturing the\n    desired phenomena and computational tractability.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Costs and constraints for stochastic systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "09ae338f8cc2b8cf",
+    "en": "Remember that $\\bx[n]$ is now a random variable, so we want to write our\n    cost and constraints using the distribution described e.g. $p_n(\\bx)$.\n    Broadly speaking, one might specify a cost in a handful of ways:",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Costs and constraints for stochastic systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1d773228112da9a4",
+    "en": "The term \"robust control\" is typically associated with the class of\n    techniques that try to guarantee some <i>worst-case</i> performance or a\n    worst-case bound (e.g. the gain bounds). The term \"stochastic optimal\n    control\" or \"stochastic control\" is typically used as a catch-all for other\n    methods that reason about stochasticity, without necessarily providing the\n    strict robustness guarantees.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Costs and constraints for stochastic systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5c4760e00f3f073a",
+    "en": "It's important to realize that proponents of robust control are not\n    necessarily pessimistic by nature; there is a philosophical stance about\n    how difficult it can be to model the true distribution of randomness that a\n    control system will face in the world. Worst-case analysis typically\n    requires only a definition of the <i>set</i> of possible values that the\n    random variable can take, and not a detailed <i>distribution</i> over those\n    possible values.  It may be more practical to operationalize a concept like\n    \"this UAV will not crash so long as the peak wind gusts are below 35 mph\"\n    than requiring a detailed distribution over wind gust probabilities. But\n    this simpler specification does come at some cost -- worst-case\n    certificates are often pessimistic about the true performance of a system,\n    and optimizing worst-case performance can lead to conservatism in the\n    control design.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Costs and constraints for stochastic systems",
+    "type": "paragraph"
+  },
+  {
+    "hash": "97fdec805af61c20",
+    "en": "We already had quick preview into stochastic optimal control in one of the cases\n    where it is particularly easy: <a href=\"dp.html#mdp\">finite Markov Decision\n    Processes (MDPs)</a>. And we have seen that <a href=\"stochastic.html#mdp\">finite-state approximations</a> can give us insights into\n    even very complex nonlinear dynamics. Let's make sure that we understand how to do\n    control design again the various cost and constraint formulations we've proposed\n    above...",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Finite Markov Decision Processes",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8aeaac522e58eec5",
+    "en": "Linear optimal control",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Linear optimal control",
+    "type": "section-title"
+  },
+  {
+    "hash": "a97d1bbef2fca4bd",
+    "en": "Stochastic LQR",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic LQR",
+    "type": "section-title"
+  },
+  {
+    "hash": "524d4dafa59a4db5",
+    "en": "Let's consider a stochastic extension of the (discrete-time) LQR\n      problem, where the system is now subjected to additive Gaussian white\n      noise: \\begin{gather*} \\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n],\\\\\n      E\\left[\\bw[i]\\right] = 0, \\quad E\\left[ \\bw[i]\\bw^T[j] \\right] =\n      \\delta_{ij}{\\bf \\Sigma_w},\\end{gather*} where $\\delta_{ij}$ is one if\n      $i=j$ and zero otherwise, and ${\\bf \\Sigma_w}$ is the covariance matrix\n      of the disturbance, and we take the average cost: $$\\min E\\left[\n      \\sum_{n=0}^\\infty \\bx^T[n]\\bQ\\bx[n] + \\bu^T[n] \\bR\\bu[n] \\right], \\qquad\n      \\bQ=\\bQ^T \\succeq 0, \\bR = \\bR^T \\succ 0.$$ Note that we saw one version\n      of this already when we discussed <a href=\"policy_search.html#lqr\">policy\n      search for LQR</a>.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "81374262d844a58c",
+    "en": "In the standard LQR derivation, we started by assuming a quadratic\n      form for the cost-to-go function. Is that a suitable starting place for\n      this stochastic version? We've already <a href=\"stochastic.html#linear_gaussian\">studied the dynamics of a linear\n      system subjected to Gaussian noise</a>, and learned that (at best) we\n      should expect it to have a Gaussian stationary distribution. But that\n      sounds problematic, no? If the system can not drive the system to zero\n      and stay at zero in order to stop accruing cost, then won't the\n      infinite-horizon cost be infinite (regardless of the controller)?",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f64ed222b39ad886",
+    "en": "Yes. The cost-to-go for this problem is infinite! But it turns out\n      that it still has enough structure for us to work with. In particular,\n      let's \"guess\" a cost-to-go function of the form: $$J_n(\\bx) = \\bx^T {\\bf\n      S}_n \\bx + c_n,$$ where $c_n$ is a (scalar) constant. Now we can write\n      the Bellman equation and do some algebra: \\begin{align*} J_n(\\bx) &amp;=\n      \\min_\\bu E_\\bw\\left[\\bx^T \\bQ \\bx + \\bu^T\\bR\\bu + [\\bA\\bx + \\bB\\bu +\n      \\bw]^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu + \\bw] + c_{n+1}\\right] \\\\ &amp;\n      \\begin{split}= \\min_\\bu &amp;[\\bx^T \\bQ \\bx + \\bu^T\\bR\\bu + [\\bA\\bx +\n      \\bB\\bu]^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu] + c_{n+1} \\\\ &amp;+ E_\\bw\\left[\n      [\\bA\\bx + \\bB\\bu]^T{\\bf S}_{n+1} \\bw + \\bw^T{\\bf S}_{n+1}[\\bA\\bx +\n      \\bB\\bu]\\right] + E_\\bw[\\bw^T \\bw]]\\end{split} \\\\ &amp;= \\min_\\bu [\\bx^T \\bQ\n      \\bx + \\bu^T\\bR\\bu + [\\bA\\bx + \\bB\\bu]^T{\\bf S}_{n+1}[\\bA\\bx + \\bB\\bu] +\n      c_{n+1} + \\tr({\\bf \\Sigma_w})]. \\end{align*} The second line follows by\n      simply pulling all of the deterministic terms outside of the expected\n      value. The third line follows by observing that $\\bx$ and $\\bu$ are\n      uncorrelated with $\\bw,$ and $E[\\bw] = 0$, so those cross terms are zero\n      in expectation. Notice that, apart from the $c_{n+1}$ and ${\\bf\n      \\Sigma_w}$, the remaining terms are exactly the same as the deterministic\n      (discrete-time) LQR version.\n      ",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "9ff6b6f3a10a4156",
+    "en": "Remarkably, we can therefore achieve our dynamic programming recursion\n      by using ${\\bf S}_n$ as the solution of the discrete Riccati equation,\n      and $c_n = c_{n+1} + \\tr({\\bf \\Sigma_w}).$ As we take $n\\rightarrow\n      \\infty$, ${\\bf S}_n$ converges to the steady-state solution to the\n      algebraic Riccati equation, and only $c_n$ grows to infinity.  As a\n      result, even though the cost-to-go is infinite, the optimal control is\n      still well defined: it is the same $\\bu^* = -{\\bf K}\\bx$ that we obtain\n      from the deterministic LQR problem!",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "7205c8ed21d2aa82",
+    "en": "Take note of the fact that the true cost-to-go blows up to infinity.\n      In reinforcement learning, for instance, it is common practice to avoid\n      this blow-up by considering discounted-cost formulations,\n      $$\\sum_{n=0}^\\infty \\gamma^n \\ell(\\bx[n], \\bu[n]),\\quad 0 &lt; \\gamma \\le\n      1,$$ or average-cost formulations, $$\\lim_{N\\rightarrow \\infty}\n      \\frac{1}{N} \\sum_{n=0}^N \\ell(\\bx[n], \\bu[n]).$$ These are satisfactory\n      solutions to the problem, but please make sure to understand why they\n      <i>must</i> be used.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Stochastic LQR",
+    "type": "paragraph"
+  },
+  {
+    "hash": "f85490f7a31ba6a0",
+    "en": "Worst-case control w/ bounded\n    uncertainty",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Worst-case control w/ bounded\n    uncertainty",
+    "type": "section-title"
+  },
+  {
+    "hash": "c7732cd08010c7d2",
+    "en": "Disturbance-based feedback\n    parameterizations",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Disturbance-based feedback\n    parameterizations",
+    "type": "section-title"
+  },
+  {
+    "hash": "f818fa17f345417e",
+    "en": "Although it would be tempting to parameterize the feedback gains $\\bK_n$ as\n      decision variables in our Robust MPC framework, searching for both $\\bK_n$ and\n      $\\bx_n$ in the traditional parameterization of $\\bK_n\\bx_n$ would result in terms\n      that are bilinear (and therefor nonconvex) in the decision variables. The\n      disturbance-based feedback parameterizations get around this. This is an old but\n      important idea which was made famous first as the <a href=\"https://en.wikipedia.org/wiki/Youla%E2%80%93Kucera_parametrization\">Youla\n      parameterization</a> (alternatively \"Q-parameterization\"). In the time domain this\n      typically leads to controllers which are \"unrolled in time\" and depend on a\n      potentially infinite history of disturbances; common practice it to approximate\n      these with a finite-impulse response (FIR) truncation. One could imagine\n      extracting a state-space realization of these FIR responses using the techniques\n      from <a href=\"sysid.html#linear\">linear system identification</a>\n      <a href=\"#ref-Anderson17\" class=\"citation\">[Anderson17]</a>.",
+    "chapterId": "robust",
+    "chapterTitle": "Robust and\n  Stochastic Control",
+    "sectionTitle": "Disturbance-based feedback\n    parameterizations",
+    "type": "paragraph"
+  }
+]

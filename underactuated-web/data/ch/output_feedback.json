@@ -1,0 +1,464 @@
+{
+  "id": "output_feedback",
+  "title": {
+    "en": "Output Feedback (aka Pixels-to-Torques)",
+    "zh": "输出反馈（Output Feedback，又称像素到力矩 Pixels-to-Torques）"
+  },
+  "sections": [
+    {
+      "id": "background",
+      "title": {
+        "en": "Background",
+        "zh": "背景"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "the_classical_perspective",
+          "title": {
+            "en": "The classical perspective",
+            "zh": "经典视角"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "To some extent, this idea of calling out \"output feedback\" as an\n      advanced topic is a relatively new problem.  Before state-space and\n      optimization-based approaches to control ushered in \"modern control\", we\n      had \"classical control\".  Classical control focused predominantly (though\n      not exclusively) on linear time-invariant (LTI) systems, and made very\n      heavy use of frequency-domain analysis (e.g. via the Fourier\n      Transform/Laplace Transform).  There are many excellent books on the\n      subject; <a href=\"#ref-Hespanha09+Astrom10\" class=\"citation\">[Hespanha09+Astrom10]</a> are nice examples of modern\n      treatments that start with state-space representations but also treat the\n      frequency-domain perspective. \"Pole placement\" and \"loop shaping\" are some\n      of the tools of this trade.",
+              "zh": "在某种程度上，将“输出反馈（output feedback）”作为一个高级主题提出来是一个相对较新的问题。在基于状态空间和基于优化的控制方法开创“现代控制（modern control）”之前，我们使用的是“经典控制（classical control）”。经典控制主要（虽非唯一）专注于线性时不变（linear time-invariant, LTI）系统，并极多地使用频域分析（例如，通过傅里叶变换/拉普拉斯变换）。关于该主题有许多优秀的著作；<a href=\"#ref-Hespanha09+Astrom10\" class=\"citation\">[Hespanha09+Astrom10]</a> 是现代处理方法的极佳范例，它们从状态空间表示开始，但也讨论了频域视角。“极点配置（pole placement）”和“回路成形（loop shaping）”是该行业的一些常用工具。"
+            },
+            {
+              "type": "paragraph",
+              "en": "What's important for us to acknowledge here is that in classical\n      control, basically everything was built around the idea of output\n      feedback.  The fundamental concept is the transfer function of a system,\n      which is a input-to-output map (in frequency domain) that can completely\n      characterize an LTI system.  Core concepts like pole placement and loop\n      shaping were fundamentally addressing the challenge of output feedback\n      that we are discussing here.  Sometimes I feel that, despite all of the\n      things we've gained with modern, optimization-based control, I worry that\n      we've lost something in terms of considering rich characterizations of\n      closed-loop performance (rise time, dwell time, overshoot, ...) and\n      perhaps even in practical robustness of our systems to unmodeled\n      errors.",
+              "zh": "在这里我们需要认识到，重要的一点是，在经典控制（classical control）中，基本上所有内容都是围绕输出反馈（output feedback）的思想构建的。其基本概念是系统的传递函数（transfer function），它是一个输入到输出的映射（在频域中），能够完全刻画一个 LTI 系统。诸如极点配置（pole placement）和回路成形（loop shaping）等核心概念，从根本上都是在解决我们这里讨论 of 输出反馈挑战。有时我觉得，尽管我们从基于优化的现代控制中获得了许多好处，但我担心我们在考虑丰富的闭环性能（closed-loop performance）刻画（上升时间（rise time）、驻留时间（dwell time）、超调量（overshoot）……）方面失去了一些东西，甚至在我们的系统应对未建模误差的实际鲁棒性（robustness）方面也是如此。"
+            }
+          ]
+        },
+        {
+          "id": "from_pixels_to_torques",
+          "title": {
+            "en": "From pixels to torques",
+            "zh": "从像素到力矩"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Just like some of our oldest approaches to control were fundamentally solving\n      an output feedback problem, some of our newest approaches to control are doing it,\n      too. Deep learning has revolutionized computer vision, and \"deep imitation\n      learning\" and \"deep reinforcement learning\" have been a recent source of many\n      impressive demonstrations of control systems that can operate directly from pixels\n      (e.g. consuming the output of a deep perception system), without explicitly\n      representing nor estimating the full state of the system.",
+              "zh": "就像我们一些最古老的控制方法从根本上解决的是输出反馈（output feedback）问题一样，我们一些最新的控制方法也是如此。深度学习彻底改变了计算机视觉，而“深度模仿学习（deep imitation learning）”和“深度强化学习（deep reinforcement learning）”是近期许多令人印象深刻的控制系统展示的源泉，这些系统可以直接基于像素运行（例如直接接收深度感知系统（deep perception system）的输出），而无需显式地表示或估计系统的全状态（full state）。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Imitation learning works incredibly well these days, even for very complicated\n      tasks (e.g. <a href=\"#ref-Chi24+Zhao23\" class=\"citation\">[Chi24+Zhao23]</a>). One could argue that imitation learning is\n      not solving the full control problem -- once somebody has solved a control\n      problem, the imitation learning system is able to use supervised learning to map\n      the pixels to torques in a high-capacity neural network model. We'll cover these\n      techniques in some detail in a future chapter. In order to generalize well to\n      states not present in the training data, or to new tasks in a\n      (language-conditioned) multitask framework, the imitation learner must be\n      acquiring some implicit state representation of the world. Perhaps we can leverage\n      these learned state representations to synthesize additional controllers for new\n      tasks.",
+              "zh": "如今，模仿学习（imitation learning）在处理非常复杂的任务时也表现得令人难以置信地好（例如 <a href=\"#ref-Chi24+Zhao23\" class=\"citation\">[Chi24+Zhao23]</a>）。有人可能会认为，模仿学习并没有解决完整的控制问题——一旦有人解决了控制问题，模仿学习系统就能够使用监督学习（supervised learning）在具有大容量的神经网络模型中将像素映射为力矩。我们将在未来的章节中详细介绍这些技术。为了能很好地泛化到训练数据中不存在的状态，或者泛化到（语言条件化（language-conditioned））多任务（multitask）框架中的新任务，模仿学习器必须获取世界某种隐式状态表示（implicit state representation）。也许我们可以利用这些学习到的状态表示（state representations）为新任务合成额外的控制器。"
+            },
+            {
+              "type": "paragraph",
+              "en": "Reinforcement learning (RL) definitely is solving difficult control problems,\n      though it currently still requires quite a bit of guidance (via cost function /\n      environment tuning) and requires an exhorbitant amount of computation.\n      Interestingly, it's quite common in reinforcement learning to solve a full-state\n      feedback problem first, and then to use \"teacher student\" (once again a form of\n      imitation learning) to distill the full-state feedback controller into an output\n      feedback control (e.g. <a href=\"#ref-Miki22+Chen23\" class=\"citation\">[Miki22+Chen23]</a>). Normally this is motivated by\n      training efficiency -- this way one does not need to include the renderer in the\n      simulation early in learning -- but it's not completely clear to me how much this\n      is helping the optimizer as well. There is no doubt that we would like to have\n      stronger RL algorithms that succeed more often and/or require less up-front\n      simulation engineering and compute.",
+              "zh": "强化学习（Reinforcement learning, RL）确实正在解决困难的控制问题，尽管它目前仍然需要相当多的引导（通过代价函数（cost function）/环境微调），并且需要过多的计算量。有趣的是，在强化学习中，先解决一个全状态反馈（full-state feedback）问题，然后使用“教师-学生”（同样是模仿学习（imitation learning）的一种形式）将全状态反馈控制器提炼为输出反馈（output feedback）控制（例如 <a href=\"#ref-Miki22+Chen23\" class=\"citation\">[Miki22+Chen23]</a>），这是相当常见的。通常这出于训练效率的考量——这样在学习初期就无需在仿真中包含渲染器——但我并不完全清楚这在多大程度上也有助于优化器。毫无疑问，我们希望能有更强大的强化学习算法，能够更频繁地成功，并且/或者需要更少的预先仿真工程与计算。"
+            },
+            {
+              "type": "paragraph",
+              "en": "The synthesis of ideas between machine learning (both theoretical and applied)\n      and control theory is one of the most exciting and productive frontiers for\n      research today.  I am highly optimistic that we will be able to uncover the\n      underlying principles and help transition this budding field into a technology. My\n      goal for this chapter is to summarize some of the key lessons from control that\n      can, I hope, help with that discussion.",
+              "zh": "机器学习（machine learning）（理论和应用）与控制理论（control theory）之间思想的融合是当今最令人兴奋且最具成效的研究前沿之一。我非常乐观地认为，我们将能够揭示其基本原理，并帮助将这一初露端倪的领域转化为一项技术。我写这一章的目标是总结控制领域的一些关键经验，我希望这些经验能对这一讨论有所帮助。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "static_output_feedback",
+      "title": {
+        "en": "Static Output Feedback",
+        "zh": "静态输出反馈（Static Output Feedback）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "One of the extremely important almost unstated lessons from dynamic\n    programming with additive costs and the Bellman equation is that the\n    optimal policy can <i>always</i> be represented as a function $\\bu^*\n    = \\pi^*(\\bx).$ So far in these notes, we've assumed that the controller has\n    direct access to the true state, $\\bx$. In this chapter, we are finally\n    removing that assumption. Now the controller only has direct access to the\n    potentially noisy observations $\\by$.",
+          "zh": "带有可加性代价（additive costs）的动态规划（dynamic programming）和 Bellman 方程（Bellman equation）中一个极其重要且几乎是不言自明的经验是，最优策略（policy）<i>总是</i>可以表示为函数 $\\bu^* = \\pi^*(\\bx)$。在此之前的讲义中，我们都假设控制器可以直接获取真实状态 $\\bx$。在本章中，我们终于要去掉这个假设。现在，控制器只能直接获取可能含有噪声的观测值 $\\by$。"
+        },
+        {
+          "type": "paragraph",
+          "en": "So the natural first question to ask might be, what happens if we write\n    our policies now as a function, $\\bu = \\pi(\\by)?$  This is known as\n    \"static\" output feedback, in contrast to \"dynamic\" output feedback where\n    the controller is not a static function, but is itself another input-output\n    dynamical system. Unfortunately, in the general case it is <i>not</i> the\n    case that optimal policies can be perfectly represented with static output\n    feedback.  But one can still try to solve an optimal control problem where\n    we restrict our search to static policies; our goal will be to find the\n    best controller in this class to minimize the cost.",
+          "zh": "因此，很自然会问第一个问题：如果我们将策略（policies）写成函数 $\\bu = \\pi(\\by)$，会发生什么？这被称为“静态”输出反馈（static output feedback），与“动态”输出反馈（dynamic output feedback）相对，后者的控制器不是一个静态函数，而是其自身为另一个输入-输出动态系统（dynamical system）。不幸的是，在一般情况下，最优策略<i>并不</i>能完美地用静态输出反馈来表示。但我们仍然可以尝试解决一个最优控制（optimal control）问题，即将搜索范围限制在静态策略上；我们的目标是在这一类控制器中找到最好的一个以最小化代价。"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "a_hardness_result",
+          "title": {
+            "en": "A hardness result",
+            "zh": "难解性结果"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Let's consider the problem of designing a static output feedback for linear\n      systems (surely this should be the easy case!): $\\dot\\bx = \\bA\\bx + \\bB\\bu, \\by =\n      \\bC\\bx.$ Unfortunately, <a href=\"#ref-Blondel97\" class=\"citation\">[Blondel97]</a> showed that the question of whether\n      a stabilizing static output feedback $\\bu = -\\bK \\by$ even exists for a given\n      system of the form $$\\dot\\bx = \\bA\\bx + \\bB\\bu,\\quad \\by = \\bC \\bx,$$ is NP-hard.\n      The set of stabilizing ${\\bf K}$ matrices may be not only nonconvex, but actually\n      disconnected.  We can see that with a simple example (given to me once during a\n      conversation with Alex Megretski). \n      ",
+              "zh": "让我们考虑为线性系统（linear systems）设计静态输出反馈（static output feedback）的问题（这肯定属于简单的情况！）：$\\dot\\bx = \\bA\\bx + \\bB\\bu, \\by = \\bC\\bx.$ 不幸的是，<a href=\"#ref-Blondel97\" class=\"citation\">[Blondel97]</a> 表明，对于给定的形式为 $$\\dot\\bx = \\bA\\bx + \\bB\\bu,\\quad \\by = \\bC \\bx$$ 的系统，是否存在一个稳定化静态输出反馈 $\\bu = -\\bK \\by$ 这一问题是 NP 难（NP-hard）的。稳定化 ${\\bf K}$ 矩阵的集合可能不仅是非凸（nonconvex）的，而且实际上是不连通（disconnected）的。我们可以通过一个简单的例子看到这一点（这是在一次与 Alex Megretski 的交谈中他告诉我的）。"
+            },
+            {
+              "type": "custom",
+              "label": "example",
+              "title": {
+                "en": "Parameterizations of Static Output Feedback",
+                "zh": "静态输出反馈的参数化（Parameterizations of Static Output Feedback）"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "en": "Consider the single-input, single-output LTI system $$\\dot{\\bx} = {\\bf\n      A}\\bx + {\\bf B} u, \\quad y = {\\bf C}\\bx,$$ with $${\\bf A} = \\begin{bmatrix}\n      0 &amp; 0 &amp; 2 \\\\ 1 &amp; 0 &amp; 0 \\\\ 0 &amp; 1 &amp; 0\\end{bmatrix}, \\quad {\\bf B} =\n      \\begin{bmatrix} 1 \\\\ 0 \\\\ 0 \\end{bmatrix}, \\quad {\\bf C} = \\begin{bmatrix}\n      1 &amp; 1 &amp; 3 \\end{bmatrix}.$$  Here the linear static-output-feedback policy\n      can be written as $u = -ky$, with a single scalar parameter $k$. ",
+                  "zh": "考虑单输入单输出 LTI 系统（single-input, single-output LTI system） $$\\dot{\\bx} = {\\bf A}\\bx + {\\bf B} u, \\quad y = {\\bf C}\\bx,$$ 其中 $${\\bf A} = \\begin{bmatrix} 0 &amp; 0 &amp; 2 \\\\ 1 &amp; 0 &amp; 0 \\\\ 0 &amp; 1 &amp; 0\\end{bmatrix}, \\quad {\\bf B} = \\begin{bmatrix} 1 \\\\ 0 \\\\ 0 \\end{bmatrix}, \\quad {\\bf C} = \\begin{bmatrix} 1 &amp; 1 &amp; 3 \\end{bmatrix}.$$ 在这里，线性静态输出反馈策略（static-output-feedback policy）可以写为 $u = -ky$，其中包含单个标量参数（scalar parameter） $k$。"
+                },
+                {
+                  "type": "paragraph",
+                  "en": "Here is a plot of the maximum eigenvalue (real-part) of the closed-loop\n      system, as a function of $k.$  The system is only stable when this maximum\n      value is less than zero.  You'll find the set of stabilizing $k$'s is a\n      disconnected set.",
+                  "zh": "这是闭环系统（closed-loop system）最大特征值（eigenvalue）（实部）随 $k$ 变化的函数图。系统仅在此最大值小于零时才是稳定的。你会发现使系统稳定的（stabilizing） $k$ 的集合是一个不连通集（disconnected set）。"
+                },
+                {
+                  "type": "image",
+                  "src": "data/static_feedback_disconnected.svg",
+                  "width": "80%"
+                }
+              ],
+              "id": "static_output_feedback"
+            },
+            {
+              "type": "paragraph",
+              "en": "Just because this problem is NP-hard doesn't mean we can't find good\n      controllers in practice. Some of the recent results from reinforcement\n      learning have reminded us of this. We should not expect an efficient\n      globally optimal algorithm that works for every problem instance; but we\n      should absolutely keep working on the problem. Perhaps the class of\n      problems that our robots will actually encounter in the real world is a\n      easier than this general case (the standard examples of bad cases in\n      linear systems, e.g. with interleaved poles and zeros, do feel a bit\n      contrived and unlikely to occur in practice).",
+              "zh": "仅仅因为这个问题是 NP 难（NP-hard）的，并不意味着我们在实践中找不到好的控制器。近期强化学习（reinforcement learning）的一些成果也提醒了我们这一点。我们不应该指望存在一个适用于每个问题实例的高效全局最优（globally optimal）算法；但我们绝对应该继续研究这个问题。也许我们的机器人实际上在现实世界中会遇到的一类问题要比这种一般情况更容易一些（线性系统（linear systems）中坏情况的经典例子，例如极点和零点（poles and zeros）交错的情形，确实显得有点刻意，且在实践中不太可能发生）。"
+            }
+          ]
+        },
+        {
+          "id": "perhaps_a_history_of_observations",
+          "title": {
+            "en": "Perhaps a history of observations?",
+            "zh": "也许是观测历史？"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "In addition to giving a potentially bad optimization landscape, it's pretty\n      easy to convince yourself that making decisions only based on the current\n      observations is not sufficient for decision making in all problems. Take, for\n      example, the LQR controller we derived for balancing an Acrobot or Cart Pole --\n      these controllers were a function of the full state (positions and velocities). If\n      our robot is only instrumented with position sensors (e.g. encoders), or if our\n      observations are instead coming from a camera pointed at the robot, then by\n      looking at only the instantaneous observations would not have any information\n      about the joint velocities. Although it would have to be shown, it seems\n      reasonable to expect that no controller of this form could accomplish the\n      balancing task (even for the linearized system) from all initial conditions.",
+              "zh": "除了可能产生糟糕的优化图景外，很容易理解，在所有问题中，仅基于当前观测做决策是不够的。例如，我们为平衡欠驱动双摆（Acrobot）或车摆系统（Cart-Pole）而推导的线性二次调节器（LQR）控制器——这些控制器是全状态（位置和速度）的函数。如果我们的机器人仅配备了位置传感器（例如编码器），或者我们的观测反而是来自指向机器人的摄像头，那么仅通过看瞬时观测将无法获得有关关节速度的任何信息。尽管这还需要被证明，但似乎可以合理地预期，这种形式的控制器（即使对于线性化系统）无法从所有初始条件完成平衡任务。"
+            },
+            {
+              "type": "paragraph",
+              "en": "One common response today is: what if we make the controller a function of some\n      finite recent <i>history</i> of observations? If there is no measurement noise,\n      then the last two position measurements are sufficient to make a (slightly\n      delayed) estimate of the velocity. If there is measurement noise, then taking a\n      slightly longer history would allow us to filter out some of that noise. Yes! This\n      is on the right track. Technically this would no longer be a \"static\" controller;\n      it requires memory to store the previous observations and memory is the defining\n      characteristic of a \"dynamic\" controller. But how much history/memory do we\n      need?",
+              "zh": "如今一个常见的思路是：如果我们将控制器设计为最近有限的观测<i>历史</i>的函数会怎样？如果没有测量噪声，那么最后两次位置测量就足以对速度进行（稍微延迟的）估计。如果有测量噪声，那么采用稍长一些的历史将使我们能够滤除其中的一些噪声。没错！这思路是对的。严格来说，这不再是一个“静态”控制器；它需要记忆来存储先前的观测，而记忆是“动态”控制器的定义特征。但是我们需要多少历史/记忆呢？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "partially_observable_markov_decision_processes_pomdps",
+      "title": {
+        "en": "Partially-observable Markov Decision Processes (POMDPs)",
+        "zh": "部分可观测马尔可夫决策过程（Partially-observable Markov Decision Processes, POMDPs）"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "For an upper bound on the answer to the question \"how much memory do we need?\",\n    we can turn to the key results from the framework of POMDPS. The short answer is\n    that if we use the <i>entire</i> history of actions and observations, then this is\n    clearly sufficient for optimal decision making. Rather than maintaining this\n    expanding history explicitly, we can instead maintain a representation that is a\n    <i>sufficient statistic</i> for this history. In the good cases, we can find\n    sufficient statistics that have a finite representation.",
+          "zh": "为了获得“我们需要多少记忆？”这一问题答案的上界，我们可以参考部分可观测马尔可夫决策过程（POMDPs）框架的关键结果。简短的回答是，如果我们使用动作和观测的<i>整个</i>历史，这显然对于最优决策是充分的。与其显式地维护这个不断膨胀的历史，我们不如维护一个作为该历史<i>充分统计量</i>（sufficient statistic）的表示。在理想情况下，我们可以找到具有有限表示的充分统计量。"
+        },
+        {
+          "type": "paragraph",
+          "en": "A (finite) partially-observable Markov decision process (POMDP) is a stochastic\n    state-space dynamical system with discrete (but potentially infinite) states $S$,\n    actions $A$, observations $O$, initial condition probabilities $p_{s_0}(s)$,\n    transition probabilities $p(s'|s,a)$, observation probabilities $p_{o|s}(o | s)$, and\n    a deterministic cost function $\\ell: S \\times A \\rightarrow \\Re$\n    <a href=\"#ref-Kaelbling98\" class=\"citation\">[Kaelbling98]</a>.  Our goal is to minimize the finite-horizon expected\n    cost, $E[\\sum_{n=1}^N \\ell(s[n], u[n])].$ ",
+          "zh": "一个（有限的）部分可观测马尔可夫决策过程（partially-observable Markov decision process, POMDP）是一个随机（stochastic）状态空间动力系统，具有离散（但可能无限）的状态 $S$、动作 $A$、观测 $O$、初始条件概率 $p_{s_0}(s)$、转移概率 $p(s'|s,a)$、观测概率 $p_{o|s}(o | s)$ 以及一个确定性代价函数 $\\ell: S \\times A \\rightarrow \\Re$ <a href=\"#ref-Kaelbling98\" class=\"citation\">[Kaelbling98]</a>。我们的目标是最小化有限时间步的期望代价 $E[\\sum_{n=1}^N \\ell(s[n], u[n])]$。"
+        },
+        {
+          "type": "paragraph",
+          "en": "An important idea for POMDP's is the notion of the <i>belief state</i> of a\n    POMDP: \\[ b_i[n] = P(s[n] = s_i | a[0] = a_0, o[0] = o_0, ... a_{n-1}, o_{n-1}).\\]\n    ${\\bf b}[n] \\in \\mathcal{B}[n] \\subset \\Delta^{|S|}$ where $\\Delta^m \\subset \\Re^m$ is the\n    $m$-dimensional simplex and we use $b_i[n]$ to denote the $i$th element.  ${\\bf\n    b}[n]$ is a sufficient statistic for the POMDP, in the sense that it captures all\n    information about the history that can be used to predict the future state (and\n    therefore also observations, and rewards) of the process.  Using ${\\bf h}_n = [a_0, o_0,\n    ..., a_{n-1}, o_{n-1}]$ to denote the history of all actions and observations, we\n    have  $$P(s[n+1] = s | {\\bf b}[n] = {\\bf b}_n, {\\bf h}[n] = {\\bf h}_n, a[n] = a_n) = P(s[n+1] = s | {\\bf b}[n] = {\\bf b}_n, a[n] = a_n).$$  It is\n    also <i>sufficient for optimal control</i>, in the sense that the optimal policy can\n    be written as $a^*[n] = \\pi^*({\\bf b}[n], n).$",
+          "zh": "对于部分可观测马尔可夫决策过程（POMDP）来说，一个重要的概念是 POMDP 的<i>信念状态</i>（belief state）：\\[ b_i[n] = P(s[n] = s_i | a[0] = a_0, o[0] = o_0, ... a_{n-1}, o_{n-1}).\\] ${\\bf b}[n] \\in \\mathcal{B}[n] \\subset \\Delta^{|S|}$，其中 $\\Delta^m \\subset \\Re^m$ 是 $m$ 维单纯形，我们用 $b_i[n]$ 表示第 $i$ 个元素。${\\bf b}[n]$ 是 POMDP 的一个充分统计量（sufficient statistic），因为它可以捕获有关历史的所有信息，这些信息可用于预测该过程的未来状态（因此也包括观测和奖励）。使用 ${\\bf h}_n = [a_0, o_0, ..., a_{n-1}, o_{n-1}]$ 表示所有动作和观测的历史，我们有 $$P(s[n+1] = s | {\\bf b}[n] = {\\bf b}_n, {\\bf h}[n] = {\\bf h}_n, a[n] = a_n) = P(s[n+1] = s | {\\bf b}[n] = {\\bf b}_n, a[n] = a_n)。$$ 它对于<i>最优控制也是充分的</i>，因为最优策略（policy）可以写为 $a^*[n] = \\pi^*({\\bf b}[n], n)$。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The belief state is <i>observable</i>, with the optimal Bayesian\n    estimator/observer given by the (belief-)state-space form as $$\n    b_i[n+1] = f_i({\\bf b}[n], a[n], o[n]),$$  where $b_i[0] = p_{s_0}(s_i)$, and $$f_i({\\bf b}, a, o) = \\frac{p_{o|s}(o \\,|\\, s_i) \\sum_{j \\in\n      |S|} p(s_i\\,|\\,s_j,a) b_j}{p_{o|b,a}(o \\,|\\, {\\bf b},\n      a)} = \\frac{p_{o|s}(o \\,|\\, s_i) \\sum_{j \\in\n        |S|} p(s_i\\,|\\,s_j,a) b_j}{\\sum_{i \\in |S|} p_{o|s}(o \\,|\\, s_i) \\sum_{j \\in |S|}\n        p(s_i | s_j, a) b_j}.$$  Using the <a href=\"stochastic.html#mdp\">transition matrix\n    notation from MDPs</a> we can rewrite this in vector form as $$f({\\bf b}, a, o) =\n    \\frac{\\text{diag}({\\bf c}(o)) \\, {\\bf T}(a) \\, {\\bf b}}{{\\bf c}^T(o) \\, {\\bf T}(a)\n    \\, {\\bf b}},$$ where ${\\bf c}(o)$ is the column vector with $c_i(o) = p_{o|s}(o\n    \\,|\\, s_i).$ Moreover, we can use this belief update to form the ``belief MDP'' for\n    planning by marginalizing over the future observations, giving the \\begin{align*}\n    p_{\\text{bMDP}}({\\bf b}'|{\\bf b}, a) = \\sum_{i \\in |O|} p({\\bf b}'| {\\bf b}, a, o_i)\n    p_{o |b,a}(o_i | {\\bf b}, a) = \\sum_{i \\in |O|} p({\\bf b}'| {\\bf b}, a, o_i) {\\bf\n    c}^T(o_i) \\, {\\bf T}(a) \\, {\\bf b},\\end{align*} where $p({\\bf b}'| {\\bf b}, a, o)$\n    is 1 if ${\\bf b}' = f({\\bf b},a,o)$ and 0 otherwise.",
+          "zh": "信念状态（belief state）是<i>可观的</i>，其最优贝叶斯估计器/观测器由（信念）状态空间形式给出，即 $$ b_i[n+1] = f_i({\\bf b}[n], a[n], o[n]),$$ 其中 $b_i[0] = p_{s_0}(s_i)$，且 $$f_i({\\bf b}, a, o) = \\frac{p_{o|s}(o \\,|\\, s_i) \\sum_{j \\in |S|} p(s_i\\,|\\,s_j,a) b_j}{p_{o|b,a}(o \\,|\\, {\\bf b}, a)} = \\frac{p_{o|s}(o \\,|\\, s_i) \\sum_{j \\in |S|} p(s_i\\,|\\,s_j,a) b_j}{\\sum_{i \\in |S|} p_{o|s}(o \\,|\\, s_i) \\sum_{j \\in |S|} p(s_i | s_j, a) b_j}。$$ 使用<a href=\"stochastic.html#mdp\">来自马尔可夫决策过程（MDP）的转移矩阵表示法</a>，我们可以将其重写为向量形式：$$f({\\bf b}, a, o) = \\frac{\\text{diag}({\\bf c}(o)) \\, {\\bf T}(a) \\, {\\bf b}}{{\\bf c}^T(o) \\, {\\bf T}(a) \\, {\\bf b}}，$$ 其中 ${\\bf c}(o)$ 是列向量，其分量为 $c_i(o) = p_{o|s}(o \\,|\\, s_i)$。此外，我们可以利用这种信念更新，通过对未来的观测进行边际化，来构建用于规划的“信念 MDP”（belief MDP），从而得到 \\begin{align*} p_{\\text{bMDP}}({\\bf b}'|{\\bf b}, a) = \\sum_{i \\in |O|} p({\\bf b}'| {\\bf b}, a, o_i) p_{o |b,a}(o_i | {\\bf b}, a) = \\sum_{i \\in |O|} p({\\bf b}'| {\\bf b}, a, o_i) {\\bf c}^T(o_i) \\, {\\bf T}(a) \\, {\\bf b}，\\end{align*} 其中，如果 ${\\bf b}' = f({\\bf b},a,o)$，则 $p({\\bf b}'| {\\bf b}, a, o)$ 为 1，否则为 0。"
+        },
+        {
+          "type": "paragraph",
+          "en": "The belief MDP is a little scary -- we are evolving distributions over possible\n    beliefs! Perhaps one small consolation is that for discrete problems, even though\n    ${\\bf b}[n]$ is represented with a vector of real values, it actually lives in a\n    finite space, $\\mathcal{B}[n]$, because only a finite set of beliefs are reachable\n    in $n$ steps given finite actions and observations. The policy $\\pi^*({\\bf b}[n],\n    n)$ which optimal state feedback for the belief MDP is exactly the optimal output\n    feedback for the original POMDP.",
+          "zh": "信念 MDP（belief MDP）有点可怕——我们正在演化可能信念上的分布！也许有一点小小的安慰：对于离散问题，即使 ${\\bf b}[n]$ 用实数值向量表示，它实际上也存在于一个有限空间 $\\mathcal{B}[n]$ 中，因为在给定有限的动作和观测时，在 $n$ 步内只有有限的一组信念是可达的。作为信念 MDP 的最优状态反馈的策略（policy） $\\pi^*({\\bf b}[n], n)$ 正是原始部分可观测马尔可夫决策过程（POMDP）的最优输出反馈。"
+        },
+        {
+          "type": "custom",
+          "label": "example",
+          "title": {
+            "en": "The Cheeze Maze",
+            "zh": "奶酪迷宫"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "One of the classic simple examples from the world of POMDPs is the \"cheese\n      maze\"<a href=\"#ref-McCallum92\" class=\"citation\">[McCallum92]</a> (though it's not much of a maze). The robot mouse can\n      move one square at a time, the observations are the integer labels drawn on the\n      map below. The goal is the shaded region.",
+              "zh": "部分可观测马尔可夫决策过程（POMDPs）领域中经典的简单示例之一是“奶酪迷宫”<a href=\"#ref-McCallum92\" class=\"citation\">[McCallum92]</a>（尽管它不算是个大迷宫）。机器人老鼠一次可以移动一格，观测是下面地图上绘制的整数标签。目标是阴影区域。"
+            },
+            {
+              "type": "image",
+              "src": "figures/cheesemaze.png",
+              "width": "50%"
+            },
+            {
+              "type": "paragraph",
+              "en": "Imagine you are placed at a (uniform) random position in the maze. You do get\n      to know the map, but you don't get to know your location. What would be your\n      strategy for navigating to the goal? If your initial observation is 5, you have a\n      decision to make... are you optimistic and try moving down (in the hopes that\n      you'll find the goal?), or do you move up to see a 1, 3, or 4? What about if your\n      initial observation is a 2?",
+              "zh": "想象一下，你被放置在迷宫中的一个（均匀）随机位置。你确实知道地图，但你不知道自己的位置。你导航到目标的策略会是什么？如果你的初始观测是 5，你需要做出决定……你是乐观地尝试向下移动（希望能找到目标？），还是向上移动以看到 1、3 或 4？如果你的初始观测是 2 呢？"
+            },
+            {
+              "type": "paragraph",
+              "en": "One can write the optimal policy for this specific problem with exactly 7\n      discrete (belief) states.  Can you find them?",
+              "zh": "人们可以为这个特定问题写出仅包含 7 个离散（信念）状态的最优策略（policy）。你能找到它们吗？"
+            }
+          ],
+          "id": "the_cheeze_maze"
+        },
+        {
+          "type": "paragraph",
+          "en": "More generally, in continuous state spaces, the belief state is a function ${\\bf\n    b}(\\bx, n) = p_{x|h}(\\bx[n] \\,|\\, {\\bf h}[n]):$",
+          "zh": "更一般地，在连续状态空间中，信念状态（belief state）是一个函数 ${\\bf b}(\\bx, n) = p_{x|h}(\\bx[n] \\,|\\, {\\bf h}[n]):$"
+        },
+        {
+          "type": "paragraph",
+          "en": "There is a wealth of literature on POMDPs in robotics, and on POMDP solution techniques. See <a href=\"#ref-Lauri22\" class=\"citation\">[Lauri22]</a> for a nice recent survey.",
+          "zh": "关于机器人学中的部分可观测马尔可夫决策过程（POMDPs）以及 POMDP 求解技术，有着丰富的文献。有关精彩的最新综述，请参见 <a href=\"#ref-Lauri22\" class=\"citation\">[Lauri22]</a>。"
+        }
+      ]
+    },
+    {
+      "id": "linear_systems_w_gaussian_noise",
+      "title": {
+        "en": "Linear systems w/ Gaussian noise",
+        "zh": "带有高斯噪声的线性系统"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "linear_quadratic_regulator_w_gaussian_noise_lqg",
+          "title": {
+            "en": "Linear Quadratic Regulator w/ Gaussian Noise\n      (LQG)",
+            "zh": "带有高斯噪声的线性二次调节器（LQG）"
+          },
+          "content": []
+        },
+        {
+          "id": "trajectory_optimization_with_iterative_lqg",
+          "title": {
+            "en": "Trajectory optimization with Iterative LQG",
+            "zh": "基于迭代 LQG 的轨迹优化（trajectory optimization）"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "observer_based_feedback",
+      "title": {
+        "en": "Observer-based Feedback",
+        "zh": "基于观测器的反馈"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "Since we know so much about designing full-state feedback controllers,\n    one of the most natural (and dominant) approaches to control is to first <a href=\"state_estimation.html\">design an observer</a> (aka \"state\n    estimator\"), and then to use state feedback. Famously, this approach is\n    actually optimal for the quadratic regular objective on linear-Gaussian\n    systems (LQG) -- this is known as the \"separation principle\". But it is\n    certainly not optimal in general!",
+          "zh": "由于我们对设计全状态反馈控制器非常了解，因此最自然（也是最主要）的控制方法之一是首先<a href=\"state_estimation.html\">设计一个观测器</a>（又称“状态估计器”），然后使用状态反馈。众所周知，这种方法对于线性高斯系统（LQG）上的二次型调节目标实际上是最优的——这被称为“分离原理”（separation principle）。但它在一般情况下当然不是最优的！"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "luenberger_observer",
+          "title": {
+            "en": "Luenberger Observer",
+            "zh": "Luenberger 观测器（Luenberger Observer）"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "disturbance_based_feedback",
+      "title": {
+        "en": "Disturbance-based feedback",
+        "zh": "基于扰动的反馈"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "There is an interesting alternative to trying to observe/estimate the true state\n    of the system, which can in some cases lead to convex formulations of the\n    output-feedback objective. The notion of disturbance-based feedback, which we <a href=\"robust.html#disturbance-based\">introduced in the context of stochastic/robust\n    MPC</a>, can be extended to disturbance-based <i>output</i> feedback:\n    \\begin{gather*} \\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n],\\\\ \\by[n] = \\bC\\bx[n] +\n    \\bv[n], \\end{gather*} by parameterizing an output feedback policy of the form\n    $$\\bu[n] = \\bK_0[n] \\by[0] + \\sum_{i=1}^{n-1}\\bK_i[n]{\\bf e}[n-i],$$ where ${\\bf\n    e}[n] = ...$ <a href=\"#ref-Sadraddini20\" class=\"citation\">[Sadraddini20]</a>.",
+          "zh": "除了尝试观测/估计系统的真实状态之外，还有一种有趣的替代方案，在某些情况下，它可以导出输出反馈目标的凸公式。我们在<a href=\"robust.html#disturbance-based\">随机（stochastic）/鲁棒（robust）MPC 背景下引入的</a>基于扰动的反馈概念，可以扩展到基于扰动的<i>输出</i>反馈：\\begin{gather*} \\bx[n+1] = \\bA\\bx[n] + \\bB\\bu[n] + \\bw[n],\\\\ \\by[n] = \\bC\\bx[n] + \\bv[n], \\end{gather*} 这是通过将输出反馈策略（policy）参数化为以下形式来实现的：$$\\bu[n] = \\bK_0[n] \\by[0] + \\sum_{i=1}^{n-1}\\bK_i[n]{\\bf e}[n-i],$$ 其中 ${\\bf e}[n] = ...$ <a href=\"#ref-Sadraddini20\" class=\"citation\">[Sadraddini20]</a>。"
+        }
+      ]
+    },
+    {
+      "id": "optimizing_dynamic_policies",
+      "title": {
+        "en": "Optimizing dynamic policies",
+        "zh": "优化动态策略（policies）"
+      },
+      "content": [],
+      "subsections": [
+        {
+          "id": "convex_reparameterizations_of_h_2_h_infty_and_lqg",
+          "title": {
+            "en": "Convex reparameterizations of $H_2$, $H_\\infty$, and LQG",
+            "zh": "$H_2$、$H_\\infty$ 和 LQG 的凸重参数化"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "DGKF (solving two Riccati equations)<a href=\"#ref-Doyle88\" class=\"citation\">[Doyle88]</a>",
+              "zh": "DGKF（求解两个 Riccati 方程（Riccati equations））<a href=\"#ref-Doyle88\" class=\"citation\">[Doyle88]</a>"
+            },
+            {
+              "type": "paragraph",
+              "en": "Scherer's convex reparameterizations of LQG<a href=\"#ref-Scherer15\" class=\"citation\">[Scherer15, §4.2]</a>.\n      ",
+              "zh": "Scherer 的 LQG 凸重参数化<a href=\"#ref-Scherer15\" class=\"citation\">[Scherer15, §4.2]</a>。"
+            }
+          ]
+        },
+        {
+          "id": "policy_gradient_for_lqg",
+          "title": {
+            "en": "Policy gradient for LQG",
+            "zh": "用于 LQG 的策略（policy）梯度"
+          },
+          "content": []
+        },
+        {
+          "id": "sums_of_squares_alternations",
+          "title": {
+            "en": "Sums-of-squares alternations",
+            "zh": "平方和（Sums-of-squares）交替"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "en": "Coming soon.  See, for instance, <a href=\"#ref-Chou23\" class=\"citation\">[Chou23]</a>.",
+              "zh": "敬请期待。例如，参见 <a href=\"#ref-Chou23\" class=\"citation\">[Chou23]</a>。"
+            }
+          ]
+        },
+        {
+          "id": "teacher_student_learning",
+          "title": {
+            "en": "Teacher-student learning",
+            "zh": "师生学习（Teacher-student learning）"
+          },
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "feedback_from_pixels",
+      "title": {
+        "en": "Feedback from pixels",
+        "zh": "来自像素的反馈"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "en": "In my opinion, one of the most important advances in control in the last\n    decade has been the introduction of high-rate feedback from cameras. This\n    advance was enabled by the revolution in computer vision that came with\n    deep learning. Especially in the domain of robotic manipulation, the value\n    of this feedback is undeniable. Unfortunately, these sensors break many of\n    the synthesis tools that we've discussed in the notes -- not only are they\n    very high dimensional, but the space of RGB images is horrible and\n    non-smooth. As of this writing, conventional wisdom is that model-based\n    control does not have a lot to offer to this problem -- to design control\n    from cameras, we are often limited to either imitation learning or\n    black-box reinforcement learning. (I personally think that we have <a href=\"https://en.wikipedia.org/wiki/Don%27t_throw_the_baby_out_with_the_bathwater\">thrown\n    the baby out with the bathwater</a>, and consider a highly important\n    research area to close this gap.)",
+          "zh": "在我看来，过去十年控制领域最重要的进展之一是引入了来自摄像头的高频率反馈。这一进展得益于深度学习带来的计算机视觉革命。特别是在机器人操作领域，这种反馈的价值是无可否认的。不幸的是，这些传感器破坏了我们在讲义中讨论的许多合成工具——它们不仅维数非常高，而且 RGB 图像的空间非常糟糕且非光滑。在撰写本文时，普遍的看法是基于模型的控制对于这个问题没有太多用武之地——为了设计基于摄像头的控制，我们通常仅限于模仿学习或黑盒强化学习。（我个人认为我们有点<a href=\"https://en.wikipedia.org/wiki/Don%27t_throw_the_baby_out_with_the_bathwater\">把婴儿和洗澡水一起倒掉了</a>，并认为缩小这一差距是一个非常重要的研究领域。）"
+        },
+        {
+          "type": "paragraph",
+          "en": "More coming soon...",
+          "zh": "更多内容敬请期待……"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "Hespanha09",
+      "author": "Joao P. Hespanha",
+      "title": "\"Linear Systems Theory\"",
+      "year": "2009"
+    },
+    {
+      "id": "Astrom10",
+      "author": "Karl Johan \\AAström and Richard M Murray",
+      "title": "\"Feedback systems: an introduction for scientists and engineers\"",
+      "year": "2010"
+    },
+    {
+      "id": "Chi24",
+      "author": "Cheng Chi and Zhenjia Xu and Siyuan Feng and Eric Cousineau and Yilun Du and Benjamin Burchfiel and Russ Tedrake and Shuran Song",
+      "title": "\"Diffusion Policy: Visuomotor Policy Learning via Action Diffusion\"",
+      "year": "2024"
+    },
+    {
+      "id": "Zhao23",
+      "author": "Tony Z Zhao and Vikash Kumar and Sergey Levine and Chelsea Finn",
+      "title": "\"Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware\"",
+      "publisher": "arXiv preprint arXiv:2304.13705",
+      "year": "2023"
+    },
+    {
+      "id": "Miki22",
+      "author": "Takahiro Miki and Joonho Lee and Jemin Hwangbo and Lorenz Wellhausen and Vladlen Koltun and Marco Hutter",
+      "title": "\"Learning robust perceptive locomotion for quadrupedal robots in the wild\"",
+      "publisher": "Science Robotics",
+      "year": "2022"
+    },
+    {
+      "id": "Chen23",
+      "author": "Tao Chen and Megha Tippur and Siyang Wu and Vikash Kumar and Edward Adelson and Pulkit Agrawal",
+      "title": "\"Visual dexterity: In-hand reorientation of novel and complex object shapes\"",
+      "publisher": "Science Robotics",
+      "year": "2023"
+    },
+    {
+      "id": "Blondel97",
+      "author": "Vincent Blondel and John N Tsitsiklis",
+      "title": "\"NP-hardness of some linear control design problems\"",
+      "publisher": "SIAM journal on control and optimization",
+      "year": "1997"
+    },
+    {
+      "id": "Kaelbling98",
+      "author": "Leslie Pack Kaelbling and Michael L. Littman and Anthony R. Cassandra",
+      "title": "\"Planning and Acting in Partially Observable Stochastic Domains\"",
+      "publisher": "Artificial Intelligence",
+      "year": "1998"
+    },
+    {
+      "id": "McCallum92",
+      "author": "R. Andrew McCallum",
+      "title": "\"First results with utile distinction memory for reinforcement learning\"",
+      "year": "1992"
+    },
+    {
+      "id": "Lauri22",
+      "author": "Mikko Lauri and David Hsu and Joni Pajarinen",
+      "title": "\"Partially observable markov decision processes in robotics: A survey\"",
+      "publisher": "IEEE Transactions on Robotics",
+      "year": "2022"
+    },
+    {
+      "id": "Sadraddini20",
+      "author": "Sadra Sadraddini and Russ Tedrake",
+      "title": "\"Robust Output Feedback Control with Guaranteed Constraint Satisfaction\"",
+      "publisher": "In the Proceedings of 23rd ACM International Conference on Hybrid Systems: Computation and Control",
+      "year": "2020"
+    },
+    {
+      "id": "Doyle88",
+      "author": "John Doyle and Keith Glover and Pramod Khargonekar and Bruce Francis",
+      "title": "\"State-space solutions to standard H 2 and H∞ control problems\"",
+      "publisher": "1988 American Control Conference",
+      "year": "1988"
+    },
+    {
+      "id": "Scherer15",
+      "author": "Carsten Scherer and Siep Weiland",
+      "title": "\"Linear Matrix Inequalities in Control\"",
+      "year": "2015"
+    },
+    {
+      "id": "Chou23",
+      "author": "Glen Chou and Russ Tedrake",
+      "title": "\"Synthesizing Stable Reduced-Order Visuomotor Policies for Nonlinear Systems via Sums-of-Squares Optimization\"",
+      "publisher": "Proceedings of the IEEE 62nd Annual Conference on Decision and Control (CDC)",
+      "year": "2023"
+    }
+  ]
+}

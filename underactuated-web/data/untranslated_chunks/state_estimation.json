@@ -1,0 +1,34 @@
+[
+  {
+    "hash": "96096e749b8f41c0",
+    "en": "State Estimation",
+    "chapterId": "state_estimation",
+    "chapterTitle": "State Estimation",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "f11274c7ce985897",
+    "en": "Observers and the Kalman Filter",
+    "chapterId": "state_estimation",
+    "chapterTitle": "State Estimation",
+    "sectionTitle": "Observers and the Kalman Filter",
+    "type": "section-title"
+  },
+  {
+    "hash": "6ea94529fd59764a",
+    "en": "Recursive Bayesian Filters",
+    "chapterId": "state_estimation",
+    "chapterTitle": "State Estimation",
+    "sectionTitle": "Recursive Bayesian Filters",
+    "type": "section-title"
+  },
+  {
+    "hash": "fcae13f0e231ac7c",
+    "en": "Smoothing",
+    "chapterId": "state_estimation",
+    "chapterTitle": "State Estimation",
+    "sectionTitle": "Smoothing",
+    "type": "section-title"
+  }
+]

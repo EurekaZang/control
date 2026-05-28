@@ -1,0 +1,282 @@
+[
+  {
+    "hash": "e54351031737f4a0",
+    "en": "As you get more advanced, you will likely want to run (and extend) these examples on your own machine. On <a href=\"https://drake.mit.edu/installation.html\">platforms/configurations that Drake supports</a> (the latest two releases of Mac and Ubuntu using the system default python versions). The simplest installation is via <code>pip</code>; I would typically recommend using a virtual environment:\n      ",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Running on your own machine",
+    "type": "paragraph"
+  },
+  {
+    "hash": "659a7dffdf3b5909",
+    "en": "If you want to download all of the notebooks at once, you can <code>git\n    clone</code> the <a href=\"https://github.com/RussTedrake/underactuated\">course notes\n    repository</a>. You'll likely want to start from the repository's root directory.\n    Then launch your notebook with:",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Running on your own machine",
+    "type": "paragraph"
+  },
+  {
+    "hash": "2b1a74e9ba31d5fc",
+    "en": "The examples for each chapter that has them will be in a .ipynb file\n    right alongside the chapter's html file, and the notebook exercises are\n    all located in the <code>exercises</code> subdirectory.\n\n  ",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Running on your own machine",
+    "type": "paragraph"
+  },
+  {
+    "hash": "418313b75b185ab8",
+    "en": "Getting help",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Getting help",
+    "type": "section-title"
+  },
+  {
+    "hash": "499f822653c9909e",
+    "en": "If you have trouble with <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a>, please follow the advice <a href=\"https://drake.mit.edu/getting_help.html\">here</a>.  If you have trouble with the underactuated repo, you can check for known issues (and potentially file a new one) <a href=\"https://github.com/RussTedrake/underactuated/issues\">here</a>.",
+    "chapterId": "drake",
+    "chapterTitle": "Drake",
+    "sectionTitle": "Getting help",
+    "type": "paragraph"
+  },
+  {
+    "hash": "0bd19f0efc319337",
+    "en": "Multi-Body\n  Dynamics",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "",
+    "type": "chapter-title"
+  },
+  {
+    "hash": "4a88ea49028eed3a",
+    "en": "Deriving the equations of motion",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Deriving the equations of motion",
+    "type": "section-title"
+  },
+  {
+    "hash": "b4dc90c3debb24b1",
+    "en": "The equations of motion for a standard robot can be derived using the\n    method of Lagrange.  Using $T$ as the total kinetic energy of the system,\n    and $U$ as the total potential energy of the system, $L = T-U$, and\n    $\\tau_i$ as the element of the generalized force vector corresponding to\n    $q_i$, the Lagrangian dynamic equations are: \\begin{equation}\n    \\frac{d}{dt}\\pd{L}{\\dot{q}_i} - \\pd{L}{q_i} = \\tau_i.\\end{equation}  You\n    can think of them as a generalization of Newton's equations.  For a\n    particle, we have $T=\\frac{1}{2}m \\dot{x}^2,$ so\n    $\\frac{d}{dt}\\pd{L}{\\dot{x}} = m\\ddot{x},$ and $\\pd{L}{x} = -\\pd{U}{x} = f$\n    amounting to $f=ma$.  But the Lagrangian derivation works in generalized\n    coordinate systems and for constrained motion.",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Deriving the equations of motion",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ffd57604f896d391",
+    "en": "Simple Double Pendulum",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Deriving the equations of motion",
+    "type": "custom-title"
+  },
+  {
+    "hash": "cfde485a9ed6c7b3",
+    "en": "Simple double pendulum",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Deriving the equations of motion",
+    "type": "caption"
+  },
+  {
+    "hash": "7033cdabae1b8869",
+    "en": " Consider the simple double pendulum with torque actuation at both\n      joints and all of the mass concentrated in two points (for simplicity).\n      Using $\\bq = [\\theta_1,\\theta_2]^T$, and ${\\bf p}_1,{\\bf p}_2$ to denote\n      the locations of $m_1,m_2$, respectively, the kinematics of this system\n      are:\n\n      \\begin{eqnarray*}\n      {\\bf p}_1 =&amp; l_1\\begin{bmatrix} s_1 \\\\ - c_1 \\end{bmatrix}, &amp;{\\bf p}_2  =\n      {\\bf p}_1 + l_2\\begin{bmatrix} s_{1+2} \\\\ - c_{1+2} \\end{bmatrix} \\\\\n      \\dot{{\\bf p}}_1 =&amp; l_1 \\dot{q}_1\\begin{bmatrix} c_1 \\\\ s_1 \\end{bmatrix},\n      &amp;\\dot{{\\bf p}}_2 = \\dot{{\\bf p}}_1 + l_2 (\\dot{q}_1+\\dot{q}_2) \\begin{bmatrix} c_{1+2} \\\\ s_{1+2} \\end{bmatrix}\n      \\end{eqnarray*}\n\n      Note that $s_1$ is shorthand for $\\sin(q_1)$, $c_{1+2}$ is shorthand for\n      $\\cos(q_1+q_2)$, etc. From this we can write the kinetic and potential\n      energy:\n\n      \\begin{align*}\n      T =&amp; \\frac{1}{2} m_1 \\dot{\\bf p}_1^T \\dot{\\bf p}_1 + \\frac{1}{2} m_2\n      \\dot{\\bf p}_2^T \\dot{\\bf p}_2 \\\\\n      =&amp; \\frac{1}{2}(m_1 + m_2) l_1^2 \\dot{q}_1^2 + \\frac{1}{2} m_2 l_2^2 (\\dot{q}_1 + \\dot{q}_2)^2 + m_2 l_1 l_2 \\dot{q}_1 (\\dot{q}_1 + \\dot{q}_2) c_2 \\\\\n      U =&amp; m_1 g y_1 + m_2 g y_2 = -(m_1+m_2) g l_1 c_1 - m_2 g l_2 c_{1+2}\n      \\end{align*}\n\n      Taking the partial derivatives\n      \\begin{align*}\n      \\pd{T}{q_1} &amp;= 0, \\\\\n      \\pd{U}{q_1} &amp; = (m_1 + m_2)gl_1s_1 + m_2 g l_2 s_{1+2}, \\\\\n      \\pd{T}{q_2} &amp;= - m_2 l_1 l_2 \\dot{q}_1(\\dot{q}_1 + \\dot{q}_2)s_2, \\\\\n      \\pd{U}{q_2} &amp;= m_2 g l_2 s_{1+2}, \\\\\n      \\pd{T}{\\dot{q}_1} &amp;=  (m_1 + m_2) l_1^2 \\dot{q}_1 + m_2 l_2^2 (\\dot{q}_1 + \\dot{q}_2) + m_2 l_1 l_2 (2 \\dot{q}_1 + \\dot{q}_2) c_2, \\\\\n      \\pd{T}{\\dot{q}_2} &amp;= m_2 l_2^2 (\\dot{q}_1 + \\dot{q}_2) + m_2 l_1 l_2 \\dot{q}_1 c_2, \\\\\n      \\frac{d}{dt}\\pd{T}{\\dot{q}_1} &amp;= (m_1+m_2)l_1^2 \\ddot{q}_1 + m_2 l_2^2(\\ddot{q}_1 + \\ddot{q}_2) + m_2 l_1 l_2 (2 \\ddot{q}_1 + \\ddot{q}_2) c_2 - m_2 l_1 l_2 (2 \\dot{q}_1 + \\dot{q}_2) \\dot{q}_2 s_2, \\\\\n      \\frac{d}{dt}\\pd{T}{\\dot{q}_2} &amp;= m_2 l_2^2 (\\ddot{q}_1 + \\ddot{q}_2) + m_2 l_1 l_2 \\ddot{q}_1 c_2 - m_2 l_1 l_2 \\dot{q}_1 \\dot{q}_2 s_2,\n      \\end{align*}\n      and plugging them into the Lagrangian, reveals the equations of motion:\n      \\begin{align*}\n      (m_1 + m_2) l_1^2 \\ddot{q}_1&amp; + m_2 l_2^2 (\\ddot{q}_1 + \\ddot{q}_2) + m_2 l_1 l_2 (2 \\ddot{q}_1 + \\ddot{q}_2) c_2 \\\\\n      &amp;- m_2 l_1 l_2 (2 \\dot{q}_1 + \\dot{q}_2) \\dot{q}_2 s_2 + (m_1 + m_2) l_1 g s_1 + m_2 g l_2 s_{1+2} = \\tau_1 \\\\\n      m_2 l_2^2 (\\ddot{q}_1 + \\ddot{q}_2)&amp; + m_2 l_1 l_2 \\ddot{q}_1 c_2 + m_2 l_1 l_2\n      \\dot{q}_1^2 s_2 + m_2 g l_2 s_{1+2} = \\tau_2\n      \\end{align*}\n\n      As we saw in chapter 1, numerically integrating (and animating) these\n      equations in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> produces the expected result. ",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Deriving the equations of motion",
+    "type": "paragraph"
+  },
+  {
+    "hash": "97f60a51864ca26d",
+    "en": "If you are not comfortable with these equations, then any good book\n    chapter on rigid body mechanics can bring you up to speed.\n    <a href=\"#ref-Craig89\" class=\"citation\">[Craig89]</a> is an excellent practical guide to robot\n    kinematics/dynamics. But <a href=\"#ref-Lanczos70\" class=\"citation\">[Lanczos70]</a> is my favorite mechanics\n    book, by far; I highly recommend it if you want something more. It's also\n    ok to continue on for now thinking of Lagrangian mechanics simply as a\n    recipe than you can apply in a great many situations to generate the\n    equations of motion. ",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Deriving the equations of motion",
+    "type": "paragraph"
+  },
+  {
+    "hash": "b771bf0f02222eac",
+    "en": "I've also included a few more details about the connections between\n    these equations and the variational principles of mechanics in the notes <a href=\"#mechanics\">below</a>, to the extent they may prove useful in our\n    quest to write better optimizations for mechanical systems.",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Deriving the equations of motion",
+    "type": "paragraph"
+  },
+  {
+    "hash": "10bc40c2cd0ad34b",
+    "en": "The Manipulator Equations",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "The Manipulator Equations",
+    "type": "section-title"
+  },
+  {
+    "hash": "058b1958cd2fea5a",
+    "en": " If you crank through the Lagrangian dynamics for a few simple robotic\n    manipulators, you will begin to see a pattern emerge - the resulting\n    equations of motion all have a characteristic form.  For example, the\n    kinetic energy of your robot can always be written in the form:\n    \\begin{equation} T = \\frac{1}{2} \\dot{\\bq}^T \\bM(\\bq)\n    \\dot{\\bq},\\end{equation} where $\\bM$ is the state-dependent inertia matrix\n    (aka mass matrix). This observation affords some insight into general\n    manipulator dynamics - for example we know that ${\\bf M}$ is always\n    positive definite, and symmetric<a href=\"#ref-Asada86\" class=\"citation\">[Asada86, p.107]</a> and has a\n    beautiful sparsity pattern<a href=\"#ref-Featherstone05\" class=\"citation\">[Featherstone05]</a> that we should take\n    advantage of in our algorithms.",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "The Manipulator Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5a19c7c8aa74dab8",
+    "en": "Continuing our abstractions, we find that the equations of motion of a\n    general robotic manipulator (without kinematic loops) take the form\n    \\begin{equation}{\\bf M}(\\bq)\\ddot{\\bq} + \\bC(\\bq,\\dot{\\bq})\\dot{\\bq} =\n    \\btau_g(\\bq) + {\\bf B}\\bu, \\label{eq:manip} \\end{equation} where $\\bq$ is\n    the joint position vector, ${\\bf M}$ is the inertia matrix, $\\bC$ captures\n    Coriolis forces, and $\\btau_g$ is the gravity vector.  The matrix $\\bB$\n    maps control inputs $\\bu$ into generalized forces.  Note that we pair\n    $\\bM\\ddot\\bq + \\bC\\dot\\bq$ together on the left side because these terms\n    together represent the <a href=\"#dalembert\">force of inertia</a>; the\n    contribution from kinetic energy to the Lagrangian:\n    $$\\frac{d}{dt}\\pd{T}{\\dot{\\bq}}^T - \\pd{T}{\\bq}^T = \\bM(\\bq) \\ddot{\\bq} +\n    \\bC(\\bq,\\dot\\bq)\\dot\\bq.$$ Whenever I write Eq. (\\ref{eq:manip}), I see $ma\n    = f$.\n    ",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "The Manipulator Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8d9ed165b0b8c389",
+    "en": "Manipulator Equation\n    form of the Simple Double Pendulum",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "The Manipulator Equations",
+    "type": "custom-title"
+  },
+  {
+    "hash": "df4c94317fabde2e",
+    "en": "The equations of motion from\n    Example 1 can be written compactly as: \\begin{align*} \\bM(\\bq) =&amp;\n    \\begin{bmatrix} (m_1 + m_2)l_1^2 + m_2 l_2^2 + 2 m_2 l_1l_2 c_2 &amp; m_2 l_2^2\n    + m_2 l_1 l_2 c_2 \\\\ m_2 l_2^2 + m_2 l_1 l_2 c_2 &amp; m_2 l_2^2 \\end{bmatrix}\n    \\\\ \\bC(\\bq,\\dot\\bq) =&amp; \\begin{bmatrix} 0 &amp; -m_2 l_1 l_2 (2\\dot{q}_1 +\n    \\dot{q}_2)s_2 \\\\ \\frac{1}{2} m_2 l_1 l_2 (2\\dot{q}_1 + \\dot{q}_2) s_2 &amp;\n    -\\frac{1}{2}m_2 l_1 l_2 \\dot{q}_1 s_2 \\end{bmatrix} \\\\ \\btau_g(\\bq) =&amp; -g\n    \\begin{bmatrix} (m_1 + m_2) l_1 s_1 + m_2 l_2 s_{1+2} \\\\ m_2 l_2 s_{1+2}\n    \\end{bmatrix} , \\quad \\bB = \\begin{bmatrix} 1 &amp; 0 \\\\ 0 &amp; 1 \\end{bmatrix}\n    \\end{align*} Note that this choice of the $\\bC$ matrix was not unique.",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "The Manipulator Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "ddea1fb15da052a1",
+    "en": " The manipulator equations are very general, but they do define some\n    important characteristics.  For example, $\\ddot{\\bq}$ is (state-dependent)\n    linearly related to the control input, $\\bu$.   This observation justifies\n    the control-affine form of the dynamics assumed throughout the notes. There\n    are many other important properties that might prove useful.  For instance,\n    we know that the $i$ element of $\\bC\\dot{\\bq}$ is given by <a href=\"#ref-Asada86\" class=\"citation\">[Asada86, §5.2.3]</a>: $$\\left[\\bC(\\bq,\\dot\\bq)\\dot\\bq\n    \\right]_i = \\dot{\\bq}^T \\bar{\\bf C}_i \\dot{\\bq} , \\qquad\n    \\bar{C}_{i;j,k}(\\bq) =  \\frac{1}{2}\\left[\\pd{M_{ij}}{q_k} + \\pd{M_{ik}}{q_j} - \\pd{M_{jk}}{q_i}\\right],$$\n    (e.g. it also quadratic in $\\dot{\\bq}$). For the appropriate choice of\n    $\\bC$, we have that $\\dot{\\bM}(\\bq) - 2\\bC(\\bq,\\dot{\\bq})$ is\n    skew-symmetric<a href=\"#ref-Slotine90\" class=\"citation\">[Slotine90, §9.1]</a>. ",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "The Manipulator Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "3225c71c6719fcb6",
+    "en": "Note that we have chosen to use the notation of second-order systems\n    (with $\\dot{\\bq}$ and $\\ddot{\\bq}$ appearing in the equations) throughout\n    this book.  Although I believe it provides more clarity, there is an\n    important limitation to this notation: it is impossible to describe 3D\n    rotations in \"minimal coordinates\" using this notation without introducing\n    kinematic singularities (like the famous \"gimbal lock\"). For instance, a\n    common singularity-free choice for representing a 3D rotation is the unit\n    quaternion, described by 4 real values (plus a norm constraint).  However\n    we can still represent the rotational velocity without singularities using\n    just 3 real values.  This means that the length of our velocity vector is\n    no longer the same as the length of our position vector.  For this reason,\n    you will see that most of the software in <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> uses the more\n    general notation with $\\bv$ to represent velocity, $\\bq$ to represent\n    positions, and the manipulator equations are written as \\begin{equation}\n    \\bM(\\bq) \\dot{\\bv} + \\bC(\\bq,\\bv)\\bv = \\btau_g(\\bq) + \\bB \\bu,\n    \\end{equation} which is not necessarily a second-order system. $\\bv$ and\n    $\\dot\\bq$ are related linearly by $\\dot\\bq = {\\bf N}(\\bq)\\bv$. Although\n    ${\\bf N}(\\bq)$ is not necessarily square, its left Moore-Penrose\n    pseudo-inverse ${\\bf N}^+(\\bq)$ can be used to invert that relationship\n    without residual error, provided that $\\dot\\bq$ is in the range space of\n    ${\\bf N}(\\bq)$ (that is, if it could have been produced as $\\dot{\\bq}= {\\bf\n    N}(\\bq)\\bv$ for some $\\bv$). See <a href=\"#ref-Duindam06\" class=\"citation\">[Duindam06]</a> for a nice\n    discussion of this topic.",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "The Manipulator Equations",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a8f50246cf99bf40",
+    "en": "Recursive Dynamics Algorithms",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Recursive Dynamics Algorithms",
+    "type": "section-title"
+  },
+  {
+    "hash": "2258f45cafa7f3eb",
+    "en": "The equations of motions for our machines get complicated quickly.\n      Fortunately, for robots with a tree-link kinematic structure, there are\n      very efficient and natural recursive algorithms for generating these\n      equations of motion.  For a detailed reference on these methods, see\n      <a href=\"#ref-Featherstone07\" class=\"citation\">[Featherstone07]</a>; some people prefer reading about the\n      Articulated Body Method in <a href=\"#ref-Mirtich96\" class=\"citation\">[Mirtich96]</a>.  The implementation in\n      <a style=\"font-variant:small-caps; text-decoration:none;\" href=\"http://drake.mit.edu\" target=\"_blank\" rel=\"noopener noreferrer\">Drake</a> uses a related formulation from <a href=\"#ref-Jain11\" class=\"citation\">[Jain11]</a>.",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Recursive Dynamics Algorithms",
+    "type": "paragraph"
+  },
+  {
+    "hash": "5037a65bfe4129de",
+    "en": "Bilateral Position Constraints",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Position Constraints",
+    "type": "section-title"
+  },
+  {
+    "hash": "41c34e5fb46d2458",
+    "en": "If our robot has closed-kinematic chains, for instance those that arise\n      from a <a href=\"https://en.wikipedia.org/wiki/Four-bar_linkage\">four-bar\n      linkage</a>, then we need a little more.  The Lagrangian machinery above\n      assumes \"minimal coordinates\"; if our state vector $\\bq$ contains all of\n      the links in the kinematic chain, then we do not have a minimal\n      parameterization -- each kinematic loop adds (at least) one constraint so\n      should remove (at least) one degree of freedom.  Although some constraints\n      can be solved away, the more general solution is to use the Lagrangian to\n      derive the dynamics of the unconstrained system (a kinematic tree without\n      the closed-loop constraints), then add additional generalized forces that\n      ensure that the constraint is always satisfied. ",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Position Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "a28a872c4d057d79",
+    "en": "Consider the constraint equation \\begin{equation}\\bh(\\bq) =\n      0.\\end{equation}  For example, in the case of the kinematic closed-chain,\n      this can be the kinematic constraint that the location of one end of the\n      chain is equal to the location of the other end of the chain. In the\n      following derivation, we'll be using the time derivatives of this\n      constraint: \\begin{gather}\\dot\\bh = \\bH\\bv = 0,\\\\ \\ddot\\bh = \\bH \\dot\\bv\n      + \\dot\\bH \\bv = 0, \\label{eq:ddoth} \\end{gather} where $\\bH(\\bq) =\n      \\pd{\\bh}{\\bq}{\\bf N}(\\bq)$ is the \"<a href=\"https://drake.mit.edu/doxygen_cxx/namespacedrake_1_1multibody.html#ad95b5f6a8d72582ad91a1aca26d76658\">Jacobian\n      with respect to $\\bv$</a>\". Note that $\\dot{\\bH}\\bv$ is <a href=\"https://drake.mit.edu/doxygen_cxx/classdrake_1_1multibody_1_1_multibody_plant.html#aa238d2cebe527f4da55e0ec5d75e8dda\">best\n      calculated directly</a> (rather than trying to solve for $\\dot{\\bH}$ as\n      an object by itself).",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Position Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "87b73d8a397caaba",
+    "en": "The equations of motion can be written\n      \\begin{equation}\\bM({\\bq})\\dot{\\bv} + \\bC(\\bq,\\bv)\\bv = \\btau_g(\\bq) +\n      \\bB\\bu + \\bH^T(\\bq) \\blambda,\\label{eq:constrained_manip}\\end{equation}\n      where ${\\blambda}$ is the constraint force. Let's use the shorthand\n      \\begin{equation} \\bM({\\bq})\\dot{\\bv} = \\btau(\\bq,\\dot{\\bq},\\bu) +\n      \\bH^T(\\bq) \\blambda. \\label{eq:manip_short} \\end{equation} In an\n      optimization-based formulation (for instance, to implement this\n      constraint in a trajectory optimization), we can simply make $\\blambda$ a\n      decision variable, and use equations (\\ref{eq:ddoth}) and\n      (\\ref{eq:manip_short}) as constraints.",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Position Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "1362e5e6c837a476",
+    "en": "In other cases, it can be desirable to solve explicitly for\n      $\\blambda$.  Inserting the dynamics (\\ref{eq:manip_short}) into\n      (\\ref{eq:ddoth}) yields \\begin{equation}\\blambda =- (\\bH \\bM^{-1}\n      \\bH^T)^+ (\\bH \\bM^{-1} \\btau +\n      \\dot\\bH\\bv).\\label{eq:lambda_from_h}\\end{equation}  In many cases, this\n      matrix will be full rank (for instance, in the case of multiple\n      independent four-bar linkages) and the traditional inverse could have\n      been used. When the matrix drops rank (multiple solutions), then the\n      pseudo-inverse will select the solution with the smallest constraint\n      forces in the least-squares sense.",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Position Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "425b297105b49bf4",
+    "en": "To combat numerical \"constraint drift\", one might like to add a\n      restoring force in the event that the constraint is not satisfied to\n      numerical precision.  To accomplish this, rather than solving for\n      $\\ddot\\bh = 0$ as above, we can instead solve for \\begin{equation}\\ddot\\bh\n      = \\bH\\dot\\bv + \\dot\\bH\\bv = -2\\alpha \\dot\\bh - \\alpha^2\n      \\bh,\\end{equation} where $\\alpha&gt;0$ is a stiffness parameter. This is\n      known as Baumgarte's stabilization technique, implemented here with a\n      single parameter to provide a critically-damped response. Carrying this\n      through yields \\begin{equation} \\blambda =- (\\bH \\bM^{-1} \\bH^T)^+ (\\bH\n      \\bM^{-1} \\btau + \\dot{\\bH}\\bv + 2\\alpha \\bH\\bv + \\alpha^2 \\bh).\n      \\end{equation}",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Position Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "30ee68f96d06f122",
+    "en": "There is an important optimization-based derivation/interpretation of\n      these equations, which we will build on below, using <a href=\"https://en.wikipedia.org/wiki/Gauss%27s_principle_of_least_constraint\">Gauss's\n      Principle of Least Constraint</a>.  This principle says that we can\n      derive the constrained dynamics as : \\begin{align} \\min_\\dot{\\bv} \\quad\n      &amp; \\frac{1}{2} (\\dot{\\bv} - \\dot{\\bv}_{uc})^T \\bM (\\dot{\\bv} -\n      \\dot{\\bv}_{uc}), \\label{eq:least_constraint} \\\\ \\subjto \\quad &amp;\n      \\ddot{\\bh}(\\bq,\\bv,\\dot\\bv) = 0 = \\bH \\dot{\\bv} + \\dot\\bH \\bv,\n      \\nonumber \\end{align} where $\\dot{\\bv}_{uc} = \\bM^{-1}\\tau$ is the\n      \"unconstrained acceleration\"\n      <a href=\"#ref-Udwadia92\" class=\"citation\">[Udwadia92]</a>. Equation \\eqref{eq:constrained_manip} comes right\n      out of the optimality conditions with $\\lambda$ acting precisely as the\n      Lagrange multiplier.  This is a convex quadratic program with equality\n      constraints, which has a closed-form solution that is precisely Equation\n      \\eqref{eq:lambda_from_h} above.  It is also illustrative to look at the\n      dual formulation of this optimization, which can be written as\n      $$\\min_\\lambda \\frac{1}{2} \\lambda^T \\bH \\bM^{-1} \\bH^T \\lambda -\n      \\lambda^T (\\bH \\bM^{-1}\\btau + \\dot\\bH \\bv).$$  Observe that the\n      linear term is contains the acceleration of $\\bh$ if the dynamics evolved\n      without the constraint forces applied; let's call that $\\ddot\\bh_{uc}$:\n      $$\\min_\\lambda \\frac{1}{2} \\lambda^T \\bH \\bM^{-1} \\bH^T \\lambda -\n      \\lambda^T \\ddot{\\bh}_{uc}.$$ The primal formulation has accelerations as\n      the decision variables, and the dual formulation has constraint forces as\n      the decision variables.  For now this is merely a cute observation; we'll\n      build on it more when we get to discussing contact forces.",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Position Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "e37e190ae848eb62",
+    "en": "Bilateral Velocity Constraints",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Velocity Constraints",
+    "type": "section-title"
+  },
+  {
+    "hash": "5829f6863b835dec",
+    "en": "Consider the constraint equation \\begin{equation}\\bh_v(\\bq,\\bv) =\n      0,\\end{equation} where $\\pd{\\bh_v}{\\bv} \\ne 0.$  These are less common,\n      but arise when, for instance, a joint is driven through a prescribed\n      motion. Again, we will use the derivatives, \\begin{equation} \\dot\\bh_v =\n      \\pd{\\bh_v}{\\bq} {\\bf N}(\\bq)\\bv + \\pd{\\bh_v}{\\bv}\\dot{\\bv} =\n      0,\\label{eq:hvdot} \\end{equation} and, the manipulator equations given by\n      \\begin{equation}\\bM\\dot{\\bv}  = \\btau + \\pd{\\bh_v}{\\bv}^T\n      \\blambda.\\end{equation} These constraints can be added directly to an\n      optimization with $\\blambda$ as a decision variable. Alternatively, we\n      can solve for $\\blambda$ explicitly yielding \\begin{equation}\\blambda = -\n      \\left( \\pd{\\bh_v}{\\bv} \\bM^{-1} \\pd{\\bh_v}{\\bv} \\right)^+ \\left[\n      \\pd{\\bh_v}{\\bv} \\bM^{-1} \\btau + \\pd{\\bh_v}{\\bq} {\\bf N}(\\bq) \\bv\n      \\right].\\end{equation}",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Velocity Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "8a667bea1ce8774d",
+    "en": "Again, to combat constraint drift, we can ask instead for $\\dot\\bh_v =\n      -\\alpha \\bh_v$, which yields \\begin{equation}\\blambda = - \\left(\n      \\pd{\\bh_v}{\\bv} \\bM^{-1} \\pd{\\bh_v}{\\bv} \\right)^+ \\left[\n      \\pd{\\bh_v}{\\bv} \\bM^{-1} \\btau + \\pd{\\bh_v}{\\bq} {\\bf N}(\\bq) \\bv + \\alpha\n      \\bh_v \\right].\\end{equation}",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Velocity Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "66194ab3745037b6",
+    "en": "Joint locking",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Velocity Constraints",
+    "type": "custom-title"
+  },
+  {
+    "hash": "f71ac3728103cf1c",
+    "en": "Consider the simple, but important, case of \"locking\" a joint\n        (making a particular joint act as if it is welded in the current\n        configuration). One could write this as a bilateral velocity constraint\n        $${\\bf h}_v(\\bq,\\bv) = v_i = 0.$$ Since $\\pd{{\\bf h}_v}{\\bv} = {\\bf\n        e}_i,$ (the vector with $1$ in the $i$th element and zero everywhere\n        else, equation (\\ref{eq:hvdot}) reduces to $\\dot{v}_i = 0$, and\n        $\\pd{\\bh_v}{\\bv}^T \\blambda$ impacts the equation for $\\dot{v}_i$ and\n        \\emph{only} the equation for $\\dot{v}_i$. The resulting equations\n        can be obtained by simply removing the terms associated with $v_i$\n        from the manipulator dynamics (and setting $\\dot{v}_i = 0$).",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Bilateral Velocity Constraints",
+    "type": "paragraph"
+  },
+  {
+    "hash": "df22a24b083e1f1d",
+    "en": "Hybrid models via constraint forces",
+    "chapterId": "multibody",
+    "chapterTitle": "Multi-Body\n  Dynamics",
+    "sectionTitle": "Hybrid models via constraint forces",
+    "type": "section-title"
+  }
+]
